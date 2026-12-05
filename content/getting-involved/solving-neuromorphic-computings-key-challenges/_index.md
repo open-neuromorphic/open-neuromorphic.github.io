@@ -4,7 +4,7 @@ description: "Join a community-led effort to solve key challenges in neuromorphi
 layout: "community-projects"
 image: abstract-6099214_1920.jpg
 maintainers:
-  - "jens-e-pedersen"
+  - "justin-riddiough"
 ---
 
 Welcome to the Open Neuromorphic Mission Board! The progress of neuromorphic computing is propelled by a vibrant open-source community, but it also faces key challenges in software, interoperability, and tooling. This board is a community-curated list of high-impact challenges where your contributions can make a real difference.
