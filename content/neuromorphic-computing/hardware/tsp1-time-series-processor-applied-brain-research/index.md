@@ -33,8 +33,8 @@ product:
   package: '2.16mm x 3mm, 35-pin WLCSP package'
   status:
     announced: true
-    released: false
-    retired: false
+    released: true
+    retired: true
 product_name: TSP1
 summary: >-
   The TSP1 is a time-series, brain-inspired chip designed for ultra-low power
@@ -48,6 +48,8 @@ category: uncategorized
 ## Overview
 
 The Applied Brain Research TSP1 is a time-series neural network accelerator designed to bring AI capabilities to battery-powered edge devices. The chip enables natural voice interfaces, biosignal classification, and other sensor signal processing applications with low power consumption. The technology is based on ABR's patented state-space model processing technology, including the Legendre Memory Unit (LMU).
+
+> ABR has shelved the project in a pivot to pursuing pure software go to market with its embedded State Space Models. [ref](https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/507)
 
 ## Architecture
 
