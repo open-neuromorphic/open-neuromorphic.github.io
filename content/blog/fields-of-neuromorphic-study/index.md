@@ -3,7 +3,7 @@ title: "The Fields of Study That Constitute Neuromorphics"
 date: {{ .Date }}
 description: "Neuromorphics isn't one field but an umbrella over independent disciplines, from spintronics to predictive coding. Here's a map of what actually constitutes it."
 tags: ["taxonomy", "neuroscience", "hardware", "materials-science", "algorithms"]
-image: "your-banner-image.png"
+image: "fields-of-neuromorphics.png"
 # image_attribution:
 #   text: "Photo by"
 #   author: "Artist Name"
