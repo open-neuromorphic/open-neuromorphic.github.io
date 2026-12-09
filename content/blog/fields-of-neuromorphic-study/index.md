@@ -8,7 +8,7 @@ image: "fields-of-neuromorphics.png"
 #   text: "Photo by"
 #   author: "Artist Name"
 #   url: "https://link.to.source"
-draft: true
+draft: false
 author:
   - "justin riddiough"
 showTableOfContents: true
