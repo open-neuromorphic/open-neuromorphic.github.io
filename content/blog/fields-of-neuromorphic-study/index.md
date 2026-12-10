@@ -10,11 +10,9 @@ image: "fields-of-neuromorphics.png"
 #   url: "https://link.to.source"
 draft: false
 author:
-  - "justin riddiough"
+  - "Justin Riddiough"
 showTableOfContents: true
 ---
-# The Fields of Study That Constitute Neuromorphics
-
 Ask ten people in the neuromorphic community what field they work in, and you may get ten different answers: computational neuroscience, analog VLSI design, condensed matter physics, dynamical systems theory, robotics. All ten are correct. That isn’t a sign that the term “neuromorphic” is vague or poorly defined.
 
 > “Neuromorphic” was never really the name of a single field to begin with. It’s an umbrella term over a wide set of disciplines, each of which independently arrived at questions about brain-inspired or brain-adjacent computation from its own direction, with its own tools, math, and conferences.
@@ -76,8 +74,6 @@ These are the specific sub-fields and theoretical or material niches where the p
 - **Organic & Ionic Neuromorphics:** Uses soft conductive polymers and electrochemical ion migration to build flexible, low-voltage artificial synapses. Devices such as organic electrochemical transistors couple ionic and electronic transport, which echoes how biological synapses work.
 - **Quantum & Superconducting Neuromorphics:** Two related but distinct efforts. Quantum approaches explore 2D quantum materials, quantum fluctuations, and quantum reservoirs or memristors for hybrid quantum-classical neural dynamics. Superconducting approaches, built on Josephson junctions and single-flux-quantum circuits, use quantum effects at the device level but compute classically, offering ultrafast, ultra-low-energy switching at the cost of cryogenic cooling.
 - **Reservoir Computing (Echo State Networks & Liquid State Machines):** Exploits the natural, fixed nonlinear dynamics of a physical medium to process temporal data without training the internal connections. Across spintronic, photonic, and nanomagnetic substrate research, it’s consistently the mechanism by which “a material with interesting dynamics” becomes “a computer.”
-
-> Listed here rather than under theoretical frameworks because of how load-bearing it is for this entire category. Reservoir computing genuinely is also a general algorithmic framework (echo state networks predate most of this hardware work), which is why it’s worth flagging as cross-cutting rather than settled into one category.
 
 ### D. Bio-Interface & Wetware Convergences
 
