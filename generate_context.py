@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 
+import argparse
 import os
 import re
-import argparse
 import subprocess
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_FILE = os.path.join(SCRIPT_DIR, "onm_website_hugo_code_bundle.md")
 
 EXCLUDE_DIRS = {
-    ".git", "node_modules", "public", "resources", "tmp",
+    ".git", ".cache", "node_modules", "public", "resources", "tmp",
     "__pycache__", ".idea", ".vscode", "venv", ".venv"
 }
 
@@ -25,6 +25,7 @@ EXCLUDE_FILES = {
     ".DS_Store", "hugo_stats.json", ".hugo_build.lock",
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
     "content_tagging_sheet.csv", "ai_context.md",
+    "onm_website_hugo_code_bundle.md",
     "LICENSE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md",
     "readme.md", "CONTRIBUTING-Staging.MD", "theme.toml",
     "flake.nix", "flake.lock", ".markdownlint.json",
@@ -46,15 +47,17 @@ SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
 SAMPLING_DIRS = [
     "content/neuromorphic-computing/hardware",
-    "content/neuromorphic-computing/software/snn-frameworks",
-    "content/neuromorphic-computing/software/data-tools",
+    "content/neuromorphic-computing/software",
     "content/contributors",
-    "content/neuromorphic-computing/student-talks"
+    "content/neuromorphic-computing/student-talks",
+    "content/neuromorphic-computing/hacking-hours",
+    "content/workshops"
 ]
 
 SAMPLED_DATA_FILES = {
     "data/town_halls.toml": 3
 }
+
 
 def get_language(ext: str) -> str:
     mapping = {
@@ -68,6 +71,7 @@ def get_language(ext: str) -> str:
     cleaned_ext = ext.lower().strip(".")
     return mapping.get(cleaned_ext, cleaned_ext)
 
+
 def get_changed_files_since(git_ref: str) -> set:
     try:
         cmd = ["git", "diff", "--name-only", "@{yesterday}" if git_ref.lower() == "yesterday" else git_ref, "HEAD"]
@@ -77,6 +81,7 @@ def get_changed_files_since(git_ref: str) -> set:
     except Exception as e:
         print(f"Warning: Failed to fetch diff for '--since {git_ref}': {e}")
     return set()
+
 
 def is_in_scope(rel_path: str, scope: str) -> bool:
     if scope == "all":
@@ -90,25 +95,25 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
     elif scope == "assets":
         return root_dir in ("assets", "static")
     elif scope == "config":
-        return root_dir in ("config", "data", "scripts") or rel_path in ("hugo.toml", "package.json")
+        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json")
     return True
 
+
 def extract_frontmatter_only(content: str) -> str:
-    """Return only the YAML frontmatter block from a markdown file."""
     if content.startswith("---"):
         end = content.find("---", 3)
         if end != -1:
             return content[:end + 3]
-    return content  # fallback: return all if no frontmatter found
+    return content
+
 
 def clean_toml_content(content: str) -> str:
-    """Strip decorative comment lines (e.g., #######...) from TOML files."""
     lines = content.splitlines()
     cleaned = [line for line in lines if not re.match(r'^\s*#{10,}', line)]
     return "\n".join(cleaned)
 
+
 def sample_toml_array(content: str, max_entries: int) -> str:
-    """A simple hacky parser to keep the first `max_entries` blocks."""
     lines = content.splitlines()
     out = []
     blocks = 0
@@ -120,6 +125,7 @@ def sample_toml_array(content: str, max_entries: int) -> str:
                 break
         out.append(line)
     return "\n".join(out)
+
 
 def build_git_history_section() -> str:
     lines = [
@@ -139,13 +145,15 @@ def build_git_history_section() -> str:
             commits = result.stdout.strip().split("---COMMIT---")
             for commit in commits:
                 commit = commit.strip()
-                if not commit: continue
+                if not commit:
+                    continue
                 parts = commit.split('\n')
                 lines.append(f"**{parts[0]}**")
                 files_modified = []
                 for body_line in parts[1:]:
                     body_line = body_line.strip()
-                    if not body_line: continue
+                    if not body_line:
+                        continue
                     if re.match(r'^[A-Z]\s+(.+)', body_line):
                         files_modified.append(f"  - `{body_line}`")
                 if files_modified:
@@ -156,6 +164,7 @@ def build_git_history_section() -> str:
         lines.append(f"*(Could not read git history: {e})*")
     return "\n".join(lines)
 
+
 def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatter_only: bool = False) -> tuple[str, str, int]:
     changed_files = get_changed_files_since(since) if since else None
     map_paths = []
@@ -164,9 +173,8 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
     sampling_counts = {}
 
     for root, dirs, files in os.walk(root_dir):
-        # Filter directories
         new_dirs = []
-        for d in dirs:
+        for d in sorted(dirs):
             full_dir = os.path.join(root, d)
             rel_dir = os.path.relpath(full_dir, root_dir).replace("\\", "/")
             if d not in EXCLUDE_DIRS and not any(rel_dir.startswith(ep) for ep in EXCLUDE_PATHS):
@@ -184,38 +192,33 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
             full_path = os.path.join(root, f)
             rel_path = os.path.relpath(full_path, root_dir).replace("\\", "/")
 
-            # Add to directory map
             map_paths.append(rel_path)
 
-            # Check if file should be bundled
             if changed_files is not None and rel_path not in changed_files:
                 continue
             if not is_in_scope(rel_path, scope):
                 continue
 
-            # Exclude non-Hugo blog research bundles but keep them in map_paths
             if rel_path.startswith("content/blog/") and ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"}:
                 continue
             if rel_path.startswith("content/blog/") and f == "Dockerfile":
                 continue
 
-            # Restrict scripting extensions to the scripts directory and self
             if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py"):
                 continue
-            # Ensure the file is either a layout file or an allowed script
             if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
                 continue
 
-            is_sampled_dir = False
+            elided = False
             for s_dir in SAMPLING_DIRS:
                 if rel_path.startswith(s_dir + "/") and rel_path != s_dir + "/_index.md" and ext == ".md":
-                    is_sampled_dir = True
                     sampling_counts[s_dir] = sampling_counts.get(s_dir, 0) + 1
                     if sampling_counts[s_dir] > 3:
                         bundled_blocks.extend([f"### `{rel_path}`", "```markdown", "> *Content elided (schema matches archetype to save tokens)*", "```", ""])
-                        break
-            if is_sampled_dir and sampling_counts.get(s_dir, 0) > 3:
-                bundled_count += 1
+                        bundled_count += 1
+                        elided = True
+                    break
+            if elided:
                 continue
 
             try:
@@ -224,7 +227,6 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
                 if not content:
                     continue
 
-                # Apply data transformations to save tokens
                 if frontmatter_only and rel_path.startswith("content/") and ext == ".md":
                     content = extract_frontmatter_only(content)
                 if ext == ".toml":
@@ -248,6 +250,7 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
 
     return map_str, bundle_str, bundled_count
 
+
 def main():
     parser = argparse.ArgumentParser(description="Generate an economical AI context file for the ONM Hugo project.")
     parser.add_argument("--scope", choices=["all", "layouts", "content", "assets", "config"], default="all")
@@ -258,14 +261,20 @@ def main():
 
     ai_directive = """# SYSTEM PROMPT & CONTEXT
 
-STACK: Hugo (Extended) + TailwindCSS. Templates: Go HTML. Content: Markdown+frontmatter. Data: TOML/JSON. Build scripts: Node.js.
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS. Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
 
 RULES:
-1. No decorative comment blocks (e.g., `// ---`). Keep code dense.
-2. Always output complete file content — no truncated snippets or diffs.
-3. End every response with a commit message stating WHY and GOAL.
-4. One code block per file, filename as header immediately above.
-5. Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` — never `relLangURL` with hardcoded paths (breaks subdirectory deploys).
+1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
+2. Always output complete file content — never truncated snippets or raw diffs.
+3. Delivery format:
+   - Single-file edit: one complete code block with the filename as header immediately above.
+   - Multi-file template/code edits: provide a self-contained bash script using single-quoted heredocs (`<<'__HUGO_FILE_EOF__'`) writing complete files so changes can be applied from CLI and inspected via `git diff`.
+   - Bulk content/front-matter migrations: provide a Python 3 stdlib-compatible script (dry-run by default, `--apply` to write) so large refactors run deterministically without manual IDE edits.
+4. Hugo conventions:
+   - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
+   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` — never `relLangURL` with hardcoded paths (breaks subdirectory deploys).
+   - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
+5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir`, `node scripts/validateContentTaxonomy.js`, `python3 scripts/audit_content.py --strict`) and end every response with a commit message stating WHY and GOAL.
 """
 
     print(f"🔍 Crawling project directory and generating datasets (Scope: {args.scope})...")
@@ -283,6 +292,7 @@ RULES:
         f.write(output)
 
     print(f"\n✅ Context generation complete! ({bundled_count} files bundled)")
+
 
 if __name__ == "__main__":
     main()
