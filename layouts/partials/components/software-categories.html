@@ -1,4 +1,4 @@
-{{ $categories := index site.Data.taxonomies "software-categories" }}
+{{ $categories := index hugo.Data.taxonomies "software-categories" }}
 {{ $allSoftware := where site.RegularPages "Type" "neuromorphic-software" }}
 {{ $catSlice := slice }}
 {{ range $k, $v := $categories }}
