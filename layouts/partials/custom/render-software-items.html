@@ -2,30 +2,8 @@
 {{ $pagesWithStars := slice }}
 
 {{ range $items }}
-  {{ $repo_path := "" }}
-  {{ $is_github := false }}
-  {{ $is_gitlab := false }}
-  {{ with .Params.source_code }}
-    {{ if in . "github.com" }}
-      {{ $is_github = true }}
-      {{ $repo_path = replace . "https://github.com/" "" }}
-    {{ else if in . "gitlab.com" }}
-      {{ $is_gitlab = true }}
-      {{ $repo_path = replace . "https://gitlab.com/" "" }}
-    {{ end }}
-    {{ $repo_path = replace $repo_path ".git" "" }}
-  {{ end }}
-
-  {{ $stars := 0 }}
-  {{ if isset .Params "stars" }}
-    {{ $stars = .Params.stars }}
-  {{ else if and $is_github (ne $repo_path "") hugo.Data.github_stars }}
-    {{ with index hugo.Data.github_stars $repo_path }}
-      {{ $stars = . }}
-    {{ end }}
-  {{ end }}
-
-  {{ $pagesWithStars = $pagesWithStars | append (dict "Page" . "Stars" $stars "RepoPath" $repo_path "IsGithub" $is_github "IsGitlab" $is_gitlab) }}
+  {{ $repo := partial "logic/get-repo-info.html" . }}
+  {{ $pagesWithStars = $pagesWithStars | append (dict "Page" . "Stars" $repo.Stars "RepoPath" $repo.RepoPath "IsGithub" $repo.IsGithub "IsGitlab" $repo.IsGitlab) }}
 {{ end }}
 
 {{ $sortedSoftwarePages := sort $pagesWithStars "Stars" "desc" }}
@@ -58,14 +36,7 @@
 
           <div class="flex -space-x-3">
             {{ range $maintainerList }}
-              {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-              {{ if $contrib.ImageResource }}
-                <img src="{{ ($contrib.ImageResource.Fill "40x40 Lanczos").RelPermalink }}" alt="{{ . }}" title="{{ . }}" class="w-10 h-10 rounded-full object-cover border-2 border-white dark:border-gray-800">
-              {{ else }}
-                <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-400 border-2 border-white dark:border-gray-800" title="{{ . }}">
-                  {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-lg") }}
-                </div>
-              {{ end }}
+              {{ partial "components/avatar.html" (dict "name" . "fill" "40x40 Lanczos" "class" "w-10 h-10 border-2 border-white dark:border-gray-800" "icon_class" "text-lg text-gray-400") }}
             {{ end }}
           </div>
           <div>

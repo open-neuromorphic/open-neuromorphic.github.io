@@ -1,30 +1,10 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
 
-  {{ $projectsWithIssues := slice }}
-  {{ $projectsWithOnlyCompleted := slice }}
-
-  {{ range hugo.Data.community_projects.projects }}
-    {{ $fetched := slice }}
-    {{ if .repo }}{{ $fetched = index hugo.Data.fetched_issues .repo | default slice }}{{ end }}
-    {{ $manual := .issues | default slice }}
-    {{ $all_issues := $manual }}
-    {{ range $fi := $fetched }}
-      {{ $found := false }}
-      {{ range $mi := $manual }}{{ if eq $mi.url $fi.url }}{{ $found = true }}{{ end }}{{ end }}
-      {{ if not $found }}{{ $all_issues = $all_issues | append $fi }}{{ end }}
-    {{ end }}
-
-    {{ $has_issues := gt (len $all_issues) 0 }}
-    {{ $has_completed := and .completed_issues (gt (len .completed_issues) 0) }}
-
-    {{ if $has_issues }}
-      {{ $projectsWithIssues = $projectsWithIssues | append . }}
-    {{ else if $has_completed }}
-      {{ $projectsWithOnlyCompleted = $projectsWithOnlyCompleted | append . }}
-    {{ end }}
-  {{ end }}
-
+  {{ $board := partialCached "logic/get-mission-board.html" . }}
+  {{ $projectsWithIssues := $board.with_issues }}
+  {{ $projectsWithOnlyCompleted := $board.with_only_completed }}
+  {{ $sortedTags := $board.sorted_tags }}
 
   <section class="section pt-6">
     <div class="container">
@@ -34,35 +14,16 @@
             {{ .Content }}
           </div>
 
-          {{ $softwarePagesBySlug := newScratch }}
+          {{ $softwarePagesBySlug := dict }}
           {{ range where site.RegularPages "Type" "neuromorphic-software" }}
             {{ $page := . }}
             {{ with .File }}
-              {{ $softwarePagesBySlug.Set (path.Base .Dir) $page }}
+              {{ $softwarePagesBySlug = merge $softwarePagesBySlug (dict (path.Base .Dir) $page) }}
             {{ end }}
           {{ end }}
 
           <div class="community-projects-list-view">
             {{ if $projectsWithIssues }}
-              {{ $tagCounts := dict }}
-              {{ range hugo.Data.community_projects.projects }}
-                {{ $fetched := slice }}
-                {{ if .repo }}{{ $fetched = index hugo.Data.fetched_issues .repo | default slice }}{{ end }}
-                {{ $manual := .issues | default slice }}
-                {{ $all_issues := $manual }}
-                {{ range $fi := $fetched }}
-                  {{ $found := false }}
-                  {{ range $mi := $manual }}{{ if eq $mi.url $fi.url }}{{ $found = true }}{{ end }}{{ end }}
-                  {{ if not $found }}{{ $all_issues = $all_issues | append $fi }}{{ end }}
-                {{ end }}
-                {{ range $all_issues }}{{ with .tags }}{{ range . }}
-                  {{ $tag := . }}{{ $currentCount := index $tagCounts $tag | default 0 }}{{ $tagCounts = merge $tagCounts (dict $tag (add $currentCount 1)) }}
-                {{ end }}{{ end }}{{ end }}
-              {{ end }}
-
-              {{ $sortedTags := slice }}{{ range $tag, $count := $tagCounts }}{{ $sortedTags = $sortedTags | append (dict "tag" $tag "count" $count) }}{{ end }}
-              {{ $sortedTags = sort $sortedTags "tag" "asc" }}
-
               <div class="filter-panel-glow sticky top-24 z-20 mb-12 p-4 bg-theme-light dark:bg-darkmode-theme-light rounded-lg border border-border dark:border-darkmode-border space-y-3">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Projects:</h4>
@@ -77,18 +38,18 @@
                     <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Filters:</h4>
                     {{ range $sortedTags }}
                       <span data-tag="{{ .tag }}" class="filter-tag cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
-                 {{ .tag | title }}: <span class="font-bold">{{ .count }}</span>
-              </span>
+                        {{ .tag | title }}: <span class="font-bold">{{ .count }}</span>
+                      </span>
                     {{ end }}
                     <button id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
                   </div>
                 {{ end }}
               </div>
 
-              <h2 id="outstanding-issues" class="text-3xl font-bold mb-8 border-b border-border dark:border-darkmode-border pb-4" >Outstanding Issues</h2>
+              <h2 id="outstanding-issues" class="text-3xl font-bold mb-8 border-b border-border dark:border-darkmode-border pb-4">Outstanding Issues</h2>
               <div class="space-y-12">
                 {{ range $projectsWithIssues }}
-                  <div id="{{ .name | anchorize }}" class="project-container" >
+                  <div id="{{ .name | anchorize }}" class="project-container">
                     {{ partial "custom/project-bounty-item.html" (dict "page" $ "project" . "softwarePages" $softwarePagesBySlug) }}
                   </div>
                 {{ end }}
@@ -100,7 +61,7 @@
                 <h2 id="past-contributions" class="text-3xl font-bold my-8 pt-8 border-t border-border dark:border-darkmode-border">Past Contributions</h2>
                 <div class="space-y-12">
                   {{ range $projectsWithOnlyCompleted }}
-                    <div id="{{ .name | anchorize }}" class="project-container" >
+                    <div id="{{ .name | anchorize }}" class="project-container">
                       {{ partial "custom/project-bounty-item.html" (dict "page" $ "project" . "softwarePages" $softwarePagesBySlug) }}
                     </div>
                   {{ end }}
@@ -163,8 +124,8 @@
                   <h4 class="font-bold text-dark dark:text-darkmode-dark">Sponsor this Space</h4>
                   <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Feature your brand here and support the open-source neuromorphic community.</p>
                   <span class="mt-3 inline-block font-semibold text-primary dark:text-darkmode-primary text-sm group-hover:underline">
-                Learn More &rarr;
-              </span>
+                    Learn More &rarr;
+                  </span>
                 </div>
               </a>
             {{ end }}

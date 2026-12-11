@@ -1,0 +1,32 @@
+{{- $page := . -}}
+{{- if reflect.IsMap . -}}{{- $page = .page -}}{{- end -}}
+{{- $repo_path := "" -}}
+{{- $is_github := false -}}
+{{- $is_gitlab := false -}}
+
+{{- with $page.Params.source_code -}}
+  {{- if in . "github.com" -}}
+    {{- $is_github = true -}}
+    {{- $repo_path = replace . "https://github.com/" "" -}}
+  {{- else if in . "gitlab.com" -}}
+    {{- $is_gitlab = true -}}
+    {{- $repo_path = replace . "https://gitlab.com/" "" -}}
+  {{- end -}}
+  {{- $repo_path = replace $repo_path ".git" "" -}}
+{{- end -}}
+
+{{- $stars := 0 -}}
+{{- if isset $page.Params "stars" -}}
+  {{- $stars = $page.Params.stars -}}
+{{- else if and $is_github (ne $repo_path "") hugo.Data.github_stars -}}
+  {{- with index hugo.Data.github_stars $repo_path -}}
+    {{- $stars = . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "RepoPath" $repo_path
+  "IsGithub" $is_github
+  "IsGitlab" $is_gitlab
+  "Stars" $stars
+) -}}

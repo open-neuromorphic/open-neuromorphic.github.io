@@ -1,0 +1,31 @@
+{{/* INPUT CONTRACT
+contrib    (dict)   optional — result from helpers/resolve-contributor.html
+name       (string) optional — contributor display name
+fill       (string) optional — Hugo image Fill spec, default "80x80 Lanczos"
+class      (string) optional — sizing/border classes applied to img or placeholder div
+icon_class (string) optional — classes for fallback user icon
+alt        (string) optional — alt text override
+title      (string) optional — title attribute override
+*/}}
+{{- $contrib := .contrib -}}
+{{- $name := .name | default "" -}}
+{{- if and (not $contrib) $name -}}
+  {{- $contrib = partial "helpers/resolve-contributor.html" $name -}}
+{{- end -}}
+{{- $fill := .fill | default "80x80 Lanczos" -}}
+{{- $class := .class | default "w-10 h-10" -}}
+{{- $iconClass := .icon_class | default "text-base text-gray-400" -}}
+{{- $displayName := $name -}}
+{{- if and (not $displayName) $contrib $contrib.Page -}}
+  {{- $displayName = $contrib.Page.Title -}}
+{{- end -}}
+{{- $alt := .alt | default $displayName -}}
+{{- $title := .title | default $displayName -}}
+
+{{- if and $contrib $contrib.ImageResource -}}
+  <img src="{{ ($contrib.ImageResource.Fill $fill).RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} class="{{ $class }} rounded-full object-cover">
+{{- else -}}
+  <div class="{{ $class }} rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center"{{ with $title }} title="{{ . }}"{{ end }}>
+    {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" $iconClass) }}
+  </div>
+{{- end -}}

@@ -1,0 +1,56 @@
+{{- $projects := slice -}}
+{{- $bySlug := dict -}}
+{{- $withIssues := slice -}}
+{{- $withOnlyCompleted := slice -}}
+{{- $tagCounts := dict -}}
+
+{{- range hugo.Data.community_projects.projects -}}
+  {{- $fetched := slice -}}
+  {{- if and .repo hugo.Data.fetched_issues -}}
+    {{- $fetched = index hugo.Data.fetched_issues .repo | default slice -}}
+  {{- end -}}
+  {{- $manual := .issues | default slice -}}
+  {{- $allIssues := $manual -}}
+  {{- range $fi := $fetched -}}
+    {{- $found := false -}}
+    {{- range $mi := $manual -}}
+      {{- if eq $mi.url $fi.url -}}{{- $found = true -}}{{- end -}}
+    {{- end -}}
+    {{- if not $found -}}{{- $allIssues = $allIssues | append $fi -}}{{- end -}}
+  {{- end -}}
+
+  {{- range $allIssues -}}
+    {{- with .tags -}}
+      {{- range . -}}
+        {{- $currentCount := index $tagCounts . | default 0 -}}
+        {{- $tagCounts = merge $tagCounts (dict . (add $currentCount 1)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $enriched := merge . (dict "all_issues" $allIssues) -}}
+  {{- $projects = $projects | append $enriched -}}
+  {{- if .slug -}}
+    {{- $bySlug = merge $bySlug (dict .slug $enriched) -}}
+  {{- end -}}
+
+  {{- if gt (len $allIssues) 0 -}}
+    {{- $withIssues = $withIssues | append $enriched -}}
+  {{- else if and .completed_issues (gt (len .completed_issues) 0) -}}
+    {{- $withOnlyCompleted = $withOnlyCompleted | append $enriched -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sortedTags := slice -}}
+{{- range $tag, $count := $tagCounts -}}
+  {{- $sortedTags = $sortedTags | append (dict "tag" $tag "count" $count) -}}
+{{- end -}}
+{{- $sortedTags = sort $sortedTags "tag" "asc" -}}
+
+{{- return (dict
+  "projects" $projects
+  "by_slug" $bySlug
+  "with_issues" $withIssues
+  "with_only_completed" $withOnlyCompleted
+  "sorted_tags" $sortedTags
+) -}}

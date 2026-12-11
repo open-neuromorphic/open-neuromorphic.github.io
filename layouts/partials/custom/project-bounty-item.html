@@ -1,23 +1,15 @@
 {{ $page_context := .page }}
 {{ $project := .project }}
 {{ $softwarePages := .softwarePages }}
-
-{{ $fetched := slice }}
-{{ if $project.repo }}{{ $fetched = index hugo.Data.fetched_issues $project.repo | default slice }}{{ end }}
-{{ $manual := $project.issues | default slice }}
-{{ $all_issues := $manual }}
-{{ range $fi := $fetched }}
-  {{ $found := false }}
-  {{ range $mi := $manual }}{{ if eq $mi.url $fi.url }}{{ $found = true }}{{ end }}{{ end }}
-  {{ if not $found }}{{ $all_issues = $all_issues | append $fi }}{{ end }}
-{{ end }}
+{{ $all_issues := $project.all_issues | default slice }}
 
 <div class="project-item">
-  <!-- Project Header -->
   <div class="project-header mb-4">
     {{ $software_page := "" }}
     {{ with $project.slug }}
-      {{ $software_page = $softwarePages.Get . }}
+      {{ with index $softwarePages . }}
+        {{ $software_page = . }}
+      {{ end }}
     {{ end }}
 
     <h3 class="text-2xl font-bold mb-2">
@@ -30,7 +22,7 @@
 
     {{ $slug := $project.slug }}
     {{ if and $slug $software_page }}
-      {{ $workshops := where site.RegularPages "Section" "workshops" }}
+      {{ $workshops := where site.RegularPages "Type" "workshops" }}
       {{ $hacking_hours := where site.RegularPages "Type" "hacking-hours" }}
       {{ $blogs := where site.RegularPages "Section" "blog" }}
 
@@ -78,9 +70,9 @@
             <span class="font-semibold mr-1.5">Completed:</span>
             {{ $numIssues := len . }}
             {{ range $index, $issue := . }}
-            <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link whitespace-nowrap">
-              {{- .title -}}
-              {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
+              <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link whitespace-nowrap">
+                {{- .title -}}
+                {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
               </a>{{ if lt $index (sub $numIssues 1) }}, {{ end }}
             {{ end }}
           </div>
@@ -108,9 +100,11 @@
               {{ end }}
             </div>
             <div class="flex-shrink-0">
-              <a href="{{ (site.GetPage `supporters`).RelPermalink }}#bounties" title="Learn about Sponsoring" class="btn btn-sm btn-new-outline !px-3 !py-1 !text-xs">
-                Sponsor
-              </a>
+              {{ with site.GetPage "supporters" }}
+                <a href="{{ .RelPermalink }}#bounties" title="Learn about Sponsoring" class="btn btn-sm btn-new-outline !px-3 !py-1 !text-xs">
+                  Sponsor
+                </a>
+              {{ end }}
             </div>
           </li>
         {{ end }}

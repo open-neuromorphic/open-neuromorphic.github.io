@@ -1,0 +1,45 @@
+{{/* INPUT CONTRACT
+context       (Page)   required — current Hugo page
+sidebar       (string) required — sidebar partial path
+show_edit_cta (bool)   optional — render GitHub edit CTA below content
+*/}}
+{{ $ctx := .context }}
+{{ $sidebar := .sidebar }}
+{{ $show_edit_cta := .show_edit_cta | default false }}
+
+{{ partial "page-header" $ctx }}
+<section class="section {{ if $ctx.IsPage }}pt-6{{ else }}pt-7{{ end }}">
+  <div class="container">
+    <div class="row lg:items-stretch">
+      {{ if $ctx.IsPage }}
+        <article class="lg:col-8">
+          <div class="content mb-10">
+            {{ $ctx.Content }}
+          </div>
+          {{ if $show_edit_cta }}
+            <div class="mt-16">
+              {{ partial "components/content-contribute-cta.html" (dict
+                "page_context" $ctx
+                "icon" "brands github"
+                "title" "Help Improve This Document"
+                "description" "Our community documents are living resources. If you see an error or have a suggestion for improvement, please contribute by opening an issue or pull request."
+                "link" (printf "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content/%s" $ctx.File.Path)
+                "link_text" "Edit on GitHub"
+              ) }}
+            </div>
+          {{ end }}
+        </article>
+      {{ else }}
+        <div class="lg:col-8">
+          <div class="content">
+            {{ $ctx.Content }}
+          </div>
+        </div>
+      {{ end }}
+
+      <aside class="lg:col-4 hidden lg:block">
+        {{ partial $sidebar $ctx }}
+      </aside>
+    </div>
+  </div>
+</section>
