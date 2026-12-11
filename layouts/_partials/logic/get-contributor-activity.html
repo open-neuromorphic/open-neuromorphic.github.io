@@ -31,13 +31,7 @@
     {{- else -}}
       {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
       {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
-        {{- $dateEndVal := "" -}}
-        {{- if isset $page.Params "date_end" -}}
-          {{- $dateEndVal = $page.Params.date_end -}}
-        {{- else if isset $page.Params "date-end" -}}
-          {{- $dateEndVal = index $page.Params "date-end" -}}
-        {{- end -}}
-        {{- with $dateEndVal -}}
+        {{- with $page.Params.date_end -}}
           {{- with time.AsTime . -}}
             {{- $startYear := $page.Date.Format "2006" | int -}}
             {{- $endYear := .Year -}}

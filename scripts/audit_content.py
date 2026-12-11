@@ -8,6 +8,11 @@ try:
 except ImportError:
     yaml = None
 
+try:
+    import tomllib
+except ImportError:
+    tomllib = None
+
 ROOT = Path(".")
 CONTENT = ROOT / "content"
 
@@ -48,9 +53,81 @@ def parse_front_matter(path: Path) -> dict:
     return data
 
 
+def collect_valid_content_paths() -> set[str]:
+    valid = {""}
+    for md in CONTENT.rglob("*.md"):
+        rel = md.relative_to(CONTENT).as_posix()
+        if rel == "_index.md":
+            valid.add("")
+        elif rel.endswith("/_index.md"):
+            valid.add(rel[: -len("/_index.md")])
+        elif rel.endswith("/index.md"):
+            valid.add(rel[: -len("/index.md")])
+        else:
+            valid.add(rel[: -len(".md")])
+        fm = parse_front_matter(md)
+        custom_url = fm.get("url")
+        if isinstance(custom_url, str) and custom_url.strip():
+            valid.add(custom_url.strip().strip("/"))
+    return valid
+
+
+def extract_toml_links(path: Path, keys: tuple[str, ...]) -> list[str]:
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8")
+    if tomllib is not None:
+        data = tomllib.loads(text)
+        found = []
+
+        def walk(node):
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    if k in keys and isinstance(v, str) and v.strip():
+                        found.append(v.strip())
+                    else:
+                        walk(v)
+            elif isinstance(node, list):
+                for item in node:
+                    walk(item)
+
+        walk(data)
+        return found
+
+    found = []
+    key_pattern = "|".join(re.escape(k) for k in keys)
+    for m in re.finditer(rf'\b(?:{key_pattern})\s*=\s*"([^"]+)"', text):
+        found.append(m.group(1).strip())
+    return found
+
+
+def audit_config_and_data_links(valid_paths: set[str]) -> list[tuple[str, str]]:
+    targets = [
+        (ROOT / "data/event-types.toml", ("section",)),
+        (ROOT / "data/nav_sidebars.toml", ("path",)),
+        (ROOT / "data/homepage.toml", ("cta_link", "url", "link")),
+        (ROOT / "data/supporters.toml", ("page_path",)),
+        (ROOT / "data/recurring_events.toml", ("details_page_link",)),
+        (ROOT / "config/_default/menus.en.toml", ("url",)),
+    ]
+    taxonomy_prefixes = ("tags/", "categories/", "authors/")
+    broken = []
+    for file_path, keys in targets:
+        for raw_link in extract_toml_links(file_path, keys):
+            if raw_link.startswith(("http://", "https://", "mailto:", "tel:", "#")):
+                continue
+            path_only = raw_link.split("#", 1)[0].strip("/")
+            if path_only in valid_paths:
+                continue
+            if any(path_only.startswith(p) for p in taxonomy_prefixes):
+                continue
+            broken.append((file_path.relative_to(ROOT).as_posix(), raw_link))
+    return broken
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit Hugo content front matter for legacy fields, contributor refs, and broken cross-reference tags.")
-    parser.add_argument("--strict", action="store_true", help="Exit with status 1 if legacy start_time, obsolete upcoming flags, or broken tags are found.")
+    parser = argparse.ArgumentParser(description="Audit Hugo content front matter, config/data links, contributor refs, and cross-reference tags.")
+    parser.add_argument("--strict", action="store_true", help="Exit with status 1 if legacy/deprecated fields, broken tags, or broken internal data/menu paths are found.")
     args = parser.parse_args()
 
     contributors_dir = CONTENT / "contributors"
@@ -70,6 +147,7 @@ def main() -> int:
 
     legacy_events = []
     upcoming_flag_events = []
+    deprecated_params = []
     name_refs = []
     unknown_people = []
     broken_tags = []
@@ -79,6 +157,11 @@ def main() -> int:
         fm = parse_front_matter(md)
         if not fm:
             continue
+
+        if "date-end" in fm:
+            deprecated_params.append((rel, "date-end (use date_end)"))
+        if fm.get("layout") == "community_projects":
+            deprecated_params.append((rel, "layout: community_projects (use community-projects)"))
 
         is_event = (
             rel.startswith("content/workshops/")
@@ -130,6 +213,9 @@ def main() -> int:
                     if t not in valid_set:
                         broken_tags.append((rel, tag_field, t))
 
+    valid_paths = collect_valid_content_paths()
+    broken_data_links = audit_config_and_data_links(valid_paths)
+
     print(f"Contributors indexed: {len(slugs)}")
     print(f"Events missing start_datetime (legacy start_time): {len(legacy_events)}")
     for e in legacy_events[:10]:
@@ -137,13 +223,19 @@ def main() -> int:
     print(f"Events with obsolete 'upcoming' param: {len(upcoming_flag_events)}")
     for e, v in upcoming_flag_events[:10]:
         print(f"  - {e}: upcoming={v}")
+    print(f"Deprecated front-matter params: {len(deprecated_params)}")
+    for rel, msg in deprecated_params:
+        print(f"  - {rel}: {msg}")
     print(f"Person refs using display name instead of slug: {len(name_refs)}")
     print(f"Person refs not matching any contributor: {len(unknown_people)}")
     print(f"Broken cross-reference tags: {len(broken_tags)}")
     for rel, field, tag in broken_tags:
         print(f"  - {rel} [{field}]: {tag!r}")
+    print(f"Broken internal links in data/menus: {len(broken_data_links)}")
+    for src, target in broken_data_links:
+        print(f"  - {src}: {target!r}")
 
-    if args.strict and (legacy_events or upcoming_flag_events or broken_tags):
+    if args.strict and (legacy_events or upcoming_flag_events or deprecated_params or broken_tags or broken_data_links):
         return 1
     return 0
 

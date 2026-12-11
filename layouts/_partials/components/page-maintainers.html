@@ -11,7 +11,7 @@
   {{ $title := "Guide Curator" }}
   {{ if eq .Type "neuromorphic-hardware" }}{{ $title = "Hardware Curator" }}{{ end }}
   {{ if eq .Type "neuromorphic-software" }}{{ $title = "Software Curator" }}{{ end }}
-  {{ if or (eq .Layout "community_projects") (eq .Layout "community-projects") }}{{ $title = "Mission Board Operations" }}{{ end }}
+  {{ if eq .Layout "community-projects" }}{{ $title = "Mission Board Operations" }}{{ end }}
 
   {{ if $maintainers }}
     <div class="space-y-6">
