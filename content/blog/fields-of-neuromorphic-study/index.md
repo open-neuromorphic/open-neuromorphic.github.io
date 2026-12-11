@@ -1,7 +1,7 @@
 ---
-title: "The Fields of Study That Constitute Neuromorphics"
+title: "The Research Landscape of Neuromorphic Science"
 date: 2026-12-09
-description: "Neuromorphics isn't one field but an umbrella over independent disciplines, from spintronics to predictive coding. Here's a map of what actually constitutes it."
+description: "Neuromorphic science spans independent disciplines, from spintronics and event-based sensing to predictive processing and biohybrid computing. Here's a map of the research landscape and the connections between its communities."
 tags: []
 taxonomy:
   - neuroscience
@@ -53,7 +53,7 @@ These are the foundational knowledge domains that neuromorphic research draws up
 
 ## Part 2: Research Areas and Specialized Convergences
 
-This section maps the research areas, computational paradigms, technological approaches, and emerging communities that make up the wider neuromorphic landscape. Some are established research areas; others are methods or platforms that intersect with neuromorphic work without being exclusively neuromorphic themselves.
+This section maps the research areas, computational paradigms, technological approaches, and emerging communities that make up the wider neuromorphic landscape. Some entries describe established research areas, others describe computational methods or implementation technologies, and still others represent emerging application areas or interdisciplinary research communities.
 
 The groupings are analytical rather than formal boundaries. Individual projects and communities can span several categories, and inclusion here does not mean that every activity within an area is inherently neuromorphic. The aim is to make the landscape and its points of convergence visible, not to force unlike things into a strict hierarchy.
 
@@ -61,7 +61,7 @@ The groupings are analytical rather than formal boundaries. Individual projects 
 
 How computation and learning should work mathematically, often independent of any specific hardware.
 
-- **Predictive Coding / Predictive Processing:** Frameworks where hierarchical networks minimize prediction errors between different levels of representation. These approaches explore how perception and learning can emerge through local, decentralized computations rather than relying exclusively on globally coordinated error backpropagation. This makes them particularly interesting for neuromorphic architectures, where local computation and communication are important design principles.[^song2024]
+- **Predictive Coding / Predictive Processing:** Frameworks in which hierarchical systems use predictions and prediction errors to guide perception and learning. Many formulations explore how these processes can emerge through local, decentralized computations rather than relying exclusively on globally coordinated error backpropagation. This makes them particularly interesting for neuromorphic architectures, where local computation and communication are important design principles.[^song2024]
 
 - **The Free Energy Principle and Active Inference:** Extend this into action and decision-making, treating perception, learning, and motor control as parts of an ongoing inference process.
 
@@ -87,7 +87,7 @@ How computation and learning should work mathematically, often independent of an
 
 - **Continual & Lifelong Learning:** Approaches that allow systems to acquire new information and adapt over time without catastrophically forgetting previously learned information. This is a broad machine-learning research area rather than an exclusively neuromorphic one. Its relevance comes from its intersection with synaptic plasticity, local learning, adaptive hardware, and the broader challenge of building systems that learn continuously rather than through isolated training cycles.
 
-- **Neural Cellular Automata (NCA) & Morphogenetic Computing:** Grid-based, strictly local neighbor-to-neighbor update rules inspired by cellular self-organization and developmental biology. These systems explore how complex patterns and behaviors can emerge from simple local interactions.[^mordvintsev2020]
+- **Neural Cellular Automata (NCA) & Morphogenetic Computing:** Grid-based, strictly local neighbor-to-neighbor update rules inspired by cellular self-organization and developmental biology. These systems explore how complex patterns and behaviors can emerge from simple local interactions.[^mordvintsev2020] Their relationship to neuromorphic computing is adjacent rather than direct: their relevance lies in local, distributed updating and self-organization, not necessarily in modeling biological neural systems.
 
 - **Stochastic & Noise-Driven Computing:** Treats thermal, electrical, or quantum noise not simply as an error to suppress but as a potential computational resource for probabilistic sampling, optimization, and escaping local minima. This connects naturally to biological neural systems, where stochastic behavior can play a functional role, and to physical devices whose inherent randomness can be incorporated into computation.[^misra2023]
 
@@ -111,7 +111,7 @@ Research traditions centered on engineered neuromorphic systems, including silic
 
 These areas differ in what they describe: some are physical substrates, some are device technologies, and others are computational approaches built around physical dynamics. They are grouped together because they investigate how material properties and physical processes can implement or support neural-like computation, learning, memory, or information processing. They are not a single technological category, and not every form of unconventional computing is neuromorphic.
 
-- **Neuromorphic Photonics (Optical Neural Networks):** Uses lasers, waveguides, and integrated photonic circuits to process information with light, offering high bandwidth, parallelism, and potentially lower energy costs for particular computational operations.[^huang2022] Optical-to-electrical conversion, laser sources, and control electronics remain important practical considerations.
+- **Neuromorphic Photonics (Optical Neural Networks):** Uses lasers, waveguides, and integrated photonic circuits to process information with light, offering high bandwidth, parallelism, and potentially lower energy costs for particular computational operations.[^huang2022] Optical-to-electrical conversion, laser sources, and control electronics remain important practical considerations. Its strongest connections to neuromorphic research are found in systems that use neural-inspired network architectures, dynamical reservoirs, or event-driven processing.
 
 - **Neuromorphic Spintronics & Nanomagnetism:** Harnesses electron spin, magnetic tunnel junctions, and nonlinear magnetic dynamics, including skyrmions and hysteresis, for non-volatile, stochastic, and in-memory computing. Spintronic devices can implement artificial synapses, neurons, and neural networks, and are particularly interesting for physical reservoir computing.[^marrows2024]
 
@@ -131,9 +131,9 @@ These areas differ in what they describe: some are physical substrates, some are
 
   However, not every Ising machine is neuromorphic. The relevant connection is the use of neural-like dynamics, biologically inspired computation, or physical mechanisms that can be integrated into neuromorphic systems. General-purpose physical optimization hardware is better understood as adjacent unconventional computing research unless that connection is established.
 
-- **Mechanical & Mechanical-Wave Computing:** Explores mechanical oscillations, elastic interactions, and wave propagation as computational resources. Mechanical networks can implement nonlinear transformations and reservoir-like dynamics, providing another route to physical computation beyond conventional electronic circuits.
+- **Mechanical & Mechanical-Wave Computing:** Explores mechanical oscillations, elastic interactions, and wave propagation as computational resources. Mechanical metamaterials and compliant structures can process information through nonlinear dynamics, elastic-wave propagation, and physical reservoir computing. Research includes mechanical logic and memory, wave-based information processing, and adaptive structures that perceive inputs and respond through their own physical dynamics.[^alu2025][^byun2024]
 
-  This is an emerging and relatively peripheral area in the neuromorphic landscape. Its inclusion is most relevant where mechanical systems reproduce neural-like dynamics, exploit reservoir computation, or provide physical mechanisms for adaptive and event-driven information processing. Mechanical computing in general is not automatically neuromorphic.
+  This is an emerging and relatively peripheral area in the neuromorphic landscape. Its inclusion is most relevant where mechanical systems exploit reservoir computation, neural-like dynamics, or physical mechanisms for adaptive information processing. Mechanical computing in general is not automatically neuromorphic.
 
 ### D. Bio-Interface & Wetware Convergences
 
@@ -207,7 +207,7 @@ The islands are not entirely separate. Several research areas already act as bri
 
 These examples matter because the communities are partially disconnected, not isolated. There are already shared problems, methods, and collaborators; making those connections easier to discover is part of the opportunity. The separation between communities is not permanent, nor is it something that needs to be preserved. A materials researcher developing a new device may find an application through collaboration with a computational neuroscientist. A robotics researcher may benefit from event-based sensors developed by another community. Theoretical advances in learning and inference may also influence how physical neuromorphic systems are designed.[^kudithipudi2025]
 
-This is one of the things Open Neuromorphic aims to support: creating connections between these different research communities, making their work more visible to one another, and providing opportunities for collaboration, knowledge sharing, and the exchange of ideas across disciplines. Neuromorphic research may have emerged from many different directions, but its future can benefit from bringing those directions together.
+This is one of the things Open Neuromorphic aims to support: creating connections between these different research communities, making their work more visible to one another, and providing opportunities for collaboration, knowledge sharing, and the exchange of ideas across disciplines. The goal isn't to make these communities work in the same way or adopt a single definition of neuromorphics, but to help them recognize where their research intersects and where collaboration can lead to new possibilities.
 
 ## Development Note
 
@@ -260,3 +260,7 @@ This article was developed with support from AI tools for research organization,
 [^serb2020]: Serb, A. et al. "Memristive synapses connect brain and silicon spiking neurons." *Scientific Reports* 10, 2590 (2020). [doi:10.1038/s41598-020-58831-9](https://doi.org/10.1038/s41598-020-58831-9)
 
 [^todri2024]: Todri-Sanial, A., Delacour, C., Abernot, M. & Sabo, F. "Computing with oscillators from theoretical underpinnings to applications and demonstrators." *npj Unconventional Computing* 1, 14 (2024). [doi:10.1038/s44335-024-00015-z](https://doi.org/10.1038/s44335-024-00015-z)
+
+[^alu2025]: Alù, A. et al. "Roadmap on embodying mechano-intelligence and computing in functional materials and structures." *Smart Materials and Structures* 34(6), 063501 (2025). [doi:10.1088/1361-665X/adb7aa](https://doi.org/10.1088/1361-665X/adb7aa) (open access: [IOP Science](https://iopscience.iop.org/article/10.1088/1361-665X/adb7aa))
+
+[^byun2024]: Byun, J., Pal, A., Ko, J. & Sitti, M. "Integrated mechanical computing for autonomous soft machines." *Nature Communications* 15, 2933 (2024). [doi:10.1038/s41467-024-47201-y](https://doi.org/10.1038/s41467-024-47201-y) (open access: [Nature Communications](https://www.nature.com/articles/s41467-024-47201-y))
