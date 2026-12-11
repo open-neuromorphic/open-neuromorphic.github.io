@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+people       (slice)  required — list of dicts with name, optional role and contributor_slug
+role_default (string) optional — fallback role label
+*/}}
 {{ $people := .people }}
 {{ $role_default := .role_default | default "" }}
 

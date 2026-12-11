@@ -20,8 +20,13 @@ show_heading (bool) optional — default true
             <div class="flex-shrink-0 w-full md:w-1/4">
               <div class="flex items-center md:flex-col md:items-start">
                 {{ $contrib := partial "helpers/resolve-contributor.html" $endorsement.name }}
+                {{ $imgUrl := "" }}
                 {{ if $contrib.ImageResource }}
-                  <img src="{{ ($contrib.ImageResource.Fill "160x160 Lanczos").RelPermalink }}" alt="Photo of {{ $endorsement.name }}" class="w-20 h-20 rounded-full object-cover bg-gray-200 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0" width="80" height="80">
+                  {{ $img := partial "helpers/resolve-image.html" (dict "resource" $contrib.ImageResource "command" "Fill" "size" "160x160 Lanczos") }}
+                  {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
+                {{ end }}
+                {{ if $imgUrl }}
+                  <img src="{{ $imgUrl }}" alt="Photo of {{ $endorsement.name }}" class="w-20 h-20 rounded-full object-cover bg-gray-200 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0" width="80" height="80">
                 {{ else }}
                   <div class="w-20 h-20 rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-xs text-center text-gray-500 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0">
                     Photo

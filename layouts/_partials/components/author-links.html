@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page with optional Params.author (slice or string)
+*/}}
 {{ with .Params.author }}
   {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
   {{ $numAuthors := len $authors }}

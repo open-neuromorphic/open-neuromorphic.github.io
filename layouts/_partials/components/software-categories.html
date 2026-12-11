@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) — renders software taxonomy category counts and landing-page links
+*/}}
 {{ $categories := index hugo.Data.taxonomies "software-categories" }}
 {{ $allSoftware := where site.RegularPages "Type" "neuromorphic-software" }}
 {{ $catSlice := slice }}

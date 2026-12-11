@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+items   (Pages) required — neuromorphic-software Pages to sort by stars and render
+context (Page)  optional — calling list Page
+*/}}
 {{ $items := .items }}
 {{ $pagesWithStars := slice }}
 
@@ -46,9 +50,9 @@
               {{ range $maintainerList }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 {{ if $contrib.Page }}
-                  {{ $links = $links | append (printf `<a href="%s">%s</a>` $contrib.Page.RelPermalink $contrib.Name) }}
+                  {{ $links = $links | append (printf `<a href="%s">%s</a>` $contrib.Page.RelPermalink ($contrib.Name | htmlEscape)) }}
                 {{ else }}
-                  {{ $links = $links | append (printf `<span>%s</span>` $contrib.Name) }}
+                  {{ $links = $links | append (printf `<span>%s</span>` ($contrib.Name | htmlEscape)) }}
                 {{ end }}
               {{ end }}
               {{ delimit $links ", " | safeHTML }}

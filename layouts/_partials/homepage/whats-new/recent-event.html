@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) optional — most recent past event Page
+*/}}
 {{ with . }}
   <h3 class="text-2xl font-bold mb-6 text-center lg:text-left text-text dark:text-darkmode-text">Recent Event</h3>
   <div class="event-card-simple bg-white dark:bg-darkmode-theme-light rounded-xl p-4 shadow-md hover:shadow-lg transition-all duration-300 ease-in-out mb-8">
@@ -6,8 +9,8 @@
 
     <a href="{{ .RelPermalink }}" class="block mb-4 relative group">
       {{ if $thumb.Resource }}
-        {{ $processed_img := $thumb.Resource.Fit "504x280 Lanczos" }}
-        <img src="{{ $processed_img.RelPermalink }}" alt="{{ $thumb.Alt }}" class="w-full rounded object-cover">
+        {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.Resource "command" "Fit" "size" "504x280 Lanczos") }}
+        <img src="{{ $img.url }}" alt="{{ $thumb.Alt }}" class="w-full rounded object-cover">
       {{ else if $thumb.URL }}
         <img src="{{ $thumb.URL }}" alt="{{ $thumb.Alt }}" class="w-full rounded object-cover">
       {{ end }}

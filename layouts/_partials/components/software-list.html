@@ -1,13 +1,15 @@
-{{ $isMainSoftwarePage := eq . (site.GetPage "neuromorphic-computing/software") }}
+{{/* INPUT CONTRACT
+. (Page) required — main software directory or category landing Page
+*/}}
+{{ $mainPage := site.GetPage "neuromorphic-computing/software" }}
+{{ $isMainSoftwarePage := and $mainPage (eq .RelPermalink $mainPage.RelPermalink) }}
 {{ $allSoftware := where site.RegularPages "Type" "neuromorphic-software" }}
 
 <div class="mb-4">
   <ul class="list-none p-0">
     {{ if $isMainSoftwarePage }}
-      <!-- MAIN PAGE: Render everything in one unified list -->
       {{ partial "custom/render-software-items.html" (dict "items" $allSoftware "context" $) }}
     {{ else }}
-      <!-- LANDING PAGE: Pull items strictly matching this folder's assigned category ID -->
       {{ $myCategory := .Params.category_id }}
       {{ $items := where $allSoftware ".Params.category" $myCategory }}
       {{ partial "custom/render-software-items.html" (dict "items" $items "context" .) }}

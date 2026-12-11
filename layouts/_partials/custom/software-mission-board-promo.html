@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+project_slug (string) required — software slug matched against mission board projects
+id           (string) optional — HTML anchor id
+*/}}
 {{ $slug := .project_slug }}
 {{ $id := .id }}
 {{ $board := partialCached "logic/get-mission-board.html" . }}

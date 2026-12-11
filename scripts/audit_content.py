@@ -1,4 +1,5 @@
 import argparse
+import json
 from pathlib import Path
 import re
 import sys
@@ -125,6 +126,30 @@ def audit_config_and_data_links(valid_paths: set[str]) -> list[tuple[str, str]]:
     return broken
 
 
+def audit_software_category_landings() -> list[str]:
+    taxonomy_file = ROOT / "data/taxonomies/software-categories.json"
+    if not taxonomy_file.exists():
+        return []
+    categories = json.loads(taxonomy_file.read_text(encoding="utf-8"))
+    software_dir = CONTENT / "neuromorphic-computing/software"
+    errors = []
+    for cat_key, meta in categories.items():
+        landing_path = meta.get("landing_path")
+        if not landing_path:
+            errors.append(f"software-categories.json missing landing_path for {cat_key!r}")
+            continue
+        landing_index = software_dir / landing_path / "_index.md"
+        if not landing_index.exists():
+            errors.append(f"missing landing page {landing_index.relative_to(ROOT).as_posix()} for {cat_key!r}")
+            continue
+        fm = parse_front_matter(landing_index)
+        if fm.get("category_id") != cat_key:
+            errors.append(
+                f"{landing_index.relative_to(ROOT).as_posix()} has category_id={fm.get('category_id')!r}, expected {cat_key!r}"
+            )
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit Hugo content front matter, config/data links, contributor refs, and cross-reference tags.")
     parser.add_argument("--strict", action="store_true", help="Exit with status 1 if legacy/deprecated fields, broken tags, or broken internal data/menu paths are found.")
@@ -215,6 +240,7 @@ def main() -> int:
 
     valid_paths = collect_valid_content_paths()
     broken_data_links = audit_config_and_data_links(valid_paths)
+    software_landing_errors = audit_software_category_landings()
 
     print(f"Contributors indexed: {len(slugs)}")
     print(f"Events missing start_datetime (legacy start_time): {len(legacy_events)}")
@@ -234,8 +260,11 @@ def main() -> int:
     print(f"Broken internal links in data/menus: {len(broken_data_links)}")
     for src, target in broken_data_links:
         print(f"  - {src}: {target!r}")
+    print(f"Software category landing errors: {len(software_landing_errors)}")
+    for err in software_landing_errors:
+        print(f"  - {err}")
 
-    if args.strict and (legacy_events or upcoming_flag_events or deprecated_params or broken_tags or broken_data_links):
+    if args.strict and (legacy_events or upcoming_flag_events or deprecated_params or broken_tags or broken_data_links or software_landing_errors):
         return 1
     return 0
 
