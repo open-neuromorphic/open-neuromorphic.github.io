@@ -17,11 +17,11 @@ showTableOfContents: true
 
 Ask ten people in the neuromorphic community what field they work in, and you may get ten different answers: computational neuroscience, analog VLSI design, condensed matter physics, dynamical systems theory, robotics. All ten are correct. That isn't a sign that the term "neuromorphic" is vague or poorly defined. It reflects something more interesting: neuromorphic research is a meeting point between disciplines that developed independently, and which retain their own research questions, methodologies, and technical traditions.[^christensen2022]
 
-> "Neuromorphic" originated in a relatively specific engineering context, but it has since become an umbrella term over a wide set of disciplines. Each has independently arrived at questions about brain-inspired or brain-adjacent computation from its own direction, with its own tools, mathematics, and research traditions.
+> Neuromorphic research is not a single discipline that gradually expanded. It is a meeting point between disciplines that arrived at related questions from different directions. Understanding the field means understanding those different starting points, and the connections that have emerged between them.
 
 A condensed-matter physicist studying magnetic skyrmions, a cognitive scientist building predictive-processing models, and a circuit designer building event-based vision sensors may all describe their work as "neuromorphic," even though their day-to-day research barely overlaps.
 
-Understanding why means separating two layers. The **Primary Fields** are the broad foundational knowledge domains that neuromorphic research draws its methods and concepts from. The second layer maps the **research areas, computational paradigms, technological approaches, and emerging communities** that develop where those domains meet. These are not all the same kind of category: some describe ways of computing, others describe physical implementations, and still others describe applications or research communities. The distinction is useful for organizing the landscape, not for imposing a single academic hierarchy.
+Understanding why means separating two layers. The **Primary Fields** are the broad foundational knowledge domains that neuromorphic research draws its methods and concepts from. The second layer maps the **research areas, computational paradigms, technological approaches, and emerging communities** that develop where those domains meet. These are not all the same kind of category: some describe ways of computing, others describe physical implementations, and still others describe specialized research communities. The distinction is useful for organizing the landscape, not for imposing a single academic hierarchy.
 
 ## Part 1: Primary Fields (The Foundational Pillars)
 
@@ -95,9 +95,9 @@ How computation and learning should work mathematically, often independent of an
 
 ### B. Silicon-Native, Event-Based & Embodied Convergences
 
-Implementing neurons, synapses, and sensors in conventional CMOS silicon, building the software and toolchains to program and benchmark those systems, and deploying them in event-driven or embodied architectures.
+Research traditions centered on engineered neuromorphic systems, including silicon implementations, event-driven sensing, software infrastructure, and embodied architectures. These areas frequently intersect, although none is restricted to a single hardware substrate.
 
-- **Analog & Mixed-Signal Neuromorphic VLSI:** Circuits, often run in the subthreshold regime, whose transistor physics directly mimics neuron and synapse dynamics in continuous time. This is the lineage Carver Mead started in the 1980s, and the one the term "neuromorphic" was originally coined for.[^christensen2022]
+- **Analog & Mixed-Signal Neuromorphic VLSI:** Circuits that exploit transistor behavior to implement neuron and synapse dynamics in continuous time, often operating in the subthreshold regime to achieve low-power computation. This is the lineage Carver Mead started in the 1980s, and the one the term "neuromorphic" was originally coined for.[^christensen2022]
 
 - **Digital & Event-Driven Spiking Processors:** Chips such as Intel's Loihi, IBM's TrueNorth, and SpiNNaker, which implement spiking neurons numerically in digital logic and typically communicate spikes as event-driven packets.[^kudithipudi2025] Some use asynchronous communication, while others use clocked or time-multiplexed execution. They carry on the event-driven, non-von Neumann spirit of Mead's program more than its analog physics.
 
@@ -163,10 +163,10 @@ These dimensions can be combined in many ways:
 
 | Research area | Computational principle | Substrate | Biological relationship |
 |---|---|---|---|
-| Analog neuromorphic VLSI | Neural dynamics | CMOS | Biophysical or functional emulation |
-| Spiking Neural Networks | Spike-based computation | Digital or analog | Biologically inspired |
-| Spintronic reservoirs | Nonlinear dynamics | Magnetic devices | Often indirect |
-| Active Inference | Bayesian inference and action | Software (conventional CMOS) | Theoretical neuroscience |
+| Analog neuromorphic VLSI | Neural dynamics | CMOS | Functional or biophysical emulation, depending on circuit design |
+| Spiking Neural Networks | Spike-based computation | Digital or analog | Biologically inspired, with varying degrees of functional emulation |
+| Spintronic reservoirs | Nonlinear dynamics | Magnetic devices | Depends on the computational model; often indirect |
+| Active Inference | Bayesian inference and action | General-purpose digital hardware | Biologically and cognitively motivated theory; no biological implementation required |
 | Neuromorphic photonics | Neural networks / reservoirs | Optical | Varies by implementation |
 | Organoid computing | Biological neural dynamics | Living tissue | Biologically integrated |
 
