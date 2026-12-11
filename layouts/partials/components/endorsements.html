@@ -1,7 +1,8 @@
 {{/* INPUT CONTRACT
 show_heading (bool) optional — default true
 */}}
-{{ $show_heading := true }}{{ if reflect.IsMap . }}{{ if isset . "show_heading" }}{{ $show_heading = .show_heading }}{{ end }}{{ end }}
+{{ $show_heading := true }}
+{{ if isset . "show_heading" }}{{ $show_heading = .show_heading }}{{ end }}
 
 {{ $endorsements := hugo.Data.endorsements.endorsements }}
 {{ if $endorsements }}

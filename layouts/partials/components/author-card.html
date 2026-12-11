@@ -7,64 +7,80 @@ initiatives_led         (slice)  optional
 total_contributions     (int)    optional
 hide_contributions_info (bool)   optional
 */}}
-{{ $ctx := . }}{{ $variant := "" }}{{ $role_override := "" }}{{ $contribution_badges := dict }}{{ $initiatives_led := slice }}{{ $total_contributions := 0 }}{{ $hide_contributions_info := false }}
-{{ if reflect.IsMap . }}
-{{ $ctx = .ctx }}{{ $variant = .variant | default "" }}{{ $role_override = .role_override | default "" }}{{ $contribution_badges = .contribution_badges }}{{ $initiatives_led = .initiatives_led }}{{ $total_contributions = .total_contributions | default 0 }}{{ $hide_contributions_info = .hide_contributions_info | default false }}
-{{ end }}
+{{ $ctx := .ctx }}
+{{ $variant := .variant | default "" }}
+{{ $role_override := .role_override | default "" }}
+{{ $contribution_badges := .contribution_badges | default dict }}
+{{ $initiatives_led := .initiatives_led | default slice }}
+{{ $total_contributions := .total_contributions | default 0 }}
+{{ $hide_contributions_info := .hide_contributions_info | default false }}
 
 {{ $is_compact := eq $variant "compact" }}
 {{ $contrib := partial "helpers/resolve-contributor.html" $ctx.Title }}
 {{ $image_url := "" }}
 {{ if $contrib.ImageResource }}
-{{ $image_url = ($contrib.ImageResource.Fill (cond $is_compact "100x100" "120x120")).RelPermalink }}
+  {{ $image_url = ($contrib.ImageResource.Fill (cond $is_compact "100x100" "120x120")).RelPermalink }}
 {{ else if $ctx.Params.Email }}
-{{ $image_url = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $ctx.Params.Email) (cond $is_compact "100" "128") }}
+  {{ $image_url = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $ctx.Params.Email) (cond $is_compact "100" "128") }}
 {{ end }}
 
-<div class="author-card {{ if $is_compact }}author-card-compact{{ else }}p-8 text-center rounded bg-theme-light dark:bg-darkmode-theme-light shadow{{ end }} {{ if $is_compact }}flex-grow{{ end }}">
-
+<div class="author-card {{ if $is_compact }}author-card-compact flex-grow{{ else }}p-8 text-center rounded bg-theme-light dark:bg-darkmode-theme-light shadow{{ end }}">
   {{ $final_img_class := print (cond $is_compact "mx-auto rounded-full object-cover image-100" "mx-auto rounded") " author-card__image" (cond $is_compact " author-card__image--compact" " author-card__image--default") }}
 
   <div class="author-card__image-wrapper">
     {{ if $image_url }}
-    <img src="{{ $image_url }}" alt="{{ $ctx.Title }}" class="{{ $final_img_class }}">
+      <img src="{{ $image_url }}" alt="{{ $ctx.Title }}" class="{{ $final_img_class }}">
     {{ else }}
-    <div class="{{ $final_img_class }} author-card__image-placeholder">
-      {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-3xl text-gray-400 dark:text-gray-500") }}
-    </div>
+      <div class="{{ $final_img_class }} author-card__image-placeholder">
+        {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-3xl text-gray-400 dark:text-gray-500") }}
+      </div>
     {{ end }}
   </div>
 
   <h4 class="author-card__title {{ cond $is_compact "author-card__title--compact" "author-card__title--default" }}">
-  <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
+    <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
   </h4>
 
   {{ if $is_compact }}
-  {{ if $role_override }}<p class="author-card__role author-card__role--compact">{{ $role_override }}</p>{{ end }}
-  {{ if not $hide_contributions_info }}
-  {{ if $initiatives_led }}
-  <div class="author-card__initiatives-container">
-    <p class="author-card__initiatives-heading">Initiatives:</p>
-    <ul class="author-card__initiatives-list">
-      {{ range $initiatives_led }}<li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}
-    </ul>
-  </div>
-  {{ end }}
-  {{ if $contribution_badges }}
-  <div class="author-card__badges-container">
-    {{ range $badge_title, $badge_count := $contribution_badges }}<span class="author-card__badge">{{ $badge_title }}: {{ $badge_count }}</span>{{ end }}
-  </div>
-  {{ end }}
-  {{ if and (not $initiatives_led) (not $contribution_badges) (eq $total_contributions 0) }}
-  <p class="author-card__no-contributions-message">No categorized contributions found.</p>
-  {{ end }}
-  {{ end }}
+    {{ if $role_override }}
+      <p class="author-card__role author-card__role--compact">{{ $role_override }}</p>
+    {{ end }}
+    {{ if not $hide_contributions_info }}
+      {{ if $initiatives_led }}
+        <div class="author-card__initiatives-container">
+          <p class="author-card__initiatives-heading">Initiatives:</p>
+          <ul class="author-card__initiatives-list">
+            {{ range $initiatives_led }}
+              <li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+      {{ if $contribution_badges }}
+        <div class="author-card__badges-container">
+          {{ range $badge_title, $badge_count := $contribution_badges }}
+            <span class="author-card__badge">{{ $badge_title }}: {{ $badge_count }}</span>
+          {{ end }}
+        </div>
+      {{ end }}
+      {{ if and (not $initiatives_led) (not $contribution_badges) (eq $total_contributions 0) }}
+        <p class="author-card__no-contributions-message">No categorized contributions found.</p>
+      {{ end }}
+    {{ end }}
   {{ else }}
-  <div class="author-card__description prose prose-sm dark:prose-invert max-w-none">{{ $ctx.Content | plainify | truncate 150 }}</div>
-  {{ with $ctx.Params.social }}
-  <ul class="social-icons author-card__social-icons mt-4">
-    {{ range . }}<li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow" title="{{ .title }}"><span class="sr-only">{{ .title }}</span>{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>{{ end }}
-  </ul>
-  {{ end }}
+    <div class="author-card__description prose prose-sm dark:prose-invert max-w-none">{{ $ctx.Content | plainify | truncate 150 }}</div>
+    {{ with $ctx.Params.social }}
+      <ul class="social-icons author-card__social-icons mt-4">
+        {{ range . }}
+          <li>
+            <a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow" title="{{ .title }}">
+              <span class="sr-only">{{ .title }}</span>
+              {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
+              {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}
+            </a>
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
   {{ end }}
 </div>

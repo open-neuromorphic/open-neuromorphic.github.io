@@ -1,0 +1,86 @@
+{{- $page := . -}}
+{{- $slug := "" -}}
+{{- if $page.IsHome -}}
+  {{- $slug = "og-image" -}}
+{{- else if $page.File -}}
+  {{- $slug = path.Base $page.File.Dir -}}
+{{- else -}}
+  {{- $slug = $page.Title | urlize -}}
+{{- end -}}
+
+{{- $variants := slice
+  (dict "key" "16x9" "label" "16:9 Aspect Ratio")
+  (dict "key" "4x3" "label" "4:3 Aspect Ratio")
+  (dict "key" "1x1" "label" "1:1 Square")
+-}}
+
+{{- $urls := slice -}}
+{{- $standardModal := slice -}}
+{{- $url16x9 := "" -}}
+{{- $res16x9 := "" -}}
+
+{{- range $variants -}}
+  {{- $suffix := .key -}}
+  {{- $filename := cond $page.IsHome (printf "og-image-%s.jpg" $suffix) (printf "%s-og-%s.jpg" $slug $suffix) -}}
+  {{- $res := "" -}}
+  {{- $url := "" -}}
+
+  {{- if and (not $page.IsHome) $page.File -}}
+    {{- with $page.Resources.GetMatch $filename -}}
+      {{- $res = . -}}
+      {{- $url = .Permalink -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $res -}}
+    {{- $assetPath := printf "images/%s" $filename -}}
+    {{- with resources.Get $assetPath -}}
+      {{- $res = . -}}
+      {{- $url = .Permalink -}}
+    {{- else -}}
+      {{- if fileExists (printf "static/%s" $assetPath) -}}
+        {{- $url = $assetPath | absURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if $url -}}
+    {{- $urls = $urls | append $url -}}
+    {{- $standardModal = $standardModal | append (dict "url" $url "label" .label "filename" $filename) -}}
+    {{- if eq $suffix "16x9" -}}
+      {{- $url16x9 = $url -}}
+      {{- $res16x9 = $res -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $portraitModal := "" -}}
+{{- $portraitFilename := cond $page.IsHome "og-image-portrait.jpg" (printf "%s-og-portrait.jpg" $slug) -}}
+{{- $portraitUrl := "" -}}
+{{- if and (not $page.IsHome) $page.File -}}
+  {{- with $page.Resources.GetMatch $portraitFilename -}}
+    {{- $portraitUrl = .Permalink -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $portraitUrl -}}
+  {{- $assetPath := printf "images/%s" $portraitFilename -}}
+  {{- with resources.Get $assetPath -}}
+    {{- $portraitUrl = .Permalink -}}
+  {{- else -}}
+    {{- if fileExists (printf "static/%s" $assetPath) -}}
+      {{- $portraitUrl = $assetPath | absURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $portraitUrl -}}
+  {{- $portraitModal = dict "url" $portraitUrl "label" "Event Announcement (Portrait)" "filename" $portraitFilename -}}
+{{- end -}}
+
+{{- return (dict
+  "slug" $slug
+  "res16x9" $res16x9
+  "url16x9" $url16x9
+  "urls" $urls
+  "standard_modal" $standardModal
+  "portrait_modal" $portraitModal
+) -}}

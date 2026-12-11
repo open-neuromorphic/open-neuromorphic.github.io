@@ -1,10 +1,21 @@
-{{ $context := .context | default . }}
+{{/* INPUT CONTRACT
+context     (Page)   required
+title       (string) required
+type        (string) required
+is_section  (bool)   optional — default false
+limit       (int)    optional — default 0
+empty_msg_1 (string) required
+empty_msg_2 (string) optional
+cta_link    (string) required
+cta_text    (string) required
+*/}}
+{{ $context := .context }}
 {{ $title := .title }}
 {{ $type := .type }}
 {{ $is_section := .is_section | default false }}
 {{ $limit := .limit | default 0 }}
 {{ $empty_msg_1 := .empty_msg_1 }}
-{{ $empty_msg_2 := .empty_msg_2 }}
+{{ $empty_msg_2 := .empty_msg_2 | default "" }}
 {{ $cta_link := .cta_link }}
 {{ $cta_text := .cta_text }}
 

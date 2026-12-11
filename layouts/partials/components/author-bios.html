@@ -2,9 +2,8 @@
 ctx   (Page)   required — the Hugo page being rendered
 title (string) optional — override title, default "About the Author(s)"
 */}}
-{{ $ctx := . }}
-{{ $title_override := "" }}
-{{ if reflect.IsMap . }}{{ $ctx = .ctx }}{{ $title_override = .title | default "" }}{{ end }}
+{{ $ctx := .ctx }}
+{{ $title_override := .title | default "" }}
 
 {{ $authors := slice }}
 {{ with $ctx.Params.author }}
@@ -18,17 +17,17 @@ title (string) optional — override title, default "About the Author(s)"
   {{ range $index, $authorRef := $authors }}
     {{ $isFirstAuthor := eq $index 0 }}
     {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
+    {{ $avatarSize := cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}
+    {{ $avatarFill := cond $isFirstAuthor "128x128" "96x96" }}
 
     <div class="author-bio-item mb-8 flex flex-col md:flex-row items-start gap-6">
       <div class="flex-shrink-0 text-center mx-auto md:mx-0">
-        {{ if $contrib.ImageResource }}
+        {{ if $contrib.Page }}
           <a href="{{ $contrib.Page.RelPermalink }}">
-            <img src="{{ ($contrib.ImageResource.Fill (cond $isFirstAuthor "128x128" "96x96")).RelPermalink }}" alt="{{ $contrib.Name }}" class="rounded-full object-cover shadow-md mx-auto {{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}">
+            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
           </a>
         {{ else }}
-          <div class="{{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }} bg-gray-200 dark:bg-darkmode-theme-dark rounded-full flex items-center justify-center mx-auto">
-            {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-4xl text-gray-400") }}
-          </div>
+          {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
         {{ end }}
       </div>
       <div class="flex-grow text-center md:text-left">

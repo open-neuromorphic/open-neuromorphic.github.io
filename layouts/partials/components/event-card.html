@@ -3,10 +3,9 @@ ctx        (Page)   required — the event page
 variant    (string) optional — "grid" | "wide" | "featured", default "grid"
 image_size (string) optional — default "500x"
 */}}
-{{ $ctx := . }}{{ $variant := "grid" }}{{ $image_size := "500x" }}
-{{ if reflect.IsMap . }}
-  {{ $ctx = .ctx }}{{ $variant = .variant | default "grid" }}{{ $image_size = .image_size | default "500x" }}
-{{ end }}
+{{ $ctx := .ctx }}
+{{ $variant := .variant | default "grid" }}
+{{ $image_size := .image_size | default "500x" }}
 
 {{ $thumb := partial "helpers/resolve-thumbnail.html" $ctx }}
 {{ $video_id := $ctx.Params.video }}

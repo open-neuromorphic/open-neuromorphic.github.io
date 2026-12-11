@@ -1,4 +1,8 @@
-{{ $ctx := .context | default . }}
+{{/* INPUT CONTRACT
+context (Page)   required — current Hugo page
+type    (string) optional — "general" | "blog" | "event", default "general"
+*/}}
+{{ $ctx := .context }}
 {{ $type := .type | default "general" }}
 
 {{ $times := partial "logic/get-event-times.html" $ctx }}
@@ -15,9 +19,10 @@
   <div class="metadata-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-6 py-0">
     <div class="info-items flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
       {{ with $ctx.Params.author }}
+        {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
         <div class="author-item flex items-center">
           <div class="flex flex-shrink-0 in mr-3">
-            {{ range . }}
+            {{ range $authors }}
               {{ partial "components/avatar.html" (dict "name" . "fill" "64x64" "class" "h-8 w-8 border-2 border-white dark:border-darkmode-body" "icon_class" "text-base text-gray-400") }}
             {{ end }}
           </div>

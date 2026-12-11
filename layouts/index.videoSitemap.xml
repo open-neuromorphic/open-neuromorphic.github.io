@@ -1,8 +1,7 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" | safeHTML -}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  {{- $eventPages := where site.RegularPages "Section" "workshops" -}}
-  {{- $eventPages = $eventPages | union (where site.RegularPages "Type" "in" (slice "student-talks" "hacking-hours")) -}}
+  {{- $eventPages := where site.RegularPages "Type" "in" (slice "workshops" "student-talks" "hacking-hours") -}}
 
   {{- $videoPages := slice -}}
   {{- range $eventPages -}}
@@ -13,14 +12,8 @@
   {{- end -}}
 
   {{- range $videoPages -}}
-    {{- $pageSlug := path.Base .File.Dir -}}
-    {{- $ogImageName := printf "%s-og-16x9.jpg" $pageSlug -}}
-    {{- $ogImageResource := .Resources.GetMatch $ogImageName -}}
-
-    {{- $thumbnail_url := printf "https://i.ytimg.com/vi/%s/maxresdefault.jpg" .Params.video -}}
-    {{- if $ogImageResource -}}
-      {{- $thumbnail_url = $ogImageResource.Permalink -}}
-    {{- end -}}
+    {{- $og := partial "logic/get-og-assets.html" . -}}
+    {{- $thumbnail_url := $og.url16x9 | default (printf "https://i.ytimg.com/vi/%s/maxresdefault.jpg" .Params.video) -}}
     <url>
       <loc>{{ .Permalink }}</loc>
       <video:video>

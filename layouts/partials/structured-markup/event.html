@@ -1,17 +1,8 @@
 {{ $page_context := . }}
 {{ $schemaToReturn := dict }}
+{{ $og := partial "logic/get-og-assets.html" $page_context }}
+{{ $imageUrls := $og.urls }}
 
-{{ $imageUrls := slice }}
-{{ if .File }}
-  {{ $pageSlug := path.Base .File.Dir }}
-  {{ $suffixes := slice "16x9" "4x3" "1x1" }}
-  {{ range $suffixes }}
-    {{ $ogImageName := printf "%s-og-%s.jpg" $pageSlug . }}
-    {{ with $page_context.Resources.GetMatch $ogImageName }}
-      {{ $imageUrls = $imageUrls | append .Permalink }}
-    {{ end }}
-  {{ end }}
-{{ end }}
 {{ if not $imageUrls }}
   {{ with $page_context.Params.image }}
     {{ $fmImage := . }}
