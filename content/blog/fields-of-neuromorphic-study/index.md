@@ -2,165 +2,261 @@
 title: "The Fields of Study That Constitute Neuromorphics"
 date: 2026-12-09
 description: "Neuromorphics isn't one field but an umbrella over independent disciplines, from spintronics to predictive coding. Here's a map of what actually constitutes it."
-tags: ["taxonomy", "neuroscience", "hardware", "materials-science", "algorithms"]
-image: "fields-of-neuromorphics.png"
-# image_attribution:
-#   text: "Photo by"
-#   author: "Artist Name"
-#   url: "https://link.to.source"
+tags: []
+taxonomy:
+  - neuroscience
+  - hardware
+  - materials-science
+  - algorithms
+image: fields-of-neuromorphics.png
 draft: false
 author:
   - "Justin Riddiough"
 showTableOfContents: true
 ---
 
-Ask ten people in the neuromorphic community what field they work in, and you may get ten different answers: computational neuroscience, analog VLSI design, condensed matter physics, dynamical systems theory, robotics. All ten are correct. That isn't a sign that the term "neuromorphic" is vague or poorly defined. It reflects something more interesting: neuromorphic research is a meeting point between disciplines that developed independently, and which retain their own research questions, methodologies, and technical traditions.
+Ask ten people in the neuromorphic community what field they work in, and you may get ten different answers: computational neuroscience, analog VLSI design, condensed matter physics, dynamical systems theory, robotics. All ten are correct. That isn't a sign that the term "neuromorphic" is vague or poorly defined. It reflects something more interesting: neuromorphic research is a meeting point between disciplines that developed independently, and which retain their own research questions, methodologies, and technical traditions.[^christensen2022]
 
-> "Neuromorphic" was never really the name of a single field to begin with. It's an umbrella term over a wide set of disciplines, each of which independently arrived at questions about brain-inspired or brain-adjacent computation from its own direction, with its own tools, math, and conferences.
+> "Neuromorphic" originated in a relatively specific engineering context, but it has since become an umbrella term over a wide set of disciplines. Each has independently arrived at questions about brain-inspired or brain-adjacent computation from its own direction, with its own tools, mathematics, and research traditions.
 
 A condensed-matter physicist studying magnetic skyrmions, a cognitive scientist building predictive-processing models, and a circuit designer building event-based vision sensors may all describe their work as "neuromorphic," even though their day-to-day research barely overlaps.
 
-Understanding why means separating two layers. The **Primary Fields** are the broad foundational knowledge domains that neuromorphic research draws its methods and concepts from. The **Secondary Fields** are the more specialized frameworks, substrates, and theoretical niches where those domains converge into recognizable neuromorphic research communities.
+Understanding why means separating two layers. The **Primary Fields** are the broad foundational knowledge domains that neuromorphic research draws its methods and concepts from. The second layer maps the **research areas, computational paradigms, technological approaches, and emerging communities** that develop where those domains meet. These are not all the same kind of category: some describe ways of computing, others describe physical implementations, and still others describe applications or research communities. The distinction is useful for organizing the landscape, not for imposing a single academic hierarchy.
 
 ## Part 1: Primary Fields (The Foundational Pillars)
 
 These are the foundational knowledge domains that neuromorphic research draws upon. Most predate neuromorphic engineering by decades or centuries and continue to exist independently, with their own research communities, methodologies, and open questions.
 
-1. **Neuroscience & Biology** *(Neurobiology, Computational Neuroscience, Systems & Sensory Neuroscience)*. Supplies the biological blueprints: spiking dynamics, synaptic plasticity, cortical hierarchy, and the structure of sensory organs.
+- **Neuroscience & Biology** (Neurobiology, Computational Neuroscience, Systems & Sensory Neuroscience). Supplies the biological blueprints: spiking dynamics, synaptic plasticity, cortical hierarchy, and the structure of sensory organs.
 
-2. **Electrical & Computer Engineering** *(Analog/Mixed-Signal VLSI, Asynchronous Digital Architecture, In-Memory Computing)*. Supplies circuit topologies, non-von Neumann architectures, hardware design, and the engineering principles needed to translate neural computation into physical systems.
+- **Electrical & Computer Engineering** (Analog/Mixed-Signal VLSI, Asynchronous Digital Architecture, In-Memory Computing). Supplies circuit topologies, non-von Neumann architectures, hardware design, and the engineering principles needed to translate neural computation into physical systems.
 
-3. **Computer Science & AI** *(Machine Learning, Compilers/EDA, NeuroAI)*. Supplies algorithms, software toolchains, hardware-software co-design, and learning theory.
+- **Computing & Artificial Intelligence** (Machine Learning, Computer Architecture, Compilers/EDA, NeuroAI). Supplies algorithms, software toolchains, hardware-software co-design, and learning theory.[^zador2023]
 
-4. **Physics & Materials Science** *(Condensed Matter, Device Physics, Nanotechnology, Optics)*. Supplies the physical phenomena (resistance switching, magnetism, light interference, and nonlinear material dynamics) used to emulate or implement neural computation natively in matter.
+- **Physics & Materials Science** (Condensed Matter, Device Physics, Nanotechnology, Optics). Supplies the physical phenomena (resistance switching, magnetism, light interference, and nonlinear material dynamics) used to emulate or implement neural computation natively in matter.[^jaeger2023]
 
-5. **Mathematics & Control Theory** *(Dynamical Systems, Information Theory, Bayesian Probability, Signal Processing)*. Supplies the formal language for continuous-time systems, noise, optimization, inference, and closed-loop feedback.
+- **Mathematics, Statistics & Control Theory** (Dynamical Systems, Information Theory, Bayesian Probability, Statistical Learning, Signal Processing). Supplies the formal language for continuous-time systems, noise, optimization, inference, uncertainty, and closed-loop feedback.
 
-6. **Cognitive Science & Psychology** *(Computational Cognition, Perception, Embodied Cognition)*. Supplies higher-level theories of how intelligence, attention, memory, perception, and action emerge in biological agents.
+- **Cognitive Science & Psychology** (Computational Cognition, Perception, Embodied Cognition). Supplies higher-level theories of how intelligence, attention, memory, perception, and action emerge in biological agents.
 
-7. **Sensing & Signal Processing** *(Sensor Physics, Transduction, Information-Theoretic Encoding)*. Supplies the theory of what a sensor should encode and why, and the physics of how a physical signal becomes an electrical one.
+- **Sensing & Sensor Systems** (Sensor Physics, Transduction, Information-Theoretic Encoding). Supplies the theory of what a sensor should encode and why, and the physics of how a physical signal becomes an electrical one.
 
-> **Why sensing gets its own pillar.** This field has its own departments, institutes, and literatures, entirely independent of neuromorphics. The study of how to efficiently encode and process a signal from a physical transducer is decades older than the neuromorphic label and belongs to electrical engineering and applied physics broadly. It becomes "neuromorphic" specifically when its encoding schemes are structured to resemble biological sensory coding (events, spikes, sparsity). That convergence is worth calling its own because it recurs across event cameras, silicon cochleas, and tactile sensing alike.
+> **A note on these seven pillars.**
+>
+> They are not cleanly separable or intended to represent seven equivalent academic disciplines. Neuroscience and Cognitive Science overlap heavily, because the line between "how the brain implements X" and "what computation X performs" is a matter of level of description, not a hard boundary.
+>
+> Sensing & Sensor Systems is included as a distinct pillar because neuromorphic sensing combines sensor physics, transduction, and information-theoretic encoding with biological sensory principles across vision, audition, and touch. It overlaps with Electrical Engineering (transduction circuitry), Physics (device-level sensing phenomena), and Mathematics (signal processing) without reducing to any one of them.
+>
+> Other disciplines, including chemistry, robotics, and applied mathematics, contribute significantly as well. The seven pillars are a practical way to organize the foundational knowledge domains, not an exhaustive list of every discipline involved.
+>
+> That overlap reflects how research fields actually interbreed. Forcing these relationships into artificial separations would obscure them.
 
-> **A note on these seven.** They are not cleanly separable or intended to represent seven equivalent academic disciplines. Neuroscience and Cognitive Science overlap heavily, because the line between "how the brain implements X" and "what computation X performs" is a matter of level of description, not a hard boundary. Sensing & Signal Processing similarly overlaps with Electrical Engineering (transduction circuitry), Physics (device-level sensing phenomena), and Cognitive Science (perceptual theory) without reducing to any one of them. Other disciplines, including chemistry, robotics, and applied mathematics, contribute significantly as well. The seven pillars are a practical way to organize the foundational knowledge domains, not an exhaustive list of every discipline involved. That overlap isn't a flaw in the taxonomy. It reflects how research fields actually interbreed, and it's worth naming rather than forcing into artificial separation.
+## Part 2: Research Areas and Specialized Convergences
 
-## Part 2: Secondary Fields (The Specialized Convergences)
+This section maps the research areas, computational paradigms, technological approaches, and emerging communities that make up the wider neuromorphic landscape. Some are established research areas; others are methods or platforms that intersect with neuromorphic work without being exclusively neuromorphic themselves.
 
-These are the specific sub-fields and theoretical or material niches where the primary pillars combine into something recognizable as a neuromorphic research community. Grouping them this way reveals where the field's distinct, often disconnected communities actually live.
+The groupings are analytical rather than formal boundaries. Individual projects and communities can span several categories, and inclusion here does not mean that every activity within an area is inherently neuromorphic. The aim is to make the landscape and its points of convergence visible, not to force unlike things into a strict hierarchy.
 
 ### A. Theoretical & Algorithmic Convergences
 
-*How computation and learning should work mathematically, often independent of any specific hardware.*
+How computation and learning should work mathematically, often independent of any specific hardware.
 
-- **Predictive Coding / Predictive Processing:** Frameworks where hierarchical networks minimize local prediction errors rather than relying on global backpropagation, mapping naturally onto local, decentralized neuromorphic architectures.
+- **Predictive Coding / Predictive Processing:** Frameworks where hierarchical networks minimize prediction errors between different levels of representation. These approaches explore how perception and learning can emerge through local, decentralized computations rather than relying exclusively on globally coordinated error backpropagation. This makes them particularly interesting for neuromorphic architectures, where local computation and communication are important design principles.[^song2024]
 
-  > The **Free Energy Principle and Active Inference** extend this into action and decision-making, treating perception, learning, and motor control as a unified inference loop. But this is one specific, actively debated formalization of the broader predictive-processing idea, not a settled consensus theory of cortex. Researchers who work on predictive coding do not uniformly subscribe to the Free Energy Principle's stronger claims, and treating the two as synonymous understates real disagreement within computational neuroscience.
+- **The Free Energy Principle and Active Inference:** Extend this into action and decision-making, treating perception, learning, and motor control as parts of an ongoing inference process.
 
-- **Spiking Neural Networks (SNNs) & Temporal Coding:** Algorithms built explicitly around discrete event timing, sparse communication, and continual or lifelong learning. SNNs are rooted in models of biological spiking neurons, although their computational implementations need not reproduce biological mechanisms faithfully. Their emphasis on temporal information and event-driven computation makes them a natural fit for neuromorphic hardware.
+  > The Free Energy Principle is one specific, actively debated formalization of the broader predictive-processing idea, not a settled consensus theory of the cortex. Researchers who work on predictive coding do not uniformly subscribe to its stronger claims, and treating the two as synonymous understates real disagreement within computational neuroscience.[^gershman2019]
+
+- **Spiking Neural Networks (SNNs) & Temporal Coding:** Computational models built around discrete neuronal events, spike timing, and the dynamics of interacting neurons. SNNs represent a class of neural-inspired computational models, while temporal coding describes how information is encoded through the timing and relationships between events. The two are closely related, but not synonymous: not every SNN relies on precise spike timing as its primary representational mechanism.
+
+  SNNs are rooted in models of spiking neurons, but implementations need not reproduce biological mechanisms faithfully.[^pfeiffer2018] Their temporal and event-driven properties make them a natural fit for neuromorphic hardware.
 
 - **Vector Symbolic Architectures (VSA) / Hyperdimensional Computing (HDC):** A computing framework built on high-dimensional distributed representations, originating at the intersection of symbolic AI and connectionism rather than from biological spiking models directly.
 
-  > VSA/HDC is well suited to neuromorphic hardware, but it's equally at home on in-memory computing architectures or FPGAs. It's a mathematical framework that targets neuromorphic hardware as one of several good substrates, not a field that originates in neuromorphic engineering or spiking biology. That is worth distinguishing clearly from SNNs, despite a surface similarity: both work with distributed, high-dimensional representations. Mainstream HDC commonly uses dense binary, bipolar, or other high-dimensional vectors, while sparsity and event-driven communication are defining characteristics of many spiking systems. Sparse VSA variants exist and fit spiking hardware well, but they are not representative of all HDC approaches.
+  VSA/HDC can be implemented on neuromorphic hardware, but also on in-memory computing architectures or FPGAs.[^kleyko2022] It is a computational framework that can target neuromorphic hardware, not a field originating specifically in neuromorphic engineering or spiking biology.
 
-- **Reservoir Computing (Echo State Networks & Liquid State Machines):** A computational paradigm that exploits the nonlinear dynamics of a recurrent system to transform temporal inputs into useful representations. The internal dynamics are generally fixed or untrained, while a readout layer is trained to extract task-relevant information. Implementations range from software and digital circuits to photonic, spintronic, and other physical reservoirs.
+  > VSA/HDC is different from SNNs, despite a surface similarity: both work with distributed, high-dimensional representations. Mainstream HDC commonly uses dense binary, bipolar, or other high-dimensional vectors, while sparsity and event-driven communication are defining characteristics of many spiking systems. Sparse VSA variants exist and fit spiking hardware well, but they are not representative of all HDC approaches.
+
+- **Reservoir Computing (Echo State Networks & Liquid State Machines):** A computational paradigm that exploits the nonlinear dynamics of a recurrent system to transform temporal inputs into useful representations. The internal dynamics are generally fixed or untrained, while a readout layer is trained to extract task-relevant information. Implementations range from software and digital circuits to photonic, spintronic, and other physical reservoirs.[^christensen2022]
+
+- **Neural Dynamics & Oscillatory Computing:** Studies how neural-like computation can emerge from the dynamics of interacting units, including oscillation, synchronization, phase relationships, and coupled nonlinear systems. Oscillatory neural networks can use phase and collective dynamics for tasks such as pattern retrieval, classification, and optimization. This area connects theoretical neuroscience and dynamical-systems theory with circuit design and physical substrates, including CMOS and spintronic oscillators. Not every oscillator-based computing system is neuromorphic; the connection depends on the neural dynamics or computational principles being investigated.[^todri2024]
+
+- **Neuromorphic Memory & Associative Computing:** Explores memory as a distributed, dynamic process rather than only as passive storage separated from computation. Relevant approaches include attractor networks, associative memory, recurrent neural dynamics, and device-level implementations in which physical states store and transform information. This area overlaps with reservoir computing, local learning, and emerging non-volatile memory devices.[^mehonic2020] Not all in-memory computing is neuromorphic: the relevant connection is the use of neural-inspired memory organization, dynamics, or learning mechanisms.
 
 - **Neuro-Inspired Learning & Local Learning Rules:** Learning mechanisms inspired by biological plasticity, including spike-timing-dependent plasticity (STDP), Hebbian learning, homeostatic plasticity, and other local adaptation rules. These approaches are particularly relevant to neuromorphic systems because they can reduce reliance on globally coordinated training procedures and support online adaptation.
 
-- **Continual & Lifelong Learning:** Approaches that allow systems to acquire new information and adapt over time without catastrophically forgetting previously learned information. This intersects with synaptic plasticity, local learning, adaptive hardware, and the broader challenge of building systems that learn continuously rather than through isolated training cycles.
+- **Continual & Lifelong Learning:** Approaches that allow systems to acquire new information and adapt over time without catastrophically forgetting previously learned information. This is a broad machine-learning research area rather than an exclusively neuromorphic one. Its relevance comes from its intersection with synaptic plasticity, local learning, adaptive hardware, and the broader challenge of building systems that learn continuously rather than through isolated training cycles.
 
-- **Neural Cellular Automata (NCA) & Morphogenetic Computing:** Grid-based, strictly local neighbor-to-neighbor update rules inspired by cellular self-organization and developmental biology. These systems explore how complex patterns and behaviors can emerge from simple local interactions.
+- **Neural Cellular Automata (NCA) & Morphogenetic Computing:** Grid-based, strictly local neighbor-to-neighbor update rules inspired by cellular self-organization and developmental biology. These systems explore how complex patterns and behaviors can emerge from simple local interactions.[^mordvintsev2020]
 
-- **Stochastic & Noise-Driven Computing:** Treats thermal, electrical, or quantum noise not as an error to suppress but as a computational resource for probabilistic sampling, optimization, and escaping local minima.
+- **Stochastic & Noise-Driven Computing:** Treats thermal, electrical, or quantum noise not simply as an error to suppress but as a potential computational resource for probabilistic sampling, optimization, and escaping local minima. This connects naturally to biological neural systems, where stochastic behavior can play a functional role, and to physical devices whose inherent randomness can be incorporated into computation.[^misra2023]
 
 - **Neuromorphic Control Systems:** Applies neural dynamics, adaptive learning, and event-driven computation to control problems. This includes biologically inspired motor control, nonlinear dynamical systems, and real-time feedback mechanisms that connect perception and action.
 
-### B. Silicon-Native & Event-Based Convergences
+### B. Silicon-Native, Event-Based & Embodied Convergences
 
-*Implementing neurons, synapses, and sensors directly in conventional CMOS silicon, or using silicon-based systems to reproduce event-driven neural computation.*
+Implementing neurons, synapses, and sensors in conventional CMOS silicon, building the software and toolchains to program and benchmark those systems, and deploying them in event-driven or embodied architectures.
 
-- **Analog & Mixed-Signal Neuromorphic VLSI:** Circuits, often run in the subthreshold regime, whose transistor physics directly mimics neuron and synapse dynamics in continuous time. This is the lineage Carver Mead started in the 1980s, and the one the term "neuromorphic" was originally coined for.
+- **Analog & Mixed-Signal Neuromorphic VLSI:** Circuits, often run in the subthreshold regime, whose transistor physics directly mimics neuron and synapse dynamics in continuous time. This is the lineage Carver Mead started in the 1980s, and the one the term "neuromorphic" was originally coined for.[^christensen2022]
 
-- **Digital & Asynchronous Spiking Processors:** Chips such as Intel's Loihi, IBM's TrueNorth, and SpiNNaker, which emulate spiking neurons numerically in digital logic and typically route spikes as event-driven packets. Some use asynchronous communication, while others use clocked or time-multiplexed execution. They carry on the event-driven, non-von Neumann spirit of Mead's program more than its analog physics.
+- **Digital & Event-Driven Spiking Processors:** Chips such as Intel's Loihi, IBM's TrueNorth, and SpiNNaker, which implement spiking neurons numerically in digital logic and typically communicate spikes as event-driven packets.[^kudithipudi2025] Some use asynchronous communication, while others use clocked or time-multiplexed execution. They carry on the event-driven, non-von Neumann spirit of Mead's program more than its analog physics.
 
-- **Event-Based Sensing:** Dynamic vision sensors, silicon cochleas, and tactile sensors that report changes in their environment as sparse events rather than dense frames or fixed-rate samples. These systems draw on biological sensory coding, particularly the way biological systems respond to changes and relevant information rather than continuously transmitting complete measurements.
+- **Neuromorphic Software, Compilers & Benchmarking:** Software frameworks, intermediate representations, hardware-software co-design toolchains, and standardized benchmarks that map spiking and event-driven models onto neuromorphic processors and evaluate them consistently across platforms.[^yik2025]
 
-- **Neuromorphic Robotics:** Embodied systems combining event-driven sensing, neural computation, and closed-loop control to interact with their environments. This research connects neuromorphic hardware and algorithms with robotics, motor control, and embodied cognition.
+- **Event-Based Sensing:** Dynamic vision sensors, silicon cochleas, and tactile sensors that report changes in their environment as sparse events rather than dense frames or fixed-rate samples.[^gallego2022] These systems draw on biological sensory coding, particularly the way biological systems respond to changes and relevant information rather than continuously transmitting complete measurements. The resulting systems are inspired by biological sensory mechanisms without necessarily reproducing them exactly.
 
-### C. Alternative Physical Substrate Convergences
+- **Embodied Neuromorphic Systems & Robotics:** Embodied systems combining event-driven sensing, neural computation, and closed-loop control to interact with their environments.[^bartolozzi2022] While event cameras and silicon processors are prominent here, embodied approaches also bridge cognitive and control theory as well as emerging soft or biohybrid substrates, and need not take the form of conventional robots.
 
-*Research that exploits the intrinsic physical dynamics of materials and devices to implement neural computation, learning, memory, or information processing.*
+### C. Alternative Physical Substrates and Unconventional Computing
 
-- **Neuromorphic Photonics (Optical Neural Networks):** Uses lasers, waveguides, and integrated photonic circuits to process information with light, offering high bandwidth, parallelism, and potentially lower energy costs for particular computational operations. Optical-to-electrical conversion, laser sources, and control electronics remain important practical considerations.
+These areas differ in what they describe: some are physical substrates, some are device technologies, and others are computational approaches built around physical dynamics. They are grouped together because they investigate how material properties and physical processes can implement or support neural-like computation, learning, memory, or information processing. They are not a single technological category, and not every form of unconventional computing is neuromorphic.
 
-- **Neuromorphic Spintronics & Nanomagnetism:** Harnesses electron spin, magnetic tunnel junctions, and nonlinear magnetic dynamics, including skyrmions and hysteresis, for non-volatile, stochastic, and in-memory computing.
+- **Neuromorphic Photonics (Optical Neural Networks):** Uses lasers, waveguides, and integrated photonic circuits to process information with light, offering high bandwidth, parallelism, and potentially lower energy costs for particular computational operations.[^huang2022] Optical-to-electrical conversion, laser sources, and control electronics remain important practical considerations.
 
-- **Neuromemristive & Emerging NVM Devices:** Uses memristors, phase-change memory, and ferroelectric FETs to store synaptic weights physically as conductance states. Volatile threshold-switching materials such as Mott insulators are also being explored for neuron-like functions, generating spikes and oscillations from their own device dynamics.
+- **Neuromorphic Spintronics & Nanomagnetism:** Harnesses electron spin, magnetic tunnel junctions, and nonlinear magnetic dynamics, including skyrmions and hysteresis, for non-volatile, stochastic, and in-memory computing. Spintronic devices can implement artificial synapses, neurons, and neural networks, and are particularly interesting for physical reservoir computing.[^marrows2024]
 
-- **In-Materio / Nanowire Network Computing:** Uses self-assembled physical meshes, such as silver nanowire networks and atomic switches, as physical reservoirs where structure and computation are inseparable. Their collective electrical dynamics can perform useful transformations on input signals without requiring every computational operation to be explicitly programmed.
+- **Neuromemristive & Emerging NVM Devices:** Uses memristors, phase-change memory, and ferroelectric FETs to store synaptic weights physically as conductance states.[^mehonic2020] Volatile threshold-switching materials such as Mott insulators are also being explored for neuron-like functions, generating spikes and oscillations from their own device dynamics.
 
-- **Organic & Ionic Neuromorphics:** Uses soft conductive polymers and electrochemical ion migration to build flexible, low-voltage artificial synapses. Devices such as organic electrochemical transistors couple ionic and electronic transport, echoing aspects of how biological synapses work.
+  Memristive or in-memory hardware is not automatically neuromorphic. Crossbar arrays used only to accelerate conventional matrix multiplication are closer to mainstream AI hardware unless they also incorporate neural dynamics, event-driven computation, or local plasticity.
 
-- **Quantum & Superconducting Neuromorphics:** Two related but distinct emerging research directions. Quantum approaches explore quantum materials, quantum fluctuations, and quantum reservoirs or memristors for hybrid quantum-classical neural dynamics. Superconducting approaches, built on Josephson junctions and single-flux-quantum circuits, exploit quantum effects at the device level but generally compute classically, offering ultrafast, potentially energy-efficient switching at the cost of cryogenic cooling. Neither quantum behavior nor superconductivity alone makes a system neuromorphic; the relevant connection is the implementation of neural-like dynamics, learning, or computation.
+- **In-Materio / Nanowire Network Computing:** Uses self-assembled physical meshes, such as silver nanowire networks and atomic switches, as physical reservoirs where structure and computation are inseparable.[^kuncic2021] Their collective electrical dynamics can perform useful transformations on input signals without requiring every computational operation to be explicitly programmed.
 
-- **Physical Ising Machines & Neuromorphic Optimization:** Exploits physical systems to solve optimization problems through collective dynamics and energy minimization. Implementations based on magnetic, optical, electronic, or other physical systems overlap with stochastic computing and neuromorphic device research, although not every Ising machine is neuromorphic.
+- **Organic & Ionic Neuromorphics:** Uses soft conductive polymers and electrochemical ion migration to build flexible, low-voltage artificial synapses and neurons. Devices such as organic electrochemical transistors couple ionic and electronic transport, creating dynamics that can reproduce aspects of biological synaptic and neuronal behavior. Their flexibility, biocompatibility, and potential for integration with sensing and living systems make them particularly interesting for bioelectronic applications.[^ji2025]
+
+- **Quantum & Superconducting Neuromorphics:** Two related but distinct emerging research directions. Quantum approaches explore quantum materials, quantum fluctuations, and quantum reservoirs or memristors for hybrid quantum-classical neural dynamics. Superconducting approaches, built on Josephson junctions and single-flux-quantum circuits, exploit quantum effects at the device level but generally compute classically, offering ultrafast, potentially energy-efficient switching at the cost of cryogenic cooling.[^schneider2022]
+
+  Neither quantum behavior nor superconductivity alone makes a system neuromorphic; the relevant connection is the implementation of neural-like dynamics, learning, or computation.
+
+- **Physical Ising Machines & Neuromorphic Optimization:** Exploits physical systems to solve optimization problems through collective dynamics and energy minimization. Implementations based on magnetic, optical, electronic, or other physical systems overlap with stochastic computing and neuromorphic device research.[^laydevant2024]
+
+  However, not every Ising machine is neuromorphic. The relevant connection is the use of neural-like dynamics, biologically inspired computation, or physical mechanisms that can be integrated into neuromorphic systems. General-purpose physical optimization hardware is better understood as adjacent unconventional computing research unless that connection is established.
 
 - **Mechanical & Mechanical-Wave Computing:** Explores mechanical oscillations, elastic interactions, and wave propagation as computational resources. Mechanical networks can implement nonlinear transformations and reservoir-like dynamics, providing another route to physical computation beyond conventional electronic circuits.
 
+  This is an emerging and relatively peripheral area in the neuromorphic landscape. Its inclusion is most relevant where mechanical systems reproduce neural-like dynamics, exploit reservoir computation, or provide physical mechanisms for adaptive and event-driven information processing. Mechanical computing in general is not automatically neuromorphic.
+
 ### D. Bio-Interface & Wetware Convergences
 
-*Bridging artificial neuromorphic engineering directly with living biological tissue.*
+Bridging artificial neuromorphic engineering directly with living biological tissue.
 
-- **Biohybrid Spiking Circuits:** Direct electrical or chemical coupling between artificial (often organic) neurons and living biological neurons. These systems explore how artificial and biological neural components can exchange signals and participate in shared computational processes.
+- **Biohybrid Spiking Circuits:** Direct electrical or chemical coupling between artificial (silicon, memristive, or organic) neural components and living biological neurons. These systems explore how artificial and biological neural components can exchange signals and participate in shared computational processes.[^serb2020]
 
 - **Neuromorphic Bioelectronics & Neural Interfaces:** Ultra-low-power, real-time neural recording, spike processing, and decoding systems designed for brain-computer interfaces, epilepsy detection, and neuroprosthetics. The neuromorphic connection lies in the use of event-driven, biologically inspired, or adaptive processing architectures rather than simply the fact that the system interfaces with the brain. Not every BCI is neuromorphic.
 
-- **Organoid Intelligence / Biological Computing:** Interfacing living cortical organoids or cell cultures with microelectrode arrays to study or harness biological neural computation. This emerging area investigates whether living neural tissue can be used as an adaptive computational substrate.
+- **Organoid Intelligence / Biological Computing:** Interfacing living cortical organoids or cell cultures with microelectrode arrays to study or harness biological neural computation. This emerging area investigates whether living neural tissue can be used as an adaptive computational substrate.[^smirnova2023]
 
-  > Including this one is itself a taxonomic judgment call worth stating plainly. Some researchers in this space would argue that computing with literal biological neurons isn't "neuromorphic" in the usual sense at all. The term is generally reserved for systems *inspired by* or *emulating* neural principles in a non-biological substrate, not systems built from actual neurons. Both positions are defensible. We include it because the overlap in researchers, questions, and venues is real, not because the boundary is settled.
+  > Whether computing with living neurons should itself be called "neuromorphic" remains contested. Some reserve the term for non-biological systems inspired by or emulating neural principles. We include organoid intelligence because its researchers, questions, and venues overlap with the broader neuromorphic landscape, not because the terminology is settled.
 
 ## The Three Dimensions of Neuromorphic Research
 
-The categories above are useful for organizing research communities, but they should not be interpreted as an exclusive classification. A research project can belong to several categories simultaneously because neuromorphic research operates across three distinct dimensions.
+The categories above are useful for organizing the landscape, but they should not be interpreted as an exclusive classification. A research project can belong to several categories simultaneously because neuromorphic research operates across three distinct dimensions.
 
-1. **Computational Principles:** What kind of computation is being performed? Examples include spiking neural networks, predictive processing, reservoir computing, local learning, and stochastic computation.
+- **Computational Principles:** What kind of computation is being performed? Examples include spiking neural networks, predictive processing, reservoir computing, local learning, and stochastic computation.
 
-2. **Physical Substrate:** What physical system implements the computation? Examples include CMOS silicon, spintronic devices, photonic circuits, organic and ionic electronics, nanowire networks, and living tissue.
+- **Physical Substrate:** What physical system implements the computation? Examples include CMOS silicon, spintronic devices, photonic circuits, organic and ionic electronics, nanowire networks, mechanical systems, and living tissue.
 
-3. **Biological Relationship:** How closely does the system relate to biological neural processes? This ranges from loosely brain-inspired mathematical approaches to direct emulation of neural dynamics, biohybrid systems, and biological computing.
+- **Biological Relationship:** How does the system relate to biological neural processes? This can take several forms: **biologically inspired** systems borrow principles or abstractions from nervous systems; **functionally emulative** systems reproduce neural behaviors or computational dynamics without reproducing their underlying biology; **biophysically emulative** systems attempt to reproduce specific mechanisms such as ion-channel dynamics or synaptic behavior; and **biologically integrated** systems use living neural tissue as part of the computational system. These are different relationships, not necessarily successive steps on a single scale.
+
+> These dimensions are not the same thing. A digital system can functionally emulate neural dynamics without reproducing their underlying biophysics. Conversely, a system using actual biological neurons does not necessarily implement a particular artificial neural architecture. Living tissue is a physical substrate; biological integration describes the system's direct use of living neural components, while the other relationship types describe how an engineered system draws on or reproduces neural processes.
 
 These dimensions can be combined in many ways:
 
 | Research area | Computational principle | Substrate | Biological relationship |
 |---|---|---|---|
-| Analog neuromorphic VLSI | Neural dynamics | CMOS | Direct emulation |
-| Spiking Neural Networks | Temporal/event computation | Digital or analog | Biologically inspired |
+| Analog neuromorphic VLSI | Neural dynamics | CMOS | Biophysical or functional emulation |
+| Spiking Neural Networks | Spike-based computation | Digital or analog | Biologically inspired |
 | Spintronic reservoirs | Nonlinear dynamics | Magnetic devices | Often indirect |
-| Active Inference | Bayesian inference and action | Usually software | Theoretical neuroscience |
-| Neuromorphic photonics | Neural networks / reservoirs | Optical | Varies |
-| Organoid computing | Biological neural dynamics | Living tissue | Direct biological system |
+| Active Inference | Bayesian inference and action | Software (conventional CMOS) | Theoretical neuroscience |
+| Neuromorphic photonics | Neural networks / reservoirs | Optical | Varies by implementation |
+| Organoid computing | Biological neural dynamics | Living tissue | Biologically integrated |
 
 This model helps explain why the term neuromorphic can encompass research that looks so different in practice. A computational framework does not require a particular physical substrate, and a physical substrate does not necessarily imply a particular computational principle. Likewise, being biologically inspired is not the same as directly reproducing biological mechanisms.
 
 The dimensions are not independent in practice, but separating them conceptually helps describe what a particular research project is actually trying to achieve.
 
+Taken together, these dimensions suggest a useful working description: **neuromorphic research investigates computational principles, architectures, and physical mechanisms informed by, derived from, or functionally related to neural systems.** This is an organizing description of the landscape mapped here, not a universally accepted formal definition. It also leaves room to distinguish core neuromorphic work from adjacent unconventional-computing research where the neural connection is weak or incidental.
+
 ## Why Groups Under the Same Label Don't Always Connect
 
-Looking across this taxonomy, it becomes clear why "neuromorphic" encompasses largely independent communities rather than forming one continuous field. Each has its own technical priorities, research traditions, and measures of success:
+Looking across this taxonomy, it becomes clear why "neuromorphic" encompasses partially independent communities rather than forming one continuous field. These are not formal boundaries or mutually exclusive research communities, but recognizable concentrations of research activity, each with its own technical priorities and traditions.
 
-- **The Bottom-Up Physics convergence** *(Materials Science + Device Physics + Condensed Matter)* cares about switching energy, endurance, and nonlinearity in memristors or spintronic junctions, and often benchmarks against standard image classification or optimization tasks without engaging deeply with spiking biology.
+- **The Bottom-Up Physics Convergence** (Materials Science + Device Physics + Condensed Matter) cares about switching energy, endurance, and nonlinearity in memristors or spintronic junctions, and often benchmarks against standard image classification or optimization tasks without engaging deeply with spiking biology.
 
-- **The Ultrafast Optical convergence** *(Photonics + Laser Physics + Machine Learning)* wants to exploit light for high-bandwidth, parallel computation and potentially break the von Neumann bottleneck in data-intensive systems. It borrows brain-inspired topologies like reservoir computing, but its hardware looks nothing like biological tissue.
+- **The Ultrafast Optical Convergence** (Photonics + Laser Physics + Machine Learning) wants to exploit light for high-bandwidth, parallel computation and potentially break the von Neumann bottleneck in data-intensive systems. It borrows brain-inspired topologies like reservoir computing, but its hardware looks nothing like biological tissue.
 
-- **The Top-Down Cognitive convergence** *(Predictive Coding + Active Inference + Computational Neuroscience)* cares about unifying perception, action, and local learning rules. Much of this work happens in software simulation on conventional GPUs, independent of any specific neuromorphic hardware.
+- **The Spiking ML & NeuroAI Convergence** (Machine Learning + Surrogate-Gradient SNNs + Software Toolchains) adapts deep-learning methods—such as surrogate-gradient training, event-based vision pipelines, and standardized benchmarks—to spiking and sparse architectures. Much of this work runs in Python on GPUs, bridging toward mainstream AI while remaining partially disconnected from analog circuit physics and materials research.
 
-- **The Silicon-Native convergence** *(Analog/Digital VLSI + Asynchronous Architecture)* descends from Carver Mead's 1980s vision of building clockless, low-power chips whose circuit behavior is itself an analog of neural computation. It now includes digital spiking processors that preserve much of that event-driven spirit. It's the oldest and most historically visible island, which is part of why "neuromorphic" gets mistaken for a narrow hardware niche in the first place.
+- **The Top-Down Cognitive Convergence** (Predictive Coding + Active Inference + Computational Neuroscience) cares about unifying perception, action, and local learning rules. Like much of spiking ML, its experiments frequently run in software simulation on conventional hardware, independent of any specific neuromorphic substrate.
 
-- **The Biohybrid convergence** *(Neural Interfaces + Bioelectronics + Biological Computing)* works at the boundary between engineered systems and living neural tissue. Its questions often concern interfacing, adaptation, and biological computation rather than the conventional hardware and algorithmic benchmarks used elsewhere.
+- **The Silicon-Native Convergence** (Analog/Digital VLSI + Asynchronous Architecture) descends from Carver Mead's 1980s vision of building clockless, low-power chips whose circuit behavior is itself an analog of neural computation. It now includes digital spiking processors that preserve much of that event-driven spirit. It's the oldest and most historically visible island, which is part of why "neuromorphic" gets mistaken for a narrow hardware niche in the first place.
 
-These communities don't necessarily disagree about the value of neuromorphic research. Often, they simply approach different problems with different assumptions about what computation should look like, what constitutes useful progress, and which physical or mathematical tools are appropriate.
+- **The Biohybrid Convergence** (Neural Interfaces + Bioelectronics + Biological Computing) works at the boundary between engineered systems and living neural tissue. Its questions often concern interfacing, adaptation, and biological computation rather than the conventional hardware and algorithmic benchmarks used elsewhere.
 
-> When people call neuromorphics a "niche field," they are usually looking at only one of these islands, most often the silicon-native one, and missing that the label actually spans an entire archipelago of independently converging sciences, each with its own community, tools, and open questions.
+These groupings are illustrative. A researcher developing an organic electrochemical neuron, for example, might simultaneously belong to materials science, bioelectronics, neuromorphic sensing, and embodied intelligence. The point is not to assign researchers to isolated categories, but to make the different research traditions and their points of intersection visible.
 
-The separation between these communities is not necessarily permanent, nor is it something that needs to be preserved. There are valuable opportunities for collaboration across hardware, materials science, neuroscience, algorithms, and embodied systems. A materials researcher developing a new device may find an unexpected application through collaboration with a computational neuroscientist. A robotics researcher may benefit from event-based sensors developed by an entirely different community. And theoretical advances in learning and inference may eventually influence how physical neuromorphic systems are designed.
+These communities don't necessarily disagree about the value of neuromorphic research. Often, they approach different problems with different assumptions about what computation should look like, what constitutes useful progress, and which physical or mathematical tools are appropriate.[^yik2025]
 
-**This is one of the things Open Neuromorphic aims to support:** creating connections between these different research communities, making their work more visible to one another, and providing opportunities for collaboration, knowledge sharing, and the exchange of ideas across disciplines. Neuromorphic research may have emerged from many different directions, but its future can benefit from bringing those directions together.
+> When people call neuromorphics a "niche field," they are usually looking at only one of these islands, most often the silicon-native one, and missing that the label spans an archipelago of independently converging sciences, each with its own community, tools, and open questions.
+
+The islands are not entirely separate. Several research areas already act as bridges between them:
+
+- **Physical reservoir computing** connects computational paradigms such as reservoir computing with nonlinear dynamics, materials science, and unconventional hardware.
+- **Embodied neuromorphic systems** connect event-based sensing, neural computation, robotics, and control theory.
+- **Biohybrid systems** bring together electronics, materials science, neuroscience, and biological computing.
+- **Neuromorphic learning hardware** connects theories of synaptic plasticity and local learning with device physics, circuit design, and machine-learning algorithms.
+
+These examples matter because the communities are partially disconnected, not isolated. There are already shared problems, methods, and collaborators; making those connections easier to discover is part of the opportunity. The separation between communities is not permanent, nor is it something that needs to be preserved. A materials researcher developing a new device may find an application through collaboration with a computational neuroscientist. A robotics researcher may benefit from event-based sensors developed by another community. Theoretical advances in learning and inference may also influence how physical neuromorphic systems are designed.[^kudithipudi2025]
+
+This is one of the things Open Neuromorphic aims to support: creating connections between these different research communities, making their work more visible to one another, and providing opportunities for collaboration, knowledge sharing, and the exchange of ideas across disciplines. Neuromorphic research may have emerged from many different directions, but its future can benefit from bringing those directions together.
+
+## Development Note
+
+This article was developed with support from AI tools for research organization, synthesis, and editorial refinement. Its framework draws on approximately three years of exploring neuromorphic research, developing the Open Neuromorphic community, and listening to researchers and practitioners across the field. The organizing approach is also informed by the author's background in data and information architecture.
+
+## Selected References
+
+[^christensen2022]: Christensen, D. V. et al. "2022 roadmap on neuromorphic computing and engineering." *Neuromorphic Computing and Engineering* 2, 022501 (2022). [doi:10.1088/2634-4386/ac4a83](https://doi.org/10.1088/2634-4386/ac4a83)
+
+[^zador2023]: Zador, A. et al. "Catalyzing next-generation Artificial Intelligence through NeuroAI." *Nature Communications* 14, 1597 (2023). [doi:10.1038/s41467-023-37180-x](https://doi.org/10.1038/s41467-023-37180-x)
+
+[^jaeger2023]: Jaeger, H., Noheda, B. & van der Wiel, W. G. "Toward a formal theory for computing machines made out of whatever physics offers." *Nature Communications* 14, 4911 (2023). [doi:10.1038/s41467-023-40533-1](https://doi.org/10.1038/s41467-023-40533-1)
+
+[^bartolozzi2022]: Bartolozzi, C., Indiveri, G. & Donati, E. "Embodied neuromorphic intelligence." *Nature Communications* 13, 1024 (2022). [doi:10.1038/s41467-022-28487-2](https://doi.org/10.1038/s41467-022-28487-2)
+
+[^song2024]: Song, Y., Millidge, B., Salvatori, T., Lukasiewicz, T., Xu, Z. & Bogacz, R. "Inferring neural activity before plasticity as a foundation for learning beyond backpropagation." *Nature Neuroscience* 27, 348–358 (2024). [doi:10.1038/s41593-023-01514-1](https://doi.org/10.1038/s41593-023-01514-1)
+
+[^gershman2019]: Gershman, S. J. "What does the free energy principle tell us about the brain?" *Neurons, Behavior, Data Analysis, and Theory* 2(3), 1–10 (2019). [doi:10.51628/001c.10839](https://doi.org/10.51628/001c.10839) (preprint: [arXiv:1901.07945](https://arxiv.org/abs/1901.07945))
+
+[^pfeiffer2018]: Pfeiffer, M. & Pfeil, T. "Deep learning with spiking neurons: opportunities and challenges." *Frontiers in Neuroscience* 12, 774 (2018). [doi:10.3389/fnins.2018.00774](https://doi.org/10.3389/fnins.2018.00774)
+
+[^kleyko2022]: Kleyko, D. et al. "Vector symbolic architectures as a computing framework for emerging hardware." *Proceedings of the IEEE* 110(10), 1538–1571 (2022). [doi:10.1109/JPROC.2022.3209104](https://doi.org/10.1109/JPROC.2022.3209104) (open preprint: [arXiv:2106.05268](https://arxiv.org/abs/2106.05268))
+
+[^mordvintsev2020]: Mordvintsev, A., Randazzo, E., Niklasson, E. & Levin, M. "Growing neural cellular automata." *Distill* 5(2), e23 (2020). [doi:10.23915/distill.00023](https://doi.org/10.23915/distill.00023)
+
+[^kudithipudi2025]: Kudithipudi, D. et al. "Neuromorphic computing at scale." *Nature* 637, 801–812 (2025). [doi:10.1038/s41586-024-08253-8](https://doi.org/10.1038/s41586-024-08253-8)
+
+[^gallego2022]: Gallego, G. et al. "Event-based vision: a survey." *IEEE Transactions on Pattern Analysis and Machine Intelligence* 44(1), 154–180 (2022). [doi:10.1109/TPAMI.2020.3008413](https://doi.org/10.1109/TPAMI.2020.3008413) (open preprint: [arXiv:1904.08405](https://arxiv.org/abs/1904.08405))
+
+[^huang2022]: Huang, C. et al. "Prospects and applications of photonic neural networks." *Advances in Physics: X* 7(1), 1981155 (2022). [doi:10.1080/23746149.2021.1981155](https://doi.org/10.1080/23746149.2021.1981155)
+
+[^mehonic2020]: Mehonic, A. et al. "Memristors—From In-Memory Computing, Deep Learning Acceleration, and Spiking Neural Networks to the Future of Neuromorphic and Bio-Inspired Computing." *Advanced Intelligent Systems* 2(11), 2000085 (2020). [doi:10.1002/aisy.202000085](https://doi.org/10.1002/aisy.202000085)
+
+[^kuncic2021]: Kuncic, Z. & Nakayama, T. "Neuromorphic nanowire networks: principles, progress and future prospects for neuro-inspired information processing." *Advances in Physics: X* 6(1), 1894234 (2021). [doi:10.1080/23746149.2021.1894234](https://doi.org/10.1080/23746149.2021.1894234)
+
+[^schneider2022]: Schneider, M. et al. "SuperMind: a survey of the potential of superconducting electronics for neuromorphic computing." *Superconductor Science and Technology* 35, 053001 (2022). [doi:10.1088/1361-6668/ac4cd2](https://doi.org/10.1088/1361-6668/ac4cd2)
+
+[^smirnova2023]: Smirnova, L. et al. "Organoid intelligence (OI): the new frontier in biocomputing and intelligence-in-a-dish." *Frontiers in Science* 1, 1017235 (2023). [doi:10.3389/fsci.2023.1017235](https://doi.org/10.3389/fsci.2023.1017235)
+
+[^yik2025]: Yik, J. et al. "The NeuroBench framework for benchmarking neuromorphic computing algorithms and systems." *Nature Communications* 16, 1545 (2025). [doi:10.1038/s41467-025-56739-4](https://doi.org/10.1038/s41467-025-56739-4)
+
+[^marrows2024]: Marrows, C. H., Barker, J., Moore, T. A. & Moorsom, T. "Neuromorphic computing with spintronics." *npj Spintronics* 2, 12 (2024). [doi:10.1038/s44306-024-00019-2](https://doi.org/10.1038/s44306-024-00019-2)
+
+[^misra2023]: Misra, S. et al. "Probabilistic neural computing with stochastic devices." *Advanced Materials* 35(37), 2204569 (2023). [doi:10.1002/adma.202204569](https://doi.org/10.1002/adma.202204569)
+
+[^ji2025]: Ji, J., Gao, D., Wu, H.-Y. et al. "Single-transistor organic electrochemical neurons." *Nature Communications* 16, 4334 (2025). [doi:10.1038/s41467-025-59587-4](https://doi.org/10.1038/s41467-025-59587-4)
+
+[^laydevant2024]: Laydevant, J., Marković, D. & Grollier, J. "Training an Ising machine with equilibrium propagation." *Nature Communications* 15, 3671 (2024). [doi:10.1038/s41467-024-46879-4](https://doi.org/10.1038/s41467-024-46879-4)
+
+[^serb2020]: Serb, A. et al. "Memristive synapses connect brain and silicon spiking neurons." *Scientific Reports* 10, 2590 (2020). [doi:10.1038/s41598-020-58831-9](https://doi.org/10.1038/s41598-020-58831-9)
+
+[^todri2024]: Todri-Sanial, A., Delacour, C., Abernot, M. & Sabo, F. "Computing with oscillators from theoretical underpinnings to applications and demonstrators." *npj Unconventional Computing* 1, 14 (2024). [doi:10.1038/s44335-024-00015-z](https://doi.org/10.1038/s44335-024-00015-z)
