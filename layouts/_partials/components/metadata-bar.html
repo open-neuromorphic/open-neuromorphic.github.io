@@ -53,32 +53,31 @@ type (string) optional — "general" | "blog" | "event", default "general"
 
     {{ if $hasButtons }}
       {{ $hasResources := or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper }}
+      {{ $resourceDefs := slice
+        (dict "val" $ctx.Params.speaker_slides "label" "Slides" "style" "regular" "icon" "images" "license" "")
+        (dict "val" $ctx.Params.speaker_notebook "label" "Notebook" "style" "regular" "icon" "folder" "license" "")
+        (dict "val" $ctx.Params.speaker_code "label" "Code" "style" "brands" "icon" "github" "license" "")
+        (dict "val" $ctx.Params.speaker_paper "label" "Paper" "style" "regular" "icon" "file-lines" "license" ($ctx.Params.paper_license | default ""))
+      }}
 
       <div class="action-buttons flex flex-wrap gap-x-4 gap-y-2 items-center ml-auto justify-end">
         {{ if $hasResources }}
           <div class="flex flex-wrap gap-2">
-            {{ with $ctx.Params.speaker_slides }}
-              {{ $href := . }}
-              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
-              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "images" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Slides</a>
-            {{ end }}
-            {{ with $ctx.Params.speaker_notebook }}
-              {{ $href := . }}
-              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
-              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "folder" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Notebook</a>
-            {{ end }}
-            {{ with $ctx.Params.speaker_code }}
-              {{ $href := . }}
-              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
-              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Code</a>
-            {{ end }}
-            {{ with $ctx.Params.speaker_paper }}
-              {{ $href := . }}
-              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
-              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
-                {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Paper
-                {{ with $ctx.Params.paper_license }}<span class="ml-1.5 text-xs opacity-75">({{ . }})</span>{{ end }}
-              </a>
+            {{ range $def := $resourceDefs }}
+              {{ with $def.val }}
+                {{ $href := . }}
+                {{ if not (or (hasPrefix . "http://") (hasPrefix . "https://")) }}
+                  {{ with $ctx.Resources.GetMatch . }}
+                    {{ $href = .RelPermalink }}
+                  {{ else }}
+                    {{ warnf "metadata-bar: local resource %q not found in bundle %q" . (cond (ne $ctx.File nil) $ctx.File.Path $ctx.Title) }}
+                  {{ end }}
+                {{ end }}
+                <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
+                  {{ partial "icon.html" (dict "style" $def.style "name" $def.icon "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}{{ $def.label }}
+                  {{ with $def.license }}<span class="ml-1.5 text-xs opacity-75">({{ . }})</span>{{ end }}
+                </a>
+              {{ end }}
             {{ end }}
           </div>
         {{ end }}

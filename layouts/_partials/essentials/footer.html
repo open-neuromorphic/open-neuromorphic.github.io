@@ -31,56 +31,29 @@
         </ul>
       </div>
 
-      <div class="text-center md:text-left">
-        <h4 class="footer-heading">Explore</h4>
-        <nav aria-label="Explore our resources">
-          <ul class="footer-link-list">
-            {{ range site.Menus.footer_explore_new.ByWeight }}
-              {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-              <li>
-                <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
-                  {{- .Name -}}
-                  {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
-                </a>
-              </li>
-            {{ end }}
-          </ul>
-        </nav>
-      </div>
-
-      <div class="text-center md:text-left">
-        <h4 class="footer-heading">Community</h4>
-        <nav aria-label="Community links">
-          <ul class="footer-link-list">
-            {{ range site.Menus.footer_community.ByWeight }}
-              {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-              <li>
-                <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
-                  {{- .Name -}}
-                  {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
-                </a>
-              </li>
-            {{ end }}
-          </ul>
-        </nav>
-      </div>
-
-      <div class="text-center md:text-left">
-        <h4 class="footer-heading">About & Legal</h4>
-        <nav aria-label="About and legal information">
-          <ul class="footer-link-list">
-            {{ range site.Menus.footer_legal_new.ByWeight }}
-              {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-              <li>
-                <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
-                  {{- .Name -}}
-                  {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
-                </a>
-              </li>
-            {{ end }}
-          </ul>
-        </nav>
-      </div>
+      {{ $columns := slice
+        (dict "heading" "Explore" "aria_label" "Explore our resources" "menu" site.Menus.footer_explore_new)
+        (dict "heading" "Community" "aria_label" "Community links" "menu" site.Menus.footer_community)
+        (dict "heading" "About & Legal" "aria_label" "About and legal information" "menu" site.Menus.footer_legal_new)
+      }}
+      {{ range $columns }}
+        <div class="text-center md:text-left">
+          <h4 class="footer-heading">{{ .heading }}</h4>
+          <nav aria-label="{{ .aria_label }}">
+            <ul class="footer-link-list">
+              {{ range .menu.ByWeight }}
+                {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+                <li>
+                  <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
+                    {{- .Name -}}
+                    {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
+                  </a>
+                </li>
+              {{ end }}
+            </ul>
+          </nav>
+        </div>
+      {{ end }}
     </div>
 
     <div class="footer-bottom-bar">

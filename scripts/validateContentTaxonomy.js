@@ -51,7 +51,8 @@ async function validate() {
         }
       }
     } catch (e) {
-      // ignore non-frontmatter files
+      console.error(`❌ [Malformed Frontmatter] ${file}: ${e.message}`);
+      errors++;
     }
   }
 
