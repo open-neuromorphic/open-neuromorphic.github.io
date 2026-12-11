@@ -3,8 +3,12 @@
 {{ $link := $supporter.website | default "#" }}
 
 {{ if $supporter.page_path }}
-  {{ $page = site.GetPage $supporter.page_path }}
-  {{ $link = $page.RelPermalink }}
+  {{ with site.GetPage $supporter.page_path }}
+    {{ $page = . }}
+    {{ $link = .RelPermalink }}
+  {{ else }}
+    {{ warnf "supporter-card: could not resolve page_path %q for supporter %q" $supporter.page_path $supporter.name }}
+  {{ end }}
 {{ end }}
 
 {{ $is_external := findRE "^http" $link }}
@@ -16,15 +20,17 @@
       {{ if $page }}
         {{ $logo_resource = $page.Resources.GetMatch . }}
       {{ end }}
-      {{/* FALLBACK: If no page bundle exists, check the global assets directory */}}
       {{ if not $logo_resource }}
         {{ $logo_resource = resources.Get . }}
       {{ end }}
 
       <div class="h-16 w-full mb-4 flex items-center justify-center">
         {{ if $logo_resource }}
-          {{ $logo_resized := $logo_resource.Resize "200x" }}
-          <img src="{{ $logo_resized.RelPermalink }}" alt="{{ $supporter.name }} logo" class="max-h-full max-w-full object-contain {{ if $supporter.dark_logo_invert }}dark:invert{{ end }}">
+          {{ $imgSrc := $logo_resource.RelPermalink }}
+          {{ if and (ne $logo_resource.MediaType.SubType "svg") (ne $logo_resource.MediaType.SubType "gif") }}
+            {{ $imgSrc = ($logo_resource.Resize "200x").RelPermalink }}
+          {{ end }}
+          <img src="{{ $imgSrc }}" alt="{{ $supporter.name }} logo" class="max-h-full max-w-full object-contain {{ if $supporter.dark_logo_invert }}dark:invert{{ end }}">
         {{ else }}
           <div class="h-16 w-full mb-4 flex items-center justify-center font-bold text-lg text-gray-400 bg-gray-100 dark:bg-darkmode-theme-dark rounded-md">{{ $supporter.name }}</div>
         {{ end }}

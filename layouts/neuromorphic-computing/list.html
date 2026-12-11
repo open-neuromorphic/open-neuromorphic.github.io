@@ -53,7 +53,7 @@
       <h3 class="section-title text-3xl font-semibold mb-3">Blog</h3>
       <p class="section-subtitle text-lg text-gray-600 dark:text-gray-400 mb-8 mx-auto">Stay informed with our latest articles, tutorials, and community updates.</p>
       <div class="row">
-        {{ $blog_posts := where .Site.RegularPages "Section" "blog" }}
+        {{ $blog_posts := where site.RegularPages "Section" "blog" }}
         {{ $sorted_blog_posts := sort $blog_posts "Date" "desc" }}
         {{ range first 3 $sorted_blog_posts }}
         <div class="md:col-6 lg:col-4 mb-14">

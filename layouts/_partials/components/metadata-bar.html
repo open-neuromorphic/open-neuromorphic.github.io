@@ -21,7 +21,7 @@ type    (string) optional — "general" | "blog" | "event", default "general"
       {{ with $ctx.Params.author }}
         {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
         <div class="author-item flex items-center">
-          <div class="flex flex-shrink-0 in mr-3">
+          <div class="flex flex-shrink-0 -space-x-2 mr-3">
             {{ range $authors }}
               {{ partial "components/avatar.html" (dict "name" . "fill" "64x64" "class" "h-8 w-8 border-2 border-white dark:border-darkmode-body" "icon_class" "text-base text-gray-400") }}
             {{ end }}

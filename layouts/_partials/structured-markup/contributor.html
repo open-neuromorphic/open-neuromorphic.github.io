@@ -8,15 +8,28 @@
   {{ $profilePageLD = merge $profilePageLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
 {{ end }}
 
-{{ $contributorName := $page_context.Title }}
-{{ $authoredPages := where site.RegularPages "Params.author" "intersect" (slice $contributorName) }}
-{{ $postCount := len $authoredPages }}
+{{ $slug := "" }}
+{{ if $page_context.File }}
+  {{ $slug = path.Base $page_context.File.Dir }}
+{{ else }}
+  {{ $slug = $page_context.Title | urlize }}
+{{ end }}
+
+{{ $activity := partialCached "logic/get-contributor-activity.html" . }}
+{{ $contributions := index $activity.by_slug $slug | default slice }}
+{{ $authoredPermalinks := slice }}
+{{ range $contributions }}
+  {{ if and (eq .Role "Author") (not (in $authoredPermalinks .Page.RelPermalink)) }}
+    {{ $authoredPermalinks = $authoredPermalinks | append .Page.RelPermalink }}
+  {{ end }}
+{{ end }}
+{{ $postCount := len $authoredPermalinks }}
 
 {{ $mainEntity := dict
   "@type" "Person"
   "name" $page_context.Title
   "description" ($page_context.Content | plainify | truncate 250)
-  "identifier" (path.Base $page_context.File.Dir)
+  "identifier" $slug
 }}
 
 {{ with $page_context.Params.image }}

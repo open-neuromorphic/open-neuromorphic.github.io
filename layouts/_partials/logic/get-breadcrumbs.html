@@ -6,7 +6,7 @@
     {{- $ancestors = $ancestors | append (dict
       "Title" (.Title | default "Neuromorphic Computing")
       "RelPermalink" .RelPermalink
-      "AbsURL" (.Permalink | absLangURL)
+      "AbsURL" .Permalink
     ) -}}
   {{- end -}}
 {{- end -}}
@@ -16,7 +16,7 @@
     {{- $ancestors = $ancestors | append (dict
       "Title" .Title
       "RelPermalink" .RelPermalink
-      "AbsURL" (.RelPermalink | absLangURL)
+      "AbsURL" .Permalink
     ) -}}
   {{- end -}}
 {{- end -}}
@@ -29,7 +29,7 @@
       {{- $ancestors = $ancestors | append (dict
         "Title" .Title
         "RelPermalink" .RelPermalink
-        "AbsURL" (.RelPermalink | absLangURL)
+        "AbsURL" .Permalink
       ) -}}
     {{- end -}}
   {{- end -}}

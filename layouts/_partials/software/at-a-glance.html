@@ -4,9 +4,12 @@
   {{ with .logo }}
     {{ $logoRes := $page.Resources.GetMatch . }}
     {{ if $logoRes }}
-      {{ $thumb := $logoRes.Fit "200x200" }}
+      {{ $thumbSrc := $logoRes.RelPermalink }}
+      {{ if and (ne $logoRes.MediaType.SubType "svg") (ne $logoRes.MediaType.SubType "gif") }}
+        {{ $thumbSrc = ($logoRes.Fit "200x200").RelPermalink }}
+      {{ end }}
       <div class="p-2 bg-white dark:bg-gray-800 rounded-lg mb-4 flex justify-center">
-        <img src="{{ $thumb.RelPermalink }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
+        <img src="{{ $thumbSrc }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
       </div>
     {{ end }}
   {{ end }}

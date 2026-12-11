@@ -3,7 +3,7 @@
 {{ $breadcrumbItemsForLD := slice }}
 {{ $positionLD := 1 }}
 
-{{ $breadcrumbItemsForLD = $breadcrumbItemsForLD | append (dict "name" (i18n "home" | default "Home") "url" (site.BaseURL | absLangURL) "position" $positionLD) }}
+{{ $breadcrumbItemsForLD = $breadcrumbItemsForLD | append (dict "name" (i18n "home" | default "Home") "url" site.Home.Permalink "position" $positionLD) }}
 {{ $positionLD = add $positionLD 1 }}
 
 {{ range (partial "logic/get-breadcrumbs.html" $page_context) }}
@@ -18,7 +18,7 @@
 {{ if gt (len $breadcrumbItemsForLD) 1 }}
   {{ range $breadcrumbItemsForLD }}
     {{ $listItem := dict "@type" "ListItem" "position" .position "name" .name }}
-    {{ with .url }}{{ $listItem = merge $listItem (dict "item" (. | absLangURL)) }}{{ end }}
+    {{ with .url }}{{ $listItem = merge $listItem (dict "item" .) }}{{ end }}
     {{ $itemListElements = $itemListElements | append $listItem }}
   {{ end }}
 

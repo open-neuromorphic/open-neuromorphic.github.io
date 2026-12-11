@@ -43,7 +43,7 @@ title (string) optional — override title, default "About the Author(s)"
           {{ with $contrib.Page.Params.social }}
             <ul class="contributor-socials flex justify-center md:justify-start space-x-3 mt-4">
               {{ range . }}
-                <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
+                <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .title }}" title="{{ .title }}" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
               {{ end }}
             </ul>
           {{ end }}

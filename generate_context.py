@@ -45,6 +45,25 @@ LAYOUT_EXTENSIONS = {
 
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
+LAYOUT_CORE_FILES = {
+    "hugo.toml",
+    "scripts/audit_content.py",
+    "data/event-types.toml",
+    "data/homepage.toml",
+    "data/nav_sidebars.toml",
+    "data/recurring_events.toml",
+    "data/social.json",
+    "data/theme.json",
+}
+
+LAYOUT_CORE_PREFIXES = (
+    "layouts/",
+    "archetypes/",
+    "assets/js/",
+    "config/_default/",
+    "data/taxonomies/",
+)
+
 SAMPLING_DIRS = [
     "content/neuromorphic-computing/hardware",
     "content/neuromorphic-computing/software",
@@ -89,7 +108,7 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
     parts = rel_path.split("/")
     root_dir = parts[0]
     if scope == "layouts":
-        return root_dir in ("layouts", "archetypes")
+        return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
     elif scope == "content":
         return root_dir == "content"
     elif scope == "assets":
