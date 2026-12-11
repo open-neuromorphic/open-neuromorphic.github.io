@@ -1,0 +1,34 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of all event RegularPages grouped by canonical type
+OUTPUT: dict — all (Pages), by_type (dict of "workshops"|"student-talks"|"hacking-hours" -> Pages)
+*/ -}}
+{{- $workshops := slice -}}
+{{- $studentTalks := slice -}}
+{{- $hackingHours := slice -}}
+{{- $all := slice -}}
+
+{{- range site.RegularPages -}}
+  {{- $matched := false -}}
+  {{- if or (eq .Type "workshops") (eq .Section "workshops") -}}
+    {{- $workshops = $workshops | append . -}}
+    {{- $matched = true -}}
+  {{- else if or (eq .Type "student-talks") (eq .Section "student-talks") -}}
+    {{- $studentTalks = $studentTalks | append . -}}
+    {{- $matched = true -}}
+  {{- else if or (eq .Type "hacking-hours") (eq .Section "hacking-hours") -}}
+    {{- $hackingHours = $hackingHours | append . -}}
+    {{- $matched = true -}}
+  {{- end -}}
+  {{- if $matched -}}
+    {{- $all = $all | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "all" $all
+  "by_type" (dict
+    "workshops" $workshops
+    "student-talks" $studentTalks
+    "hacking-hours" $hackingHours
+  )
+) -}}
