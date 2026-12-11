@@ -13,7 +13,7 @@ license: "e.g., MIT, GPL-3.0, AGPL-3.0, Apache-2.0, custom"
 supports_hardware: false
 supports_NIR: false
 language: "Python"
-maintainer: "Maintainer Name or Organization"
+maintainer: "contributor-slug" # Folder slug under content/contributors/ (e.g. "gregor-lenz"), or full name/organization if external.
 draft: true
 ---
 

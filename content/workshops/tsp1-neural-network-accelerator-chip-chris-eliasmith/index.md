@@ -14,7 +14,7 @@ aliases:
 image: "ABR-TSP1-Chip.jpg"
 type: "workshops"
 hardware_tags:
-  - tsp1
+  - tsp1-time-series-processor-applied-brain-research
 experience_tags:
   - industry
   - practitioner

@@ -4,7 +4,7 @@ title: "Initiative: {{ replace .Name "-" " " | title }}" # Initiative Title: Cle
 # This appears in search results. Briefly describe the initiative, its main goal, and its impact or purpose within ONM.
 description: "Learn about the [Initiative Name] initiative at Open Neuromorphic, focused on [primary goal or activity]."
 author:
-  - "Lead Contributor Slug or Name" # Match with contributor profile
+  - "contributor-slug" # Folder slug under content/contributors/ (e.g. "gregor-lenz").
 date: {{ .Date }} # Start date of the initiative (YYYY-MM-DD)
 # For initiatives that have concluded or are no longer active:
 # legacy: true

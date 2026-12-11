@@ -1,7 +1,7 @@
 ---
 title: "Workshop: {{ replace .Name "-" " " | title }}" # Workshop Title: Clear & concise (50-60 chars). Include speaker/topic if possible for SEO.
 author:
-  - "Speaker Name or Slug" # Match with a contributor profile title/slug. Add more authors if needed.
+  - "contributor-slug" # Folder slug under content/contributors/ (e.g. "gregor-lenz"), or full name for external speakers.
 date: {{ .Date }} # Date of the workshop (YYYY-MM-DD).
 start_datetime: "YYYY-MM-DDT18:00:00+02:00" # Full ISO 8601 string including correct UTC offset.
 end_datetime: "YYYY-MM-DDT19:30:00+02:00"   # Full ISO 8601 string including correct UTC offset.
@@ -10,7 +10,7 @@ description: "Join us for an insightful workshop on [Topic] by [Speaker Name]. D
 video: ""      # After the event, add the YouTube video ID (e.g., "dQw4w9WgXcQ").
 image: "workshop-banner.png" # Main banner image (1200x630px ideal for sharing). Place in this workshop's folder.
 type: "workshops" # IMPORTANT: Do not change this line for workshop events.
-# Optional: Add the file name (slug) of any software pages this event is related to.
+# Optional: Add the folder slug of any software pages this event is related to.
 # e.g., ["spyx", "snntorch"]
 software_tags: []
 # Optional: Add links to slides, code, or notebooks if available after the workshop.
@@ -21,7 +21,7 @@ software_tags: []
 
 # Optional: Production credits for community members who helped organize/produce the event
 # production_credits:
-#   - name: "Contributor Name"
+#   - name: "contributor-slug"
 #     role: "Role (e.g. Technical Oversight, Event Operations, Video Editing)"
 ---
 

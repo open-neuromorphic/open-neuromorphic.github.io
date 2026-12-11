@@ -1,7 +1,7 @@
 ---
 title: "Hacking Hours: {{ replace .Name "-" " " | title }}" # Title: Clear & concise (50-60 chars). What topic and speaker will attract attendees?
 author:
-  - "Speaker Name or Slug" # Match with a contributor profile title/slug.
+  - "contributor-slug" # Folder slug under content/contributors/ (e.g. "gregor-lenz"), or full name for external speakers.
 date: {{ .Date }} # Date of the event (YYYY-MM-DD).
 start_datetime: "YYYY-MM-DDT18:00:00+02:00" # Full ISO 8601 string including correct UTC offset.
 end_datetime: "YYYY-MM-DDT19:30:00+02:00"   # Full ISO 8601 string including correct UTC offset.
@@ -13,7 +13,7 @@ description: "Join us for a hands-on hacking hours on [Topic] with [Speaker Name
 video: ""      # After the event, add the YouTube video ID (e.g., "dQw4w9WgXcQ").
 image: "hacking-hours-banner.png" # Main banner image for social sharing (1200x630px). Place in this folder.
 type: "hacking-hours" # IMPORTANT: Do not change this line.
-# Optional: Add the file name (slug) of any software pages this event is related to.
+# Optional: Add the folder slug of any software pages this event is related to.
 # e.g., ["spyx", "snntorch"]
 software_tags: []
 # Optional: Add links to slides, code, or notebooks if available after the event.
@@ -24,7 +24,7 @@ software_tags: []
 
 # Optional: Production credits for community members who helped organize/produce the event
 # production_credits:
-#   - name: "Contributor Name"
+#   - name: "contributor-slug"
 #     role: "Role (e.g. Technical Oversight, Event Operations, Video Editing)"
 ---
 

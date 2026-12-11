@@ -14,7 +14,7 @@ image: "your-banner-image.png" # Essential for social sharing (OG Image). Recomm
 #   url: "https://link.to.source"
 draft: true
 author:
-  - "Your Name or Author Slug" # Match with a contributor profile to build authoritativeness (E-E-A-T for SEO).
+  - "contributor-slug" # Folder slug under content/contributors/ (e.g. "gregor-lenz"), or full name for external authors.
 showTableOfContents: true # Set to false if the post is short or doesn't need a ToC.
 ---
 

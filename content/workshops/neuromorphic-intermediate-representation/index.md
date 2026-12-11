@@ -10,7 +10,7 @@ video: A96rInDg8zo
 speaker_code: "https://github.com/neuromorphs/nir"
 image: neuromorphic-intermediate-representation.png
 description: "See how the Neuromorphic Intermediate Representation (NIR) enables seamless SNN model deployment across Norse, SynSense Speck, and SpiNNaker2 hardware."
-software_tags: ["norse", "snntorch", "spyx", "neuromorphic-intermediate-representation", "nirtorch", "synapse"]
+software_tags: ["norse", "snntorch", "spyx", "neuromorphic-intermediate-representation", "nirtorch"]
 hardware_tags: ["speck-synsense", "spinnaker-2-university-of-dresden", "loihi-intel", "xylo-synsense"]
 type: "workshops"
 experience_tags: ["practitioner", "researcher", "intermediate"]

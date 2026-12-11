@@ -40,22 +40,14 @@ async function ensureDir(dirPath) {
   }
 }
 
-/**
- * @param {string|Buffer} data
- * @returns {string}
- */
 function createHash(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-/**
- * @param {string} content
- * @returns {Record<string, any>}
- */
 function parseFrontMatter(content) {
   try {
     return matter(content).data || {};
-  } catch(e) {
+  } catch (e) {
     return {};
   }
 }
@@ -73,7 +65,7 @@ async function getImageDataUri(filePath) {
   }
 }
 
-let contributorImageMap;
+let contributorMap;
 
 async function buildContributorMap() {
   const map = new Map();
@@ -81,26 +73,35 @@ async function buildContributorMap() {
   if (await pathExists(contributorsDir)) {
     const mdFiles = await findMarkdownFiles(contributorsDir);
     for (const md of mdFiles) {
+      if (basename(md) === '_index.md') {
+        continue;
+      }
       try {
         const content = await readFile(md, 'utf8');
         const fm = parseFrontMatter(content);
-        if (fm['title'] && fm['image']) {
-          map.set(fm['title'].toLowerCase().trim(), join(dirname(md), fm['image']));
+        const slug = basename(dirname(md)).toLowerCase().trim();
+        const displayName = fm['title'] ? String(fm['title']).trim() : slug;
+        const imagePath = fm['image'] ? join(dirname(md), fm['image']) : null;
+        const entry = { name: displayName, imagePath };
+        map.set(slug, entry);
+        if (fm['title']) {
+          map.set(displayName.toLowerCase(), entry);
         }
-      } catch(e) {}
+      } catch (e) {}
     }
   }
   return map;
 }
 
-async function getContributorImagePath(authorName) {
-  if (!authorName) {
-    return null;
+async function resolveContributor(authorRef) {
+  if (!authorRef) {
+    return { name: '', imagePath: null };
   }
-  if (!contributorImageMap) {
-    contributorImageMap = await buildContributorMap();
+  if (!contributorMap) {
+    contributorMap = await buildContributorMap();
   }
-  return contributorImageMap.get(authorName.toLowerCase().trim()) || null;
+  const key = String(authorRef).toLowerCase().trim();
+  return contributorMap.get(key) || { name: String(authorRef).trim(), imagePath: null };
 }
 
 function processEventDates(fm) {
@@ -135,7 +136,6 @@ function processEventDates(fm) {
       eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
     }
   } else {
-    // Legacy string fallback format
     const fallbackEnd = fmDate ? new Date(fmDate) : new Date();
     if (endTime) {
       const [hours, minutes] = endTime.split(':');
@@ -192,11 +192,16 @@ async function processMarkdownFile(mdFile, globalHash, outputData) {
       pageData.eventTime = eventTimeStr;
       pageData.speakers = [];
 
-      if (Array.isArray(fm['author'])) {
-        for (const name of fm['author']) {
-          const imgPath = await getContributorImagePath(name);
-          pageData.speakers.push({ name, imageUri: imgPath ? await getImageDataUri(imgPath) : null });
-        }
+      const authors = Array.isArray(fm['author'])
+        ? fm['author']
+        : (fm['author'] ? [fm['author']] : []);
+
+      for (const authorRef of authors) {
+        const resolved = await resolveContributor(authorRef);
+        pageData.speakers.push({
+          name: resolved.name,
+          imageUri: resolved.imagePath ? await getImageDataUri(resolved.imagePath) : null
+        });
       }
       if (isUpcoming) {
         pageOutputs.push({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${EVENT_SIZE.suffix}.${OUTPUT_FORMAT}`), width: EVENT_SIZE.width, height: EVENT_SIZE.height, template: 'event' });

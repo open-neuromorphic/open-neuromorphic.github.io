@@ -10,7 +10,7 @@ description: "A bio-inspired visual attention model leverages event cameras and 
 video: vwT_3bNNStg
 image: open-neuromorphic-thumbnail-giulia.png
 type: "workshops"
-hardware_tags: ["spinnaker"]
+hardware_tags: ["spinnaker-2-university-of-dresden"]
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["computer-vision", "robotics", "neuroscience", "snn", "sensory"]
 content_source: "talk-summary"

@@ -12,7 +12,7 @@ author:
 - "jens-e-pedersen"
 image: neurons-race.png
 tags: ["snn", "framework", "library", "pytorch", "JAX"]
-software_tags: ["spyx", "snntorch", "spikingjelly", "lava", "sinabs", "rockpool", "norse"]
+software_tags: ["spyx", "snntorch", "lava", "sinabs", "rockpool", "norse"]
 ---
 
 ## Introduction 
