@@ -8,7 +8,7 @@ OUTPUT: Pages — non-upcoming dated Pages sorted descending by Date
 {{- range $pages_to_filter -}}
   {{- if and .Date (not .Date.IsZero) -}}
     {{- $times := partial "logic/get-event-times.html" . -}}
-    {{- if not $times.IsUpcoming -}}
+    {{- if not $times.is_upcoming -}}
       {{- $valid_past_events = $valid_past_events | append . -}}
     {{- end -}}
   {{- end -}}

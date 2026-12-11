@@ -1,0 +1,11 @@
+{{- /* INPUT CONTRACT
+. (any) optional — scalar value, slice, or nil
+OUTPUT: slice — normalized slice (empty slice when nil or empty)
+*/ -}}
+{{- $res := slice -}}
+{{- if reflect.IsSlice . -}}
+  {{- $res = . -}}
+{{- else if . -}}
+  {{- $res = slice . -}}
+{{- end -}}
+{{- return $res -}}

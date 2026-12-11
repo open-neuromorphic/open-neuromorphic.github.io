@@ -1,5 +1,5 @@
 {{- /* INPUT CONTRACT
-urls       (dict)   required — Google, Outlook, ICS URLs from logic/get-calendar-urls.html
+urls       (dict)   required — google, outlook, ics URLs from logic/get-calendar-urls.html
 filename   (string) optional — download filename, default "event.ics"
 text_class (string) optional — CSS text sizing class, default "text-xs"
 */ -}}
@@ -17,15 +17,15 @@ text_class (string) optional — CSS text sizing class, default "text-xs"
 
     <div class="calendar-dropdown-menu absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-darkmode-theme-light ring-1 ring-black ring-opacity-5 border border-border dark:border-darkmode-border z-[60] hidden opacity-0 transition-all duration-200 transform scale-95 origin-top-right text-left">
       <div class="py-1" role="menu" aria-orientation="vertical">
-        <a href="{{ $urls.Google | safeURL }}" target="_blank" rel="noopener noreferrer" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors" role="menuitem">
+        <a href="{{ $urls.google | safeURL }}" target="_blank" rel="noopener noreferrer" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors" role="menuitem">
           {{ partial "icon.html" (dict "style" "brands" "name" "google" "class" "mr-3 text-gray-400 group-hover:text-primary dark:group-hover:text-darkmode-primary") }}
           Google
         </a>
-        <a href="{{ $urls.Outlook | safeURL }}" target="_blank" rel="noopener noreferrer" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors" role="menuitem">
+        <a href="{{ $urls.outlook | safeURL }}" target="_blank" rel="noopener noreferrer" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors" role="menuitem">
           {{ partial "icon.html" (dict "style" "brands" "name" "microsoft" "class" "mr-3 text-gray-400 group-hover:text-primary dark:group-hover:text-darkmode-primary") }}
           Outlook
         </a>
-        <a href="{{ $urls.ICS | safeURL }}" download="{{ $filename }}" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors border-t border-gray-100 dark:border-gray-700" role="menuitem">
+        <a href="{{ $urls.ics | safeURL }}" download="{{ $filename }}" class="group flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark hover:text-primary dark:hover:text-darkmode-primary no-underline transition-colors border-t border-gray-100 dark:border-gray-700" role="menuitem">
           {{ partial "icon.html" (dict "style" "solid" "name" "download" "class" "mr-3 text-gray-400 group-hover:text-primary dark:group-hover:text-darkmode-primary") }}
           .ics File
         </a>

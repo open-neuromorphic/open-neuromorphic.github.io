@@ -29,12 +29,12 @@ cta_text    (string) required — CTA button text
 
   {{ range $pages_to_check }}
     {{ $times := partial "logic/get-event-times.html" . }}
-    {{ if $times.IsUpcoming }}
-      {{ $upcoming_events = $upcoming_events | append (dict "Page" . "Times" $times) }}
+    {{ if $times.is_upcoming }}
+      {{ $upcoming_events = $upcoming_events | append (dict "page" . "times" $times) }}
     {{ end }}
   {{ end }}
 
-  {{ $sorted_events := sort $upcoming_events ".Page.Date" }}
+  {{ $sorted_events := sort $upcoming_events ".page.Date" }}
   {{ if gt $limit 0 }}
     {{ $sorted_events = first $limit $sorted_events }}
   {{ end }}
@@ -42,21 +42,21 @@ cta_text    (string) required — CTA button text
   {{ if gt (len $sorted_events) 0 }}
     {{ range $sorted_events }}
       <div class="mb-4">
-        <a href="{{ .Page.RelPermalink }}" class="block font-semibold hover:text-primary dark:hover:text-darkmode-primary">{{ .Page.Title }}</a>
+        <a href="{{ .page.RelPermalink }}" class="block font-semibold hover:text-primary dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
         <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          {{ if .Page.Params.author }}
+          {{ if .page.Params.author }}
             <div class="flex items-center">
               {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}
-              <span>{{ partial "components/author-links.html" .Page }}</span>
+              <span>{{ partial "components/author-links.html" .page }}</span>
             </div>
           {{ end }}
           <div class="flex items-center mt-1">
             {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
-            <span>{{ .Page.Date.Format "January 2, 2006" }}</span>
+            <span>{{ .page.Date.Format "January 2, 2006" }}</span>
           </div>
           <div class="flex items-center mt-1">
             {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
-            {{ partial "components/event-time.html" (dict "start" .Times.Start "end" .Times.End "time_zone" .Times.ZoneString) }}
+            {{ partial "components/event-time.html" (dict "start" .times.start "end" .times.end "time_zone" .times.zone_string) }}
           </div>
         </div>
       </div>

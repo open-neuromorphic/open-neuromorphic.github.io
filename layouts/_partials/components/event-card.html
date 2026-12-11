@@ -48,10 +48,10 @@ image_size (string) optional — default "500x"
           {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}{{ $ctx.Date.Format "January 2, 2006" }}
         </li>
       {{ end }}
-      {{ if $times.IsUpcoming }}
+      {{ if $times.is_upcoming }}
         <li class="{{ $base_class }}__meta-item inline-flex items-center">
           {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
-          {{ partial "components/event-time.html" (dict "start" $times.Start "end" $times.End "time_zone" $times.ZoneString) }}
+          {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
         </li>
       {{ end }}
     </ul>

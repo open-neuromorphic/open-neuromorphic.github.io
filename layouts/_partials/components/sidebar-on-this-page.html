@@ -1,0 +1,11 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for sticky On This Page TOC card
+*/}}
+{{ if and .Params.showTableOfContents (partial "helpers/has-toc.html" .) }}
+  <div class="sticky top-24 px-3 pt-5 pb-5 content-panel">
+    <strong class="text-xl pl-3">On This Page</strong>
+    <div id="tableOfContentContainer" class="mt-4">
+      {{ .TableOfContents }}
+    </div>
+  </div>
+{{ end }}

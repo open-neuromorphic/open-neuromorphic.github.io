@@ -1,26 +1,36 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached index of all event RegularPages grouped by canonical type
-OUTPUT: dict — all (Pages), by_type (dict of "workshops"|"student-talks"|"hacking-hours" -> Pages)
+. (any) — site-wide cached index of all event RegularPages and event-type metadata
+OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink -> type meta), types_by_id (id -> type meta)
 */ -}}
+{{- $typesById := dict -}}
+{{- with (index hugo.Data "event-types") -}}
+  {{- range .event_types -}}
+    {{- $typesById = merge $typesById (dict .id .) -}}
+  {{- end -}}
+{{- end -}}
+
 {{- $workshops := slice -}}
 {{- $studentTalks := slice -}}
 {{- $hackingHours := slice -}}
 {{- $all := slice -}}
+{{- $s := newScratch -}}
 
 {{- range site.RegularPages -}}
-  {{- $matched := false -}}
+  {{- $kind := "" -}}
   {{- if or (eq .Type "workshops") (eq .Section "workshops") -}}
+    {{- $kind = "workshops" -}}
     {{- $workshops = $workshops | append . -}}
-    {{- $matched = true -}}
   {{- else if or (eq .Type "student-talks") (eq .Section "student-talks") -}}
+    {{- $kind = "student-talks" -}}
     {{- $studentTalks = $studentTalks | append . -}}
-    {{- $matched = true -}}
   {{- else if or (eq .Type "hacking-hours") (eq .Section "hacking-hours") -}}
+    {{- $kind = "hacking-hours" -}}
     {{- $hackingHours = $hackingHours | append . -}}
-    {{- $matched = true -}}
   {{- end -}}
-  {{- if $matched -}}
+  {{- if ne $kind "" -}}
     {{- $all = $all | append . -}}
+    {{- $meta := index $typesById $kind | default (dict "id" $kind "label" ($kind | humanize | title) "section" $kind "counts_key" (replace $kind "-" "_")) -}}
+    {{- $s.SetInMap "byPermalink" .RelPermalink $meta -}}
   {{- end -}}
 {{- end -}}
 
@@ -31,4 +41,6 @@ OUTPUT: dict — all (Pages), by_type (dict of "workshops"|"student-talks"|"hack
     "student-talks" $studentTalks
     "hacking-hours" $hackingHours
   )
+  "by_permalink" ($s.Get "byPermalink" | default dict)
+  "types_by_id" $typesById
 ) -}}

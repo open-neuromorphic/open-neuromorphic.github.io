@@ -2,14 +2,14 @@
 . (Page) required — Hugo Page rendered for JSON-LD structured data script tag
 */}}
 {{ $jsonLDs := slice }}
-{{ $event_types := slice "workshops" "student-talks" "hacking-hours" }}
+{{ $eventsIndex := partialCached "logic/get-events.html" . }}
 
 {{ if .IsHome }}
   {{ with partial "structured-markup/homepage.html" . }}
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}
 {{ else if .IsPage }}
-  {{ if in $event_types .Type }}
+  {{ if isset $eventsIndex.by_permalink .RelPermalink }}
     {{ with partial "structured-markup/event.html" . }}
       {{ $jsonLDs = $jsonLDs | append . }}
     {{ end }}

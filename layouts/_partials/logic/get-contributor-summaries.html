@@ -4,14 +4,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice of summary di
 */ -}}
 {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
 {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
-
-{{- $contributionSectionDefs := slice
-  (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
-  (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
-  (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
-  (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
--}}
 
 {{- range $slug, $contributions := $activity.by_slug -}}
   {{- $initiatives := slice -}}
@@ -56,12 +50,17 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice of summary di
               {{- $seenYearInitiativePermalinks = $seenYearInitiativePermalinks | append $page.RelPermalink -}}
             {{- end -}}
           {{- else -}}
-            {{- range $def := $contributionSectionDefs -}}
-              {{- $matchValue := cond (eq $def.matchField "Section") $page.Section $page.Type -}}
-              {{- if eq (lower $matchValue) (lower $def.id) -}}
-                {{- $currentCount := index $badges $def.plural | default 0 -}}
-                {{- $badges = merge $badges (dict $def.plural (add $currentCount 1)) -}}
+            {{- $badgeTitle := "" -}}
+            {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
+              {{- $badgeTitle = .label -}}
+            {{- else -}}
+              {{- if eq $page.Section "blog" -}}
+                {{- $badgeTitle = "Blog Posts" -}}
               {{- end -}}
+            {{- end -}}
+            {{- if ne $badgeTitle "" -}}
+              {{- $currentCount := index $badges $badgeTitle | default 0 -}}
+              {{- $badges = merge $badges (dict $badgeTitle (add $currentCount 1)) -}}
             {{- end -}}
           {{- end -}}
         {{- end -}}

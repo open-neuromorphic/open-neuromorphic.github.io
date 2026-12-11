@@ -3,11 +3,12 @@
 */}}
 {{ $page := . }}
 {{ $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink }}
+{{ $eventsIndex := partialCached "logic/get-events.html" $page }}
 
 {{ $isUpcomingEvent := false }}
-{{ if in (slice "workshops" "student-talks" "hacking-hours") $page.Type }}
+{{ if isset $eventsIndex.by_permalink $page.RelPermalink }}
   {{ $times := partial "logic/get-event-times.html" $page }}
-  {{ $isUpcomingEvent = $times.IsUpcoming }}
+  {{ $isUpcomingEvent = $times.is_upcoming }}
 {{ end }}
 
 {{ $ogImagesForModal := slice }}

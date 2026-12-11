@@ -5,9 +5,10 @@ type (string) optional — "general" | "blog" | "event", default "general"
 {{ $ctx := .ctx }}
 {{ $type := .type | default "general" }}
 
+{{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
 {{ $times := partial "logic/get-event-times.html" $ctx }}
-{{ $is_event := or (in (slice "workshops" "student-talks" "hacking-hours") $ctx.Type) (eq $ctx.Section "workshops") }}
-{{ $is_upcoming := and $is_event $times.IsUpcoming }}
+{{ $is_event := isset $eventsIndex.by_permalink $ctx.RelPermalink }}
+{{ $is_upcoming := and $is_event $times.is_upcoming }}
 
 {{ $hasInfo := or $ctx.Params.author $ctx.Date }}
 {{ $hasButtons := false }}
@@ -19,7 +20,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
   <div class="metadata-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-6 py-0">
     <div class="info-items flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
       {{ with $ctx.Params.author }}
-        {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
+        {{ $authors := partial "helpers/to-slice.html" . }}
         <div class="author-item flex items-center">
           <div class="flex flex-shrink-0 -space-x-2 mr-3">
             {{ range $authors }}
@@ -38,7 +39,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
 
             {{ if $is_upcoming }}
               <span class="mx-1 text-gray-400">·</span>
-              {{ partial "components/event-time.html" (dict "start" $times.Start "end" $times.End "time_zone" $times.ZoneString) }}
+              {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
             {{ end }}
 
             {{ if and (ne $type "event") (ne $ctx.Lastmod $ctx.Date) }}
@@ -88,7 +89,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
           {{ end }}
           {{ if not $event_url }}{{ $event_url = site.Params.links.youtube_channel | default "https://www.youtube.com/@openneuromorphic" }}{{ end }}
 
-          {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.Start "end" $times.End "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
+          {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.start "end" $times.end "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
           {{ $icsFilename := "event.ics" }}
           {{ with $ctx.File }}{{ $icsFilename = printf "%s.ics" .TranslationBaseName }}{{ end }}
 

@@ -2,6 +2,7 @@
 . (any) — site-wide cached index of software/hardware pages and tag relationships
 OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardware_tag, software_counts
 */ -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
 
 {{- range $page := site.RegularPages -}}
@@ -18,40 +19,32 @@ OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardwar
   {{- end -}}
 
   {{- $bucket := "" -}}
-  {{- if or (eq $page.Type "workshops") (eq $page.Section "workshops") -}}
-    {{- $bucket = "workshops" -}}
-  {{- else if eq $page.Type "hacking-hours" -}}
-    {{- $bucket = "hacking_hours" -}}
-  {{- else if eq $page.Type "student-talks" -}}
-    {{- $bucket = "student_talks" -}}
-  {{- else if eq $page.Section "blog" -}}
-    {{- $bucket = "blog" -}}
-  {{- end -}}
-
-  {{- with $page.Params.software_tags -}}
-    {{- $tags := cond (reflect.IsSlice .) . (slice .) -}}
-    {{- range ($tags | uniq) -}}
-      {{- $tag := string . -}}
-      {{- $curMap := $s.Get "bySoftwareTag" | default dict -}}
-      {{- $list := index $curMap $tag | default slice -}}
-      {{- $s.SetInMap "bySoftwareTag" $tag ($list | append $page) -}}
-      {{- if ne $bucket "" -}}
-        {{- $countsMap := $s.Get "softwareCounts" | default dict -}}
-        {{- $cur := index $countsMap $tag | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) -}}
-        {{- $next := merge $cur (dict $bucket (add (index $cur $bucket) 1)) -}}
-        {{- $s.SetInMap "softwareCounts" $tag $next -}}
-      {{- end -}}
+  {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
+    {{- $bucket = .counts_key | default (replace .id "-" "_") -}}
+  {{- else -}}
+    {{- if eq $page.Section "blog" -}}
+      {{- $bucket = "blog" -}}
     {{- end -}}
   {{- end -}}
 
-  {{- with $page.Params.hardware_tags -}}
-    {{- $tags := cond (reflect.IsSlice .) . (slice .) -}}
-    {{- range ($tags | uniq) -}}
-      {{- $tag := string . -}}
-      {{- $curMap := $s.Get "byHardwareTag" | default dict -}}
-      {{- $list := index $curMap $tag | default slice -}}
-      {{- $s.SetInMap "byHardwareTag" $tag ($list | append $page) -}}
+  {{- range ((partial "helpers/to-slice.html" $page.Params.software_tags) | uniq) -}}
+    {{- $tag := string . -}}
+    {{- $curMap := $s.Get "bySoftwareTag" | default dict -}}
+    {{- $list := index $curMap $tag | default slice -}}
+    {{- $s.SetInMap "bySoftwareTag" $tag ($list | append $page) -}}
+    {{- if ne $bucket "" -}}
+      {{- $countsMap := $s.Get "softwareCounts" | default dict -}}
+      {{- $cur := index $countsMap $tag | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) -}}
+      {{- $next := merge $cur (dict $bucket (add (index $cur $bucket | default 0) 1)) -}}
+      {{- $s.SetInMap "softwareCounts" $tag $next -}}
     {{- end -}}
+  {{- end -}}
+
+  {{- range ((partial "helpers/to-slice.html" $page.Params.hardware_tags) | uniq) -}}
+    {{- $tag := string . -}}
+    {{- $curMap := $s.Get "byHardwareTag" | default dict -}}
+    {{- $list := index $curMap $tag | default slice -}}
+    {{- $s.SetInMap "byHardwareTag" $tag ($list | append $page) -}}
   {{- end -}}
 {{- end -}}
 

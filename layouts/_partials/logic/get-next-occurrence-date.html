@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (dict) required — recurring event entry from data/recurring_events.toml
-OUTPUT: dict — Start (Time), End (Time), ZoneString (string)
+OUTPUT: dict — start (Time), end (Time), zone_string (string)
 */ -}}
 {{- $event := . -}}
 {{- $tz := $event.time_zone | default "UTC" -}}
@@ -60,4 +60,4 @@ OUTPUT: dict — Start (Time), End (Time), ZoneString (string)
 {{- $full_start := time.AsTime (printf "%sT%s" $dateStr $startClock) $loc -}}
 {{- $full_end := time.AsTime (printf "%sT%s" $dateStr $endClock) $loc -}}
 
-{{- return (dict "Start" $full_start "End" $full_end "ZoneString" $tz) -}}
+{{- return (dict "start" $full_start "end" $full_end "zone_string" $tz) -}}

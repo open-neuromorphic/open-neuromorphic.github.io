@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (Page) required — event Page with start_datetime / end_datetime or Date
-OUTPUT: dict — Start (Time), End (Time), IsUpcoming (bool), ZoneString (string)
+OUTPUT: dict — start (Time), end (Time), is_upcoming (bool), zone_string (string)
 */ -}}
 {{- $start_dt := now -}}
 {{- $end_dt := now -}}
@@ -19,10 +19,10 @@ OUTPUT: dict — Start (Time), End (Time), IsUpcoming (bool), ZoneString (string
   {{- $start_dt = .Date -}}
   {{- $end_dt = .Date -}}
   {{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
-  {{- $isEventPage := or (in (slice "workshops" "student-talks" "hacking-hours") .Type) (eq .Section "workshops") -}}
-  {{- if and .IsPage $isEventPage $is_upcoming -}}
+  {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+  {{- if and .IsPage $is_upcoming (isset $eventsIndex.by_permalink .RelPermalink) -}}
     {{- warnf "Upcoming event %q is missing start_datetime front matter." (cond (ne .File nil) .File.Path .Title) -}}
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "Start" $start_dt "End" $end_dt "IsUpcoming" $is_upcoming "ZoneString" $tz_display) -}}
+{{- return (dict "start" $start_dt "end" $end_dt "is_upcoming" $is_upcoming "zone_string" $tz_display) -}}

@@ -6,7 +6,7 @@ start         (Time)   required
 end           (Time)   required
 location      (string) optional
 official_gcal (string) optional
-OUTPUT: dict — Google, Outlook, ICS URLs
+OUTPUT: dict — google, outlook, ics URLs
 */ -}}
 {{- $rawTitle := .title -}}
 {{- $rawDesc := .description -}}
@@ -44,4 +44,4 @@ OUTPUT: dict — Google, Outlook, ICS URLs
 {{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid (now.UTC.Format "20060102T150405Z") $start_utc_compact $end_utc_compact $rawTitle $location $safeDesc $rawPermalink $rawPermalink -}}
 {{- $icsDataUri := printf "data:text/calendar;charset=utf-8;base64,%s" ($icsStr | base64Encode) -}}
 
-{{- return dict "Google" $googleUrl "Outlook" $outlookUrl "ICS" $icsDataUri -}}
+{{- return dict "google" $googleUrl "outlook" $outlookUrl "ics" $icsDataUri -}}

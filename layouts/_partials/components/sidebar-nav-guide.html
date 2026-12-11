@@ -1,0 +1,24 @@
+{{/* INPUT CONTRACT
+ctx   (Page)   required — current Hugo Page
+title (string) required — guide panel heading
+items (slice)  required — entries from data/nav_sidebars.toml (each with .path)
+*/}}
+{{ $currentPage := .ctx }}
+{{ $title := .title }}
+{{ $items := .items }}
+
+<div class="px-3 pt-5 pb-5 content-panel mb-6">
+  <strong class="text-xl pl-3">{{ $title }}</strong>
+  <nav id="TableOfContents" class="mt-4">
+    <ul>
+      {{ range $items }}
+        {{ with site.GetPage .path }}
+          {{ $isActive := eq ($currentPage.RelPermalink | strings.TrimRight "/") (strings.TrimRight .RelPermalink "/") }}
+          <li class="{{ if $isActive }}active{{ end }}">
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </li>
+        {{ end }}
+      {{ end }}
+    </ul>
+  </nav>
+</div>

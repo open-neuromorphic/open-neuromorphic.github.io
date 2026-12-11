@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — gathers upcoming dated events and active recurring events
-OUTPUT: slice of event dicts sorted ascending by Date
+OUTPUT: slice of event dicts sorted ascending by date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
@@ -8,30 +8,31 @@ OUTPUT: slice of event dicts sorted ascending by Date
 
 {{- range $eventsIndex.all -}}
   {{- $times := partial "logic/get-event-times.html" . -}}
-  {{- if $times.IsUpcoming -}}
+  {{- if $times.is_upcoming -}}
     {{- $location := .Params.upcoming_url | default "" -}}
     {{- if and (not $location) .Params.video -}}
       {{- $location = printf "https://www.youtube.com/watch?v=%s" .Params.video -}}
     {{- end -}}
     {{- if not $location -}}{{- $location = $defaultLocation -}}{{- end -}}
 
-    {{- $rawEventKind := cond (eq .Section "workshops") "workshops" .Type -}}
+    {{- $meta := index $eventsIndex.by_permalink .RelPermalink -}}
     {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
-      "Title" .Title
-      "Description" .Description
-      "Date" $times.Start
-      "RawStart" $times.Start
-      "RawEnd" $times.End
-      "StartTime" ($times.Start.Format "3:04 PM")
-      "EndTime" ($times.End.Format "3:04 PM")
-      "TimeZone" $times.ZoneString
-      "Permalink" .RelPermalink
-      "IsRecurring" false
-      "Authors" .Params.author
-      "Image" .Params.image
-      "EventType" ($rawEventKind | humanize | title)
-      "LocationURL" $location
-      "OfficialGcal" .Params.official_gcal
+      "title" .Title
+      "description" .Description
+      "date" $times.start
+      "raw_start" $times.start
+      "raw_end" $times.end
+      "start_time" ($times.start.Format "3:04 PM")
+      "end_time" ($times.end.Format "3:04 PM")
+      "time_zone" $times.zone_string
+      "permalink" .RelPermalink
+      "is_recurring" false
+      "authors" (partial "helpers/to-slice.html" .Params.author)
+      "image" .Params.image
+      "event_type" $meta.label
+      "event_type_section" $meta.section
+      "location_url" $location
+      "official_gcal" .Params.official_gcal
       ) -}}
   {{- end -}}
 {{- end -}}
@@ -46,26 +47,29 @@ OUTPUT: slice of event dicts sorted ascending by Date
       {{- $detailsPage = . -}}
     {{- end -}}
 
+    {{- $meta := index $eventsIndex.types_by_id .id | default (dict "id" .id "label" (.id | humanize | title) "section" (.details_page_link | default "")) -}}
+
     {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
-      "Title" .title
-      "Description" .description
-      "Date" $next.Start
-      "RawStart" $next.Start
-      "RawEnd" $next.End
-      "StartTime" ($next.Start.Format "3:04 PM")
-      "EndTime" ($next.End.Format "3:04 PM")
-      "TimeZone" $next.ZoneString
-      "Permalink" (cond (ne $detailsPage "") $detailsPage.RelPermalink "")
-      "IsRecurring" true
-      "Host" .host
-      "LocationName" .location_name
-      "LocationURL" .location_url
-      "Image" .image
-      "EventType" (.id | humanize | title)
-      "OfficialGcal" ""
+      "title" .title
+      "description" .description
+      "date" $next.start
+      "raw_start" $next.start
+      "raw_end" $next.end
+      "start_time" ($next.start.Format "3:04 PM")
+      "end_time" ($next.end.Format "3:04 PM")
+      "time_zone" $next.zone_string
+      "permalink" (cond (ne $detailsPage "") $detailsPage.RelPermalink "")
+      "is_recurring" true
+      "host" .host
+      "location_name" .location_name
+      "location_url" .location_url
+      "image" .image
+      "event_type" $meta.label
+      "event_type_section" $meta.section
+      "official_gcal" ""
       ) -}}
   {{- end -}}
 {{- end -}}
 
-{{- $sortedAllUpcomingEvents := sort $allUpcomingEvents "Date" "asc" -}}
+{{- $sortedAllUpcomingEvents := sort $allUpcomingEvents "date" "asc" -}}
 {{- return $sortedAllUpcomingEvents -}}

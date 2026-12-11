@@ -2,86 +2,65 @@
 . (any) — site-wide cached index of contributor activity across content types
 OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_desc (slice of year strings)
 */ -}}
-{{- $typesToScan := slice "blog" "workshops" "hacking-hours" "initiatives" "student-talks" -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
 {{- $allYears := slice -}}
 
 {{- range $page := site.RegularPages -}}
-  {{- if or (in $typesToScan $page.Type) (eq $page.Section "workshops") -}}
-    {{- if and $page.Date (not $page.Date.IsZero) -}}
-      {{- if $page.Params.active_contributors -}}
-        {{- range $yearBlock := $page.Params.active_contributors -}}
-          {{- $year := string $yearBlock.year -}}
-          {{- $allYears = $allYears | append $year -}}
-          {{- if $yearBlock.names -}}
-            {{- range $name := $yearBlock.names -}}
-              {{- $contrib := partial "helpers/resolve-contributor.html" $name -}}
-              {{- $slug := $contrib.Slug -}}
-              {{- $curMap := $s.Get "bySlug" | default dict -}}
-              {{- $existing := index $curMap $slug | default slice -}}
-              {{- $obj := dict "Page" $page "Year" $year "Role" "Contributor" -}}
-              {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
-            {{- end -}}
-          {{- end -}}
-          {{- if $yearBlock.roles -}}
-            {{- range $r := $yearBlock.roles -}}
-              {{- $contrib := partial "helpers/resolve-contributor.html" $r.name -}}
-              {{- $slug := $contrib.Slug -}}
-              {{- $curMap := $s.Get "bySlug" | default dict -}}
-              {{- $existing := index $curMap $slug | default slice -}}
-              {{- $obj := dict "Page" $page "Year" $year "Role" $r.role -}}
-              {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
-            {{- end -}}
-          {{- end -}}
+  {{- $isTracked := or (isset $eventsIndex.by_permalink $page.RelPermalink) (eq $page.Section "blog") (eq (lower $page.Type) "initiatives") -}}
+  {{- if and $isTracked $page.Date (not $page.Date.IsZero) -}}
+    {{- $records := slice -}}
+    {{- if $page.Params.active_contributors -}}
+      {{- range $yearBlock := $page.Params.active_contributors -}}
+        {{- $year := string $yearBlock.year -}}
+        {{- range ($yearBlock.names | default slice) -}}
+          {{- $records = $records | append (dict "ref" . "year" $year "role" "Contributor") -}}
         {{- end -}}
-      {{- else -}}
-        {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
-        {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
-          {{- with $page.Params.date_end -}}
-            {{- with time.AsTime . -}}
-              {{- $startYear := $page.Date.Format "2006" | int -}}
-              {{- $endYear := .Year -}}
-              {{- if gt $endYear $startYear -}}
-                {{- range seq (add $startYear 1) $endYear -}}
-                  {{- $yearsToCredit = $yearsToCredit | append (string .) -}}
-                {{- end -}}
+        {{- range ($yearBlock.roles | default slice) -}}
+          {{- $records = $records | append (dict "ref" .name "year" $year "role" .role) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
+      {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
+        {{- with $page.Params.date_end -}}
+          {{- with time.AsTime . -}}
+            {{- $startYear := $page.Date.Format "2006" | int -}}
+            {{- $endYear := .Year -}}
+            {{- if gt $endYear $startYear -}}
+              {{- range seq (add $startYear 1) $endYear -}}
+                {{- $yearsToCredit = $yearsToCredit | append (string .) -}}
               {{- end -}}
             {{- end -}}
           {{- end -}}
         {{- end -}}
+      {{- end -}}
+      {{- $authors := partial "helpers/to-slice.html" $page.Params.author -}}
+      {{- range $year := $yearsToCredit -}}
+        {{- range $authors -}}
+          {{- $records = $records | append (dict "ref" . "year" $year "role" "Author") -}}
+        {{- end -}}
+        {{- range ($page.Params.production_credits | default slice) -}}
+          {{- $records = $records | append (dict "ref" .name "year" $year "role" .role) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
 
-        {{- range $year := $yearsToCredit -}}
-          {{- $allYears = $allYears | append $year -}}
-          {{- if $page.Params.author -}}
-            {{- $authors := cond (reflect.IsSlice $page.Params.author) $page.Params.author (slice $page.Params.author) -}}
-            {{- range $authorRef := $authors -}}
-              {{- $contrib := partial "helpers/resolve-contributor.html" $authorRef -}}
-              {{- $slug := $contrib.Slug -}}
-              {{- $curMap := $s.Get "bySlug" | default dict -}}
-              {{- $existing := index $curMap $slug | default slice -}}
-              {{- $alreadyExists := false -}}
-              {{- range $e := $existing -}}
-                {{- if and (eq $e.Page $page) (eq $e.Year $year) (eq $e.Role "Author") -}}
-                  {{- $alreadyExists = true -}}
-                {{- end -}}
-              {{- end -}}
-              {{- if not $alreadyExists -}}
-                {{- $obj := dict "Page" $page "Year" $year "Role" "Author" -}}
-                {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
-              {{- end -}}
-            {{- end -}}
-          {{- end -}}
-          {{- if $page.Params.production_credits -}}
-            {{- range $credit := $page.Params.production_credits -}}
-              {{- $contrib := partial "helpers/resolve-contributor.html" $credit.name -}}
-              {{- $slug := $contrib.Slug -}}
-              {{- $curMap := $s.Get "bySlug" | default dict -}}
-              {{- $existing := index $curMap $slug | default slice -}}
-              {{- $obj := dict "Page" $page "Year" $year "Role" $credit.role -}}
-              {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
-            {{- end -}}
-          {{- end -}}
+    {{- range $rec := $records -}}
+      {{- $allYears = $allYears | append $rec.year -}}
+      {{- $contrib := partial "helpers/resolve-contributor.html" $rec.ref -}}
+      {{- $slug := $contrib.Slug -}}
+      {{- $curMap := $s.Get "bySlug" | default dict -}}
+      {{- $existing := index $curMap $slug | default slice -}}
+      {{- $alreadyExists := false -}}
+      {{- range $e := $existing -}}
+        {{- if and (eq $e.Page $page) (eq $e.Year $rec.year) (eq $e.Role $rec.role) -}}
+          {{- $alreadyExists = true -}}
         {{- end -}}
+      {{- end -}}
+      {{- if not $alreadyExists -}}
+        {{- $obj := dict "Page" $page "Year" $rec.year "Role" $rec.role -}}
+        {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
