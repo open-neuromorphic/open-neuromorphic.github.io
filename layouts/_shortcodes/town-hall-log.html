@@ -18,11 +18,7 @@
               {{ with .participants }}
                 <p class="text-sm text-gray-600 dark:text-gray-400">
                   <span class="font-semibold">Participants:</span>
-                  {{ $numParticipants := len . }}
-                  {{ range $index, $participantRef := . }}
-                    {{ $contrib := partial "helpers/resolve-contributor.html" $participantRef }}
-                    {{ if $contrib.Page }}<a href="{{ $contrib.Page.RelPermalink }}" class="styled-link">{{ $contrib.Name }}</a>{{ else }}{{ $contrib.Name }}{{ end }}{{ if lt $index (sub $numParticipants 1) }}, {{ end }}
-                  {{ end }}
+                  {{ partial "components/person-links.html" (dict "people" . "class" "styled-link") }}
                 </p>
               {{ end }}
             </div>

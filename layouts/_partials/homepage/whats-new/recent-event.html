@@ -8,11 +8,11 @@
     {{ $thumb := partial "helpers/resolve-thumbnail.html" . }}
 
     <a href="{{ .RelPermalink }}" class="block mb-4 relative group">
-      {{ if $thumb.Resource }}
-        {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.Resource "command" "Fit" "size" "504x280 Lanczos") }}
-        <img src="{{ $img.url }}" alt="{{ $thumb.Alt }}" class="w-full rounded object-cover">
-      {{ else if $thumb.URL }}
-        <img src="{{ $thumb.URL }}" alt="{{ $thumb.Alt }}" class="w-full rounded object-cover">
+      {{ if $thumb.resource }}
+        {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Fit" "size" "504x280 Lanczos") }}
+        <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" class="w-full rounded object-cover">
+      {{ else if $thumb.url }}
+        <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" class="w-full rounded object-cover">
       {{ end }}
 
       {{ if .Params.video }}

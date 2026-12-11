@@ -8,11 +8,11 @@ OUTPUT: dict — all (slice of enriched dicts), by_category (category -> sorted 
 {{- range $page := where site.RegularPages "Type" "neuromorphic-software" -}}
   {{- $repo := partial "logic/get-repo-info.html" $page -}}
   {{- $item := dict
-    "Page" $page
-    "Stars" $repo.Stars
-    "RepoPath" $repo.RepoPath
-    "IsGithub" $repo.IsGithub
-    "IsGitlab" $repo.IsGitlab
+    "page" $page
+    "stars" $repo.stars
+    "repo_path" $repo.repo_path
+    "is_github" $repo.is_github
+    "is_gitlab" $repo.is_gitlab
   -}}
   {{- $allItems = $allItems | append $item -}}
   {{- with $page.Params.category -}}
@@ -25,9 +25,9 @@ OUTPUT: dict — all (slice of enriched dicts), by_category (category -> sorted 
   {{- end -}}
 {{- end -}}
 
-{{- $sortedAll := sort $allItems "Stars" "desc" -}}
+{{- $sortedAll := sort $allItems "stars" "desc" -}}
 {{- range $cat, $items := ($s.Get "byCategory" | default dict) -}}
-  {{- $s.SetInMap "sortedByCategory" $cat (sort $items "Stars" "desc") -}}
+  {{- $s.SetInMap "sortedByCategory" $cat (sort $items "stars" "desc") -}}
 {{- end -}}
 
 {{- $rawCats := index hugo.Data.taxonomies "software-categories" -}}

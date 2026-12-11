@@ -20,14 +20,8 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
 {{ if not $imageUrls }}{{ with site.Params.metadata.image }}{{ $imageUrls = slice (. | absURL) }}{{ end }}{{ end }}
 
 {{ $authorsLD := slice }}
-{{ if $page_context.Params.author }}
-  {{ $authorList := cond (reflect.IsSlice $page_context.Params.author) $page_context.Params.author (slice $page_context.Params.author) }}
-  {{ range $authorList }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-    {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
-    {{ if $contrib.Page }}{{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}{{ end }}
-    {{ $authorsLD = $authorsLD | append $personDict }}
-  {{ end }}
+{{ with $page_context.Params.author }}
+  {{ $authorsLD = partial "structured-markup/person-list.html" . }}
 {{ end }}
 
 {{ if .Params.video }}

@@ -1,26 +1,30 @@
 {{/* INPUT CONTRACT
-icon        (string) required — Font Awesome icon class
+icon        (string) optional — Font Awesome icon class
 title       (string) required — card title
-description (string) required — card summary text
+description (string) required — card summary text (supports markdown)
 link        (string) required — target internal or external URL
+cta_text    (string) optional — CTA label, default "Learn More"
 */}}
-{{ $icon := .icon }}
+{{ $icon := .icon | default "" }}
 {{ $title := .title }}
 {{ $description := .description }}
 {{ $link := .link }}
+{{ $cta_text := .cta_text | default "Learn More" }}
 
 <div class="involvement-card group social-icons">
-  <div class="involvement-card__icon">
-    {{ $iconData := partial "helpers/parse-fa-class.html" $icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-white") }}
-  </div>
+  {{ if $icon }}
+    <div class="involvement-card__icon">
+      {{ $iconData := partial "helpers/parse-fa-class.html" $icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-white") }}
+    </div>
+  {{ end }}
   <h3 class="involvement-card__title">
     {{ $title }}
   </h3>
-  <p class="involvement-card__description">
-    {{ $description }}
-  </p>
+  <div class="involvement-card__description">
+    {{ $description | markdownify }}
+  </div>
   <span class="involvement-card__cta">
-    Learn More {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "transform transition-transform duration-200 group-hover:translate-x-1") }}
+    {{ $cta_text }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "transform transition-transform duration-200 group-hover:translate-x-1") }}
   </span>
 
   {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $link) }}

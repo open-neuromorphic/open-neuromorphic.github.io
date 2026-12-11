@@ -1,13 +1,12 @@
 {{/* INPUT CONTRACT
-page          (Page) required — Mission Board Page context
-project       (dict) required — enriched project dict from logic/get-mission-board.html
-softwarePages (dict) required — map of software slug -> Page from logic/get-tag-index.html
+ctx            (Page) required — Mission Board Page context
+project        (dict) required — enriched project dict from logic/get-mission-board.html
+software_pages (dict) required — map of software slug -> Page from logic/get-tag-index.html
 */}}
-{{ $page_context := .page }}
 {{ $project := .project }}
-{{ $softwarePages := .softwarePages }}
+{{ $softwarePages := .software_pages }}
 {{ $all_issues := $project.all_issues | default slice }}
-{{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
+{{ $tagIndex := partialCached "logic/get-tag-index.html" .ctx }}
 
 <div class="project-item">
   <div class="project-header mb-4">

@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
-{{ $newIssueUrl := site.Params.links.github_new_issue | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose" }}
+{{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
 <section class="section pt-6">
   <div class="container">
     <div class="row lg:gx-8 lg:items-stretch">
@@ -19,7 +19,7 @@
         {{ partial "shared/related-content.html" . }}
 
         {{ partial "components/content-contribute-cta.html" (dict
-        "page_context" .
+        "ctx" .
         "icon" "solid code"
         "title" "Help Improve this <span class='gradient-text'>Software Guide</span>"
         "description" "Our software guide is maintained by the community. If you have updates, see an error, or want to suggest a new tool, please let us know by opening an issue on our GitHub repository."

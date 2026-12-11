@@ -1,23 +1,24 @@
 {{/* INPUT CONTRACT
-src         (string) required — bundle filename, assets/ path, static/ path, or http(s) URL
-ctx         (Page)   optional — Page context for bundle lookup
-alt         (string) required — image alt text
-class       (string) optional — CSS classes
-size        (string) optional — Hugo imaging spec e.g. "1280x720"
-command     (string) optional — "Resize" | "Fit" | "Fill" | "Crop", default "Resize"
-loading     (string) optional — loading attribute, default "lazy"
-resize      (bool)   optional — default true
-webp        (bool)   optional — default true
-placeholder (bool)   optional — default false
+src         (string)   optional — bundle filename, assets/ path, static/ path, or http(s) URL
+resource    (Resource) optional — pre-resolved Hugo Resource (bypasses lookup when supplied)
+ctx         (Page)     optional — Page context for bundle lookup
+alt         (string)   required — image alt text
+class       (string)   optional — CSS classes
+size        (string)   optional — Hugo imaging spec e.g. "1280x720"
+command     (string)   optional — "resize" | "fit" | "fill" | "crop", default "resize"
+loading     (string)   optional — loading attribute, default "lazy"
+resize      (bool)     optional — default true
+webp        (bool)     optional — default true
+placeholder (bool)     optional — default false
 */}}
-{{ $imagePath := .src }}
-{{ $image := . }}
+{{ $imagePath := .src | default "" }}
+{{ $resInput := .resource | default "" }}
+{{ $context := .ctx | default nil }}
 {{ $class := .class | default "" }}
 {{ $size := .size | default "" }}
 {{ $alt := .alt | default "" }}
 {{ $loading := .loading | default "lazy" }}
-{{ $context := .ctx | default . }}
-{{ $command := .command | default "Resize" }}
+{{ $command := lower (.command | default "resize") }}
 
 {{ $resize := true }}
 {{ if and (isset . "resize") (ne .resize nil) (ne .resize "") }}
@@ -34,43 +35,26 @@ placeholder (bool)   optional — default false
   {{ $placeholder = eq (printf "%v" .placeholder) "true" }}
 {{ end }}
 
-{{ $contentImage := false }}
-{{ $assetImage := false }}
-
 {{ $sizeValue := index (split $size ` `) 0 }}
 {{ $sizeParts := split $sizeValue "x" }}
 {{ $width := index $sizeParts 0 }}
 {{ $height := "" }}{{ if gt (len $sizeParts) 1 }}{{ $height = index $sizeParts 1 }}{{ end }}
 {{ $placeholderQuality := "40x q20" }}
 
-{{ with $context.Resources }}
-  {{ if .GetMatch $imagePath }}
-    {{ $contentImage = true }}
-  {{ end }}
-{{ end }}
+{{ $resolved := partial "helpers/resolve-image.html" (dict "src" $imagePath "resource" $resInput "ctx" $context) }}
 
-{{ if fileExists (add `assets/` (string $imagePath)) }}
-  {{ $assetImage = true }}
-{{ end }}
-
-{{ if or (hasPrefix $imagePath "http") (fileExists (add `static/` (string $imagePath))) }}
-  {{ $staticSrc := cond (hasPrefix $imagePath "http") $imagePath ($imagePath | relURL) }}
+{{ if and $resolved.found (not $resolved.resource) }}
   <img
     loading="{{ $loading }}"
     decoding="async"
-    src="{{ $staticSrc }}"
+    src="{{ $resolved.url }}"
     alt="{{ $alt }}"
     class="{{ $class }} img"
     {{ with $height }}height="{{ . }}"{{ end }}
     {{ with $width }}width="{{ . }}"{{ end }} />
-{{ else if or $assetImage $contentImage }}
-  {{ if $assetImage }}
-    {{ $image = resources.Get $imagePath }}
-  {{ else if $contentImage }}
-    {{ $image = $context.Resources.GetMatch $imagePath }}
-  {{ end }}
-
-  {{ $imageExt := lower (path.Ext $image) }}
+{{ else if $resolved.resource }}
+  {{ $image := $resolved.resource }}
+  {{ $imageExt := lower (path.Ext $image.Name) }}
 
   {{ if or (eq $imageExt `.gif`) (eq $imageExt `.svg`) }}
     <img
@@ -82,22 +66,18 @@ placeholder (bool)   optional — default false
       {{ with $width }}width="{{ . }}"{{ end }}
       {{ with $height }}height="{{ . }}"{{ end }} />
   {{ else if $size }}
+    {{ $webpSpec := cond $webp (printf "%s webp" $size) (string $size) }}
     {{ $imageFallback := $image.Resize $size }}
-    {{ $imageWebp := $image.Resize (add (string $size) " webp") }}
-    {{ if not $webp }}{{ $imageWebp = $image.Resize (string $size) }}{{ end }}
-
-    {{ if eq $command "Fit" }}
+    {{ $imageWebp := $image.Resize $webpSpec }}
+    {{ if eq $command "fit" }}
       {{ $imageFallback = $image.Fit $size }}
-      {{ $imageWebp = $image.Fit (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Fit (string $size) }}{{ end }}
-    {{ else if eq $command "Fill" }}
+      {{ $imageWebp = $image.Fit $webpSpec }}
+    {{ else if eq $command "fill" }}
       {{ $imageFallback = $image.Fill $size }}
-      {{ $imageWebp = $image.Fill (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Fill (string $size) }}{{ end }}
-    {{ else if eq $command "Crop" }}
+      {{ $imageWebp = $image.Fill $webpSpec }}
+    {{ else if eq $command "crop" }}
       {{ $imageFallback = $image.Crop $size }}
-      {{ $imageWebp = $image.Crop (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Crop (string $size) }}{{ end }}
+      {{ $imageWebp = $image.Crop $webpSpec }}
     {{ end }}
 
     {{ $placeholderImage := ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
@@ -115,21 +95,15 @@ placeholder (bool)   optional — default false
       height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
       onerror="this.onerror=null;this.src='{{ $imageFallback.RelPermalink }}';" />
   {{ else if or (lt ($image.Width) 500) (not $resize) }}
-    {{ $size = add (add (string $image.Width) "x") (string $image.Height) }}
-
-    {{ $imageWebp := "" }}
-    {{ if eq $command "Fit" }}
-      {{ $imageWebp = $image.Fit (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Fit (string $size) }}{{ end }}
-    {{ else if eq $command "Fill" }}
-      {{ $imageWebp = $image.Fill (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Fill (string $size) }}{{ end }}
-    {{ else if eq $command "Crop" }}
-      {{ $imageWebp = $image.Crop (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Crop (string $size) }}{{ end }}
-    {{ else }}
-      {{ $imageWebp = $image.Resize (add (string $size) " webp") }}
-      {{ if not $webp }}{{ $imageWebp = $image.Resize (string $size) }}{{ end }}
+    {{ $naturalSize := printf "%dx%d" $image.Width $image.Height }}
+    {{ $webpSpec := cond $webp (printf "%s webp" $naturalSize) $naturalSize }}
+    {{ $imageWebp := $image.Resize $webpSpec }}
+    {{ if eq $command "fit" }}
+      {{ $imageWebp = $image.Fit $webpSpec }}
+    {{ else if eq $command "fill" }}
+      {{ $imageWebp = $image.Fill $webpSpec }}
+    {{ else if eq $command "crop" }}
+      {{ $imageWebp = $image.Crop $webpSpec }}
     {{ end }}
 
     {{ $placeholderImage := ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
@@ -148,16 +122,10 @@ placeholder (bool)   optional — default false
       onerror="this.onerror=null;this.src='{{ $image.RelPermalink }}';" />
   {{ else }}
     {{ $imageFallback := $image.Resize "1110x" }}
-    {{ $imageXL := $image.Resize "1110x webp" }}
-    {{ $imageLG := $image.Resize "700x webp" }}
-    {{ $imageMD := $image.Resize "600x webp" }}
-    {{ $imageSM := $image.Resize "545x webp" }}
-    {{ if not $webp }}
-      {{ $imageXL = $image.Resize "1110x" }}
-      {{ $imageLG = $image.Resize "700x" }}
-      {{ $imageMD = $image.Resize "600x" }}
-      {{ $imageSM = $image.Resize "545x" }}
-    {{ end }}
+    {{ $imageXL := $image.Resize (cond $webp "1110x webp" "1110x") }}
+    {{ $imageLG := $image.Resize (cond $webp "700x webp" "700x") }}
+    {{ $imageMD := $image.Resize (cond $webp "600x webp" "600x") }}
+    {{ $imageSM := $image.Resize (cond $webp "545x webp" "545x") }}
 
     {{ $placeholderImage := ($imageFallback.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
 

@@ -14,17 +14,11 @@ sidebar         (string) required — sidebar partial path
       <div class="lg:col-8 mb-7">
         <div class="mb-4">
           {{ $thumb := partial "helpers/resolve-thumbnail.html" $page_context }}
-          {{ $src := "" }}
-          {{ if $thumb.Resource }}
-          {{ $src = $thumb.Resource.Name }}
-          {{ else }}
-          {{ $src = $thumb.URL }}
-          {{ end }}
 
           {{ if $page_context.Params.video }}
           {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
           {{ else }}
-          {{ partial "image" (dict "src" $src "ctx" $page_context "alt" $thumb.Alt "class" "w-full rounded") }}
+          {{ partial "image" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded") }}
           {{ end }}
         </div>
 
@@ -35,7 +29,7 @@ sidebar         (string) required — sidebar partial path
         </div>
 
         {{ $title := "About the Speaker" }}
-        {{ with $page_context.Params.author }}{{ if gt (len .) 1 }}{{ $title = "About the Speakers" }}{{ end }}{{ end }}
+        {{ with $page_context.Params.author }}{{ if gt (len (partial "helpers/to-slice.html" .)) 1 }}{{ $title = "About the Speakers" }}{{ end }}{{ end }}
         {{ partial "components/author-bios.html" (dict "ctx" $page_context "title" $title) }}
         {{ partial "components/production-credits.html" $page_context }}
 
@@ -47,7 +41,7 @@ sidebar         (string) required — sidebar partial path
 
       <div class="lg:col-12 mt-16">
         {{ partial "components/content-contribute-cta.html" (dict
-        "page_context" $page_context
+        "ctx" $page_context
         "icon" "solid chalkboard-user"
         "title" "Inspired? <span class=\"gradient-text\">Share your work.</span>"
         "description" "Share your expertise with the community by speaking at a workshop, student talk, or hacking hour. It's a great way to get feedback and help others learn."

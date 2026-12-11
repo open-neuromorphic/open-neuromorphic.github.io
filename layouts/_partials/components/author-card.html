@@ -23,7 +23,7 @@ hide_contributions_info (bool)   optional
 <div class="author-card {{ if $is_compact }}author-card-compact flex-grow{{ else }}p-8 text-center rounded bg-theme-light dark:bg-darkmode-theme-light shadow{{ end }}">
   <div class="author-card__image-wrapper">
     {{ partial "components/avatar.html" (dict
-      "contrib" (dict "Page" $ctx)
+      "contrib" (dict "page" $ctx)
       "name" $ctx.Title
       "fill" $imgSize
       "rounded_class" $roundedClass

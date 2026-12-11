@@ -42,18 +42,11 @@ OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
 {{ end }}
 
 {{ with $page_context.Params.maintainer }}
-  {{ $maintainerList := cond (reflect.IsSlice .) . (slice .) }}
-  {{ $authorsLD := slice }}
-  {{ range $maintainerList }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-    {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
-    {{ if $contrib.Page }}
-      {{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}
-    {{ end }}
-    {{ $authorsLD = $authorsLD | append $personDict }}
+  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
+  {{ if gt (len $authorsLD) 0 }}
+    {{ $authorValue := cond (eq (len $authorsLD) 1) (index $authorsLD 0) $authorsLD }}
+    {{ $softwareLD = merge $softwareLD (dict "author" $authorValue) }}
   {{ end }}
-  {{ $authorValue := cond (eq (len $authorsLD) 1) (index $authorsLD 0) $authorsLD }}
-  {{ $softwareLD = merge $softwareLD (dict "author" $authorValue) }}
 {{ end }}
 
 {{ return $softwareLD }}

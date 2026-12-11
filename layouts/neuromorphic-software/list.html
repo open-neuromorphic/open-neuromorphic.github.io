@@ -1,6 +1,6 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
-  {{ $newIssueUrl := site.Params.links.github_new_issue | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose" }}
+  {{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
 
   <section class="section pt-8">
     <div class="container">

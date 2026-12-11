@@ -4,11 +4,7 @@ title (string) optional — override title, default "About the Author(s)"
 */}}
 {{ $ctx := .ctx }}
 {{ $title_override := .title | default "" }}
-
-{{ $authors := slice }}
-{{ with $ctx.Params.author }}
-  {{ $authors = cond (reflect.IsSlice .) . (slice .) }}
-{{ end }}
+{{ $authors := partial "helpers/to-slice.html" $ctx.Params.author }}
 
 <div class="author-bios-section mt-12 pt-8">
   <h2 class="text-3xl font-bold mb-8">
@@ -22,25 +18,25 @@ title (string) optional — override title, default "About the Author(s)"
 
     <div class="author-bio-item mb-8 flex flex-col md:flex-row items-start gap-6">
       <div class="flex-shrink-0 text-center mx-auto md:mx-0">
-        {{ if $contrib.Page }}
-          <a href="{{ $contrib.Page.RelPermalink }}">
-            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
+        {{ if $contrib.page }}
+          <a href="{{ $contrib.page.RelPermalink }}">
+            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
           </a>
         {{ else }}
-          {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
+          {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
         {{ end }}
       </div>
       <div class="flex-grow text-center md:text-left">
         <h3 class="text-2xl font-semibold mb-1">
-          {{ if $contrib.Page }}
-            <a href="{{ $contrib.Page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.Name }}</a>
+          {{ if $contrib.page }}
+            <a href="{{ $contrib.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
           {{ else }}
-            {{ $contrib.Name }}
+            {{ $contrib.name }}
           {{ end }}
         </h3>
-        {{ if $contrib.Page }}
-          <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.Page.Description | plainify }}</div>
-          {{ with $contrib.Page.Params.social }}
+        {{ if $contrib.page }}
+          <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.page.Description | plainify }}</div>
+          {{ with $contrib.page.Params.social }}
             <ul class="contributor-socials flex justify-center md:justify-start space-x-3 mt-4">
               {{ range . }}
                 <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .title }}" title="{{ .title }}" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>

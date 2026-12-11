@@ -20,21 +20,21 @@ title             (string) optional — title attribute override
 {{- $placeholderClass := .placeholder_class | default "bg-gray-200 dark:bg-darkmode-theme-dark" -}}
 {{- $iconClass := .icon_class | default "text-base text-gray-400" -}}
 {{- $displayName := $name -}}
-{{- if and (not $displayName) $contrib $contrib.Page -}}
-  {{- $displayName = $contrib.Page.Title -}}
+{{- if and (not $displayName) $contrib $contrib.page -}}
+  {{- $displayName = $contrib.page.Title -}}
 {{- end -}}
 {{- $alt := .alt | default $displayName -}}
 {{- $title := $displayName -}}
 {{- if isset . "title" -}}{{- $title = .title -}}{{- end -}}
 
 {{- $imgUrl := "" -}}
-{{- if and $contrib $contrib.Page $contrib.Page.Params.image -}}
-  {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.Page.Params.image "ctx" $contrib.Page "command" "Fill" "size" $fill) -}}
+{{- if and $contrib $contrib.page $contrib.page.Params.image -}}
+  {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" $fill) -}}
   {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
 {{- end -}}
-{{- if and (not $imgUrl) $contrib $contrib.Page $contrib.Page.Params.Email -}}
+{{- if and (not $imgUrl) $contrib $contrib.page $contrib.page.Params.Email -}}
   {{- $sizePart := index (split $fill "x") 0 | default "80" -}}
-  {{- $imgUrl = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $contrib.Page.Params.Email) $sizePart -}}
+  {{- $imgUrl = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $contrib.page.Params.Email) $sizePart -}}
 {{- end -}}
 
 {{- if $imgUrl -}}

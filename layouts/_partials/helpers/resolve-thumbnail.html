@@ -1,6 +1,6 @@
-{{/*
-INPUT:  ctx (Page) — the event or content page
-OUTPUT: dict with keys: Resource (Resource | nil), URL (string), Alt (string)
+{{/* INPUT CONTRACT
+. (Page) required — the event or content page
+OUTPUT: dict — resource (Resource|nil), url (string), alt (string)
 */}}
 {{- $page := . -}}
 {{- $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink -}}
@@ -26,4 +26,4 @@ OUTPUT: dict with keys: Resource (Resource | nil), URL (string), Alt (string)
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "Resource" $img_resource "URL" $img_url "Alt" $img_alt) -}}
+{{- return (dict "resource" $img_resource "url" $img_url "alt" $img_alt) -}}

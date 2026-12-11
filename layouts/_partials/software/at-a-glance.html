@@ -30,15 +30,11 @@
   </div>
   {{ end }}
 
-  {{ partial "software/resource-counts.html" (dict "page" $page "is_single" true) }}
+  {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" true) }}
 
   <div class="flex justify-center items-center space-x-2 mb-4">
     {{ $repo := partial "logic/get-repo-info.html" $page }}
-    {{ if $repo.IsGithub }}
-      <img src="https://img.shields.io/github/stars/{{ $repo.RepoPath }}.svg?style=social" alt="GitHub Stars" class="inline-block h-5">
-    {{ else if $repo.IsGitlab }}
-      <img src="https://img.shields.io/gitlab/stars/{{ $repo.RepoPath }}.svg?style=social" alt="GitLab Stars" class="inline-block h-5">
-    {{ end }}
+    {{ partial "software/stars-badge.html" (dict "is_github" $repo.is_github "is_gitlab" $repo.is_gitlab "repo_path" $repo.repo_path "class" "inline-block h-5") }}
   </div>
 
   <div class="border-t border-border dark:border-darkmode-border pt-4">
@@ -47,23 +43,22 @@
       <div class="flex justify-between items-start">
         <dt class="font-semibold pt-2 shrink-0 pr-2">Maintainer(s):</dt>
         <dd>
-          {{ $maintainerList := . }}
-          {{ if not (reflect.IsSlice .) }}{{ $maintainerList = slice . }}{{ end }}
-
+          {{ $maintainerList := partial "helpers/to-slice.html" . }}
           <div class="flex items-center justify-end">
-            <div class="flex-shrink-0 flex -space-x-3">
-              {{ range $maintainerList }}
-                {{ partial "components/avatar.html" (dict "name" . "fill" "32x32 Lanczos" "class" "w-8 h-8 border-2 border-white dark:border-darkmode-theme-light" "icon_class" "text-base text-gray-400") }}
-              {{ end }}
-            </div>
+            {{ partial "components/avatar-stack.html" (dict
+              "people" $maintainerList
+              "fill" "32x32 Lanczos"
+              "avatar_class" "w-8 h-8 border-2 border-white dark:border-darkmode-theme-light"
+              "icon_class" "text-base text-gray-400"
+            ) }}
             <div class="ml-2 text-left">
               {{ range $maintainerList }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <span class="block">
-                  {{ if $contrib.Page }}
-                    <a href="{{ $contrib.Page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ $contrib.Name }}</a>
+                  {{ if $contrib.page }}
+                    <a href="{{ $contrib.page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ $contrib.name }}</a>
                   {{ else }}
-                    {{ $contrib.Name }}
+                    {{ $contrib.name }}
                   {{ end }}
                 </span>
               {{ end }}

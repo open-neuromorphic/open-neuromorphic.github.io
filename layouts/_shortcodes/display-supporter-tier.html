@@ -1,6 +1,6 @@
 {{ $tier := .Get "tier" }}
 {{ $supporters := index hugo.Data.supporters $tier }}
-{{ $contactEmail := site.Params.links.contact_email | default "openneuromorphic+contact@gmail.com" }}
+{{ $contactEmail := partial "helpers/site-link.html" "contact_email" }}
 
 <div class="supporter-tier-section my-12">
   <h2 class="text-3xl font-bold mb-8 text-center">{{ $tier | humanize | title }} Supporters</h2>

@@ -1,18 +1,4 @@
 {{/* INPUT CONTRACT
 . (Page) required — Hugo Page with optional Params.author (slice or string)
 */}}
-{{ with .Params.author }}
-  {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
-  {{ $numAuthors := len $authors }}
-  {{ range $index, $authorRef := $authors }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
-    {{- if $contrib.Page -}}
-      <a href="{{ $contrib.Page.RelPermalink }}">{{ $contrib.Name }}</a>
-    {{- else -}}
-      {{- $contrib.Name -}}
-    {{- end -}}
-    {{- if lt $index (sub $numAuthors 1) -}}, {{ end -}}
-  {{ end }}
-{{ else }}
-  Anonymous
-{{ end }}
+{{- partial "components/person-links.html" (dict "people" .Params.author "fallback" "Anonymous") -}}

@@ -49,7 +49,7 @@ OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_de
     {{- range $rec := $records -}}
       {{- $allYears = $allYears | append $rec.year -}}
       {{- $contrib := partial "helpers/resolve-contributor.html" $rec.ref -}}
-      {{- $slug := $contrib.Slug -}}
+      {{- $slug := $contrib.slug -}}
       {{- $curMap := $s.Get "bySlug" | default dict -}}
       {{- $existing := index $curMap $slug | default slice -}}
       {{- $alreadyExists := false -}}

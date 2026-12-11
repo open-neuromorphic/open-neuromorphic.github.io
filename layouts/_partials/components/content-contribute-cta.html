@@ -1,12 +1,12 @@
 {{/* INPUT CONTRACT
-page_context (Page)   optional — the page context
-icon         (string) optional — Font Awesome class
-title        (string) optional
-description  (string) optional
-link         (string) optional
-link_text    (string) optional
+ctx         (Page)   optional — current Hugo Page for GitHub dev edit link
+icon        (string) optional — Font Awesome class
+title       (string) optional
+description (string) optional
+link        (string) optional
+link_text   (string) optional
 */}}
-{{ $ctx := .page_context }}
+{{ $ctx := .ctx }}
 {{ $icon := .icon | default "solid pen-to-square" }}
 {{ $title := .title | default "Have an idea? <span class=\"gradient-text\">Share your voice.</span>" }}
 {{ $description := .description | default "Open Neuromorphic is a community-driven platform. We invite you to share your research, tutorials, or insights with a global audience of neuromorphic enthusiasts." }}
@@ -37,7 +37,7 @@ link_text    (string) optional
         {{ with $ctx }}
           {{ if and .IsPage .File }}
             {{ with .File.Path }}
-              {{ $base := site.Params.links.github_dev_content | default "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content" }}
+              {{ $base := partial "helpers/site-link.html" "github_dev_content" }}
               {{ $dev_url := printf "%s/%s" (strings.TrimSuffix "/" $base) . }}
               <a href="{{ $dev_url }}" target="_blank" rel="noopener" class="btn btn-new-outline">
                 Edit this page

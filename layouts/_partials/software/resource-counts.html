@@ -1,8 +1,8 @@
 {{/* INPUT CONTRACT
-page      (Page) required — neuromorphic-software Page
+ctx       (Page) required — neuromorphic-software Page
 is_single (bool) optional — true on software single page, false on list view
 */}}
-{{ $page := .page }}
+{{ $page := .ctx }}
 {{ $is_single := .is_single | default false }}
 
 {{ $slug := partial "helpers/page-slug.html" $page }}

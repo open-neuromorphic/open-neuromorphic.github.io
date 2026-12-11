@@ -44,17 +44,14 @@ variant (string) optional — "wide" | "grid", default "grid"
             </div>
           {{ else if $event.authors }}
             <div class="flex items-center gap-3 mb-4 mt-auto">
-              <div class="flex -space-x-3 flex-shrink-0">
-                {{ range $event.authors }}
-                  {{ partial "components/avatar.html" (dict "name" . "fill" "40x40 Lanczos" "class" "w-10 h-10 border-2 border-white dark:border-darkmode-theme-light shadow-sm" "icon_class" "text-sm text-gray-500") }}
-                {{ end }}
-              </div>
+              {{ partial "components/avatar-stack.html" (dict
+                "people" $event.authors
+                "fill" "40x40 Lanczos"
+                "avatar_class" "w-10 h-10 border-2 border-white dark:border-darkmode-theme-light shadow-sm"
+                "icon_class" "text-sm text-gray-500"
+              ) }}
               <div class="text-sm font-bold text-dark dark:text-darkmode-dark leading-tight line-clamp-2">
-                {{ $numAuthors := len $event.authors }}
-                {{ range $i, $authorRef := $event.authors }}
-                  {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
-                  {{ if $contrib.Page }}<a href="{{ $contrib.Page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline">{{ $contrib.Name }}</a>{{ else }}{{ $contrib.Name }}{{ end }}{{ if lt $i (sub $numAuthors 1) }}, {{ end }}
-                {{ end }}
+                {{ partial "components/person-links.html" (dict "people" $event.authors "class" "hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline") }}
               </div>
             </div>
           {{ end }}
@@ -88,9 +85,9 @@ variant (string) optional — "wide" | "grid", default "grid"
               {{ range $event.authors }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <div class="flex flex-col items-center text-center max-w-[140px]">
-                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" "128x128 Lanczos" "class" "w-24 h-24 md:w-32 md:h-32 border-4 border-white dark:border-darkmode-theme-light shadow-md mb-4" "icon_class" "text-4xl text-gray-500") }}
+                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "128x128 Lanczos" "class" "w-24 h-24 md:w-32 md:h-32 border-4 border-white dark:border-darkmode-theme-light shadow-md mb-4" "icon_class" "text-4xl text-gray-500") }}
                   <div class="text-xl font-bold text-dark dark:text-darkmode-dark leading-tight">
-                    {{ if $contrib.Page }}<a href="{{ $contrib.Page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline">{{ $contrib.Name }}</a>{{ else }}{{ $contrib.Name }}{{ end }}
+                    {{ if $contrib.page }}<a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline">{{ $contrib.name }}</a>{{ else }}{{ $contrib.name }}{{ end }}
                   </div>
                 </div>
               {{ end }}

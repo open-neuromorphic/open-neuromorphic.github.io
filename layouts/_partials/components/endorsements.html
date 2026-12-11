@@ -21,8 +21,8 @@ show_heading (bool) optional — default true
               <div class="flex items-center md:flex-col md:items-start">
                 {{ $contrib := partial "helpers/resolve-contributor.html" $endorsement.name }}
                 {{ $imgUrl := "" }}
-                {{ if $contrib.ImageResource }}
-                  {{ $img := partial "helpers/resolve-image.html" (dict "resource" $contrib.ImageResource "command" "Fill" "size" "160x160 Lanczos") }}
+                {{ if $contrib.image_resource }}
+                  {{ $img := partial "helpers/resolve-image.html" (dict "resource" $contrib.image_resource "command" "Fill" "size" "160x160 Lanczos") }}
                   {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
                 {{ end }}
                 {{ if $imgUrl }}

@@ -10,7 +10,7 @@
   "src"     (.Get "src")
   "alt"     (.Get "alt")
   "ctx"     .Page
-  "command" (.Get "command" | humanize)
+  "command" (.Get "command" | default "resize" | lower)
   "size"    $size
   "class"   $class
   "webp"    (.Get "webp")

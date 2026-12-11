@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (Page) required — neuromorphic-software Page
-OUTPUT: dict — RepoPath (string), IsGithub (bool), IsGitlab (bool), Stars (int)
+OUTPUT: dict — repo_path (string), is_github (bool), is_gitlab (bool), stars (int)
 */ -}}
 {{- $page := . -}}
 {{- $repo_path := "" -}}
@@ -30,8 +30,8 @@ OUTPUT: dict — RepoPath (string), IsGithub (bool), IsGitlab (bool), Stars (int
 {{- end -}}
 
 {{- return (dict
-  "RepoPath" $repo_path
-  "IsGithub" $is_github
-  "IsGitlab" $is_gitlab
-  "Stars" $stars
+  "repo_path" $repo_path
+  "is_github" $is_github
+  "is_gitlab" $is_gitlab
+  "stars" $stars
 ) -}}

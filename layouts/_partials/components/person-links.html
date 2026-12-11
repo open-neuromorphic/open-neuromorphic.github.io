@@ -1,0 +1,22 @@
+{{- /* INPUT CONTRACT
+people   (any)    optional — slice or string of contributor slugs/names
+class    (string) optional — CSS class applied to each anchor link
+fallback (string) optional — text rendered when people is empty
+*/ -}}
+{{- $people := partial "helpers/to-slice.html" .people -}}
+{{- $class := .class | default "" -}}
+{{- $fallback := .fallback | default "" -}}
+{{- $count := len $people -}}
+{{- if gt $count 0 -}}
+  {{- range $i, $ref := $people -}}
+    {{- $contrib := partial "helpers/resolve-contributor.html" $ref -}}
+    {{- if $contrib.page -}}
+      <a href="{{ $contrib.page.RelPermalink }}"{{ with $class }} class="{{ . }}"{{ end }}>{{ $contrib.name }}</a>
+    {{- else -}}
+      {{- $contrib.name -}}
+    {{- end -}}
+    {{- if lt $i (sub $count 1) -}}, {{ end -}}
+  {{- end -}}
+{{- else if $fallback -}}
+  {{- $fallback -}}
+{{- end -}}

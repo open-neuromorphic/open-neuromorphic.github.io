@@ -1,0 +1,23 @@
+{{- /* INPUT CONTRACT
+. (string) required — key under [params.links] in config/_default/params.toml
+OUTPUT: string — configured URL/email or canonical fallback
+*/ -}}
+{{- $key := . -}}
+{{- $defaults := dict
+  "github_repo" "https://github.com/open-neuromorphic/open-neuromorphic.github.io"
+  "github_dev_content" "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content"
+  "github_edit_content" "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content"
+  "github_issues" "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues"
+  "github_new_issue" "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose"
+  "discord_invite" "https://discord.gg/hUygPUdD8E"
+  "youtube_channel" "https://www.youtube.com/@openneuromorphic"
+  "contact_email" "openneuromorphic+contact@gmail.com"
+-}}
+{{- $val := "" -}}
+{{- with site.Params.links -}}
+  {{- $val = index . $key | default "" -}}
+{{- end -}}
+{{- if not $val -}}
+  {{- $val = index $defaults $key | default "" -}}
+{{- end -}}
+{{- return $val -}}

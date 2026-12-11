@@ -2,20 +2,18 @@
 . (Page) required — initiatives Page
 */}}
 {{ $item := . }}
+{{ $authors := partial "helpers/to-slice.html" $item.Params.author }}
 <div class="p-6 h-full flex flex-col card-surface-interactive {{ if $item.Params.legacy }}opacity-80{{ end }}">
   <h3 class="text-2xl font-semibold mb-2">
     <a href="{{ $item.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
       {{ $item.Title }}
     </a>
   </h3>
-  {{ if $item.Params.author }}
+  {{ if $authors }}
   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-    {{ $label := "Contributor" }}
-    {{ if gt (len $item.Params.author) 1 }}
-    {{ $label = "Contributors" }}
-    {{ end }}
+    {{ $label := cond (gt (len $authors) 1) "Contributors" "Contributor" }}
     {{ with $item.Params.author_label }}
-    {{ $label = . }}
+      {{ $label = . }}
     {{ end }}
     {{ $label }}: {{ partial "components/author-links.html" $item }}
   </p>

@@ -1,17 +1,17 @@
 {{/* INPUT CONTRACT
+ctx              (Page)   required
 section_title    (string) required
 section_subtitle (string) optional
 events_list      (slice)  required
 view_all_link    (string) required
 view_all_text    (string) required
-page_context     (Page)   required
 */}}
+{{ $ctx := .ctx }}
 {{ $section_title := .section_title }}
 {{ $section_subtitle := .section_subtitle | default "" }}
 {{ $events_list := .events_list }}
 {{ $view_all_link := .view_all_link }}
 {{ $view_all_text := .view_all_text }}
-{{ $ctx := .page_context }}
 
 {{ $featured_event := "" }}
 {{ $other_recent_events := slice }}
@@ -40,11 +40,11 @@ page_context     (Page)   required
 
             <div class="flex-shrink-0 w-full md:w-[150px] mb-4 md:mb-0 text-center md:text-left">
               <a href="{{ $featured_event.RelPermalink }}" class="relative inline-block group">
-                {{ if $thumb.Resource }}
-                  {{ $processed := $thumb.Resource.Fill "150x84 Lanczos" }}
-                  <img src="{{ $processed.RelPermalink }}" alt="{{ $thumb.Alt }}" class="w-[150px] h-[84px] rounded object-cover">
-                {{ else if $thumb.URL }}
-                  <img src="{{ $thumb.URL }}" alt="{{ $thumb.Alt }}" class="w-[150px] h-[84px] rounded object-cover">
+                {{ if $thumb.resource }}
+                  {{ $processed := $thumb.resource.Fill "150x84 Lanczos" }}
+                  <img src="{{ $processed.RelPermalink }}" alt="{{ $thumb.alt }}" class="w-[150px] h-[84px] rounded object-cover">
+                {{ else if $thumb.url }}
+                  <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" class="w-[150px] h-[84px] rounded object-cover">
                 {{ end }}
                 {{ if $featured_event.Params.video }}
                   {{ partial "components/video-play-overlay.html" (dict "size_class" "w-10 h-10" "icon_size_class" "w-6 h-6" "rounding_class" "rounded") }}

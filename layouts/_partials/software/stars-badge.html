@@ -1,0 +1,12 @@
+{{/* INPUT CONTRACT
+is_github (bool)   required
+is_gitlab (bool)   required
+repo_path (string) required
+class     (string) optional — image CSS classes, default "h-5"
+*/}}
+{{- $class := .class | default "h-5" -}}
+{{- if .is_github -}}
+  <img class="{{ $class }}" src="https://img.shields.io/github/stars/{{ .repo_path }}.svg?style=social" alt="GitHub Stars">
+{{- else if .is_gitlab -}}
+  <img class="{{ $class }}" src="https://img.shields.io/gitlab/stars/{{ .repo_path }}.svg?style=social" alt="GitLab Stars">
+{{- end -}}

@@ -13,7 +13,7 @@ role_default (string) optional — fallback role label
   {{ if .contributor_slug }}
   {{ $contributorPage = site.GetPage (printf "contributors/%s" .contributor_slug) }}
   {{ else }}
-  {{ $contributorPage = $contrib.Page }}
+  {{ $contributorPage = $contrib.page }}
   {{ end }}
 
   {{ if $contributorPage }}

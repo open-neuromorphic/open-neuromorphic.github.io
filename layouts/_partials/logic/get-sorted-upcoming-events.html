@@ -4,7 +4,7 @@ OUTPUT: slice of event dicts sorted ascending by date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
-{{- $defaultLocation := site.Params.links.youtube_channel | default "https://www.youtube.com/@openneuromorphic" -}}
+{{- $defaultLocation := partial "helpers/site-link.html" "youtube_channel" -}}
 
 {{- range $eventsIndex.all -}}
   {{- $times := partial "logic/get-event-times.html" . -}}

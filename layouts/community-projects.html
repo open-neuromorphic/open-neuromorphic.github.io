@@ -7,7 +7,7 @@
   {{ $sortedTags := $board.sorted_tags }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
   {{ $softwarePagesBySlug := $tagIndex.software_by_slug }}
-  {{ $discordUrl := site.Params.links.discord_invite | default "https://discord.gg/hUygPUdD8E" }}
+  {{ $discordUrl := partial "helpers/site-link.html" "discord_invite" }}
 
   <section class="section pt-6">
     <div class="container">
@@ -45,7 +45,7 @@
               <div class="space-y-12">
                 {{ range $projectsWithIssues }}
                   <div id="{{ .name | anchorize }}" class="project-container">
-                    {{ partial "components/project-bounty-item.html" (dict "page" $ "project" . "softwarePages" $softwarePagesBySlug) }}
+                    {{ partial "components/project-bounty-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
                   </div>
                 {{ end }}
               </div>
@@ -57,7 +57,7 @@
                 <div class="space-y-12">
                   {{ range $projectsWithOnlyCompleted }}
                     <div id="{{ .name | anchorize }}" class="project-container">
-                      {{ partial "components/project-bounty-item.html" (dict "page" $ "project" . "softwarePages" $softwarePagesBySlug) }}
+                      {{ partial "components/project-bounty-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
                     </div>
                   {{ end }}
                 </div>

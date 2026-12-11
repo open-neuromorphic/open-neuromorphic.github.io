@@ -1,12 +1,12 @@
 {{/* INPUT CONTRACT
 . (Page) required — directory/section Page with optional Params.maintainers slug list
 */}}
-{{ $maintainer_slugs := .Params.maintainers }}
+{{ $maintainer_slugs := partial "helpers/to-slice.html" .Params.maintainers }}
 {{ if $maintainer_slugs }}
   {{ $maintainers := slice }}
   {{ range $maintainer_slugs }}
     {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-    {{ if $contrib.Page }}
+    {{ if $contrib.page }}
       {{ $maintainers = $maintainers | append $contrib }}
     {{ end }}
   {{ end }}
@@ -16,7 +16,7 @@
   {{ if eq .Type "neuromorphic-software" }}{{ $title = "Software Curator" }}{{ end }}
   {{ if eq .Layout "community-projects" }}{{ $title = "Mission Board Operations" }}{{ end }}
 
-  {{ $issuesUrl := site.Params.links.github_issues | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues" }}
+  {{ $issuesUrl := partial "helpers/site-link.html" "github_issues" }}
 
   {{ if $maintainers }}
     <div class="space-y-6">
@@ -26,13 +26,13 @@
           {{ range $contrib := $maintainers }}
             <div class="flex items-center gap-4 text-left p-2">
               <div class="flex-shrink-0">
-                <a href="{{ $contrib.Page.RelPermalink }}">
-                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.Name "fill" "64x64" "class" "w-16 h-16" "icon_class" "text-2xl text-gray-400") }}
+                <a href="{{ $contrib.page.RelPermalink }}">
+                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "64x64" "class" "w-16 h-16" "icon_class" "text-2xl text-gray-400") }}
                 </a>
               </div>
               <div>
                 <h5 class="font-bold text-dark dark:text-darkmode-dark">
-                  <a href="{{ $contrib.Page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.Page.Title }}</a>
+                  <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.page.Title }}</a>
                 </h5>
                 <p class="text-xs text-text dark:text-darkmode-text leading-tight">Currently maintaining this directory.</p>
               </div>

@@ -31,18 +31,9 @@ OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
   "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")
 }}
 {{ if $page_context.Lastmod }}{{ $blogLD = merge $blogLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}{{ end }}
-{{ if $page_context.Params.author }}
-  {{ $authorList := cond (reflect.IsSlice $page_context.Params.author) $page_context.Params.author (slice $page_context.Params.author) }}
-  {{ $authorsLD := slice }}
-  {{ range $authorList }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-    {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
-    {{ if $contrib.Page }}
-      {{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}
-    {{ end }}
-    {{ $authorsLD = $authorsLD | append $personDict }}
-  {{ end }}
-  {{ $blogLD = merge $blogLD (dict "author" $authorsLD) }}
+{{ with $page_context.Params.author }}
+  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
+  {{ if gt (len $authorsLD) 0 }}{{ $blogLD = merge $blogLD (dict "author" $authorsLD) }}{{ end }}
 {{ end }}
 
 {{ return $blogLD }}

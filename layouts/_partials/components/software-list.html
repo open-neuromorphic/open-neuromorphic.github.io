@@ -8,47 +8,34 @@
 <div class="mb-4">
   <ul class="list-none p-0">
     {{ range $items }}
-      {{ $page := .Page }}
+      {{ $page := .page }}
       <li class="mb-6 content-panel p-6 shadow-lg rounded-lg">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
           <h3 class="text-xl font-bold">
             <a href="{{ $page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $page.Title }}</a>
           </h3>
           <div class="flex items-center space-x-2 flex-shrink-0">
-            {{ if .IsGithub }}
-              <img class="h-5" src="https://img.shields.io/github/stars/{{ .RepoPath }}.svg?style=social" alt="GitHub Stars">
-            {{ else if .IsGitlab }}
-              <img class="h-5" src="https://img.shields.io/gitlab/stars/{{ .RepoPath }}.svg?style=social" alt="GitLab Stars">
-            {{ end }}
+            {{ partial "software/stars-badge.html" (dict "is_github" .is_github "is_gitlab" .is_gitlab "repo_path" .repo_path) }}
           </div>
         </div>
 
         <p class="mb-4 text-text dark:text-darkmode-text">{{ $page.Params.description }}</p>
 
-        {{ partial "software/resource-counts.html" (dict "page" $page "is_single" false) }}
+        {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" false) }}
 
         <div class="border-t border-border dark:border-darkmode-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             {{ with $page.Params.maintainer }}
-              {{ $maintainerList := cond (reflect.IsSlice .) . (slice .) }}
-              <div class="flex -space-x-3">
-                {{ range $maintainerList }}
-                  {{ partial "components/avatar.html" (dict "name" . "fill" "40x40 Lanczos" "class" "w-10 h-10 border-2 border-white dark:border-gray-800" "icon_class" "text-lg text-gray-400") }}
-                {{ end }}
-              </div>
+              {{ partial "components/avatar-stack.html" (dict
+                "people" .
+                "fill" "40x40 Lanczos"
+                "avatar_class" "w-10 h-10 border-2 border-white dark:border-gray-800"
+                "icon_class" "text-lg text-gray-400"
+              ) }}
               <div>
                 <p class="text-xs text-text dark:text-darkmode-text">Maintained by</p>
                 <p class="font-semibold text-primary dark:text-darkmode-primary">
-                  {{ $links := slice }}
-                  {{ range $maintainerList }}
-                    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-                    {{ if $contrib.Page }}
-                      {{ $links = $links | append (printf `<a href="%s">%s</a>` $contrib.Page.RelPermalink ($contrib.Name | htmlEscape)) }}
-                    {{ else }}
-                      {{ $links = $links | append (printf `<span>%s</span>` ($contrib.Name | htmlEscape)) }}
-                    {{ end }}
-                  {{ end }}
-                  {{ delimit $links ", " | safeHTML }}
+                  {{ partial "components/person-links.html" (dict "people" .) }}
                 </p>
               </div>
             {{ end }}
