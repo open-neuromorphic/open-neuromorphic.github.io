@@ -1,10 +1,14 @@
+{{/* INPUT CONTRACT
+. (Page) required — hardware Page
+*/}}
+{{ $page := . }}
 {{ $pageTitle := .Title }}
 {{ with .Params.organization }}
-<h2 class="text-xl p-0 m-0 font-bold  col-span-2">Developed By:</h2>
+<h2 class="text-xl p-0 m-0 font-bold col-span-2">Developed By:</h2>
 <div class="company-info md:flex">
   {{ if .org_logo }}
   <div class="mr-6">
-    {{ partial "image" (dict "Src" .org_logo "Context" $.Page "Alt" (.org_name | default $pageTitle) "Class" "bg-white p-2 mb-6 rounded" "Size" "250x") }}
+    {{ partial "image" (dict "src" .org_logo "ctx" $page "alt" (.org_name | default $pageTitle) "class" "bg-white p-2 mb-6 rounded" "size" "250x") }}
   </div>
   {{ end }}
   <div class="flex-1">
@@ -39,8 +43,6 @@
       </a>
       {{ end }}
       {{ with .social_media_links.wikipedia }}
-      {{ $fullWikipediaTitle := index (split . "/") (sub (len (split . "/")) 1) }}
-      {{ $wikipediaTitle := $fullWikipediaTitle | truncate 40 }}
       <a href="{{ . }}" target="_blank" class="block social-link-container" title="{{ $.Params.organization.org_name }}">
         {{ $iconData := partial "helpers/parse-fa-class.html" "fab fa-wikipedia-w" }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "mr-2") }}
         <span class="social-link-text">{{ $.Params.organization.org_name }}</span>

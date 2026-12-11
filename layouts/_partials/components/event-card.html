@@ -18,7 +18,7 @@ image_size (string) optional — default "500x"
   <div class="{{ if eq $variant "wide" }}lg:col-4 md:col-12{{ end }} {{ $base_class }}__media-container">
     {{ if and (eq $variant "featured") $video_id }}
       <div class="mb-4 rounded">
-        {{ partial "youtube-lite.html" (dict "Id" $video_id) }}
+        {{ partial "youtube-lite.html" (dict "id" $video_id) }}
       </div>
     {{ else }}
       <a href="{{ $ctx.RelPermalink }}" class="{{ $base_class }}__image-link relative block group">

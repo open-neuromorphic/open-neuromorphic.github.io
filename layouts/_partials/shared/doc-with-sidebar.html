@@ -1,9 +1,9 @@
 {{/* INPUT CONTRACT
-context       (Page)   required — current Hugo page
+ctx           (Page)   required — current Hugo page (legacy: context)
 sidebar       (string) required — sidebar partial path
 show_edit_cta (bool)   optional — render GitHub edit CTA below content
 */}}
-{{ $ctx := .context }}
+{{ $ctx := .ctx | default .context }}
 {{ $sidebar := .sidebar }}
 {{ $show_edit_cta := .show_edit_cta | default false }}
 

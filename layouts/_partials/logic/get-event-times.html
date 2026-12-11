@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (Page) required — event Page with start_datetime / end_datetime or Date
+OUTPUT: dict — Start (Time), End (Time), IsUpcoming (bool), ZoneString (string)
+*/ -}}
 {{- $start_dt := now -}}
 {{- $end_dt := now -}}
 {{- $is_upcoming := false -}}

@@ -1,5 +1,9 @@
-{{ $ctx := .Context }}
-{{ $class := .Class }}
+{{/* INPUT CONTRACT
+ctx   (Page)   required — current Hugo Page (legacy: Context)
+class (string) optional — extra CSS classes (legacy: Class)
+*/}}
+{{ $ctx := .ctx | default .Context }}
+{{ $class := .class | default .Class | default "" }}
 {{ $ancestors := partial "logic/get-breadcrumbs.html" $ctx }}
 
 <nav aria-label="Breadcrumb" class="{{ $class }} md:inline-flex sm:hidden">

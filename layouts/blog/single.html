@@ -7,11 +7,11 @@
         {{ $image:= .Params.image }}
         {{ if $image }}
         <div class="mb-6">
-          {{ partial "image" (dict "Src" $image "Context" .Page "Alt" .Title "Class" "w-full rounded" "Size" "1280x720" "Command" "Fill") }}
+          {{ partial "image" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill") }}
           {{ partial "components/image-attribution.html" . }}
         </div>
         {{ end }}
-        {{ partial "components/metadata-bar.html" (dict "context" . "type" "blog") }}
+        {{ partial "components/metadata-bar.html" (dict "ctx" . "type" "blog") }}
         <div class="content mb-10">
           {{ .Content }}
         </div>
@@ -34,9 +34,7 @@
       {{ partial "components/sidebar-toc-shared.html" . }}
     </div>
 
-    <!-- Related posts -->
-    {{ $related := (where site.RegularPages "Section" "blog") | intersect (where
-    site.RegularPages ".Title" "!=" .Title) | union (site.RegularPages.Related . ) }}
+    {{ $related := (where site.RegularPages "Section" "blog") | intersect (where site.RegularPages ".Title" "!=" .Title) | union (site.RegularPages.Related . ) }}
     {{ $related = $related | shuffle | first 3 }}
     {{ with $related }}
     <div class="section pb-0">

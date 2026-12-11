@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of contributor activity across content types
+OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_desc (slice of year strings)
+*/ -}}
 {{- $typesToScan := slice "blog" "workshops" "hacking-hours" "initiatives" "student-talks" -}}
 {{- $allPotentialPages := where site.RegularPages "Type" "in" $typesToScan -}}
 {{- $bySlug := dict -}}

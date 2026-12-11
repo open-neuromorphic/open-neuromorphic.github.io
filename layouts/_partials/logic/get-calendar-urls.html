@@ -1,16 +1,28 @@
-{{- /*
-  Generates Google, Outlook, and ICS calendar URLs.
-  Expects dict: Title, Description, Permalink, Start (time.Time), End (time.Time), Location (string, optional), OfficialGcal (string, optional)
+{{- /* INPUT CONTRACT
+title         (string) required (legacy: Title)
+description   (string) required (legacy: Description)
+permalink     (string) required (legacy: Permalink)
+start         (Time)   required (legacy: Start)
+end           (Time)   required (legacy: End)
+location      (string) optional (legacy: Location)
+official_gcal (string) optional (legacy: OfficialGcal)
+OUTPUT: dict — Google, Outlook, ICS URLs
 */ -}}
-{{- $start_utc_compact := .Start.UTC.Format "20060102T150405Z" -}}
-{{- $end_utc_compact := .End.UTC.Format "20060102T150405Z" -}}
-{{- $start_utc_iso := .Start.UTC.Format "2006-01-02T15:04:05Z" -}}
-{{- $end_utc_iso := .End.UTC.Format "2006-01-02T15:04:05Z" -}}
-{{- $location := .Location | default "" -}}
-{{- $official_gcal := .OfficialGcal | default "" -}}
+{{- $rawTitle := .title | default .Title -}}
+{{- $rawDesc := .description | default .Description -}}
+{{- $rawPermalink := .permalink | default .Permalink -}}
+{{- $start := .start | default .Start -}}
+{{- $end := .end | default .End -}}
+{{- $location := .location | default .Location | default "" -}}
+{{- $official_gcal := .official_gcal | default .OfficialGcal | default "" -}}
 
-{{- $title := .Title | urlquery -}}
-{{- $descriptionText := printf "%s\n\nMore info: %s" .Description .Permalink -}}
+{{- $start_utc_compact := $start.UTC.Format "20060102T150405Z" -}}
+{{- $end_utc_compact := $end.UTC.Format "20060102T150405Z" -}}
+{{- $start_utc_iso := $start.UTC.Format "2006-01-02T15:04:05Z" -}}
+{{- $end_utc_iso := $end.UTC.Format "2006-01-02T15:04:05Z" -}}
+
+{{- $title := $rawTitle | urlquery -}}
+{{- $descriptionText := printf "%s\n\nMore info: %s" $rawDesc $rawPermalink -}}
 {{- if $location -}}
   {{- $descriptionText = printf "%s\n\nEvent Link: %s" $descriptionText $location -}}
 {{- end -}}
@@ -24,12 +36,12 @@
 
 {{- $outlookUrl := printf "https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=%s&startdt=%s&enddt=%s&body=%s&location=%s" $title $start_utc_iso $end_utc_iso $descriptionEncoded $locationEncoded -}}
 
-{{- $safeDesc := .Description | plainify | replaceRE "(\r\n|\n)" " " -}}
+{{- $safeDesc := $rawDesc | plainify | replaceRE "(\r\n|\n)" " " -}}
 {{- if $location -}}
   {{- $safeDesc = printf "%s\\n\\nEvent Link: %s" $safeDesc $location -}}
 {{- end -}}
-{{- $uid := .Title | urlize -}}
-{{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid (now.UTC.Format "20060102T150405Z") $start_utc_compact $end_utc_compact .Title $location $safeDesc .Permalink .Permalink -}}
+{{- $uid := $rawTitle | urlize -}}
+{{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid (now.UTC.Format "20060102T150405Z") $start_utc_compact $end_utc_compact $rawTitle $location $safeDesc $rawPermalink $rawPermalink -}}
 {{- $icsDataUri := printf "data:text/calendar;charset=utf-8;base64,%s" ($icsStr | base64Encode) -}}
 
 {{- return dict "Google" $googleUrl "Outlook" $outlookUrl "ICS" $icsDataUri -}}

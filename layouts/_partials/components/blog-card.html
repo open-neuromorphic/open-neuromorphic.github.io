@@ -1,8 +1,11 @@
+{{/* INPUT CONTRACT
+. (Page) required — blog Page
+*/}}
 <div class="bg-body dark:bg-darkmode-body">
   {{ $image := .Params.image }}
   {{ if $image }}
     <a href="{{ .RelPermalink }}">
-      {{ partial "image" (dict "Src" $image "Alt" .Title "Class" "mb-6 w-full rounded" "Context" .Page  "Size" "504x280" "Command" "Fill") }}
+      {{ partial "image" (dict "src" $image "alt" .Title "class" "mb-6 w-full rounded" "ctx" .Page "size" "504x280" "command" "Fill") }}
     </a>
   {{ end }}
   <h4 class="mb-3">

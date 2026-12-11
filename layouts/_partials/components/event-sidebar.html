@@ -1,5 +1,5 @@
 {{/* INPUT CONTRACT
-context     (Page)   required
+ctx         (Page)   required (legacy: context)
 title       (string) required
 type        (string) required
 is_section  (bool)   optional — default false
@@ -9,7 +9,7 @@ empty_msg_2 (string) optional
 cta_link    (string) required
 cta_text    (string) required
 */}}
-{{ $context := .context }}
+{{ $context := .ctx | default .context }}
 {{ $title := .title }}
 {{ $type := .type }}
 {{ $is_section := .is_section | default false }}

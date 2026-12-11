@@ -7,7 +7,7 @@
         <div class="event-card-simple bg-white dark:bg-darkmode-theme-light rounded-xl p-4 shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
           <div class="flex flex-col gap-4">
             <div class="w-full rounded-lg overflow-hidden">
-              {{ partial "youtube-lite.html" (dict "Id" .youtube_id) }}
+              {{ partial "youtube-lite.html" (dict "id" .youtube_id) }}
             </div>
             <div class="flex-grow">
               <h4 class="text-lg font-semibold mb-1 leading-tight">{{ .title }}</h4>

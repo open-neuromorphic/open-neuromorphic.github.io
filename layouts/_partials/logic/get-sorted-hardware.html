@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached hardware index grouped by release year
+OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages)
+*/ -}}
 {{- $all_hardware := where site.RegularPages "Type" "neuromorphic-hardware" -}}
 {{- $groups := dict -}}
 {{- range $all_hardware -}}

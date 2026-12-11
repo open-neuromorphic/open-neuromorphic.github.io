@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (string) required — contributor folder slug or display name
+OUTPUT: dict — Page (Page|nil), Name (string), Slug (string), ImageResource (Resource|nil)
+*/ -}}
 {{- $input := . | default "" -}}
 {{- $idx := partialCached "logic/get-contributor-index.html" . -}}
 {{- $page := "" -}}

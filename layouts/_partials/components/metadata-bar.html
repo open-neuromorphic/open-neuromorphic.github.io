@@ -1,8 +1,8 @@
 {{/* INPUT CONTRACT
-context (Page)   required — current Hugo page
-type    (string) optional — "general" | "blog" | "event", default "general"
+ctx  (Page)   required — current Hugo page (legacy: context)
+type (string) optional — "general" | "blog" | "event", default "general"
 */}}
-{{ $ctx := .context }}
+{{ $ctx := .ctx | default .context }}
 {{ $type := .type | default "general" }}
 
 {{ $times := partial "logic/get-event-times.html" $ctx }}
@@ -76,7 +76,7 @@ type    (string) optional — "general" | "blog" | "event", default "general"
           {{ end }}
           {{ if not $event_url }}{{ $event_url = "https://www.youtube.com/@openneuromorphic" }}{{ end }}
 
-          {{ $urls := partial "logic/get-calendar-urls.html" (dict "Title" $ctx.Title "Description" $ctx.Description "Permalink" $ctx.Permalink "Start" $times.Start "End" $times.End "Location" $event_url "OfficialGcal" $ctx.Params.official_gcal) }}
+          {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.Start "end" $times.End "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
 
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
             <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">

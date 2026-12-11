@@ -6,11 +6,11 @@
 {{ end }}
 {{ $alt := .Get "alt" | default (.Get "caption" | plainify) }}
 {{ partial "image" (dict
-  "Src"     (.Get "src")
-  "Alt"     $alt
-  "Context" .Page
-  "Command" (.Get "command" | humanize)
-  "Size"    $size
-  "Class"   (.Get "class" | default "m-0 p-4 bg-white rounded")
-  "Webp"    (.Get "webp")
+  "src"     (.Get "src")
+  "alt"     $alt
+  "ctx"     .Page
+  "command" (.Get "command" | humanize)
+  "size"    $size
+  "class"   (.Get "class" | default "m-0 p-4 bg-white rounded")
+  "webp"    (.Get "webp")
   ) }}

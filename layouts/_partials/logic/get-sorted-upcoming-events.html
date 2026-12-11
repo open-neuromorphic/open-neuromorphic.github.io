@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (any) — gathers upcoming dated events and active recurring events
+OUTPUT: slice of event dicts sorted ascending by Date
+*/ -}}
 {{- $allUpcomingEvents := slice -}}
 
 {{- $event_types := slice "workshops" "student-talks" "hacking-hours" -}}

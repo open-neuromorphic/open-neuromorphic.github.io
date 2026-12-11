@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (Pages) required — collection of candidate event Pages
+OUTPUT: Pages — non-upcoming dated Pages sorted descending by Date
+*/ -}}
 {{- $pages_to_filter := . -}}
 {{- $valid_past_events := slice -}}
 

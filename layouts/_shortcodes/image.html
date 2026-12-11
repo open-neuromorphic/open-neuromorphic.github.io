@@ -7,11 +7,11 @@
 {{ $zoomableClass := "" }}{{ if eq (.Get "zoomable") "true" }}{{ $zoomableClass = "glightbox" }}{{ end }}
 {{ $class := printf "%s %s" (.Get "class" | default "") $zoomableClass }}
 {{ partial "image" (dict
-  "Src"     (.Get "src")
-  "Alt"     (.Get "alt")
-  "Context" .Page
-  "Command" (.Get "command" | humanize)
-  "Size"    $size
-  "Class"   $class
-  "Webp"    (.Get "webp")
+  "src"     (.Get "src")
+  "alt"     (.Get "alt")
+  "ctx"     .Page
+  "command" (.Get "command" | humanize)
+  "size"    $size
+  "class"   $class
+  "webp"    (.Get "webp")
   ) }}

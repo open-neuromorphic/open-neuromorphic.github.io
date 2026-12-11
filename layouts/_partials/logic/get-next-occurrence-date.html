@@ -1,11 +1,13 @@
-{{- /* Computes the next occurrence of a recurring_events.toml definition */ -}}
+{{- /* INPUT CONTRACT
+. (dict) required — recurring event entry from data/recurring_events.toml
+OUTPUT: dict — Start (Time), End (Time), ZoneString (string)
+*/ -}}
 {{- $event := . -}}
 {{- $tz := $event.time_zone | default "UTC" -}}
 {{- $loc := "UTC" -}}
 {{- if or (eq $tz "CET") (eq $tz "CEST") -}}{{- $loc = "Europe/Berlin" -}}{{- end -}}
 {{- if or (eq $tz "EST") (eq $tz "EDT") -}}{{- $loc = "America/New_York" -}}{{- end -}}
 
-{{- /* Evaluate the current time inside the event's actual timezone */ -}}
 {{- $localHour := int (time.Format "15" now $loc) -}}
 {{- $localMinute := int (time.Format "04" now $loc) -}}
 {{- $localWeekdayStr := time.Format "Monday" now $loc -}}
@@ -26,7 +28,6 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* Add days to find the target occurrence */ -}}
 {{- $next_local_time := now.AddDate 0 0 (int $daysToAdd) -}}
 {{- $dateStr := time.Format "2006-01-02" $next_local_time $loc -}}
 

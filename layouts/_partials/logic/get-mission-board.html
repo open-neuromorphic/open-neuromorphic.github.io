@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached mission board data merging data/community_projects.toml and data/fetched_issues
+OUTPUT: dict — projects, by_slug, with_issues, with_only_completed, sorted_tags
+*/ -}}
 {{- $projects := slice -}}
 {{- $bySlug := dict -}}
 {{- $withIssues := slice -}}

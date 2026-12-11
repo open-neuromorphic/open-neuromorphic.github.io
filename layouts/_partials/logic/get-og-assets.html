@@ -1,3 +1,7 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
+*/ -}}
 {{- $page := . -}}
 {{- $slug := partial "helpers/page-slug.html" $page -}}
 {{- if $page.IsHome -}}

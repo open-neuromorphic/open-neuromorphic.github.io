@@ -8,7 +8,7 @@
           {{ if .Params.video }}
             <div class="mb-6">
               <div class="rounded-lg overflow-hidden shadow-lg">
-                {{ partial "youtube-lite.html" (dict "Id" .Params.video ) }}
+                {{ partial "youtube-lite.html" (dict "id" .Params.video) }}
               </div>
               {{ with .Params.website }}
                 {{ if in . "youtube.com" }}

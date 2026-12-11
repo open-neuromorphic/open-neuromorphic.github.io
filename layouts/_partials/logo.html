@@ -1,6 +1,12 @@
-{{ $logoPath := .Src | default site.Params.logo }}
-{{ $logoDarkPath := .DarkSrc | default site.Params.logo_darkmode }}
-{{ $logoText := .LogoText | default site.Params.logo_text }}
+{{/* INPUT CONTRACT
+src             (string) optional — light logo path (legacy: Src)
+dark_src        (string) optional — dark logo path (legacy: DarkSrc)
+logo_text       (string) optional — alt/fallback text (legacy: LogoText)
+force_dark_logo (bool)   optional — render only dark logo, default false
+*/}}
+{{ $logoPath := .src | default .Src | default site.Params.logo }}
+{{ $logoDarkPath := .dark_src | default .DarkSrc | default site.Params.logo_darkmode }}
+{{ $logoText := .logo_text | default .LogoText | default site.Params.logo_text }}
 {{ $logoWebp := site.Params.logo_webp | default true }}
 {{ $logoWidth := site.Params.logo_width | replaceRE "px|x" "" }}
 {{ $logoHeight := site.Params.logo_height | replaceRE "px|x" "" }}
@@ -24,13 +30,16 @@
 {{ end }}
 
 {{ if $staticImage }}
+  {{ $lightSrc := cond (hasPrefix $logoPath "http") $logoPath ($logoPath | relURL) }}
+  {{ $darkSrc := "" }}
+  {{ if $logoDarkPath }}{{ $darkSrc = cond (hasPrefix $logoDarkPath "http") $logoDarkPath ($logoDarkPath | relURL) }}{{ end }}
   {{ if and $logoDarkPath (not $force_dark_logo) }}
-    <img fetchpriority="high" decoding="async" src="{{ $logoPath | absURL }}" alt="{{ $logoText }}" class="img logo-light" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
-    <img fetchpriority="high" decoding="async" src="{{ $logoDarkPath | absURL }}" alt="{{ $logoText }}" class="img logo-dark" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
+    <img fetchpriority="high" decoding="async" src="{{ $lightSrc }}" alt="{{ $logoText }}" class="img logo-light" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
+    <img fetchpriority="high" decoding="async" src="{{ $darkSrc }}" alt="{{ $logoText }}" class="img logo-dark" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
   {{ else if $logoDarkPath }}
-    <img fetchpriority="high" decoding="async" src="{{ $logoDarkPath | absURL }}" alt="{{ $logoText }}" class="img" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
+    <img fetchpriority="high" decoding="async" src="{{ $darkSrc }}" alt="{{ $logoText }}" class="img" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
   {{ else }}
-    <img fetchpriority="high" decoding="async" src="{{ $logoPath | absURL }}" alt="{{ $logoText }}" class="img" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
+    <img fetchpriority="high" decoding="async" src="{{ $lightSrc }}" alt="{{ $logoText }}" class="img" height="{{ $logoHeight | default `auto` }}" width="{{ $logoWidth | default `auto` }}" />
   {{ end }}
 {{ else if $assetImage }}
   {{ $logo := resources.Get $logoPath }}

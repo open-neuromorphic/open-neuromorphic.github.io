@@ -1,11 +1,39 @@
-{{ $imagePath := .Src }}
+{{/* INPUT CONTRACT
+src         (string) required — bundle filename, assets/ path, static/ path, or http(s) URL (legacy: Src)
+ctx         (Page)   optional — Page context for bundle lookup (legacy: Context)
+alt         (string) required — image alt text (legacy: Alt)
+class       (string) optional — CSS classes (legacy: Class)
+size        (string) optional — Hugo imaging spec e.g. "1280x720" (legacy: Size)
+command     (string) optional — "Resize" | "Fit" | "Fill" | "Crop", default "Resize" (legacy: Command)
+loading     (string) optional — loading attribute, default "lazy" (legacy: Loading)
+resize      (bool)   optional — default true (legacy: Resize)
+webp        (bool)   optional — default true (legacy: Webp)
+placeholder (bool)   optional — default false (legacy: Placeholder)
+*/}}
+{{ $imagePath := .src | default .Src }}
 {{ $image := . }}
-{{ $class := .Class }}
-{{ $size := .Size | default "" }}
-{{ $resize := .Resize | default true }}
-{{ $alt := .Alt }}
-{{ $loading := .Loading | default "lazy" }}
-{{ $context := .Context | default . }}
+{{ $class := .class | default .Class | default "" }}
+{{ $size := .size | default .Size | default "" }}
+{{ $alt := .alt | default .Alt | default "" }}
+{{ $loading := .loading | default .Loading | default "lazy" }}
+{{ $context := .ctx | default .Context | default . }}
+{{ $command := .command | default .Command | default "Resize" }}
+
+{{ $resize := true }}
+{{ if isset . "resize" }}{{ $resize = .resize }}
+{{ else if isset . "Resize" }}{{ $resize = .Resize }}
+{{ end }}
+
+{{ $webp := true }}
+{{ if isset . "webp" }}{{ $webp = .webp }}
+{{ else if isset . "Webp" }}{{ $webp = .Webp }}
+{{ end }}
+
+{{ $placeholder := false }}
+{{ if isset . "placeholder" }}{{ $placeholder = .placeholder }}
+{{ else if isset . "Placeholder" }}{{ $placeholder = .Placeholder }}
+{{ end }}
+
 {{ $contentImage := false }}
 {{ $assetImage := false }}
 
@@ -13,10 +41,6 @@
 {{ $sizeParts := split $sizeValue "x" }}
 {{ $width := index $sizeParts 0 }}
 {{ $height := "" }}{{ if gt (len $sizeParts) 1 }}{{ $height = index $sizeParts 1 }}{{ end }}
-
-{{ $webp := .Webp | default true }}
-{{ $command := .Command | default "Resize" }}
-{{ $placeholder := .Placeholder | default false }}
 {{ $placeholderQuality := "40x q20" }}
 
 {{ with $context.Resources }}

@@ -1,5 +1,10 @@
-{{ $page_context := .context }}
-{{ $related_section_name := .relatedSection }}
+{{/* INPUT CONTRACT
+ctx             (Page)   required — event Page (legacy: context)
+related_section (string) required — event type slug for related items (legacy: relatedSection)
+sidebar         (string) required — sidebar partial path
+*/}}
+{{ $page_context := .ctx | default .context }}
+{{ $related_section_name := .related_section | default .relatedSection }}
 {{ $sidebar_content_partial := .sidebar }}
 
 {{ partial "page-header" $page_context }}
@@ -17,13 +22,13 @@
           {{ end }}
 
           {{ if $page_context.Params.video }}
-          {{ partial "youtube-lite.html" (dict "Id" $page_context.Params.video ) }}
+          {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
           {{ else }}
-          {{ partial "image" (dict "Src" $src "Context" $page_context "Alt" $thumb.Alt "Class" "w-full rounded") }}
+          {{ partial "image" (dict "src" $src "ctx" $page_context "alt" $thumb.Alt "class" "w-full rounded") }}
           {{ end }}
         </div>
 
-        {{ partial "components/metadata-bar.html" (dict "context" $page_context "type" "event") }}
+        {{ partial "components/metadata-bar.html" (dict "ctx" $page_context "type" "event") }}
 
         <div class="content">
           {{ $page_context.Content }}

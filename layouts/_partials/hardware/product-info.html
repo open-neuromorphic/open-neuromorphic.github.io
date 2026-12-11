@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+. (Page) required — hardware Page
+*/}}
+{{ $page := . }}
 {{ $product := .Params.product_name | default .Title }}
 {{ $image := .Params.image }}
 {{ with .Params.product }}
@@ -26,7 +30,7 @@
     </div>
     <div class="flex justify-center items-center">
         {{ if $image }}
-          {{ partial "image" (dict "Src" $image "Context" $.Page "Alt" $product "Class" "bg-white rounded" "Size" "x200") }}
+          {{ partial "image" (dict "src" $image "ctx" $page "alt" $product "class" "bg-white rounded" "size" "x200") }}
         {{ end }}
     </div>
   </div>
