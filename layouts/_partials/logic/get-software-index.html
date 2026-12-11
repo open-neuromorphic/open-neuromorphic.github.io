@@ -1,0 +1,51 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of neuromorphic-software pages sorted by repo stars and category metadata
+OUTPUT: dict — all (slice of enriched dicts), by_category (category -> sorted slice), categories (sorted slice of category dicts), main_page (Page|nil)
+*/ -}}
+{{- $s := newScratch -}}
+{{- $allItems := slice -}}
+
+{{- range $page := where site.RegularPages "Type" "neuromorphic-software" -}}
+  {{- $repo := partial "logic/get-repo-info.html" $page -}}
+  {{- $item := dict
+    "Page" $page
+    "Stars" $repo.Stars
+    "RepoPath" $repo.RepoPath
+    "IsGithub" $repo.IsGithub
+    "IsGitlab" $repo.IsGitlab
+  -}}
+  {{- $allItems = $allItems | append $item -}}
+  {{- with $page.Params.category -}}
+    {{- $cat := string . -}}
+    {{- $curMap := $s.Get "byCategory" | default dict -}}
+    {{- $existing := index $curMap $cat | default slice -}}
+    {{- $s.SetInMap "byCategory" $cat ($existing | append $item) -}}
+    {{- $countsMap := $s.Get "counts" | default dict -}}
+    {{- $s.SetInMap "counts" $cat (add (index $countsMap $cat | default 0) 1) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sortedAll := sort $allItems "Stars" "desc" -}}
+{{- range $cat, $items := ($s.Get "byCategory" | default dict) -}}
+  {{- $s.SetInMap "sortedByCategory" $cat (sort $items "Stars" "desc") -}}
+{{- end -}}
+
+{{- $rawCats := index hugo.Data.taxonomies "software-categories" -}}
+{{- $counts := $s.Get "counts" | default dict -}}
+{{- $catSlice := slice -}}
+{{- range $k, $v := $rawCats -}}
+  {{- $landingPage := site.GetPage (printf "neuromorphic-computing/software/%s" $v.landing_path) -}}
+  {{- $catSlice = $catSlice | append (merge $v (dict
+    "slug" $k
+    "count" (index $counts $k | default 0)
+    "landing_page" $landingPage
+  )) -}}
+{{- end -}}
+{{- $catSlice = sort $catSlice "order" -}}
+
+{{- return (dict
+  "all" $sortedAll
+  "by_category" ($s.Get "sortedByCategory" | default dict)
+  "categories" $catSlice
+  "main_page" (site.GetPage "neuromorphic-computing/software")
+) -}}

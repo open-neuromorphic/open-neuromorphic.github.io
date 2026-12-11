@@ -1,0 +1,93 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached contributor summaries grouped by year and by slug
+OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice of summary dicts), by_slug (slug -> dict of initiatives, timeline)
+*/ -}}
+{{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
+{{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
+{{- $s := newScratch -}}
+
+{{- $contributionSectionDefs := slice
+  (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
+  (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
+  (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
+  (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
+-}}
+
+{{- range $slug, $contributions := $activity.by_slug -}}
+  {{- $initiatives := slice -}}
+  {{- $seenInitiativePermalinks := slice -}}
+  {{- $timeline := slice -}}
+  {{- range $c := $contributions -}}
+    {{- if eq (lower $c.Page.Type) "initiatives" -}}
+      {{- if not (in $seenInitiativePermalinks $c.Page.RelPermalink) -}}
+        {{- $initiatives = $initiatives | append $c -}}
+        {{- $seenInitiativePermalinks = $seenInitiativePermalinks | append $c.Page.RelPermalink -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $timeline = $timeline | append $c -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $sortedTimeline := sort $timeline "Year" "desc" -}}
+  {{- $s.SetInMap "bySlug" $slug (dict "initiatives" $initiatives "timeline" $sortedTimeline) -}}
+{{- end -}}
+
+{{- range $year_str := $activity.years_desc -}}
+  {{- $contributorsInThisYear := slice -}}
+  {{- range $slug, $profile := $contribIndex.by_slug -}}
+    {{- $allContributions := index $activity.by_slug $slug -}}
+    {{- if $allContributions -}}
+      {{- $myContributionsThisYear := slice -}}
+      {{- range $c := $allContributions -}}
+        {{- if eq $c.Year $year_str -}}
+          {{- $myContributionsThisYear = $myContributionsThisYear | append $c -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if gt (len $myContributionsThisYear) 0 -}}
+        {{- $badges := dict -}}
+        {{- $initiativesLed := slice -}}
+        {{- $seenYearInitiativePermalinks := slice -}}
+
+        {{- range $c := $myContributionsThisYear -}}
+          {{- $page := $c.Page -}}
+          {{- if eq (lower $page.Type) "initiatives" -}}
+            {{- if not (in $seenYearInitiativePermalinks $page.RelPermalink) -}}
+              {{- $initiativesLed = $initiativesLed | append $page -}}
+              {{- $seenYearInitiativePermalinks = $seenYearInitiativePermalinks | append $page.RelPermalink -}}
+            {{- end -}}
+          {{- else -}}
+            {{- range $def := $contributionSectionDefs -}}
+              {{- $matchValue := cond (eq $def.matchField "Section") $page.Section $page.Type -}}
+              {{- if eq (lower $matchValue) (lower $def.id) -}}
+                {{- $currentCount := index $badges $def.plural | default 0 -}}
+                {{- $badges = merge $badges (dict $def.plural (add $currentCount 1)) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+
+        {{- $badgeCount := 0 -}}
+        {{- range $k, $v := $badges -}}{{- $badgeCount = add $badgeCount $v -}}{{- end -}}
+        {{- $total := add (len $initiativesLed) $badgeCount -}}
+
+        {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
+          "profile" $profile
+          "title" (lower $profile.Title)
+          "badges" $badges
+          "initiatives_led" $initiativesLed
+          "has_initiatives" (gt (len $initiativesLed) 0)
+          "total" $total
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $sorted := sort (sort (sort $contributorsInThisYear "title" "asc") "total" "desc") "has_initiatives" "desc" -}}
+  {{- $s.SetInMap "byYear" $year_str $sorted -}}
+{{- end -}}
+
+{{- return (dict
+  "years_desc" $activity.years_desc
+  "by_year" ($s.Get "byYear" | default dict)
+  "by_slug" ($s.Get "bySlug" | default dict)
+) -}}
