@@ -7,8 +7,9 @@
 {{- if .IsHome -}}
 {{- $isSearchable = true -}}
 {{- else if .File -}}
+{{- $normalizedPath := replace .File.Path "\\" "/" -}}
 {{- range $searchableSections -}}
-{{- if hasPrefix $page.File.Path . -}}
+{{- if hasPrefix $normalizedPath . -}}
 {{- $isSearchable = true -}}
 {{- end -}}
 {{- end -}}

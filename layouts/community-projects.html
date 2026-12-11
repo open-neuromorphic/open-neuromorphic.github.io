@@ -7,6 +7,7 @@
   {{ $sortedTags := $board.sorted_tags }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
   {{ $softwarePagesBySlug := $tagIndex.software_by_slug }}
+  {{ $discordUrl := site.Params.links.discord_invite | default "https://discord.gg/hUygPUdD8E" }}
 
   <section class="section pt-6">
     <div class="container">
@@ -69,7 +70,7 @@
               "icon" "brands discord"
               "title" "Ready to <span class=\"gradient-text\">Get Involved?</span>"
               "description" "The best way to start is to pick an issue and start a conversation. Join our Discord to connect with project maintainers and the wider community."
-              "link" "https://discord.gg/hUygPUdD8E"
+              "link" $discordUrl
               "link_text" "Join the Discussion on Discord"
               ) }}
           </div>

@@ -4,6 +4,7 @@ OUTPUT: slice of event dicts sorted ascending by Date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $defaultLocation := site.Params.links.youtube_channel | default "https://www.youtube.com/@openneuromorphic" -}}
 
 {{- range $eventsIndex.all -}}
   {{- $times := partial "logic/get-event-times.html" . -}}
@@ -12,7 +13,7 @@ OUTPUT: slice of event dicts sorted ascending by Date
     {{- if and (not $location) .Params.video -}}
       {{- $location = printf "https://www.youtube.com/watch?v=%s" .Params.video -}}
     {{- end -}}
-    {{- if not $location -}}{{- $location = "https://www.youtube.com/@openneuromorphic" -}}{{- end -}}
+    {{- if not $location -}}{{- $location = $defaultLocation -}}{{- end -}}
 
     {{- $rawEventKind := cond (eq .Section "workshops") "workshops" .Type -}}
     {{- $allUpcomingEvents = $allUpcomingEvents | append (dict

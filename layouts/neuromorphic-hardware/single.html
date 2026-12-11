@@ -1,8 +1,8 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
+  {{ $newIssueUrl := site.Params.links.github_new_issue | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose" }}
   <section class="section pt-6">
     <div class="container">
-      {{/* Row 1: "At a Glance" section, full width */}}
       <div class="row mb-8">
         <div class="lg:col-12">
           <div class="content-panel p-6 shadow-lg">
@@ -11,7 +11,6 @@
         </div>
       </div>
 
-      {{/* Row 2: Main content and sidebar */}}
       <div class="row lg:items-stretch">
         <article
           class="{{ if gt (len .TableOfContents) 80 }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
@@ -31,7 +30,7 @@
             "icon" "solid microchip"
             "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
             "description" "Our hardware guide is community-maintained. If you know of a chip we should add, see an error, or have updated information, please let us know by opening an issue on our GitHub repository."
-            "link" "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose"
+            "link" $newIssueUrl
             "link_text" "Open an Issue"
             ) }}
           </div>

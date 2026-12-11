@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — directory/section Page with optional Params.maintainers slug list
+*/}}
 {{ $maintainer_slugs := .Params.maintainers }}
 {{ if $maintainer_slugs }}
   {{ $maintainers := slice }}
@@ -12,6 +15,8 @@
   {{ if eq .Type "neuromorphic-hardware" }}{{ $title = "Hardware Curator" }}{{ end }}
   {{ if eq .Type "neuromorphic-software" }}{{ $title = "Software Curator" }}{{ end }}
   {{ if eq .Layout "community-projects" }}{{ $title = "Mission Board Operations" }}{{ end }}
+
+  {{ $issuesUrl := site.Params.links.github_issues | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues" }}
 
   {{ if $maintainers }}
     <div class="space-y-6">
@@ -39,13 +44,13 @@
           <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
             Have a request or found an error?
           </p>
-          <a href="https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full text-center">
+          <a href="{{ $issuesUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full text-center">
             {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "mr-2") }} Open a GitHub Issue
           </a>
         </div>
       </div>
 
-      {{ with site.GetPage "/volunteer-opportunities/hardware-software-guide-curator/" }}
+      {{ with site.GetPage "volunteer-opportunities/hardware-software-guide-curator" }}
         <a href="{{ .RelPermalink }}" class="group block">
           <div class="p-4 content-panel border-2 border-dashed border-primary/30 hover:border-primary transition-colors text-center">
             <p class="text-sm font-semibold text-primary dark:text-darkmode-primary mb-1">Passionate about this guide?</p>

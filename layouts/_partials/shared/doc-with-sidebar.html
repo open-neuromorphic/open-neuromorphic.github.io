@@ -17,13 +17,14 @@ show_edit_cta (bool)   optional — render GitHub edit CTA below content
             {{ $ctx.Content }}
           </div>
           {{ if and $show_edit_cta $ctx.File }}
+            {{ $editBase := site.Params.links.github_edit_content | default "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content" }}
             <div class="mt-16">
               {{ partial "components/content-contribute-cta.html" (dict
                 "page_context" $ctx
                 "icon" "brands github"
                 "title" "Help Improve This Document"
                 "description" "Our community documents are living resources. If you see an error or have a suggestion for improvement, please contribute by opening an issue or pull request."
-                "link" (printf "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content/%s" $ctx.File.Path)
+                "link" (printf "%s/%s" (strings.TrimSuffix "/" $editBase) $ctx.File.Path)
                 "link_text" "Edit on GitHub"
               ) }}
             </div>

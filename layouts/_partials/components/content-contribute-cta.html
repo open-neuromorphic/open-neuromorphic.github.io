@@ -37,7 +37,8 @@ link_text    (string) optional
         {{ with $ctx }}
           {{ if and .IsPage .File }}
             {{ with .File.Path }}
-              {{ $dev_url := printf "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content/%s" . }}
+              {{ $base := site.Params.links.github_dev_content | default "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content" }}
+              {{ $dev_url := printf "%s/%s" (strings.TrimSuffix "/" $base) . }}
               <a href="{{ $dev_url }}" target="_blank" rel="noopener" class="btn btn-new-outline">
                 Edit this page
                 {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3.5 w-3.5") }}

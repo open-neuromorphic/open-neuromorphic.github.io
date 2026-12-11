@@ -46,14 +46,23 @@ LAYOUT_EXTENSIONS = {
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
 LAYOUT_CORE_FILES = {
+    "ARCHITECTURE.md",
     "hugo.toml",
+    "package.json",
+    "tailwind.config.js",
     "scripts/audit_content.py",
+    "scripts/validateContentTaxonomy.js",
+    "data/community_projects.toml",
+    "data/endorsements.toml",
     "data/event-types.toml",
     "data/homepage.toml",
     "data/nav_sidebars.toml",
     "data/recurring_events.toml",
+    "data/redirects.toml",
     "data/social.json",
+    "data/supporters.toml",
     "data/theme.json",
+    "data/town_halls.toml",
 }
 
 LAYOUT_CORE_PREFIXES = (
@@ -70,11 +79,29 @@ SAMPLING_DIRS = [
     "content/contributors",
     "content/neuromorphic-computing/student-talks",
     "content/neuromorphic-computing/hacking-hours",
-    "content/workshops"
+    "content/workshops",
 ]
 
+COLLAPSE_MAP_DIRS = (
+    "content/blog",
+    "content/contributors",
+    "content/workshops",
+    "content/neuromorphic-computing/hardware",
+    "content/neuromorphic-computing/software",
+    "content/neuromorphic-computing/student-talks",
+    "content/neuromorphic-computing/hacking-hours",
+    "content/neuromorphic-computing/community-resources",
+    "content/neuromorphic-computing/initiatives",
+    "content/neuromorphic-computing/research/papers",
+    "content/volunteer-opportunities",
+)
+
 SAMPLED_DATA_FILES = {
-    "data/town_halls.toml": 3
+    "data/community_projects.toml": 2,
+    "data/endorsements.toml": 2,
+    "data/redirects.toml": 3,
+    "data/supporters.toml": 2,
+    "data/town_halls.toml": 2,
 }
 
 
@@ -94,7 +121,7 @@ def get_language(ext: str) -> str:
 def get_changed_files_since(git_ref: str) -> set:
     try:
         cmd = ["git", "diff", "--name-only", "@{yesterday}" if git_ref.lower() == "yesterday" else git_ref, "HEAD"]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, cwd=SCRIPT_DIR)
         if res.returncode == 0:
             return set(line.strip() for line in res.stdout.splitlines() if line.strip())
     except Exception as e:
@@ -114,7 +141,7 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
     elif scope == "assets":
         return root_dir in ("assets", "static")
     elif scope == "config":
-        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json")
+        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js")
     return True
 
 
@@ -132,16 +159,28 @@ def clean_toml_content(content: str) -> str:
     return "\n".join(cleaned)
 
 
-def sample_toml_array(content: str, max_entries: int) -> str:
+def sample_toml_by_table(content: str, max_per_table: int) -> str:
     lines = content.splitlines()
     out = []
-    blocks = 0
+    counts = {}
+    skipping = False
+    elided_tables = set()
     for line in lines:
-        if line.strip().startswith("[["):
-            blocks += 1
-            if blocks > max_entries:
-                out.append("\n# ... (remaining entries elided to save context space) ...")
-                break
+        m = re.match(r'^\s*\[\[([^\]]+)\]\]', line)
+        if m:
+            table_name = m.group(1).strip()
+            counts[table_name] = counts.get(table_name, 0) + 1
+            if counts[table_name] > max_per_table:
+                if table_name not in elided_tables:
+                    out.append(f"# ... (additional [[{table_name}]] entries elided)")
+                    elided_tables.add(table_name)
+                skipping = True
+                continue
+            skipping = False
+        elif re.match(r'^\s*\[[^\[][^\]]*\]', line):
+            skipping = False
+        elif skipping:
+            continue
         out.append(line)
     return "\n".join(out)
 
@@ -178,7 +217,7 @@ def build_git_history_section() -> str:
                 if files_modified:
                     lines.append("\n**Files Updated:**")
                     lines.extend(files_modified)
-                lines.append("\n---")
+                lines.append("")
     except Exception as e:
         lines.append(f"*(Could not read git history: {e})*")
     return "\n".join(lines)
@@ -187,9 +226,11 @@ def build_git_history_section() -> str:
 def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatter_only: bool = False) -> tuple[str, str, int]:
     changed_files = get_changed_files_since(since) if since else None
     map_paths = []
+    collapsed_counts = {}
     bundled_blocks = []
     bundled_count = 0
     sampling_counts = {}
+    elided_counts = {}
 
     for root, dirs, files in os.walk(root_dir):
         new_dirs = []
@@ -211,7 +252,16 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
             full_path = os.path.join(root, f)
             rel_path = os.path.relpath(full_path, root_dir).replace("\\", "/")
 
-            map_paths.append(rel_path)
+            collapsed_target = None
+            if f != "_index.md":
+                for cdir in COLLAPSE_MAP_DIRS:
+                    if rel_path.startswith(cdir + "/"):
+                        collapsed_target = cdir
+                        break
+            if collapsed_target:
+                collapsed_counts[collapsed_target] = collapsed_counts.get(collapsed_target, 0) + 1
+            else:
+                map_paths.append(rel_path)
 
             if changed_files is not None and rel_path not in changed_files:
                 continue
@@ -230,11 +280,10 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
 
             elided = False
             for s_dir in SAMPLING_DIRS:
-                if rel_path.startswith(s_dir + "/") and rel_path != s_dir + "/_index.md" and ext == ".md":
+                if rel_path.startswith(s_dir + "/") and f != "_index.md" and ext == ".md":
                     sampling_counts[s_dir] = sampling_counts.get(s_dir, 0) + 1
                     if sampling_counts[s_dir] > 3:
-                        bundled_blocks.extend([f"### `{rel_path}`", "```markdown", "> *Content elided (schema matches archetype to save tokens)*", "```", ""])
-                        bundled_count += 1
+                        elided_counts[s_dir] = elided_counts.get(s_dir, 0) + 1
                         elided = True
                     break
             if elided:
@@ -251,7 +300,7 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
                 if ext == ".toml":
                     content = clean_toml_content(content)
                     if rel_path in SAMPLED_DATA_FILES:
-                        content = sample_toml_array(content, SAMPLED_DATA_FILES[rel_path])
+                        content = sample_toml_by_table(content, SAMPLED_DATA_FILES[rel_path])
 
                 lang = get_language(ext)
                 bundled_blocks.extend([f"### `{rel_path}`", f"```{lang}", content, "```", ""])
@@ -259,13 +308,21 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
             except Exception:
                 pass
 
-    map_str = "## DIRECTORY MAP\n> *This is a structural map of the project.*\n\n```text\n" + "\n".join(map_paths) + "\n```\n"
+    for cdir in sorted(collapsed_counts):
+        map_paths.append(f"{cdir}/... ({collapsed_counts[cdir]} leaf files collapsed)")
+    map_paths.sort()
+
+    map_str = "## DIRECTORY MAP\n> *Structural map of the repository (leaf content files collapsed into counts).*\n\n```text\n" + "\n".join(map_paths) + "\n```\n"
 
     bundle_str = "## CODEBASE SOURCE FILES\n\n"
     if bundled_count == 0:
         bundle_str += "> *No files matched the current scope and filter parameters.*\n"
     else:
         bundle_str += "\n".join(bundled_blocks)
+        if elided_counts:
+            bundle_str += "\n> **Elided Content Samples (schemas match `archetypes/`):**\n"
+            for s_dir in sorted(elided_counts):
+                bundle_str += f"> - `{s_dir}/`: {elided_counts[s_dir]} additional files elided\n"
 
     return map_str, bundle_str, bundled_count
 
@@ -296,7 +353,7 @@ RULES:
 5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir`, `node scripts/validateContentTaxonomy.js`, `python3 scripts/audit_content.py --strict`) and end every response with a commit message stating WHY and GOAL.
 """
 
-    print(f"🔍 Crawling project directory and generating datasets (Scope: {args.scope})...")
+    print(f"Crawling project directory (Scope: {args.scope})...")
     git_history_str = build_git_history_section() + "\n" if args.with_git_history else ""
 
     dir_map_str, bundle_str, bundled_count = gather_project_data(
@@ -310,7 +367,9 @@ RULES:
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(output)
 
-    print(f"\n✅ Context generation complete! ({bundled_count} files bundled)")
+    size_kb = len(output.encode("utf-8")) / 1024
+    est_tokens = len(output) // 4
+    print(f"Context generation complete! ({bundled_count} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens)")
 
 
 if __name__ == "__main__":
