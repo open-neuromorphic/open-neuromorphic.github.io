@@ -30,25 +30,46 @@
     });
 
     window.openOgModal = (imageUrls) => {
-      modalContent.innerHTML = '';
+      modalContent.textContent = '';
       if (!imageUrls || imageUrls.length === 0) {
-        modalContent.innerHTML = '<p class="text-center col-span-full">No social media assets found for this page.</p>';
+        const emptyMsg = document.createElement('p');
+        emptyMsg.className = 'text-center col-span-full';
+        emptyMsg.textContent = 'No social media assets found for this page.';
+        modalContent.appendChild(emptyMsg);
       } else {
         imageUrls.forEach(img => {
-          const cardHTML = `
-            <div class="og-image-card text-center">
-                <h4 class="font-semibold mb-2 text-sm">${img.label}</h4>
-                <a href="${img.url}" download="${img.filename}" title="Download this image">
-                    <img src="${img.url}" alt="OG Image Preview for ${img.label}" class="w-full rounded-md border border-border dark:border-darkmode-border shadow-md hover:shadow-lg transition-shadow">
-                </a>
-                <div class="mt-3">
-                    <a href="${img.url}" download="${img.filename}" class="btn btn-sm btn-new-primary">
-                        Download
-                    </a>
-                </div>
-            </div>
-          `;
-          modalContent.insertAdjacentHTML('beforeend', cardHTML);
+          const card = document.createElement('div');
+          card.className = 'og-image-card text-center';
+
+          const heading = document.createElement('h4');
+          heading.className = 'font-semibold mb-2 text-sm';
+          heading.textContent = img.label || '';
+
+          const previewLink = document.createElement('a');
+          previewLink.href = img.url || '#';
+          previewLink.download = img.filename || '';
+          previewLink.title = 'Download this image';
+
+          const imgEl = document.createElement('img');
+          imgEl.src = img.url || '';
+          imgEl.alt = `OG Image Preview for ${img.label || 'page'}`;
+          imgEl.className = 'w-full rounded-md border border-border dark:border-darkmode-border shadow-md hover:shadow-lg transition-shadow';
+          previewLink.appendChild(imgEl);
+
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'mt-3';
+
+          const downloadLink = document.createElement('a');
+          downloadLink.href = img.url || '#';
+          downloadLink.download = img.filename || '';
+          downloadLink.className = 'btn btn-sm btn-new-primary';
+          downloadLink.textContent = 'Download';
+          btnWrap.appendChild(downloadLink);
+
+          card.appendChild(heading);
+          card.appendChild(previewLink);
+          card.appendChild(btnWrap);
+          modalContent.appendChild(card);
         });
       }
       showModal();

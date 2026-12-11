@@ -22,5 +22,5 @@
 {{ end }}
 <link
   href="{{ $styles.RelPermalink }}"
-  integrity="{{ $styles.Data.Integrity }}"
+  {{ with $styles.Data.Integrity }}integrity="{{ . }}"{{ end }}
   rel="stylesheet" />

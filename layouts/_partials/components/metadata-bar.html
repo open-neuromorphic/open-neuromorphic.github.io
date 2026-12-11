@@ -6,7 +6,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
 {{ $type := .type | default "general" }}
 
 {{ $times := partial "logic/get-event-times.html" $ctx }}
-{{ $is_event := in (slice "workshops" "student-talks" "hacking-hours") $ctx.Type }}
+{{ $is_event := or (in (slice "workshops" "student-talks" "hacking-hours") $ctx.Type) (eq $ctx.Section "workshops") }}
 {{ $is_upcoming := and $is_event $times.IsUpcoming }}
 
 {{ $hasInfo := or $ctx.Params.author $ctx.Date }}
@@ -57,11 +57,25 @@ type (string) optional — "general" | "blog" | "event", default "general"
       <div class="action-buttons flex flex-wrap gap-x-4 gap-y-2 items-center ml-auto justify-end">
         {{ if $hasResources }}
           <div class="flex flex-wrap gap-2">
-            {{ with $ctx.Params.speaker_slides }}<a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "images" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Slides</a>{{ end }}
-            {{ with $ctx.Params.speaker_notebook }}<a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "folder" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Notebook</a>{{ end }}
-            {{ with $ctx.Params.speaker_code }}<a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Code</a>{{ end }}
+            {{ with $ctx.Params.speaker_slides }}
+              {{ $href := . }}
+              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "images" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Slides</a>
+            {{ end }}
+            {{ with $ctx.Params.speaker_notebook }}
+              {{ $href := . }}
+              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "regular" "name" "folder" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Notebook</a>
+            {{ end }}
+            {{ with $ctx.Params.speaker_code }}
+              {{ $href := . }}
+              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">{{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Code</a>
+            {{ end }}
             {{ with $ctx.Params.speaker_paper }}
-              <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
+              {{ $href := . }}
+              {{ if not (hasPrefix . "http") }}{{ with $ctx.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+              <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
                 {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}Paper
                 {{ with $ctx.Params.paper_license }}<span class="ml-1.5 text-xs opacity-75">({{ . }})</span>{{ end }}
               </a>
@@ -77,12 +91,14 @@ type (string) optional — "general" | "blog" | "event", default "general"
           {{ if not $event_url }}{{ $event_url = "https://www.youtube.com/@openneuromorphic" }}{{ end }}
 
           {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.Start "end" $times.End "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
+          {{ $icsFilename := "event.ics" }}
+          {{ with $ctx.File }}{{ $icsFilename = printf "%s.ics" .TranslationBaseName }}{{ end }}
 
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
             <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
               Event Link {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1.5") }}
             </a>
-            {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" (printf "%s.ics" $ctx.File.TranslationBaseName) "text_class" "text-sm") }}
+            {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" $icsFilename "text_class" "text-sm") }}
           </div>
         {{ else if $ctx.Params.video }}
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">

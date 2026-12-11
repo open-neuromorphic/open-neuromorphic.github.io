@@ -8,14 +8,16 @@ OUTPUT: dict — RepoPath (string), IsGithub (bool), IsGitlab (bool), Stars (int
 {{- $is_gitlab := false -}}
 
 {{- with $page.Params.source_code -}}
-  {{- if in . "github.com" -}}
+  {{- $parsed := urls.Parse . -}}
+  {{- $host := lower $parsed.Host -}}
+  {{- $path := $parsed.Path | strings.TrimPrefix "/" | strings.TrimSuffix "/" | strings.TrimSuffix ".git" -}}
+  {{- if or (eq $host "github.com") (eq $host "www.github.com") -}}
     {{- $is_github = true -}}
-    {{- $repo_path = replace . "https://github.com/" "" -}}
-  {{- else if in . "gitlab.com" -}}
+    {{- $repo_path = $path -}}
+  {{- else if or (eq $host "gitlab.com") (eq $host "www.gitlab.com") -}}
     {{- $is_gitlab = true -}}
-    {{- $repo_path = replace . "https://gitlab.com/" "" -}}
+    {{- $repo_path = $path -}}
   {{- end -}}
-  {{- $repo_path = replace $repo_path ".git" "" -}}
 {{- end -}}
 
 {{- $stars := 0 -}}

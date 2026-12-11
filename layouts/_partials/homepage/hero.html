@@ -7,8 +7,12 @@
       {{ site.Params.homepageTitle }}
     </p>
     <div class="space-x-4">
-      <a href="{{ with site.GetPage "neuromorphic-computing" }}{{ .RelPermalink }}{{ end }}" class="btn btn-primary text-lg">Explore Resources</a>
-      <a href="{{ with site.GetPage "getting-involved" }}{{ .RelPermalink }}{{ end }}" class="btn btn-outline-primary text-lg">Get Involved</a>
+      {{ with site.GetPage "neuromorphic-computing" }}
+        <a href="{{ .RelPermalink }}" class="btn btn-primary text-lg">Explore Resources</a>
+      {{ end }}
+      {{ with site.GetPage "getting-involved" }}
+        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary text-lg">Get Involved</a>
+      {{ end }}
     </div>
   </div>
 </section>

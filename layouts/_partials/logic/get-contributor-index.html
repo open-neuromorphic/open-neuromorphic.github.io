@@ -2,15 +2,19 @@
 . (any) — site-wide cached contributor directory index
 OUTPUT: dict — by_slug (slug -> Page), by_title (lowercase title -> Page)
 */ -}}
-{{- $bySlug := dict -}}
-{{- $byTitle := dict -}}
+{{- $s := newScratch -}}
 
 {{- range where site.RegularPages "Type" "contributors" -}}
   {{- $slug := partial "helpers/page-slug.html" . -}}
-  {{- $bySlug = merge $bySlug (dict $slug .) -}}
+  {{- if $slug -}}
+    {{- $s.SetInMap "bySlug" $slug . -}}
+  {{- end -}}
   {{- if .Title -}}
-    {{- $byTitle = merge $byTitle (dict (lower .Title) .) -}}
+    {{- $s.SetInMap "byTitle" (lower .Title) . -}}
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "by_slug" $bySlug "by_title" $byTitle) -}}
+{{- return (dict
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "by_title" ($s.Get "byTitle" | default dict)
+) -}}

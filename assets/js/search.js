@@ -18,6 +18,16 @@
   let isFuseInitialized = false;
   let debounceTimer;
 
+  const escapeHtml = (str) => {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
@@ -156,38 +166,52 @@
     const resultList = document.createElement('ul');
     resultList.className = 'divide-y divide-border dark:divide-darkmode-border';
 
-    results.forEach(({ item, matches }) => {
+    results.forEach(({ item, matches = [] }) => {
       const li = document.createElement('li');
       li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
 
-      let title = item.title;
-      let description = item.description || (item.content ? item.content.substring(0, 150) + '...' : '');
-
       const titleMatch = matches.find(m => m.key === 'title');
-      if (titleMatch) {
-        title = highlight(title, titleMatch.indices);
-      }
+      const titleHtml = titleMatch
+        ? highlight(item.title, titleMatch.indices)
+        : escapeHtml(item.title);
 
+      const rawDescription = item.description || (item.content ? item.content.substring(0, 150) + '...' : '');
       const descriptionMatch = matches.find(m => m.key === 'description');
+      let descriptionHtml;
+
       if (descriptionMatch) {
-        description = highlight(description, descriptionMatch.indices);
+        descriptionHtml = highlight(rawDescription, descriptionMatch.indices);
       } else {
         const contentMatch = matches.find(m => m.key === 'content');
         if (contentMatch && item.content) {
           const start = Math.max(0, contentMatch.indices[0][0] - 30);
           const end = Math.min(item.content.length, contentMatch.indices[0][1] + 30);
-          let snippet = item.content.substring(start, end);
-          const adjustedIndices = contentMatch.indices.map(([i, j]) => [i - start, j - start]);
-          description = (start > 0 ? '...' : '') + highlight(snippet, adjustedIndices) + (end < item.content.length ? '...' : '');
+          const snippet = item.content.substring(start, end);
+          const adjustedIndices = contentMatch.indices
+            .map(([i, j]) => [i - start, j - start])
+            .filter(([i, j]) => j >= 0 && i < snippet.length)
+            .map(([i, j]) => [Math.max(0, i), Math.min(snippet.length - 1, j)]);
+          descriptionHtml = (start > 0 ? '...' : '') + highlight(snippet, adjustedIndices) + (end < item.content.length ? '...' : '');
+        } else {
+          descriptionHtml = escapeHtml(rawDescription);
         }
       }
 
-      li.innerHTML = `
-        <a href="${item.permalink}" class="block">
-          <h4 class="text-lg font-semibold text-primary dark:text-darkmode-primary">${title}</h4>
-          <p class="text-sm text-text dark:text-darkmode-text mt-1">${description}</p>
-        </a>
-      `;
+      const linkEl = document.createElement('a');
+      linkEl.href = item.permalink || '#';
+      linkEl.className = 'block';
+
+      const headingEl = document.createElement('h4');
+      headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
+      headingEl.innerHTML = titleHtml;
+
+      const descEl = document.createElement('p');
+      descEl.className = 'text-sm text-text dark:text-darkmode-text mt-1';
+      descEl.innerHTML = descriptionHtml;
+
+      linkEl.appendChild(headingEl);
+      linkEl.appendChild(descEl);
+      li.appendChild(linkEl);
       resultList.appendChild(li);
     });
     searchResults.appendChild(resultList);
@@ -198,11 +222,18 @@
     let result = '';
     let lastIndex = 0;
     indices.forEach(([start, end]) => {
-      result += text.substring(lastIndex, start);
-      result += `<mark class="bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5">${text.substring(start, end + 1)}</mark>`;
-      lastIndex = end + 1;
+      if (start > lastIndex) {
+        result += escapeHtml(text.substring(lastIndex, start));
+      }
+      const matchStart = Math.max(lastIndex, start);
+      if (end >= matchStart) {
+        result += `<mark class="bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5">${escapeHtml(text.substring(matchStart, end + 1))}</mark>`;
+        lastIndex = end + 1;
+      }
     });
-    result += text.substring(lastIndex);
+    if (lastIndex < text.length) {
+      result += escapeHtml(text.substring(lastIndex));
+    }
     return result;
   }
 })();

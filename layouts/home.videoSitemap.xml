@@ -1,7 +1,7 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" | safeHTML -}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  {{- $eventPages := where site.RegularPages "Type" "in" (slice "workshops" "student-talks" "hacking-hours") -}}
+  {{- $eventPages := (partialCached "logic/get-events.html" .).all -}}
   {{- $pastEvents := partial "logic/get-past-events.html" $eventPages -}}
 
   {{- $videoPages := slice -}}

@@ -3,10 +3,9 @@
 OUTPUT: slice of event dicts sorted ascending by Date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 
-{{- $event_types := slice "workshops" "student-talks" "hacking-hours" -}}
-{{- $fmUpcomingEvents := where site.RegularPages "Type" "in" $event_types -}}
-{{- range $fmUpcomingEvents -}}
+{{- range $eventsIndex.all -}}
   {{- $times := partial "logic/get-event-times.html" . -}}
   {{- if $times.IsUpcoming -}}
     {{- $location := .Params.upcoming_url | default "" -}}
@@ -15,6 +14,7 @@ OUTPUT: slice of event dicts sorted ascending by Date
     {{- end -}}
     {{- if not $location -}}{{- $location = "https://www.youtube.com/@openneuromorphic" -}}{{- end -}}
 
+    {{- $rawEventKind := cond (eq .Section "workshops") "workshops" .Type -}}
     {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
       "Title" .Title
       "Description" .Description
@@ -28,7 +28,7 @@ OUTPUT: slice of event dicts sorted ascending by Date
       "IsRecurring" false
       "Authors" .Params.author
       "Image" .Params.image
-      "EventType" (.Type | humanize | title)
+      "EventType" ($rawEventKind | humanize | title)
       "LocationURL" $location
       "OfficialGcal" .Params.official_gcal
       ) -}}

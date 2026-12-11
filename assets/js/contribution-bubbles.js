@@ -15,53 +15,75 @@
     const BUBBLE_LIFETIME = 4000;
     const BUBBLE_INTERVAL = 2000;
 
-    let bubblePool = [];
+    const bubblePool = [];
     for (let i = 0; i < MAX_BUBBLES; i++) {
-      let bubble = document.createElement('div');
+      const bubble = document.createElement('div');
       bubble.className = 'contribution-bubble';
       bubble.dataset.busy = 'false';
       bubbleContainer.appendChild(bubble);
       bubblePool.push(bubble);
     }
-    let activeBubbles = new Map();
-    let recentlyHidden = new Set();
+    const activeBubbles = new Map();
+    const recentlyHidden = new Set();
     const COOLDOWN_PERIOD = BUBBLE_INTERVAL;
+    let rafId = null;
 
     const updateBubblePositions = () => {
+      if (activeBubbles.size === 0) {
+        rafId = null;
+        return;
+      }
+      const containerRect = bubbleContainer.getBoundingClientRect();
       activeBubbles.forEach((bubble, partner) => {
         const partnerRect = partner.getBoundingClientRect();
-        const containerRect = bubbleContainer.getBoundingClientRect();
         const left = partnerRect.left - containerRect.left + (partnerRect.width / 2) - (bubble.offsetWidth / 2);
         const top = partnerRect.top - containerRect.top - bubble.offsetHeight - 10;
         bubble.style.transform = `translate(${left}px, ${top}px)`;
       });
-      requestAnimationFrame(updateBubblePositions);
+      rafId = requestAnimationFrame(updateBubblePositions);
     };
-    requestAnimationFrame(updateBubblePositions);
 
-    const setBubbleContent = (partner) => {
+    const ensurePositionLoop = () => {
+      if (rafId === null && activeBubbles.size > 0) {
+        rafId = requestAnimationFrame(updateBubblePositions);
+      }
+    };
+
+    const renderBubbleContent = (bubble, partner) => {
       const name = partner.dataset.projectName || '';
       const description = partner.dataset.projectDescription || '';
-      const contributions = partner.dataset.contributions;
+      const contributions = partner.dataset.contributions || '';
 
-      return `
-        <div class="bubble-content">
-          <h4 class="bubble-title">${name}</h4>
-          <p class="bubble-description">${description}</p>
-          ${contributions ? `<div class="bubble-separator"></div><div class="bubble-contributions">${contributions}</div>` : ''}
-        </div>
-      `;
-    }
+      bubble.textContent = '';
+      const content = document.createElement('div');
+      content.className = 'bubble-content';
 
-    const showBubble = (partner) => {
-      const bubble = bubblePool.find(b => b.dataset.busy === 'false');
-      if (!bubble) return;
-      partner.classList.add('is-highlighted');
-      bubble.dataset.busy = 'true';
-      activeBubbles.set(partner, bubble);
-      bubble.innerHTML = setBubbleContent(partner);
-      bubble.classList.add('visible');
-      setTimeout(() => hideBubble(partner, bubble), BUBBLE_LIFETIME);
+      const titleEl = document.createElement('h4');
+      titleEl.className = 'bubble-title';
+      titleEl.textContent = name;
+      content.appendChild(titleEl);
+
+      const descEl = document.createElement('p');
+      descEl.className = 'bubble-description';
+      descEl.textContent = description;
+      content.appendChild(descEl);
+
+      if (contributions) {
+        const sep = document.createElement('div');
+        sep.className = 'bubble-separator';
+        content.appendChild(sep);
+
+        const contribEl = document.createElement('div');
+        contribEl.className = 'bubble-contributions';
+        const lines = contributions.split(/<br\s*\/?>/i);
+        lines.forEach((line, idx) => {
+          if (idx > 0) contribEl.appendChild(document.createElement('br'));
+          contribEl.appendChild(document.createTextNode(line));
+        });
+        content.appendChild(contribEl);
+      }
+
+      bubble.appendChild(content);
     };
 
     const hideBubble = (partner, bubble) => {
@@ -73,7 +95,19 @@
       setTimeout(() => { recentlyHidden.delete(partner); }, COOLDOWN_PERIOD);
     };
 
-    let hoverBubble = document.createElement('div');
+    const showBubble = (partner) => {
+      const bubble = bubblePool.find(b => b.dataset.busy === 'false');
+      if (!bubble) return;
+      partner.classList.add('is-highlighted');
+      bubble.dataset.busy = 'true';
+      activeBubbles.set(partner, bubble);
+      renderBubbleContent(bubble, partner);
+      bubble.classList.add('visible');
+      ensurePositionLoop();
+      setTimeout(() => hideBubble(partner, bubble), BUBBLE_LIFETIME);
+    };
+
+    const hoverBubble = document.createElement('div');
     hoverBubble.className = 'contribution-bubble';
     bubbleContainer.appendChild(hoverBubble);
     let isHovering = false;
@@ -83,7 +117,7 @@
         isHovering = true;
         activeBubbles.forEach((bubble, p) => hideBubble(p, bubble));
 
-        hoverBubble.innerHTML = setBubbleContent(partner);
+        renderBubbleContent(hoverBubble, partner);
 
         const partnerRect = partner.getBoundingClientRect();
         const containerRect = bubbleContainer.getBoundingClientRect();

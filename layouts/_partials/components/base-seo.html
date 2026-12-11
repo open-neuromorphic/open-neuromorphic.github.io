@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for document title, meta tags, canonical, and Open Graph
+*/}}
 {{ $title := site.Title }}
 {{ if .Params.meta_title }}
   {{ $title = .Params.meta_title }}
@@ -9,13 +12,15 @@
   {{ $title = site.Params.homepageTitle | default site.Title }}
 {{ end }}
 
+{{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
+{{ $description := .Params.description | default site.Params.metadata.description }}
+
 <title>{{ $title }}</title>
 
 {{ if .Params.noindex }}
   <meta name="robots" content="noindex,nofollow" />
 {{ end }}
 
-{{/* Always emit canonical; use params.canonical override if present, else .Permalink */}}
 <link rel="canonical" href="{{ .Params.canonical | default .Permalink }}" itemprop="url" />
 
 {{ if .IsTranslated }}
@@ -31,7 +36,7 @@
   <meta name="keywords" content="{{ delimit site.Params.metadata.keywords `, ` }}" />
 {{ end }}
 
-<meta name="description" content="{{ .Params.description | default site.Params.metadata.description }}" />
+<meta name="description" content="{{ $description }}" />
 
 {{ with site.Params.metadata.author }}
   <meta name="author" content="{{ . }}" />
@@ -39,20 +44,26 @@
 
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{{ .Permalink }}" />
-<meta property="og:title" content="{{ if .Params.title }}{{ .Params.title }}{{ else }}Open Neuromorphic{{ end }}" />
-<meta property="og:description" content="{{ if .Params.description }}{{ .Params.description }}{{ else }}Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation{{ end }}" />
+<meta property="og:title" content="{{ $ogTitle }}" />
+<meta property="og:description" content="{{ $description }}" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="twitter:domain" content="{{ (urls.Parse site.BaseURL).Host }}" />
 <meta property="twitter:url" content="{{ .Permalink }}" />
-<meta name="twitter:title" content="{{ if .Params.title }}{{ .Params.title }}{{ else }}Open Neuromorphic{{ end }}" />
-<meta name="twitter:description" content="{{ if .Params.description }}{{ .Params.description }}{{ else }}Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation{{ end }}" />
+<meta name="twitter:title" content="{{ $ogTitle }}" />
+<meta name="twitter:description" content="{{ $description }}" />
 
+{{ $og := partial "logic/get-og-assets.html" . }}
 {{ $ogImageURL := partial "helpers/resolve-og-image.html" . }}
 
 {{ if $ogImageURL }}
   <meta property="og:image" content="{{ $ogImageURL }}">
   <meta name="twitter:image" content="{{ $ogImageURL }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  {{ if $og.res16x9 }}
+    <meta property="og:image:width" content="{{ $og.res16x9.Width }}">
+    <meta property="og:image:height" content="{{ $og.res16x9.Height }}">
+  {{ else if eq $ogImageURL $og.url16x9 }}
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+  {{ end }}
 {{ end }}

@@ -57,8 +57,13 @@ sidebar         (string) required — sidebar partial path
       </div>
     </article>
 
-    {{ $related := (where site.RegularPages "Type" $related_section_name) }}
-    {{ $related = (where $related ".Permalink" "!=" $page_context.Permalink) }}
+    {{ $eventsIndex := partialCached "logic/get-events.html" $page_context }}
+    {{ $related := slice }}
+    {{ range (index $eventsIndex.by_type $related_section_name | default slice) }}
+      {{ if ne .Permalink $page_context.Permalink }}
+        {{ $related = $related | append . }}
+      {{ end }}
+    {{ end }}
     {{ $filteredRelated := partial "logic/get-past-events.html" $related | shuffle | first 3 }}
     {{ with $filteredRelated }}
     <div class="section pb-0">

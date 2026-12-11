@@ -19,11 +19,12 @@
         {{ $page.Description }}
       </p>
       <div class="space-x-4">
-        {{ $submitterPage := site.GetPage "neuromorphic-computing/research/guide/submitter-guide" }}
-        {{ $reviewerPage := site.GetPage "neuromorphic-computing/research/guide/reviewer-guide" }}
-
-        <a href="{{ $submitterPage.RelPermalink }}" class="btn btn-new-primary text-lg">Submit Your Work</a>
-        <a href="{{ $reviewerPage.RelPermalink }}" class="btn btn-new-outline text-lg">Become a Reviewer</a>
+        {{ with site.GetPage "neuromorphic-computing/research/guide/submitter-guide" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-new-primary text-lg">Submit Your Work</a>
+        {{ end }}
+        {{ with site.GetPage "neuromorphic-computing/research/guide/reviewer-guide" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-new-outline text-lg">Become a Reviewer</a>
+        {{ end }}
       </div>
     </div>
 

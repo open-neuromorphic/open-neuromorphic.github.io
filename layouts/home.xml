@@ -1,11 +1,9 @@
-{{- $sectionsToInclude := (slice "blog" "workshops") -}}
-{{- $typesToInclude := (slice "student-talks" "hacking-hours") -}}
 {{- $candidatePages := slice -}}
-
-{{- range site.RegularPages -}}
-  {{- if or (in $sectionsToInclude .Section) (in $typesToInclude .Type) -}}
-    {{- $candidatePages = $candidatePages | append . -}}
-  {{- end -}}
+{{- range where site.RegularPages "Section" "blog" -}}
+  {{- $candidatePages = $candidatePages | append . -}}
+{{- end -}}
+{{- range (partialCached "logic/get-events.html" .).all -}}
+  {{- $candidatePages = $candidatePages | append . -}}
 {{- end -}}
 
 {{- $pages := partial "logic/get-past-events.html" $candidatePages -}}

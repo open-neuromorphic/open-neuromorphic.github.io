@@ -27,11 +27,10 @@
   {{ block "main" . }}{{ end }}
 </main>
 
-{{ if hugo.IsProduction }}
 {{ partialCached "essentials/footer.html" . }}
+{{ if hugo.IsProduction }}
 {{ partialCached "essentials/script.html" . }}
 {{ else }}
-{{ partialCached "essentials/footer.html" . }}
 {{ partial "essentials/script.html" . }}
 {{ end }}
 

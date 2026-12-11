@@ -3,28 +3,33 @@
 OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages)
 */ -}}
 {{- $all_hardware := where site.RegularPages "Type" "neuromorphic-hardware" -}}
-{{- $groups := dict -}}
+{{- $s := newScratch -}}
+
 {{- range $all_hardware -}}
   {{- if and .Params.product .Params.product.release_year -}}
     {{- $year := printf "%v" .Params.product.release_year -}}
-    {{- $list := index $groups $year | default slice -}}
-    {{- $list = $list | append . -}}
-    {{- $groups = merge $groups (dict $year $list) -}}
+    {{- $curMap := $s.Get "groups" | default dict -}}
+    {{- $list := index $curMap $year | default slice -}}
+    {{- $s.SetInMap "groups" $year ($list | append .) -}}
   {{- end -}}
 {{- end -}}
 
+{{- $groups := $s.Get "groups" | default dict -}}
 {{- $years := slice -}}
 {{- range $k, $_ := $groups -}}
   {{- $years = $years | append $k -}}
 {{- end -}}
 {{- $sorted_years := sort $years "value" "desc" -}}
 
-{{- $sorted_groups := dict -}}
 {{- $flat := slice -}}
 {{- range $year := $sorted_years -}}
   {{- $pages := sort (index $groups $year) ".Params.product.release_date" "desc" -}}
-  {{- $sorted_groups = merge $sorted_groups (dict $year $pages) -}}
+  {{- $s.SetInMap "sortedGroups" $year $pages -}}
   {{- $flat = $flat | append $pages -}}
 {{- end -}}
 
-{{- return (dict "years" $sorted_years "groups" $sorted_groups "flat" $flat) -}}
+{{- return (dict
+  "years" $sorted_years
+  "groups" ($s.Get "sortedGroups" | default dict)
+  "flat" $flat
+) -}}

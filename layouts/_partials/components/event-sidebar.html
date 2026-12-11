@@ -2,7 +2,7 @@
 ctx         (Page)   required (legacy: context)
 title       (string) required
 type        (string) required
-is_section  (bool)   optional — default false
+is_section  (bool)   optional — deprecated, kept for compatibility
 limit       (int)    optional — default 0
 empty_msg_1 (string) required
 empty_msg_2 (string) optional
@@ -12,7 +12,6 @@ cta_text    (string) required
 {{ $context := .ctx | default .context }}
 {{ $title := .title }}
 {{ $type := .type }}
-{{ $is_section := .is_section | default false }}
 {{ $limit := .limit | default 0 }}
 {{ $empty_msg_1 := .empty_msg_1 }}
 {{ $empty_msg_2 := .empty_msg_2 | default "" }}
@@ -26,13 +25,8 @@ cta_text    (string) required
   <h3 class="pb-5 pt-5 text-xl">{{ $title }}</h3>
 
   {{ $upcoming_events := slice }}
-  {{ $pages_to_check := slice }}
-
-  {{ if $is_section }}
-    {{ $pages_to_check = where site.RegularPages "Section" $type }}
-  {{ else }}
-    {{ $pages_to_check = where site.RegularPages "Type" $type }}
-  {{ end }}
+  {{ $eventsIndex := partialCached "logic/get-events.html" $context }}
+  {{ $pages_to_check := index $eventsIndex.by_type $type | default slice }}
 
   {{ range $pages_to_check }}
     {{ $times := partial "logic/get-event-times.html" . }}

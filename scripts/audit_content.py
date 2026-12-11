@@ -172,6 +172,7 @@ def main() -> int:
 
     legacy_events = []
     upcoming_flag_events = []
+    events_missing_type = []
     deprecated_params = []
     name_refs = []
     unknown_people = []
@@ -188,17 +189,21 @@ def main() -> int:
         if fm.get("layout") == "community_projects":
             deprecated_params.append((rel, "layout: community_projects (use community-projects)"))
 
-        is_event = (
-            rel.startswith("content/workshops/")
-            or rel.startswith("content/neuromorphic-computing/student-talks/")
-            or rel.startswith("content/neuromorphic-computing/hacking-hours/")
-        ) and md.name != "_index.md"
+        expected_event_type = None
+        if rel.startswith("content/workshops/") and md.name != "_index.md":
+            expected_event_type = "workshops"
+        elif rel.startswith("content/neuromorphic-computing/student-talks/") and md.name != "_index.md":
+            expected_event_type = "student-talks"
+        elif rel.startswith("content/neuromorphic-computing/hacking-hours/") and md.name != "_index.md":
+            expected_event_type = "hacking-hours"
 
-        if is_event:
+        if expected_event_type is not None:
             if "start_time" in fm and "start_datetime" not in fm:
                 legacy_events.append(rel)
             if "upcoming" in fm:
                 upcoming_flag_events.append((rel, fm.get("upcoming")))
+            if fm.get("type") != expected_event_type:
+                events_missing_type.append((rel, fm.get("type"), expected_event_type))
 
         for field in ("author", "maintainer", "maintainers", "program_lead"):
             val = fm.get(field)
@@ -249,6 +254,9 @@ def main() -> int:
     print(f"Events with obsolete 'upcoming' param: {len(upcoming_flag_events)}")
     for e, v in upcoming_flag_events[:10]:
         print(f"  - {e}: upcoming={v}")
+    print(f"Events with missing/mismatched 'type' param: {len(events_missing_type)}")
+    for rel, actual, expected in events_missing_type[:10]:
+        print(f"  - {rel}: type={actual!r}, expected={expected!r}")
     print(f"Deprecated front-matter params: {len(deprecated_params)}")
     for rel, msg in deprecated_params:
         print(f"  - {rel}: {msg}")

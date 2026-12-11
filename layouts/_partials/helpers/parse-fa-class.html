@@ -2,19 +2,22 @@
 . (string) required — Font Awesome class string (e.g. "fas fa-brain", "brands github")
 OUTPUT: dict — style ("solid"|"regular"|"brands"), name (string)
 */ -}}
-{{- $classString := . -}}
+{{- $classString := . | default "" -}}
 {{- $parts := split $classString " " -}}
 {{- $style := "solid" -}}
 {{- $name := "" -}}
+{{- $modifiers := slice "fa" "fa-fw" "fa-lg" "fa-sm" "fa-xs" "fa-2xs" "fa-xl" "fa-2xl" "fa-spin" "fa-pulse" "fa-beat" "fa-bounce" "fa-fade" "fa-shake" "fa-inverse" "fa-border" "fa-pull-left" "fa-pull-right" -}}
 
 {{- range $part := $parts -}}
-  {{- if or (eq $part "fas") (eq $part "fa-solid") (eq $part "solid") -}}
+  {{- if eq $part "" -}}
+  {{- else if or (eq $part "fas") (eq $part "fa-solid") (eq $part "solid") -}}
     {{- $style = "solid" -}}
   {{- else if or (eq $part "far") (eq $part "fa-regular") (eq $part "regular") -}}
     {{- $style = "regular" -}}
   {{- else if or (eq $part "fab") (eq $part "fa-brands") (eq $part "brands") -}}
     {{- $style = "brands" -}}
-  {{- else -}}
+  {{- else if or (in $modifiers $part) (findRE `^fa-([1-9]0?x|rotate-|flip-)` $part) -}}
+  {{- else if eq $name "" -}}
     {{- $name = strings.TrimPrefix "fa-" $part -}}
   {{- end -}}
 {{- end -}}

@@ -16,7 +16,7 @@ show_edit_cta (bool)   optional — render GitHub edit CTA below content
           <div class="content mb-10">
             {{ $ctx.Content }}
           </div>
-          {{ if $show_edit_cta }}
+          {{ if and $show_edit_cta $ctx.File }}
             <div class="mt-16">
               {{ partial "components/content-contribute-cta.html" (dict
                 "page_context" $ctx

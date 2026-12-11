@@ -8,20 +8,21 @@ OUTPUT: dict — Start (Time), End (Time), IsUpcoming (bool), ZoneString (string
 {{- $tz_display := .Params.time_zone | default "" -}}
 
 {{- if .Params.start_datetime -}}
-{{- $start_dt = time .Params.start_datetime -}}
-{{- $end_dt = time (.Params.end_datetime | default .Params.start_datetime) -}}
-{{- if not $tz_display -}}
-{{- $tz_display = $start_dt.Format "MST" -}}
-{{- if findRE "^[-+]\\d{4}$" $tz_display -}}{{- $tz_display = "" -}}{{- end -}}
-{{- end -}}
-{{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
+  {{- $start_dt = time .Params.start_datetime -}}
+  {{- $end_dt = time (.Params.end_datetime | default .Params.start_datetime) -}}
+  {{- if not $tz_display -}}
+    {{- $tz_display = $start_dt.Format "MST" -}}
+    {{- if findRE "^[-+]\\d{4}$" $tz_display -}}{{- $tz_display = "" -}}{{- end -}}
+  {{- end -}}
+  {{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
 {{- else if and .Date (not .Date.IsZero) -}}
-{{- $start_dt = .Date -}}
-{{- $end_dt = .Date -}}
-{{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
-{{- if and .IsPage (in (slice "workshops" "student-talks" "hacking-hours") .Type) $is_upcoming -}}
-{{- warnf "Upcoming event %q is missing start_datetime front matter." (cond (ne .File nil) .File.Path .Title) -}}
-{{- end -}}
+  {{- $start_dt = .Date -}}
+  {{- $end_dt = .Date -}}
+  {{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
+  {{- $isEventPage := or (in (slice "workshops" "student-talks" "hacking-hours") .Type) (eq .Section "workshops") -}}
+  {{- if and .IsPage $isEventPage $is_upcoming -}}
+    {{- warnf "Upcoming event %q is missing start_datetime front matter." (cond (ne .File nil) .File.Path .Title) -}}
+  {{- end -}}
 {{- end -}}
 
 {{- return (dict "Start" $start_dt "End" $end_dt "IsUpcoming" $is_upcoming "ZoneString" $tz_display) -}}
