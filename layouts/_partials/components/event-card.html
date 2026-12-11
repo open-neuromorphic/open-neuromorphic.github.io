@@ -51,9 +51,7 @@ image_size (string) optional — default "500x"
       {{ if $times.IsUpcoming }}
         <li class="{{ $base_class }}__meta-item inline-flex items-center">
           {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
-          <time class="event-local-time" data-start="{{ $times.Start.Format "2006-01-02T15:04:05Z07:00" }}" data-end="{{ $times.End.Format "2006-01-02T15:04:05Z07:00" }}">
-            {{- $times.Start.Format "3:04 PM" }}{{ if ne $times.Start $times.End }} - {{ $times.End.Format "3:04 PM" }}{{ end }} {{ $times.ZoneString -}}
-          </time>
+          {{ partial "components/event-time.html" (dict "start" $times.Start "end" $times.End "time_zone" $times.ZoneString) }}
         </li>
       {{ end }}
     </ul>

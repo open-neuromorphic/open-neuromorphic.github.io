@@ -1,3 +1,10 @@
+{{- /* INPUT CONTRACT
+name   (string) required — Font Awesome SVG icon name
+style  (string) optional — "solid" | "regular" | "brands", default "solid"
+class  (string) optional — extra CSS classes
+width  (string) optional — CSS width, default "1em"
+height (string) optional — CSS height, default "1em"
+*/ -}}
 {{- $style := .style | default "solid" -}}
 {{- $name := .name -}}
 {{- $class := .class | default "" -}}
@@ -10,4 +17,4 @@
 </svg>
 {{- else -}}
   {{- warnf "Icon partial called without a 'name'." -}}
-{{- end -}} 
+{{- end -}}

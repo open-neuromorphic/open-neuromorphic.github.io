@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (any) — renders homepage upcoming events, most recent past event, and recent blog insights
+*/}}
 {{ $sortedAllUpcomingEvents := partial "logic/get-sorted-upcoming-events.html" . }}
 {{ $all_events := (partialCached "logic/get-events.html" .).all }}
 {{ $sorted_past_events := partial "logic/get-past-events.html" $all_events }}

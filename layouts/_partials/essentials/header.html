@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — current Hugo Page for active menu highlighting and navigation drawer
+*/}}
 <header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
   <nav class="navbar container">
     <div class="order-0">
@@ -68,7 +71,7 @@
         {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-5 w-5") }}
       </button>
       {{ end }}{{ end }}
-      {{ partial "components/theme-switcher" (dict "Class" "mr-5") }}
+      {{ partial "components/theme-switcher" (dict "class" "mr-5") }}
 
       {{ with site.Params.navigation_button }}
       {{ if .enable }}

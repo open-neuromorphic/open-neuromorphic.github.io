@@ -14,7 +14,7 @@
         </div>
 
         {{ $slug := partial "helpers/page-slug.html" . }}
-        {{ partial "custom/software-mission-board-promo.html" (dict "project_slug" $slug "id" "mission-board") }}
+        {{ partial "software/mission-board-promo.html" (dict "project_slug" $slug "id" "mission-board") }}
 
         {{ partial "shared/related-content.html" . }}
 

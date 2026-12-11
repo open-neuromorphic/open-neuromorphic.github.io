@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+. (Page) required — blog post Page
+OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
+*/}}
 {{ $page_context := . }}
 {{ $og := partial "logic/get-og-assets.html" $page_context }}
 {{ $imageUrls := $og.urls }}

@@ -24,7 +24,7 @@
     </a>
   </div>
 
-  {{ partial "custom/software-resource-counts.html" (dict "page" $page "is_single" true) }}
+  {{ partial "software/resource-counts.html" (dict "page" $page "is_single" true) }}
 
   <div class="flex justify-center items-center space-x-2 mb-4">
     {{ $repo := partial "logic/get-repo-info.html" $page }}

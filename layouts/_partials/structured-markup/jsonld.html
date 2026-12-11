@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for JSON-LD structured data script tag
+*/}}
 {{ $jsonLDs := slice }}
 {{ $event_types := slice "workshops" "student-talks" "hacking-hours" }}
 
@@ -30,7 +33,6 @@
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}
 {{ end }}
-
 
 {{ if gt (len $jsonLDs) 0 }}
 <script type="application/ld+json">

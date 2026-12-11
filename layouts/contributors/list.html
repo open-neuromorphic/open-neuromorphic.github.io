@@ -12,67 +12,13 @@
       ) }}
     </div>
 
-    {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
-    {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
-    {{- $contributionSectionDefs := slice
-      (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
-      (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
-      (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
-      (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
-    -}}
+    {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
 
-    {{- range $year_str := $activity.years_desc -}}
+    {{- range $year_str := $summaries.years_desc -}}
       <div class="year-section mb-6">
         <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
 
-        {{- $contributorsInThisYear := slice -}}
-        {{- range $slug, $profile := $contribIndex.by_slug -}}
-          {{- $allContributions := index $activity.by_slug $slug -}}
-          {{- if $allContributions -}}
-            {{- $myContributionsThisYear := slice -}}
-            {{- range $c := $allContributions -}}
-              {{- if eq $c.Year $year_str -}}
-                {{- $myContributionsThisYear = $myContributionsThisYear | append $c -}}
-              {{- end -}}
-            {{- end -}}
-
-            {{- if gt (len $myContributionsThisYear) 0 -}}
-              {{- $badges := dict -}}
-              {{- $initiativesLed := slice -}}
-
-              {{- range $c := $myContributionsThisYear -}}
-                {{- $page := $c.Page -}}
-                {{- if eq (lower $page.Type) "initiatives" -}}
-                  {{- if not (in $initiativesLed $page) -}}
-                    {{- $initiativesLed = $initiativesLed | append $page -}}
-                  {{- end -}}
-                {{- else -}}
-                  {{- range $def := $contributionSectionDefs -}}
-                    {{- $matchValue := cond (eq $def.matchField "Section") $page.Section $page.Type -}}
-                    {{- if eq (lower $matchValue) (lower $def.id) -}}
-                      {{- $currentCount := index $badges $def.plural | default 0 -}}
-                      {{- $badges = merge $badges (dict $def.plural (add $currentCount 1)) -}}
-                    {{- end -}}
-                  {{- end -}}
-                {{- end -}}
-              {{- end -}}
-
-              {{- $badgeCount := 0 -}}
-              {{- range $k, $v := $badges -}}{{ $badgeCount = add $badgeCount $v }}{{- end -}}
-              {{- $total := add (len $initiativesLed) $badgeCount -}}
-
-              {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
-                "profile" $profile
-                "badges" $badges
-                "initiatives_led" $initiativesLed
-                "has_initiatives" (gt (len $initiativesLed) 0)
-                "total" $total
-              ) -}}
-            {{- end -}}
-          {{- end -}}
-        {{- end -}}
-
-        {{- $sortedContributors := sort $contributorsInThisYear "has_initiatives" "desc" "total" "desc" -}}
+        {{- $sortedContributors := index $summaries.by_year $year_str | default slice -}}
 
         {{- if $sortedContributors -}}
           <div class="row">

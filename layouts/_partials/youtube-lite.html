@@ -5,11 +5,11 @@ style (string) optional — inline wrapper style
 width (string) optional — wrapper width
 attr  (string) optional — extra HTML attributes on youtube-lite
 */ -}}
-{{- $videoid := .id | default .Id -}}
-{{- $class := .class | default .Class -}}
-{{- $style := .style | default .Style -}}
-{{- $width := .width | default .Width -}}
-{{- $attr := .attr | default .Attr -}}
+{{- $videoid := .id -}}
+{{- $class := .class | default "" -}}
+{{- $style := .style | default "" -}}
+{{- $width := .width | default "" -}}
+{{- $attr := .attr | default "" -}}
 
 <div
   {{ with $class }}class="{{ . }}"{{ end }}

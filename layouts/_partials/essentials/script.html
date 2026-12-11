@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (any) — concatenates plugin & assets/js bundles and renders cookie consent banner
+*/}}
 {{ $scripts := slice }}
 {{ range site.Params.plugins.js }}
   {{ if findRE "^http" .link }}

@@ -1,15 +1,14 @@
 {{/* INPUT CONTRACT
-ctx         (Page)   required (legacy: context)
-title       (string) required
-type        (string) required
-is_section  (bool)   optional — deprecated, kept for compatibility
-limit       (int)    optional — default 0
-empty_msg_1 (string) required
-empty_msg_2 (string) optional
-cta_link    (string) required
-cta_text    (string) required
+ctx         (Page)   required — current Page context
+title       (string) required — sidebar heading
+type        (string) required — event type key ("workshops" | "student-talks" | "hacking-hours")
+limit       (int)    optional — max upcoming events to display, default 0
+empty_msg_1 (string) required — primary empty-state message
+empty_msg_2 (string) optional — secondary empty-state message
+cta_link    (string) required — CTA link URL
+cta_text    (string) required — CTA button text
 */}}
-{{ $context := .ctx | default .context }}
+{{ $context := .ctx }}
 {{ $title := .title }}
 {{ $type := .type }}
 {{ $limit := .limit | default 0 }}
@@ -57,9 +56,7 @@ cta_text    (string) required
           </div>
           <div class="flex items-center mt-1">
             {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
-            <time class="event-local-time" data-start="{{ .Times.Start.Format "2006-01-02T15:04:05Z07:00" }}" data-end="{{ .Times.End.Format "2006-01-02T15:04:05Z07:00" }}">
-              {{- .Times.Start.Format "3:04 PM" }}{{ if ne .Times.Start .Times.End }} - {{ .Times.End.Format "3:04 PM" }}{{ end }} {{ .Times.ZoneString -}}
-            </time>
+            {{ partial "components/event-time.html" (dict "start" .Times.Start "end" .Times.End "time_zone" .Times.ZoneString) }}
           </div>
         </div>
       </div>

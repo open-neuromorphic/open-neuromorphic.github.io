@@ -1,12 +1,12 @@
 {{/* INPUT CONTRACT
-src             (string) optional — light logo path (legacy: Src)
-dark_src        (string) optional — dark logo path (legacy: DarkSrc)
-logo_text       (string) optional — alt/fallback text (legacy: LogoText)
+src             (string) optional — light logo path
+dark_src        (string) optional — dark logo path
+logo_text       (string) optional — alt/fallback text
 force_dark_logo (bool)   optional — render only dark logo, default false
 */}}
-{{ $logoPath := .src | default .Src | default site.Params.logo }}
-{{ $logoDarkPath := .dark_src | default .DarkSrc | default site.Params.logo_darkmode }}
-{{ $logoText := .logo_text | default .LogoText | default site.Params.logo_text }}
+{{ $logoPath := .src | default site.Params.logo }}
+{{ $logoDarkPath := .dark_src | default site.Params.logo_darkmode }}
+{{ $logoText := .logo_text | default site.Params.logo_text }}
 {{ $logoWebp := site.Params.logo_webp | default true }}
 {{ $logoWidth := site.Params.logo_width | replaceRE "px|x" "" }}
 {{ $logoHeight := site.Params.logo_height | replaceRE "px|x" "" }}

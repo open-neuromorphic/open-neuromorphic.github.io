@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — ONR section Page with optional Params.program_lead contributor slug
+*/}}
 {{ $lead_slug := .Params.program_lead }}
 {{ if $lead_slug }}
   {{ $contrib := partial "helpers/resolve-contributor.html" $lead_slug }}

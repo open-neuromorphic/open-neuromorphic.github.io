@@ -1,8 +1,8 @@
 {{/* INPUT CONTRACT
-ctx     (Page)   required — the page context (legacy: context)
-sidebar (string) required — the sidebar partial to use
+ctx     (Page)   required — event section list Page context
+sidebar (string) required — sidebar partial path
 */}}
-{{ $ctx := .ctx | default .context }}
+{{ $ctx := .ctx }}
 {{ $sidebar_content_partial := .sidebar }}
 
 {{ $all_past_events_sorted := partial "logic/get-past-events.html" $ctx.RegularPages }}

@@ -34,22 +34,10 @@
           <h2 class="text-3xl font-semibold mb-8 text-center lg:text-left">Contributions</h2>
 
           {{ $slug := partial "helpers/page-slug.html" . }}
-
-          {{ $activity := partialCached "logic/get-contributor-activity.html" . }}
-          {{ $contributions := index $activity.by_slug $slug | default slice }}
-
-          {{ $initiativeContributions := slice }}
-          {{ $timelineContributions := slice }}
-
-          {{ range $c := $contributions }}
-            {{ if eq (lower $c.Page.Type) "initiatives" }}
-              {{ $found := false }}
-              {{ range $i := $initiativeContributions }}{{ if eq $i.Page $c.Page }}{{ $found = true }}{{ end }}{{ end }}
-              {{ if not $found }}{{ $initiativeContributions = $initiativeContributions | append $c }}{{ end }}
-            {{ else }}
-              {{ $timelineContributions = $timelineContributions | append $c }}
-            {{ end }}
-          {{ end }}
+          {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
+          {{ $entry := index $summaries.by_slug $slug | default (dict "initiatives" slice "timeline" slice) }}
+          {{ $initiativeContributions := $entry.initiatives }}
+          {{ $sortedTimelineItems := $entry.timeline }}
 
           {{ if $initiativeContributions }}
             <div class="mb-12">
@@ -63,8 +51,6 @@
               </div>
             </div>
           {{ end }}
-
-          {{ $sortedTimelineItems := sort $timelineContributions "Year" "desc" }}
 
           {{ if $sortedTimelineItems }}
             <div class="mb-10">

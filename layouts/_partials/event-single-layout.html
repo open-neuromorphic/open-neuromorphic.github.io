@@ -1,10 +1,10 @@
 {{/* INPUT CONTRACT
-ctx             (Page)   required — event Page (legacy: context)
-related_section (string) required — event type slug for related items (legacy: relatedSection)
+ctx             (Page)   required — event Page
+related_section (string) required — event type slug for related items
 sidebar         (string) required — sidebar partial path
 */}}
-{{ $page_context := .ctx | default .context }}
-{{ $related_section_name := .related_section | default .relatedSection }}
+{{ $page_context := .ctx }}
+{{ $related_section_name := .related_section }}
 {{ $sidebar_content_partial := .sidebar }}
 
 {{ partial "page-header" $page_context }}

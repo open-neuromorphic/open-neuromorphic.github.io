@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for GitHub dev edit link
+*/}}
 {{ if and .IsPage .File }}
 {{ with .File.Path }}
 {{ $base := site.Params.links.github_dev_content | default "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content" }}

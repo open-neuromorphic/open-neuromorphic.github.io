@@ -1,8 +1,8 @@
 {{/* INPUT CONTRACT
-ctx  (Page)   required — current Hugo page (legacy: context)
+ctx  (Page)   required — current Hugo page
 type (string) optional — "general" | "blog" | "event", default "general"
 */}}
-{{ $ctx := .ctx | default .context }}
+{{ $ctx := .ctx }}
 {{ $type := .type | default "general" }}
 
 {{ $times := partial "logic/get-event-times.html" $ctx }}
@@ -38,9 +38,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
 
             {{ if $is_upcoming }}
               <span class="mx-1 text-gray-400">·</span>
-              <time class="event-local-time" data-start="{{ $times.Start.Format "2006-01-02T15:04:05Z07:00" }}" data-end="{{ $times.End.Format "2006-01-02T15:04:05Z07:00" }}">
-                {{- $times.Start.Format "3:04 PM" }}{{ if ne $times.Start $times.End }} - {{ $times.End.Format "3:04 PM" }}{{ end }} {{ $times.ZoneString -}}
-              </time>
+              {{ partial "components/event-time.html" (dict "start" $times.Start "end" $times.End "time_zone" $times.ZoneString) }}
             {{ end }}
 
             {{ if and (ne $type "event") (ne $ctx.Lastmod $ctx.Date) }}

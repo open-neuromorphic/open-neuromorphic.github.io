@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+. (Page) required — site Home Page
+OUTPUT: dict — Schema.org Organization JSON-LD payload
+*/}}
 {{ $socialLinks := slice }}
 {{ range hugo.Data.social.main }}
   {{ $socialLinks = $socialLinks | append .link }}

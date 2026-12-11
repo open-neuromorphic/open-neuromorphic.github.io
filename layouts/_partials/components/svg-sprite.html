@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (any) — site-wide cached SVG symbol sprite generated from data/used_icons.yml
+*/}}
 {{ $spriteData := hugo.Data.used_icons.fontawesome_svgs }}
 {{ if $spriteData }}
   <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -12,7 +15,6 @@
         {{ $viewBoxMatch := $svgContent | findRE `viewBox="([^"]*)"` }}
         {{ $viewBox := "" }}{{ if $viewBoxMatch }}{{ $viewBox = index $viewBoxMatch 0 }}{{ end }}
 
-        {{/* Use findRE with single-line flag (?s) to correctly capture multiline inner content */}}
         {{ $pathsMatch := $svgContent | findRE "(?s)<svg[^>]*>(.*?)</svg>" }}
         {{ $paths := "" }}
         {{ if $pathsMatch }}{{ $paths = index $pathsMatch 0 | replaceRE "(?s)<svg[^>]*>(.*?)</svg>" "$1" }}{{ end }}

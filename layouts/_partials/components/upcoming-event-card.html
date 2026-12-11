@@ -70,9 +70,7 @@ variant (string) optional — "wide" | "grid", default "grid"
         <div class="{{ if $isWide }}text-sm font-medium space-y-2 mt-auto{{ else }}text-xs space-y-1.5{{ end }} text-gray-600 dark:text-gray-400 mb-2">
           <div class="flex items-center">
             {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" (cond $isWide "mr-2 w-4 h-4 flex-shrink-0" "mr-2 w-3.5 h-3.5 flex-shrink-0")) }}
-            <time class="event-local-time" data-start="{{ $event.RawStart.Format "2006-01-02T15:04:05Z07:00" }}" data-end="{{ $event.RawEnd.Format "2006-01-02T15:04:05Z07:00" }}">
-              {{- $event.StartTime }}{{ if ne $event.StartTime $event.EndTime }} - {{ $event.EndTime }}{{ end }} {{ $event.TimeZone -}}
-            </time>
+            {{ partial "components/event-time.html" (dict "start" $event.RawStart "end" $event.RawEnd "time_zone" $event.TimeZone) }}
           </div>
           {{ if $event.IsRecurring }}
             <div class="flex items-center">

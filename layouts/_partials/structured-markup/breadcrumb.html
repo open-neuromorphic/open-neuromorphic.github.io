@@ -1,3 +1,7 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: dict — Schema.org BreadcrumbList JSON-LD payload
+*/}}
 {{ $page_context := . }}
 {{ $itemListElements := slice }}
 {{ $breadcrumbItemsForLD := slice }}

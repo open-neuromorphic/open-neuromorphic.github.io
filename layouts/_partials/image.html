@@ -1,37 +1,37 @@
 {{/* INPUT CONTRACT
-src         (string) required — bundle filename, assets/ path, static/ path, or http(s) URL (legacy: Src)
-ctx         (Page)   optional — Page context for bundle lookup (legacy: Context)
-alt         (string) required — image alt text (legacy: Alt)
-class       (string) optional — CSS classes (legacy: Class)
-size        (string) optional — Hugo imaging spec e.g. "1280x720" (legacy: Size)
-command     (string) optional — "Resize" | "Fit" | "Fill" | "Crop", default "Resize" (legacy: Command)
-loading     (string) optional — loading attribute, default "lazy" (legacy: Loading)
-resize      (bool)   optional — default true (legacy: Resize)
-webp        (bool)   optional — default true (legacy: Webp)
-placeholder (bool)   optional — default false (legacy: Placeholder)
+src         (string) required — bundle filename, assets/ path, static/ path, or http(s) URL
+ctx         (Page)   optional — Page context for bundle lookup
+alt         (string) required — image alt text
+class       (string) optional — CSS classes
+size        (string) optional — Hugo imaging spec e.g. "1280x720"
+command     (string) optional — "Resize" | "Fit" | "Fill" | "Crop", default "Resize"
+loading     (string) optional — loading attribute, default "lazy"
+resize      (bool)   optional — default true
+webp        (bool)   optional — default true
+placeholder (bool)   optional — default false
 */}}
-{{ $imagePath := .src | default .Src }}
+{{ $imagePath := .src }}
 {{ $image := . }}
-{{ $class := .class | default .Class | default "" }}
-{{ $size := .size | default .Size | default "" }}
-{{ $alt := .alt | default .Alt | default "" }}
-{{ $loading := .loading | default .Loading | default "lazy" }}
-{{ $context := .ctx | default .Context | default . }}
-{{ $command := .command | default .Command | default "Resize" }}
+{{ $class := .class | default "" }}
+{{ $size := .size | default "" }}
+{{ $alt := .alt | default "" }}
+{{ $loading := .loading | default "lazy" }}
+{{ $context := .ctx | default . }}
+{{ $command := .command | default "Resize" }}
 
 {{ $resize := true }}
-{{ if isset . "resize" }}{{ $resize = .resize }}
-{{ else if isset . "Resize" }}{{ $resize = .Resize }}
+{{ if and (isset . "resize") (ne .resize nil) (ne .resize "") }}
+  {{ $resize = ne (printf "%v" .resize) "false" }}
 {{ end }}
 
 {{ $webp := true }}
-{{ if isset . "webp" }}{{ $webp = .webp }}
-{{ else if isset . "Webp" }}{{ $webp = .Webp }}
+{{ if and (isset . "webp") (ne .webp nil) (ne .webp "") }}
+  {{ $webp = ne (printf "%v" .webp) "false" }}
 {{ end }}
 
 {{ $placeholder := false }}
-{{ if isset . "placeholder" }}{{ $placeholder = .placeholder }}
-{{ else if isset . "Placeholder" }}{{ $placeholder = .Placeholder }}
+{{ if and (isset . "placeholder") (ne .placeholder nil) (ne .placeholder "") }}
+  {{ $placeholder = eq (printf "%v" .placeholder) "true" }}
 {{ end }}
 
 {{ $contentImage := false }}

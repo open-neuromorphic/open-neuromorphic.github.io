@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (any) — compiles SCSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
+*/}}
 {{ $styles := slice }}
 {{ range site.Params.plugins.css }}
   {{ if findRE "^http" .link }}

@@ -1,3 +1,6 @@
+{{/* INPUT CONTRACT
+. (any) — renders site-wide cookie consent banner configured in params.cookies
+*/}}
 {{ with site.Params.cookies }}
   {{ if .enable }}
     <div id="cookie-box" class="cookie-box cookie-box-hide">

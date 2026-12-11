@@ -1,20 +1,20 @@
 {{- /* INPUT CONTRACT
-title         (string) required (legacy: Title)
-description   (string) required (legacy: Description)
-permalink     (string) required (legacy: Permalink)
-start         (Time)   required (legacy: Start)
-end           (Time)   required (legacy: End)
-location      (string) optional (legacy: Location)
-official_gcal (string) optional (legacy: OfficialGcal)
+title         (string) required
+description   (string) required
+permalink     (string) required
+start         (Time)   required
+end           (Time)   required
+location      (string) optional
+official_gcal (string) optional
 OUTPUT: dict — Google, Outlook, ICS URLs
 */ -}}
-{{- $rawTitle := .title | default .Title -}}
-{{- $rawDesc := .description | default .Description -}}
-{{- $rawPermalink := .permalink | default .Permalink -}}
-{{- $start := .start | default .Start -}}
-{{- $end := .end | default .End -}}
-{{- $location := .location | default .Location | default "" -}}
-{{- $official_gcal := .official_gcal | default .OfficialGcal | default "" -}}
+{{- $rawTitle := .title -}}
+{{- $rawDesc := .description -}}
+{{- $rawPermalink := .permalink -}}
+{{- $start := .start -}}
+{{- $end := .end -}}
+{{- $location := .location | default "" -}}
+{{- $official_gcal := .official_gcal | default "" -}}
 
 {{- $start_utc_compact := $start.UTC.Format "20060102T150405Z" -}}
 {{- $end_utc_compact := $end.UTC.Format "20060102T150405Z" -}}

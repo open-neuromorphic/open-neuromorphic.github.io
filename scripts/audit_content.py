@@ -20,6 +20,34 @@ CONTENT = ROOT / "content"
 
 def parse_front_matter(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
+    if text.startswith("+++"):
+        parts = text.split("+++", 2)
+        if len(parts) < 3:
+            return {}
+        raw = parts[1]
+        if tomllib is not None:
+            return tomllib.loads(raw) or {}
+        data = {}
+        section = None
+        for line in raw.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if stripped.startswith("[") and stripped.endswith("]"):
+                section = stripped[1:-1].strip()
+                if section not in data or not isinstance(data[section], dict):
+                    data[section] = {}
+                continue
+            if "=" in stripped:
+                k, v = stripped.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if section and isinstance(data.get(section), dict):
+                    data[section][k] = v
+                else:
+                    data[k] = v
+        return data
+
     if not text.startswith("---"):
         return {}
     parts = text.split("---", 2)
@@ -38,7 +66,7 @@ def parse_front_matter(path: Path) -> dict:
             k = k.strip()
             v = v.strip().strip('"').strip("'")
             if v == "":
-                data[k] = []
+                data[k] = {} if k == "cascade" else []
                 current_key = k
             elif v.startswith("[") and v.endswith("]"):
                 items = [i.strip().strip('"').strip("'") for i in v[1:-1].split(",") if i.strip()]
@@ -51,7 +79,32 @@ def parse_front_matter(path: Path) -> dict:
             item = line.lstrip()[2:].strip().strip('"').strip("'")
             if isinstance(data[current_key], list):
                 data[current_key].append(item)
+        elif current_key and line.startswith((" ", "\t")) and ":" in line:
+            sub_k, sub_v = line.strip().split(":", 1)
+            if isinstance(data[current_key], dict):
+                data[current_key][sub_k.strip()] = sub_v.strip().strip('"').strip("'")
     return data
+
+
+def get_cascaded_type(md: Path, index_cache: dict[Path, dict]) -> str | None:
+    cur = md.parent
+    while True:
+        idx = cur / "_index.md"
+        if idx.exists():
+            if cur not in index_cache:
+                index_cache[cur] = parse_front_matter(idx)
+            fm = index_cache[cur]
+            cascade = fm.get("cascade")
+            if isinstance(cascade, dict) and cascade.get("type"):
+                return str(cascade["type"]).strip()
+            if isinstance(cascade, list):
+                for item in cascade:
+                    if isinstance(item, dict) and item.get("type") and "_target" not in item:
+                        return str(item["type"]).strip()
+        if cur == CONTENT or cur == ROOT or cur == cur.parent:
+            break
+        cur = cur.parent
+    return None
 
 
 def collect_valid_content_paths() -> set[str]:
@@ -177,6 +230,7 @@ def main() -> int:
     name_refs = []
     unknown_people = []
     broken_tags = []
+    index_cache: dict[Path, dict] = {}
 
     for md in sorted(CONTENT.rglob("*.md")):
         rel = md.relative_to(ROOT).as_posix()
@@ -202,8 +256,9 @@ def main() -> int:
                 legacy_events.append(rel)
             if "upcoming" in fm:
                 upcoming_flag_events.append((rel, fm.get("upcoming")))
-            if fm.get("type") != expected_event_type:
-                events_missing_type.append((rel, fm.get("type"), expected_event_type))
+            effective_type = fm.get("type") or get_cascaded_type(md, index_cache)
+            if effective_type != expected_event_type:
+                events_missing_type.append((rel, effective_type, expected_event_type))
 
         for field in ("author", "maintainer", "maintainers", "program_lead"):
             val = fm.get(field)
