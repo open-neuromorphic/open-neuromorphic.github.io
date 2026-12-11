@@ -1,7 +1,7 @@
 {{/* INPUT CONTRACT
 ctx         (Page)   required — the Hugo page being rendered
 title       (string) required
-url         (string) required — segment to append
+url         (string) required — segment to append or site path
 icon        (string) required
 description (string) required
 key_areas   (slice)  optional
@@ -34,8 +34,13 @@ cta_text    (string) required
     </div>
   {{ end }}
 
-  {{ $final_url := path.Join $ctx.RelPermalink $url_segment }}
-  <a href="{{ $final_url }}" class="btn btn-new-primary btn-sm mt-auto w-full md:w-auto md:self-start py-2 px-4 text-base">
+  {{ $lookup := cond (hasPrefix $url_segment "/") $url_segment (printf "./%s" $url_segment) }}
+  {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $lookup "ctx" $ctx) }}
+  {{ $final_url := $resolved.url }}
+  {{ if and (not $resolved.is_external) (not $resolved.page) }}
+    {{ $final_url = path.Join $ctx.RelPermalink $url_segment }}
+  {{ end }}
+  <a href="{{ $final_url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-new-primary btn-sm mt-auto w-full md:w-auto md:self-start py-2 px-4 text-base">
     {{ $cta_text }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1 text-xs") }}
   </a>
 </div>

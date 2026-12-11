@@ -5,19 +5,7 @@ sidebar (string) required — the sidebar partial to use
 {{ $ctx := .context }}
 {{ $sidebar_content_partial := .sidebar }}
 
-{{ $section_pages := $ctx.RegularPages }}
-
-{{ $valid_past_events := slice }}
-{{ range $section_pages }}
-  {{ if and .Date (not .Date.IsZero) }}
-    {{ $times := partial "logic/get-event-times.html" . }}
-    {{ if not $times.IsUpcoming }}
-      {{ $valid_past_events = $valid_past_events | append . }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ $all_past_events_sorted := sort $valid_past_events "Date" | collections.Reverse }}
+{{ $all_past_events_sorted := partial "logic/get-past-events.html" $ctx.RegularPages }}
 
 {{ $featured_event := "" }}
 {{ if gt (len $all_past_events_sorted) 0 }}

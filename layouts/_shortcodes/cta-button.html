@@ -1,26 +1,16 @@
-{{/* layouts/shortcodes/cta-button.html */}}
 {{- $text := .Get "text" | default "Learn More" -}}
 {{- $link := .Get "link" | default "#" -}}
-{{- $is_external := strings.HasPrefix $link "http" -}}
+{{- $resolved := partial "helpers/resolve-link.html" (dict "url" $link "ctx" .Page) -}}
 
-{{- /* Determine the target attribute. Default to _blank for external links. */ -}}
 {{- $target := "" -}}
 {{- if .Get "target" -}}
   {{- $target = .Get "target" -}}
-{{- else if $is_external -}}
+{{- else if $resolved.is_external -}}
   {{- $target = "_blank" -}}
 {{- end -}}
 
-{{- /* Determine the final URL. Apply site.GetPage for internal links. */ -}}
-{{- $final_link := $link -}}
-{{- if not $is_external -}}
-  {{- with site.GetPage $link -}}
-    {{- $final_link = .RelPermalink -}}
-  {{- end -}}
-{{- end -}}
-
 <div class="my-6 text-center">
-  <a href="{{ $final_link }}"
+  <a href="{{ $resolved.url }}"
      class="btn btn-new-primary text-lg"
      {{ with $target }}target="{{ . }}"{{ end }}
      {{ if eq $target "_blank" }}rel="noopener"{{ end }}>

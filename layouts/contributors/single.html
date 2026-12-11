@@ -33,12 +33,7 @@
         <div class="lg:col-8">
           <h2 class="text-3xl font-semibold mb-8 text-center lg:text-left">Contributions</h2>
 
-          {{ $slug := "" }}
-          {{ if .File }}
-            {{ $slug = path.Base .File.Dir }}
-          {{ else }}
-            {{ $slug = .Title | urlize }}
-          {{ end }}
+          {{ $slug := partial "helpers/page-slug.html" . }}
 
           {{ $activity := partialCached "logic/get-contributor-activity.html" . }}
           {{ $contributions := index $activity.by_slug $slug | default slice }}

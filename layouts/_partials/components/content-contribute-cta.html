@@ -12,7 +12,7 @@ link_text    (string) optional
 {{ $description := .description | default "Open Neuromorphic is a community-driven platform. We invite you to share your research, tutorials, or insights with a global audience of neuromorphic enthusiasts." }}
 {{ $link := .link | default "/getting-involved/" }}
 {{ $link_text := .link_text | default "Learn How to Contribute" }}
-{{ $is_external_link := hasPrefix $link "http" }}
+{{ $resolved := partial "helpers/resolve-link.html" (dict "url" $link "ctx" $ctx) }}
 
 <div class="p-8 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
   <div class="flex flex-col md:flex-row items-center text-center md:text-left gap-8">
@@ -28,15 +28,9 @@ link_text    (string) optional
         {{ $description | markdownify }}
       </p>
       <div class="mt-4 flex flex-wrap gap-4 items-center justify-center md:justify-start">
-        {{- $resolved_link := $link -}}
-        {{- if not $is_external_link -}}
-          {{- with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $link)) -}}
-            {{- $resolved_link = .RelPermalink -}}
-          {{- end -}}
-        {{- end -}}
-        <a href="{{ $resolved_link }}"
+        <a href="{{ $resolved.url }}"
            class="btn btn-new-primary"
-           {{ if $is_external_link }}target="_blank" rel="noopener"{{ end }}>
+           {{ if $resolved.is_external }}target="_blank" rel="noopener"{{ end }}>
           {{ $link_text }}
         </a>
 

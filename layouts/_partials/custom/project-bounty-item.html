@@ -2,6 +2,7 @@
 {{ $project := .project }}
 {{ $softwarePages := .softwarePages }}
 {{ $all_issues := $project.all_issues | default slice }}
+{{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
 
 <div class="project-item">
   <div class="project-header mb-4">
@@ -22,13 +23,10 @@
 
     {{ $slug := $project.slug }}
     {{ if and $slug $software_page }}
-      {{ $workshops := where site.RegularPages "Type" "workshops" }}
-      {{ $hacking_hours := where site.RegularPages "Type" "hacking-hours" }}
-      {{ $blogs := where site.RegularPages "Section" "blog" }}
-
-      {{ $workshop_count := len (where $workshops ".Params.software_tags" "intersect" (slice $slug)) }}
-      {{ $hacking_hour_count := len (where $hacking_hours ".Params.software_tags" "intersect" (slice $slug)) }}
-      {{ $blog_count := len (where $blogs ".Params.software_tags" "intersect" (slice $slug)) }}
+      {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
+      {{ $workshop_count := $counts.workshops }}
+      {{ $hacking_hour_count := $counts.hacking_hours }}
+      {{ $blog_count := $counts.blog }}
 
       {{ $has_resources := or (gt $workshop_count 0) (or (gt $hacking_hour_count 0) (gt $blog_count 0)) }}
 

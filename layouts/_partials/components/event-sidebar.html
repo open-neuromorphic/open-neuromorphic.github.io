@@ -77,13 +77,8 @@ cta_text    (string) required
     {{ end }}
   {{ end }}
 
-  {{ $resolved_cta := $cta_link }}
-  {{ if not (findRE "^http" $cta_link) }}
-    {{ with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $cta_link)) }}
-      {{ $resolved_cta = .RelPermalink }}
-    {{ end }}
-  {{ end }}
+  {{ $resolved_cta := partial "helpers/resolve-link.html" (dict "url" $cta_link "ctx" $context) }}
   <div class="text-right pb-5 pt-5">
-    <a href="{{ $resolved_cta }}" class="btn btn-new-primary btn-sm">{{ $cta_text }}</a>
+    <a href="{{ $resolved_cta.url }}" class="btn btn-new-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
   </div>
 </div>

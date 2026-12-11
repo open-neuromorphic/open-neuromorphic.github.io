@@ -6,14 +6,14 @@
     <div class="flex items-center gap-4">
 
       <div class="flex-shrink-0">
-        {{ $image_res := "" }}
+        {{ $imgUrl := "" }}
         {{ with $next_page.Params.image }}
-          {{ $image_res = $next_page.Resources.GetMatch . }}
+          {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $next_page "command" "Fill" "size" "80x80 Lanczos") }}
+          {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
         {{ end }}
 
-        {{ if $image_res }}
-          {{ $thumb := $image_res.Fill "80x80 Lanczos" }}
-          <img src="{{ $thumb.RelPermalink }}" alt="Image of {{ $next_page.Title }}" class="w-20 h-20 object-cover rounded-md">
+        {{ if $imgUrl }}
+          <img src="{{ $imgUrl }}" alt="Image of {{ $next_page.Title }}" class="w-20 h-20 object-cover rounded-md">
         {{ else }}
           <div class="w-20 h-20 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
             {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-3xl text-gray-400") }}

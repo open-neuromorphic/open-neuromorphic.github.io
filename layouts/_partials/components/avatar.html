@@ -22,8 +22,14 @@ title      (string) optional — title attribute override
 {{- $alt := .alt | default $displayName -}}
 {{- $title := .title | default $displayName -}}
 
-{{- if and $contrib $contrib.ImageResource -}}
-  <img src="{{ ($contrib.ImageResource.Fill $fill).RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} class="{{ $class }} rounded-full object-cover">
+{{- $imgUrl := "" -}}
+{{- if and $contrib $contrib.Page $contrib.Page.Params.image -}}
+  {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.Page.Params.image "ctx" $contrib.Page "command" "Fill" "size" $fill) -}}
+  {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
+{{- end -}}
+
+{{- if $imgUrl -}}
+  <img src="{{ $imgUrl }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} class="{{ $class }} rounded-full object-cover">
 {{- else -}}
   <div class="{{ $class }} rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center"{{ with $title }} title="{{ . }}"{{ end }}>
     {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" $iconClass) }}

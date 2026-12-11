@@ -16,11 +16,12 @@ hide_contributions_info (bool)   optional
 {{ $hide_contributions_info := .hide_contributions_info | default false }}
 
 {{ $is_compact := eq $variant "compact" }}
-{{ $contrib := partial "helpers/resolve-contributor.html" $ctx.Title }}
 {{ $image_url := "" }}
-{{ if $contrib.ImageResource }}
-  {{ $image_url = ($contrib.ImageResource.Fill (cond $is_compact "100x100" "120x120")).RelPermalink }}
-{{ else if $ctx.Params.Email }}
+{{ with $ctx.Params.image }}
+  {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ctx "command" "Fill" "size" (cond $is_compact "100x100" "120x120")) }}
+  {{ if $img.found }}{{ $image_url = $img.url }}{{ end }}
+{{ end }}
+{{ if and (not $image_url) $ctx.Params.Email }}
   {{ $image_url = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $ctx.Params.Email) (cond $is_compact "100" "128") }}
 {{ end }}
 

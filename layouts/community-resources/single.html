@@ -4,9 +4,7 @@
     <div class="container">
       <div class="row lg:gx-8 lg:items-stretch">
 
-        {{/* Main Content Column */}}
         <div class="lg:col-8">
-          {{/* NEW: Video Embed */}}
           {{ if .Params.video }}
             <div class="mb-6">
               <div class="rounded-lg overflow-hidden shadow-lg">
@@ -24,13 +22,11 @@
               {{ end }}
             </div>
           {{ end }}
-          {{/* End Video Embed */}}
 
           <article class="content mb-10">
             {{ .Content }}
           </article>
 
-          {{/* Resource Log Section */}}
           {{ with .Params.resource_log }}
             <div class="resource-log-section mt-12">
               <h2 class="text-3xl font-bold mb-8">Resource Log & Updates</h2>
@@ -70,14 +66,14 @@
           {{ end }}
         </div>
 
-        {{/* Sidebar Column */}}
         <aside class="lg:col-4 mt-8 lg:mt-0">
           <div class="sticky top-24">
             <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
               {{ with .Params.image }}
-                {{ with $.Resources.GetMatch . }}
+                {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ "command" "Fit" "size" "200x200") }}
+                {{ if $img.found }}
                   <div class="p-2 bg-white dark:bg-gray-800 rounded-lg mb-4 flex justify-center">
-                    <img src="{{ (.Fit "200x200").RelPermalink }}" alt="{{ $.Title }} logo" class="max-h-32 w-auto">
+                    <img src="{{ $img.url }}" alt="{{ $.Title }} logo" class="max-h-32 w-auto">
                   </div>
                 {{ end }}
               {{ end }}

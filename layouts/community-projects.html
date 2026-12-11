@@ -5,6 +5,8 @@
   {{ $projectsWithIssues := $board.with_issues }}
   {{ $projectsWithOnlyCompleted := $board.with_only_completed }}
   {{ $sortedTags := $board.sorted_tags }}
+  {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
+  {{ $softwarePagesBySlug := $tagIndex.software_by_slug }}
 
   <section class="section pt-6">
     <div class="container">
@@ -13,14 +15,6 @@
           <div class="content mb-12">
             {{ .Content }}
           </div>
-
-          {{ $softwarePagesBySlug := dict }}
-          {{ range where site.RegularPages "Type" "neuromorphic-software" }}
-            {{ $page := . }}
-            {{ with .File }}
-              {{ $softwarePagesBySlug = merge $softwarePagesBySlug (dict (path.Base .Dir) $page) }}
-            {{ end }}
-          {{ end }}
 
           <div class="community-projects-list-view">
             {{ if $projectsWithIssues }}

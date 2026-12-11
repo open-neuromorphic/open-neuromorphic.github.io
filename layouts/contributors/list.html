@@ -13,27 +13,20 @@
     </div>
 
     {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
+    {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
     {{- $contributionSectionDefs := slice
       (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
       (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
       (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
       (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
     -}}
-    {{- $allContributorProfiles := where site.RegularPages "Section" "contributors" -}}
 
     {{- range $year_str := $activity.years_desc -}}
       <div class="year-section mb-6">
         <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
 
         {{- $contributorsInThisYear := slice -}}
-        {{- range $profile := $allContributorProfiles -}}
-          {{- $slug := "" -}}
-          {{- if $profile.File -}}
-            {{- $slug = path.Base $profile.File.Dir -}}
-          {{- else -}}
-            {{- $slug = $profile.Title | urlize -}}
-          {{- end -}}
-
+        {{- range $slug, $profile := $contribIndex.by_slug -}}
           {{- $allContributions := index $activity.by_slug $slug -}}
           {{- if $allContributions -}}
             {{- $myContributionsThisYear := slice -}}

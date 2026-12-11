@@ -7,18 +7,18 @@
   <div class="flex flex-col sm:flex-row items-start gap-5">
 
     <div class="flex-shrink-0 w-full sm:w-32 md:w-40 text-center">
-      {{ $image_res := "" }}
+      {{ $imgUrl := "" }}
       {{ with $item.Params.image }}
-      {{ $image_res = $item.Resources.GetMatch . }}
+        {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "160x160 Lanczos") }}
+        {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
       {{ end }}
 
-      {{ if $image_res }}
-      {{ $thumb := $image_res.Fill "160x160 Lanczos" }}
-      <img src="{{ $thumb.RelPermalink }}" alt="Image of {{ $item.Title }}" class="w-full h-auto object-cover rounded-md">
+      {{ if $imgUrl }}
+        <img src="{{ $imgUrl }}" alt="Image of {{ $item.Title }}" class="w-full h-auto object-cover rounded-md">
       {{ else }}
-      <div class="w-full h-32 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
-        {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-4xl text-gray-400") }}
-      </div>
+        <div class="w-full h-32 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
+          {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-4xl text-gray-400") }}
+        </div>
       {{ end }}
     </div>
 

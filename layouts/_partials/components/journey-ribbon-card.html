@@ -1,14 +1,18 @@
 {{ $ribbon := . }}
-{{ $image_to_display_src := $ribbon.default_image_path | relURL }}
+{{ $defaultImg := partial "helpers/resolve-image.html" (dict "src" $ribbon.default_image_path) }}
+{{ $image_to_display_src := cond $defaultImg.found $defaultImg.url ($ribbon.default_image_path | relURL) }}
 {{ $alt_text_for_image := $ribbon.alt_text }}
 {{ $contributor_page_resource := "" }}
 
 {{ if $ribbon.primary_contributor_name }}
   {{ $contrib := partial "helpers/resolve-contributor.html" $ribbon.primary_contributor_name }}
   {{ $contributor_page_resource = $contrib.Page }}
-  {{ if $contrib.ImageResource }}
-    {{ $image_to_display_src = ($contrib.ImageResource.Fill "250x250 Lanczos").RelPermalink }}
-    {{ $alt_text_for_image = printf "Profile image of %s" $contributor_page_resource.Title }}
+  {{ if and $contrib.Page $contrib.Page.Params.image }}
+    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.Page.Params.image "ctx" $contrib.Page "command" "Fill" "size" "250x250 Lanczos") }}
+    {{ if $avatarImg.found }}
+      {{ $image_to_display_src = $avatarImg.url }}
+      {{ $alt_text_for_image = printf "Profile image of %s" $contributor_page_resource.Title }}
+    {{ end }}
   {{ end }}
 {{ end }}
 
@@ -31,23 +35,17 @@
       {{ $ribbon.description }}
     </p>
     {{ if and $ribbon.cta_text $ribbon.cta_link }}
+      {{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $ribbon.cta_link) }}
       <div class="journey-ribbon-cta">
-        {{ $cta_link := $ribbon.cta_link }}
-        {{ if not (findRE "^http" $cta_link) }}
-          {{ with site.GetPage $cta_link }}{{ $cta_link = .RelPermalink }}{{ end }}
-        {{ end }}
-        <a href="{{ $cta_link }}" class="btn btn-new-primary">{{ $ribbon.cta_text }}</a>
+        <a href="{{ $ctaResolved.url }}" class="btn btn-new-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
       </div>
     {{ end }}
     {{ if $ribbon.explore_links }}
       <h4 class="journey-ribbon-links-title">Explore Further:</h4>
       <ul class="journey-ribbon-links">
         {{ range $ribbon.explore_links }}
-          {{ $explore_link := .url }}
-          {{ if not (findRE "^http" $explore_link) }}
-            {{ with site.GetPage $explore_link }}{{ $explore_link = .RelPermalink }}{{ end }}
-          {{ end }}
-          <li><a href="{{ $explore_link }}">{{ .title }}</a></li>
+          {{ $exploreResolved := partial "helpers/resolve-link.html" (dict "url" .url) }}
+          <li><a href="{{ $exploreResolved.url }}"{{ if $exploreResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></li>
         {{ end }}
       </ul>
     {{ end }}

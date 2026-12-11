@@ -2,14 +2,10 @@
 {{ with $page.Params }}
 <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
   {{ with .logo }}
-    {{ $logoRes := $page.Resources.GetMatch . }}
-    {{ if $logoRes }}
-      {{ $thumbSrc := $logoRes.RelPermalink }}
-      {{ if and (ne $logoRes.MediaType.SubType "svg") (ne $logoRes.MediaType.SubType "gif") }}
-        {{ $thumbSrc = ($logoRes.Fit "200x200").RelPermalink }}
-      {{ end }}
+    {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "200x200") }}
+    {{ if $img.found }}
       <div class="p-2 bg-white dark:bg-gray-800 rounded-lg mb-4 flex justify-center">
-        <img src="{{ $thumbSrc }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
+        <img src="{{ $img.url }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
       </div>
     {{ end }}
   {{ end }}

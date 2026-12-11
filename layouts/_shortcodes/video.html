@@ -14,7 +14,7 @@
 {{ else if fileExists (add `assets/` $videoPath) }}
   {{ $finalVideoPath = (resources.Get $videoPath).RelPermalink }}
 {{ else }}
-  {{ $finalVideoPath = print "/" $videoPath }}
+  {{ $finalVideoPath = $videoPath | relURL }}
 {{ end }}
 
 {{ if $finalVideoPath }}
