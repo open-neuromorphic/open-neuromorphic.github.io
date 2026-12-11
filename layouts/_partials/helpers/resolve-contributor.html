@@ -19,11 +19,7 @@
 {{- $slug := "" -}}
 {{- $name := $input -}}
 {{- if $page -}}
-  {{- if $page.File -}}
-    {{- $slug = path.Base $page.File.Dir -}}
-  {{- else -}}
-    {{- $slug = $page.Title | urlize -}}
-  {{- end -}}
+  {{- $slug = partial "helpers/page-slug.html" $page -}}
   {{- $name = $page.Title -}}
 {{- else -}}
   {{- $slug = $input | urlize -}}

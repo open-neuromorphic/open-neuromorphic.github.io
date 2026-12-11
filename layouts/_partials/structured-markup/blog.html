@@ -4,16 +4,11 @@
 
 {{ if not $imageUrls }}
   {{ with .Params.image }}
-    {{ $fmImage := . }}
-    {{ $imageRes := "" }}
-    {{ with $page_context.Resources.GetMatch $fmImage }}
-      {{ $imageRes = . }}
-    {{ end }}
-
-    {{ if $imageRes }}
-      {{ $imageUrls = $imageUrls | append $imageRes.Permalink }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
     {{ else }}
-      {{ $imageUrls = $imageUrls | append ($fmImage | absURL) }}
+      {{ $imageUrls = $imageUrls | append (. | absURL) }}
     {{ end }}
   {{ end }}
 {{ end }}
@@ -39,7 +34,7 @@
     {{ $contrib := partial "helpers/resolve-contributor.html" . }}
     {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
     {{ if $contrib.Page }}
-      {{ $personDict = merge $personDict (dict "url" ($contrib.Page.Permalink | absLangURL)) }}
+      {{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}
     {{ end }}
     {{ $authorsLD = $authorsLD | append $personDict }}
   {{ end }}

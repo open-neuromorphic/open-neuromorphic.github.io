@@ -2,12 +2,7 @@
 {{- $byTitle := dict -}}
 
 {{- range where site.RegularPages "Type" "contributors" -}}
-  {{- $slug := "" -}}
-  {{- if .File -}}
-    {{- $slug = path.Base .File.Dir -}}
-  {{- else -}}
-    {{- $slug = .Title | urlize -}}
-  {{- end -}}
+  {{- $slug := partial "helpers/page-slug.html" . -}}
   {{- $bySlug = merge $bySlug (dict $slug .) -}}
   {{- if .Title -}}
     {{- $byTitle = merge $byTitle (dict (lower .Title) .) -}}

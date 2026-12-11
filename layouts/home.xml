@@ -1,17 +1,14 @@
-{{- $pctx := . -}}
-{{- $pages := slice -}}
 {{- $sectionsToInclude := (slice "blog" "workshops") -}}
 {{- $typesToInclude := (slice "student-talks" "hacking-hours") -}}
+{{- $candidatePages := slice -}}
 
 {{- range site.RegularPages -}}
-  {{- if and .Date (not .Date.IsZero) (or (in $sectionsToInclude .Section) (in $typesToInclude .Type)) -}}
-    {{- $times := partial "logic/get-event-times.html" . -}}
-    {{- if not $times.IsUpcoming -}}
-      {{- $pages = $pages | append . -}}
-    {{- end -}}
+  {{- if or (in $sectionsToInclude .Section) (in $typesToInclude .Type) -}}
+    {{- $candidatePages = $candidatePages | append . -}}
   {{- end -}}
 {{- end -}}
 
+{{- $pages := partial "logic/get-past-events.html" $candidatePages -}}
 {{- $limit := site.Config.Services.RSS.Limit | default 20 -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -27,7 +24,7 @@
     {{- with .OutputFormats.Get "RSS" -}}
       {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
     {{- end -}}
-    {{- range first $limit (sort $pages "Date" "desc") -}}
+    {{- range first $limit $pages -}}
       <item>
         <title>{{ .Title }}</title>
         <link>{{ .Permalink }}</link>

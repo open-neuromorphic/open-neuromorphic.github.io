@@ -15,13 +15,11 @@
 
     <ul id="nav-menu" class="navbar-nav hidden lg:flex order-1 w-auto lg:space-x-2 xl:space-x-8">
       {{ $currentPage := . }}
-      {{ range site.Menus.main }}
-      {{ $menuURL := .URL | relURL }}
       {{ $pageURL := $currentPage.RelPermalink }}
-      {{ $active := eq $menuURL $pageURL }}
+      {{ range site.Menus.main }}
       {{ if .HasChildren }}
       <li class="nav-item nav-dropdown group {{ if ne .Identifier "explore-resources" }}relative{{ end }}">
-      <span class="nav-link {{ range .Children }}{{ if eq (.URL | relURL) $pageURL }}active{{ end }}{{ end }} inline-flex items-center text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
+      <span class="nav-link {{ range .Children }}{{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}{{ if eq $cr.url $pageURL }}active{{ end }}{{ end }} inline-flex items-center text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
               {{ .Name }}
               <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </span>
@@ -30,10 +28,15 @@
       {{ else }}
       <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100">
         {{ range .Children.ByWeight }}
+        {{ $childResolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+        {{ $childHref := $childResolved.url }}
+        {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+          {{ $childHref = printf "%s%s" site.Home.RelPermalink .URL }}
+        {{ end }}
         <li class="nav-dropdown-item">
-          <a class="nav-dropdown-link {{ if eq (.URL | relURL) $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
-             {{ if findRE `^http` .URL }}target="_blank" rel="noopener"{{ end }}
-             href="{{ if findRE `^#` .URL }}{{ if not $.IsHome }}{{ site.Home.RelPermalink }}{{ end }}{{ .URL }}{{ else }}{{ .URL | relURL }}{{ end }}">
+          <a class="nav-dropdown-link {{ if eq $childResolved.url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+             {{ if $childResolved.is_external }}target="_blank" rel="noopener"{{ end }}
+             href="{{ $childHref }}">
             {{ .Name }}
           </a>
         </li>
@@ -42,10 +45,16 @@
       {{ end }}
       </li>
       {{ else }}
+      {{ $itemResolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+      {{ $itemHref := $itemResolved.url }}
+      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
+      {{ end }}
+      {{ $active := eq $itemResolved.url $pageURL }}
       <li class="nav-item">
         <a class="nav-link {{ if $active }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
-           {{ if findRE `^http` .URL }}target="_blank" rel="noopener"{{ end }}
-           href="{{ if findRE `^#` .URL }}{{ if not $.IsHome }}{{ site.Home.RelPermalink }}{{ end }}{{ .URL }}{{ else }}{{ .URL | relURL }}{{ end }}">
+           {{ if $itemResolved.is_external }}target="_blank" rel="noopener"{{ end }}
+           href="{{ $itemHref }}">
           {{ .Name }}
         </a>
       </li>
@@ -63,15 +72,15 @@
 
       {{ with site.Params.navigation_button }}
       {{ if .enable }}
-      {{ $is_external := findRE `^http` .link }}
-      <a href="{{ .link | relURL }}" class="btn btn-new-primary btn-sm !py-1 !px-3 hidden lg:inline-flex items-center" {{ if $is_external }}target="_blank" rel="noopener"{{ end }}>
+      {{ $navBtn := partial "helpers/resolve-link.html" (dict "url" .link) }}
+      <a href="{{ $navBtn.url }}" class="btn btn-new-primary btn-sm !py-1 !px-3 hidden lg:inline-flex items-center" {{ if $navBtn.is_external }}target="_blank" rel="noopener"{{ end }}>
         <div class="text-center">
           <span class="block text-sm font-semibold leading-tight">{{ .label }}</span>
           {{ with .label_sub }}
           <span class="block text-[10px] font-normal leading-tight opacity-80 -mt-px">{{ . }}</span>
           {{ end }}
         </div>
-        {{- if $is_external -}}
+        {{- if $navBtn.is_external -}}
         {{- partial "icon.html" (dict "style" "brands" "name" "discord" "class" "ml-2") -}}
         {{- end -}}
       </a>
@@ -101,8 +110,9 @@
         <ul class="mobile-nav-child-list">
           {{ $children := .Children.ByWeight }}
           {{ range $index, $child := $children }}
+          {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
           <li>
-            <a href="{{ .URL | relURL }}" class="{{ if eq (.URL | relURL) $currentPage.RelPermalink }}active{{ end }}">
+            <a href="{{ $cr.url }}" class="{{ if eq $cr.url $currentPage.RelPermalink }}active{{ end }}"{{ if $cr.is_external }} target="_blank" rel="noopener"{{ end }}>
               {{ .Name }}
             </a>
           </li>
@@ -113,8 +123,9 @@
         </ul>
       </li>
       {{ else }}
+      {{ $ir := partial "helpers/resolve-link.html" (dict "url" .URL) }}
       <li>
-        <a href="{{ .URL | relURL }}" class="{{ if eq (.URL | relURL) $currentPage.RelPermalink }}active{{ end }}">
+        <a href="{{ $ir.url }}" class="{{ if eq $ir.url $currentPage.RelPermalink }}active{{ end }}"{{ if $ir.is_external }} target="_blank" rel="noopener"{{ end }}>
           {{ .Name }}
         </a>
       </li>
@@ -122,8 +133,9 @@
       {{ end }}
     </ul>
     {{ if site.Params.navigation_button.enable }}
+    {{ $mobileNavBtn := partial "helpers/resolve-link.html" (dict "url" site.Params.navigation_button.link) }}
     <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      <a href="{{ site.Params.navigation_button.link | relURL }}" class="btn btn-new-primary w-full text-center">
+      <a href="{{ $mobileNavBtn.url }}" class="btn btn-new-primary w-full text-center"{{ if $mobileNavBtn.is_external }} target="_blank" rel="noopener"{{ end }}>
         <div class="text-center">
           <span class="block text-sm font-semibold leading-tight">{{ site.Params.navigation_button.label }}</span>
           {{ with site.Params.navigation_button.label_sub }}

@@ -9,7 +9,6 @@
 {{- $feedTitle := "" -}}
 {{- $feedProviderPage := "" -}}
 
-{{- /* Determine the page that provides the feed (either the section page or the home page) */ -}}
 {{- if .IsPage -}}
   {{- $feedProviderPage = .Parent -}}
 {{- else if .IsSection -}}
@@ -18,7 +17,6 @@
   {{- $feedProviderPage = . -}}
 {{- end -}}
 
-{{- /* Check if the identified provider page has an RSS feed and it's not the homepage (unless we are on the homepage) */ -}}
 {{- if and $feedProviderPage ($feedProviderPage.OutputFormats.Get "rss") -}}
   {{- $homeFeedPermalink := (site.Home.OutputFormats.Get "rss").Permalink -}}
   {{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
@@ -28,7 +26,6 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* Fallback to the homepage feed if no specific feed was found */ -}}
 {{- if not $feed -}}
   {{- with site.Home.OutputFormats.Get "rss" -}}
     {{- $feed = . -}}
@@ -36,18 +33,14 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* Render the single link tag */ -}}
 {{- with $feed -}}
   <link rel="alternate" type="application/rss+xml" title="{{ $feedTitle }}" href="{{ .Permalink }}">
 {{- end -}}
 
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
 
-<!-- favicon -->
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-
-<!-- opengraph and twitter card -->
 {{ partial "components/base-seo.html" . }}
 
 {{ if hugo.IsProduction }}

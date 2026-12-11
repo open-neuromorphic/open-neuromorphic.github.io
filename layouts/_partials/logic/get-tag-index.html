@@ -1,0 +1,65 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of software/hardware pages and tag relationships
+OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardware_tag, software_counts
+*/ -}}
+{{- $softwareBySlug := dict -}}
+{{- $hardwareBySlug := dict -}}
+{{- $bySoftwareTag := dict -}}
+{{- $byHardwareTag := dict -}}
+{{- $softwareCounts := dict -}}
+
+{{- range $page := site.RegularPages -}}
+  {{- if eq $page.Type "neuromorphic-software" -}}
+    {{- $slug := partial "helpers/page-slug.html" $page -}}
+    {{- if $slug -}}
+      {{- $softwareBySlug = merge $softwareBySlug (dict $slug $page) -}}
+    {{- end -}}
+  {{- else if eq $page.Type "neuromorphic-hardware" -}}
+    {{- $slug := partial "helpers/page-slug.html" $page -}}
+    {{- if $slug -}}
+      {{- $hardwareBySlug = merge $hardwareBySlug (dict $slug $page) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $bucket := "" -}}
+  {{- if eq $page.Type "workshops" -}}
+    {{- $bucket = "workshops" -}}
+  {{- else if eq $page.Type "hacking-hours" -}}
+    {{- $bucket = "hacking_hours" -}}
+  {{- else if eq $page.Type "student-talks" -}}
+    {{- $bucket = "student_talks" -}}
+  {{- else if eq $page.Section "blog" -}}
+    {{- $bucket = "blog" -}}
+  {{- end -}}
+
+  {{- with $page.Params.software_tags -}}
+    {{- $tags := cond (reflect.IsSlice .) . (slice .) -}}
+    {{- range ($tags | uniq) -}}
+      {{- $tag := string . -}}
+      {{- $list := index $bySoftwareTag $tag | default slice -}}
+      {{- $bySoftwareTag = merge $bySoftwareTag (dict $tag ($list | append $page)) -}}
+      {{- if ne $bucket "" -}}
+        {{- $cur := index $softwareCounts $tag | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) -}}
+        {{- $next := merge $cur (dict $bucket (add (index $cur $bucket) 1)) -}}
+        {{- $softwareCounts = merge $softwareCounts (dict $tag $next) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- with $page.Params.hardware_tags -}}
+    {{- $tags := cond (reflect.IsSlice .) . (slice .) -}}
+    {{- range ($tags | uniq) -}}
+      {{- $tag := string . -}}
+      {{- $list := index $byHardwareTag $tag | default slice -}}
+      {{- $byHardwareTag = merge $byHardwareTag (dict $tag ($list | append $page)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "software_by_slug" $softwareBySlug
+  "hardware_by_slug" $hardwareBySlug
+  "by_software_tag" $bySoftwareTag
+  "by_hardware_tag" $byHardwareTag
+  "software_counts" $softwareCounts
+) -}}

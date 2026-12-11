@@ -1,0 +1,13 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: string — canonical bundle/file slug (empty string on home page)
+*/ -}}
+{{- $slug := "" -}}
+{{- if not .IsHome -}}
+  {{- with .File -}}
+    {{- $slug = .ContentBaseName -}}
+  {{- else -}}
+    {{- $slug = $.Title | urlize -}}
+  {{- end -}}
+{{- end -}}
+{{- return $slug -}}

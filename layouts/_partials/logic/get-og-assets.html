@@ -1,11 +1,7 @@
 {{- $page := . -}}
-{{- $slug := "" -}}
+{{- $slug := partial "helpers/page-slug.html" $page -}}
 {{- if $page.IsHome -}}
   {{- $slug = "og-image" -}}
-{{- else if $page.File -}}
-  {{- $slug = path.Base $page.File.Dir -}}
-{{- else -}}
-  {{- $slug = $page.Title | urlize -}}
 {{- end -}}
 
 {{- $variants := slice

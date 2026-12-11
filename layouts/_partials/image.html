@@ -4,7 +4,6 @@
 {{ $size := .Size | default "" }}
 {{ $resize := .Resize | default true }}
 {{ $alt := .Alt }}
-{{ $title := .Title }}
 {{ $loading := .Loading | default "lazy" }}
 {{ $context := .Context | default . }}
 {{ $contentImage := false }}
@@ -31,14 +30,15 @@
 {{ end }}
 
 {{ if or (hasPrefix $imagePath "http") (fileExists (add `static/` (string $imagePath))) }}
+  {{ $staticSrc := cond (hasPrefix $imagePath "http") $imagePath ($imagePath | relURL) }}
   <img
     loading="{{ $loading }}"
     decoding="async"
-    src="{{ $imagePath | absURL }}"
-    alt="{{ .Alt }}"
+    src="{{ $staticSrc }}"
+    alt="{{ $alt }}"
     class="{{ $class }} img"
-    height="{{ $height }}"
-    width="{{ $width }}" />
+    {{ with $height }}height="{{ . }}"{{ end }}
+    {{ with $width }}width="{{ . }}"{{ end }} />
 {{ else if or $assetImage $contentImage }}
   {{ if $assetImage }}
     {{ $image = resources.Get $imagePath }}
@@ -46,17 +46,17 @@
     {{ $image = $context.Resources.GetMatch $imagePath }}
   {{ end }}
 
-  {{ $imageExt := path.Ext $image }}
+  {{ $imageExt := lower (path.Ext $image) }}
 
   {{ if or (eq $imageExt `.gif`) (eq $imageExt `.svg`) }}
     <img
       src="{{ $image.RelPermalink }}"
       loading="{{ $loading }}"
       decoding="async"
-      alt="{{ .Alt }}"
+      alt="{{ $alt }}"
       class="{{ $class }} img"
-      width="{{ $width }}"
-      height="{{ $height }}" />
+      {{ with $width }}width="{{ . }}"{{ end }}
+      {{ with $height }}height="{{ . }}"{{ end }} />
   {{ else if $size }}
     {{ $imageFallback := $image.Resize $size }}
     {{ $imageWebp := $image.Resize (add (string $size) " webp") }}
@@ -85,7 +85,7 @@
       {{ else }}
         src="{{ $imageWebp.RelPermalink }}" loading="{{ $loading }}" decoding="async"
       {{ end }}
-      alt="{{ .Alt }}"
+      alt="{{ $alt }}"
       class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
       width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
       height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
@@ -116,7 +116,7 @@
         data-src="{{ $imageWebp.RelPermalink }}" alt="placeholder"
       {{ else }}
         src="{{ $imageWebp.RelPermalink }}" loading="{{ $loading }}" decoding="async"
-        alt="{{ .Alt }}"
+        alt="{{ $alt }}"
       {{ end }}
       class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
       width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
@@ -178,7 +178,7 @@
           src="{{ $imageFallback.RelPermalink }}"
         {{ end }}
         class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
-        alt="{{ .Alt }}"
+        alt="{{ $alt }}"
         width="{{ $image.Width }}"
         height="{{ $image.Height }}" />
     </picture>

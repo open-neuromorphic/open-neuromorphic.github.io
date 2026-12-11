@@ -5,11 +5,11 @@
 
 {{ if not $imageUrls }}
   {{ with $page_context.Params.image }}
-    {{ $fmImage := . }}
-    {{ with $page_context.Resources.GetMatch $fmImage }}
-      {{ $imageUrls = slice .Permalink }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = slice $resolved.permalink }}
     {{ else }}
-      {{ $imageUrls = slice ($fmImage | absURL) }}
+      {{ $imageUrls = slice (. | absURL) }}
     {{ end }}
   {{ end }}
 {{ end }}
@@ -21,7 +21,7 @@
   {{ range $authorList }}
     {{ $contrib := partial "helpers/resolve-contributor.html" . }}
     {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
-    {{ if $contrib.Page }}{{ $personDict = merge $personDict (dict "url" ($contrib.Page.Permalink | absURL)) }}{{ end }}
+    {{ if $contrib.Page }}{{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}{{ end }}
     {{ $authorsLD = $authorsLD | append $personDict }}
   {{ end }}
 {{ end }}

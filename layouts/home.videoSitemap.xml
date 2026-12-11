@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   {{- $eventPages := where site.RegularPages "Type" "in" (slice "workshops" "student-talks" "hacking-hours") -}}
+  {{- $pastEvents := partial "logic/get-past-events.html" $eventPages -}}
 
   {{- $videoPages := slice -}}
-  {{- range $eventPages -}}
-    {{- $times := partial "logic/get-event-times.html" . -}}
-    {{- if and .Params.video (ne .Params.video "") (not $times.IsUpcoming) -}}
+  {{- range $pastEvents -}}
+    {{- if and .Params.video (ne .Params.video "") -}}
       {{- $videoPages = $videoPages | append . -}}
     {{- end -}}
   {{- end -}}
@@ -24,7 +24,7 @@
         {{- with .Date -}}
           <video:publication_date>{{ .Format "2006-01-02T15:04:05-07:00" }}</video:publication_date>
         {{- end -}}
-        <video:uploader info="{{ site.BaseURL | absLangURL }}">{{ site.Title }}</video:uploader>
+        <video:uploader info="{{ site.Home.Permalink }}">{{ site.Title }}</video:uploader>
         <video:live>no</video:live>
       </video:video>
     </url>

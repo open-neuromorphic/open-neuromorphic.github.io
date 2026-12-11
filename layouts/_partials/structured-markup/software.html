@@ -44,7 +44,7 @@
     {{ $contrib := partial "helpers/resolve-contributor.html" . }}
     {{ $personDict := dict "@type" "Person" "name" $contrib.Name }}
     {{ if $contrib.Page }}
-      {{ $personDict = merge $personDict (dict "url" ($contrib.Page.Permalink | absLangURL)) }}
+      {{ $personDict = merge $personDict (dict "url" $contrib.Page.Permalink) }}
     {{ end }}
     {{ $authorsLD = $authorsLD | append $personDict }}
   {{ end }}

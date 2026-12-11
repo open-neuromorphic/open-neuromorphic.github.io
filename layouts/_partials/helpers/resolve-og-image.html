@@ -9,39 +9,23 @@ OUTPUT: string — absolute URL of the OG image
 
 {{- if not $ogImageURL -}}
   {{- with $ctx.Params.image -}}
-    {{- with $ctx.Resources.GetMatch . -}}
-      {{- $ogImageURL = .Permalink -}}
-    {{- else -}}
-      {{- $staticImg := strings.TrimPrefix "/" . -}}
-      {{- if fileExists (printf "static/%s" $staticImg) -}}
-        {{- $ogImageURL = . | absURL -}}
-      {{- else if resources.Get . -}}
-        {{- $ogImageURL = (resources.Get .).Permalink -}}
-      {{- end -}}
-    {{- end -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ctx) -}}
+    {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 
 {{- if not $ogImageURL -}}
   {{- with site.Params.metadata.image -}}
-    {{- $staticImg := strings.TrimPrefix "/" . -}}
-    {{- if fileExists (printf "static/%s" $staticImg) -}}
-      {{- $ogImageURL = . | absURL -}}
-    {{- else if resources.Get . -}}
-      {{- $ogImageURL = (resources.Get .).Permalink -}}
-    {{- end -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" .) -}}
+    {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 
 {{- if not $ogImageURL -}}
   {{- with site.Params.logo -}}
     {{- if or (strings.HasSuffix . ".png") (strings.HasSuffix . ".jpg") (strings.HasSuffix . ".jpeg") -}}
-      {{- $staticLogo := strings.TrimPrefix "/" . -}}
-      {{- if fileExists (printf "static/%s" $staticLogo) -}}
-        {{- $ogImageURL = . | absURL -}}
-      {{- else if resources.Get . -}}
-        {{- $ogImageURL = (resources.Get .).Permalink -}}
-      {{- end -}}
+      {{- $resolved := partial "helpers/resolve-image.html" (dict "src" .) -}}
+      {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

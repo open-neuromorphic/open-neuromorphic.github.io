@@ -10,18 +10,11 @@ OUTPUT: dict with keys: Resource (Resource | nil), URL (string), Alt (string)
 
 {{- if and (not $img_resource) (not $img_url) -}}
   {{- with $page.Params.image -}}
-    {{- $image_param := . -}}
-    {{- with $page.Resources.GetMatch $image_param -}}
-      {{- $img_resource = . -}}
-    {{- else -}}
-      {{- $asset_or_static_path := strings.TrimPrefix "/" $image_param -}}
-      {{- with resources.Get $asset_or_static_path -}}
-        {{- $img_resource = . -}}
-      {{- else -}}
-        {{- if fileExists (printf "static/%s" $asset_or_static_path) -}}
-          {{- $img_url = relURL $asset_or_static_path -}}
-        {{- end -}}
-      {{- end -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page) -}}
+    {{- if $resolved.resource -}}
+      {{- $img_resource = $resolved.resource -}}
+    {{- else if $resolved.found -}}
+      {{- $img_url = $resolved.url -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
