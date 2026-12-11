@@ -15,8 +15,8 @@ supports_hardware: false
 supports_NIR: true
 language: Python
 maintainer:
-  - Jens E. Pedersen
-  - Christian Pehle
+  - "jens-e-pedersen"
+  - "christian-pehle"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/norse/

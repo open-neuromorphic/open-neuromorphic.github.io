@@ -14,7 +14,7 @@ license: custom
 supports_hardware: true
 supports_NIR: true
 language: Python
-maintainer: Trevor Bekolay
+maintainer: "trevor-bekolay"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/nengo/

@@ -6,49 +6,52 @@ title (string) optional — override title, default "About the Author(s)"
 {{ $title_override := "" }}
 {{ if reflect.IsMap . }}{{ $ctx = .ctx }}{{ $title_override = .title | default "" }}{{ end }}
 
+{{ $authors := slice }}
+{{ with $ctx.Params.author }}
+  {{ $authors = cond (reflect.IsSlice .) . (slice .) }}
+{{ end }}
+
 <div class="author-bios-section mt-12 pt-8">
   <h2 class="text-3xl font-bold mb-8">
-    {{ if $title_override }}{{ $title_override }}{{ else }}About the Author{{ if gt (len $ctx.Params.author) 1 }}s{{ end }}{{ end }}
+    {{ if $title_override }}{{ $title_override }}{{ else }}About the Author{{ if gt (len $authors) 1 }}s{{ end }}{{ end }}
   </h2>
-  {{ with $ctx.Params.author }}
-  {{ range $index, $authorName := . }}
-  {{ $isFirstAuthor := eq $index 0 }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" $authorName }}
+  {{ range $index, $authorRef := $authors }}
+    {{ $isFirstAuthor := eq $index 0 }}
+    {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
 
-  <div class="author-bio-item mb-8 flex flex-col md:flex-row items-start gap-6">
-    <div class="flex-shrink-0 text-center mx-auto md:mx-0">
-      {{ if $contrib.ImageResource }}
-      <a href="{{ $contrib.Page.RelPermalink }}">
-        <img src="{{ ($contrib.ImageResource.Fill (cond $isFirstAuthor "128x128" "96x96")).RelPermalink }}" alt="{{ $contrib.Page.Title }}" class="rounded-full object-cover shadow-md mx-auto {{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}">
-      </a>
-      {{ else }}
-      <div class="{{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }} bg-gray-200 dark:bg-darkmode-theme-dark rounded-full flex items-center justify-center mx-auto">
-      {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-4xl text-gray-400") }}
+    <div class="author-bio-item mb-8 flex flex-col md:flex-row items-start gap-6">
+      <div class="flex-shrink-0 text-center mx-auto md:mx-0">
+        {{ if $contrib.ImageResource }}
+          <a href="{{ $contrib.Page.RelPermalink }}">
+            <img src="{{ ($contrib.ImageResource.Fill (cond $isFirstAuthor "128x128" "96x96")).RelPermalink }}" alt="{{ $contrib.Name }}" class="rounded-full object-cover shadow-md mx-auto {{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}">
+          </a>
+        {{ else }}
+          <div class="{{ cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }} bg-gray-200 dark:bg-darkmode-theme-dark rounded-full flex items-center justify-center mx-auto">
+            {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-4xl text-gray-400") }}
+          </div>
+        {{ end }}
+      </div>
+      <div class="flex-grow text-center md:text-left">
+        <h3 class="text-2xl font-semibold mb-1">
+          {{ if $contrib.Page }}
+            <a href="{{ $contrib.Page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.Name }}</a>
+          {{ else }}
+            {{ $contrib.Name }}
+          {{ end }}
+        </h3>
+        {{ if $contrib.Page }}
+          <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.Page.Description | plainify }}</div>
+          {{ with $contrib.Page.Params.social }}
+            <ul class="contributor-socials flex justify-center md:justify-start space-x-3 mt-4">
+              {{ range . }}
+                <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
+              {{ end }}
+            </ul>
+          {{ end }}
+        {{ else }}
+          <p class="text-sm text-gray-500 italic">Contributor profile not found.</p>
+        {{ end }}
+      </div>
     </div>
-    {{ end }}
-  </div>
-  <div class="flex-grow text-center md:text-left">
-    <h3 class="text-2xl font-semibold mb-1">
-      {{ if $contrib.Page }}
-      <a href="{{ $contrib.Page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $authorName }}</a>
-      {{ else }}
-      {{ $authorName }}
-      {{ end }}
-    </h3>
-    {{ if $contrib.Page }}
-    <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.Page.Description | plainify }}</div>
-    {{ with $contrib.Page.Params.social }}
-    <ul class="contributor-socials flex justify-center md:justify-start space-x-3 mt-4">
-      {{ range . }}
-      <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
-      {{ end }}
-    </ul>
-    {{ end }}
-    {{ else }}
-    <p class="text-sm text-gray-500 italic">Contributor profile not found.</p>
-    {{ end }}
-  </div>
-</div>
-{{ end }}
-{{ end }}
+  {{ end }}
 </div>

@@ -1,11 +1,9 @@
-{{/* layouts/contributors/single.html */}}
 {{ define "main" }}
   {{ partial "page-header" . }}
 
   <section class="section pt-6">
     <div class="container">
       <div class="row justify-center">
-        {{/* Contributor Details Column (Left Sidebar) */}}
         <aside class="lg:col-4 mb-8">
           <div class="sticky top-24">
             <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
@@ -32,80 +30,32 @@
           </div>
         </aside>
 
-        {{/* Contributions Column (Main Content) */}}
         <div class="lg:col-8">
           <h2 class="text-3xl font-semibold mb-8 text-center lg:text-left">Contributions</h2>
 
-          {{ $contributorName := .Title }}
-
-          {{/* Step 1: Collect all relevant contribution objects {Page, Year, Role} */}}
-          {{ $contributions := slice }}
-          {{ $allRelevantPages := where site.RegularPages "Type" "in" (slice "blog" "workshops" "student-talks" "hacking-hours" "initiatives") }}
-
-          {{ range $page := $allRelevantPages }}
-            {{ $isMatch := false }}
-            {{ $role := "" }}
-            {{ $year := $page.Date.Format "2006" }}
-
-            {{/* Check Active Contributors (Granular Year override) */}}
-            {{ if $page.Params.active_contributors }}
-              {{ range $yearBlock := $page.Params.active_contributors }}
-                {{ if $yearBlock.names }}
-                  {{ if in $yearBlock.names $contributorName }}
-                    {{ $contributions = $contributions | append (dict "Page" $page "Year" (string $yearBlock.year) "Role" "Contributor") }}
-                    {{ $isMatch = true }}
-                  {{ end }}
-                {{ end }}
-                {{ if $yearBlock.roles }}
-                  {{ range $r := $yearBlock.roles }}
-                    {{ if eq $r.name $contributorName }}
-                      {{ $contributions = $contributions | append (dict "Page" $page "Year" (string $yearBlock.year) "Role" $r.role) }}
-                      {{ $isMatch = true }}
-                    {{ end }}
-                  {{ end }}
-                {{ end }}
-              {{ end }}
-            {{ end }}
-
-            {{/* If no granular match, check standard fields */}}
-            {{ if not $isMatch }}
-              {{/* Authors */}}
-              {{ if and $page.Params.author (in $page.Params.author $contributorName) }}
-                {{ $contributions = $contributions | append (dict "Page" $page "Year" $year "Role" "Author") }}
-                {{ $isMatch = true }}
-              {{ end }}
-
-              {{/* Credits */}}
-              {{ if and (not $isMatch) $page.Params.production_credits }}
-                {{ range $page.Params.production_credits }}
-                  {{ if eq .name $contributorName }}
-                    {{ $contributions = $contributions | append (dict "Page" $page "Year" $year "Role" .role) }}
-                    {{ $isMatch = true }}
-                  {{ end }}
-                {{ end }}
-              {{ end }}
-            {{ end }}
+          {{ $slug := "" }}
+          {{ if .File }}
+            {{ $slug = path.Base .File.Dir }}
+          {{ else }}
+            {{ $slug = .Title | urlize }}
           {{ end }}
 
-          {{/* Step 2: Separate Initiatives */}}
+          {{ $activity := partialCached "logic/get-contributor-activity.html" . }}
+          {{ $contributions := index $activity.by_slug $slug | default slice }}
+
           {{ $initiativeContributions := slice }}
           {{ $timelineContributions := slice }}
 
           {{ range $c := $contributions }}
-            {{ if eq $c.Page.Type "initiatives" }}
-              {{/* Deduplicate initiatives for the top card view (show once even if multiple years) */}}
+            {{ if eq (lower $c.Page.Type) "initiatives" }}
               {{ $found := false }}
               {{ range $i := $initiativeContributions }}{{ if eq $i.Page $c.Page }}{{ $found = true }}{{ end }}{{ end }}
               {{ if not $found }}{{ $initiativeContributions = $initiativeContributions | append $c }}{{ end }}
-
-              {{/* Also add to timeline? Usually initiatives are kept separate at top, but if they have specific years now, maybe timeline is good?
-              Let's keep the existing design: Initiatives cards at top, everything else in timeline. */}}
             {{ else }}
               {{ $timelineContributions = $timelineContributions | append $c }}
             {{ end }}
           {{ end }}
 
-          {{/* Render Initiatives */}}
           {{ if $initiativeContributions }}
             <div class="mb-12">
               <h3 class="text-2xl font-semibold mb-5 border-b-2 border-primary dark:border-darkmode-primary pb-2">Initiatives</h3>
@@ -119,7 +69,6 @@
             </div>
           {{ end }}
 
-          {{/* Render Timeline */}}
           {{ $sortedTimelineItems := sort $timelineContributions "Year" "desc" }}
 
           {{ if $sortedTimelineItems }}
@@ -128,7 +77,6 @@
               <div class="contributor-timeline">
                 {{ $currentYear := "" }}
                 {{ range $item := $sortedTimelineItems }}
-
                   {{ if ne $item.Year $currentYear }}
                     <div class="timeline-year">
                       <span>{{ $item.Year }}</span>
@@ -139,7 +87,6 @@
                   <div class="timeline-item">
                     <div class="timeline-item-content">
                       <div class="flex justify-between items-start gap-4">
-                        {{/* Left side: Title and Date */}}
                         <div>
                           <h4 class="text-xl font-semibold mb-1">
                             <a href="{{ $item.Page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $item.Page.Title }}</a>
@@ -157,10 +104,9 @@
                             <p class="text-xs text-primary dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.Role }}</p>
                           {{ end }}
                         </div>
-                        {{/* Right side: Badge */}}
                         <span class="timeline-item-badge flex-shrink-0">
-                      {{ $item.Page.Type | default $item.Page.Section | humanize | title }}
-                    </span>
+                          {{ $item.Page.Type | default $item.Page.Section | humanize | title }}
+                        </span>
                       </div>
                       {{ if $item.Page.Description }}
                         <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ $item.Page.Description }}</p>
@@ -177,7 +123,6 @@
               <p class="text-lg text-gray-600 dark:text-gray-400">No specific contributions found for this individual.</p>
             </div>
           {{ end }}
-
         </div>
       </div>
     </div>

@@ -1,0 +1,17 @@
+{{- $bySlug := dict -}}
+{{- $byTitle := dict -}}
+
+{{- range where site.RegularPages "Type" "contributors" -}}
+  {{- $slug := "" -}}
+  {{- if .File -}}
+    {{- $slug = path.Base .File.Dir -}}
+  {{- else -}}
+    {{- $slug = .Title | urlize -}}
+  {{- end -}}
+  {{- $bySlug = merge $bySlug (dict $slug .) -}}
+  {{- if .Title -}}
+    {{- $byTitle = merge $byTitle (dict (lower .Title) .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "by_slug" $bySlug "by_title" $byTitle) -}}

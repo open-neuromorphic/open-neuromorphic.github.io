@@ -15,9 +15,9 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer:
-  - Steven Abreu
-  - Jens E. Pedersen
-  - Felix Bauer
+  - "steven-abreu"
+  - "jens-e-pedersen"
+  - "felix-bauer"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/nirtorch/

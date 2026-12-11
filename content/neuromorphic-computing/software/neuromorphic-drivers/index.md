@@ -13,7 +13,7 @@ supports_hardware: false
 supports_NIR: false
 language: 'Python, Rust'
 maintainer:
-  - Alexandre Marcireau
+  - "alexandre-marcireau"
 draft: false
 category: data-tool
 url: /neuromorphic-computing/software/data-tools/neuromorphic-drivers/

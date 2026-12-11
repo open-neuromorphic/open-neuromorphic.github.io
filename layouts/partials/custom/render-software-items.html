@@ -46,9 +46,9 @@
               {{ range $maintainerList }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 {{ if $contrib.Page }}
-                  {{ $links = $links | append (printf `<a href="%s">%s</a>` $contrib.Page.RelPermalink .) }}
+                  {{ $links = $links | append (printf `<a href="%s">%s</a>` $contrib.Page.RelPermalink $contrib.Name) }}
                 {{ else }}
-                  {{ $links = $links | append (printf `<span>%s</span>` .) }}
+                  {{ $links = $links | append (printf `<span>%s</span>` $contrib.Name) }}
                 {{ end }}
               {{ end }}
               {{ delimit $links ", " | safeHTML }}

@@ -1,10 +1,10 @@
 ---
 title: What's Catching Your Eye? The Visual Attention Mechanism
 author:
-  - Giulia D'Angelo
-  - Fabrizio Ottati
-  - Gregor Lenz
-  - Cameron Barker
+  - "giulia-dangelo"
+  - "fabrizio-ottati"
+  - "gregor-lenz"
+  - "cameron-barker"
 date: 2023-09-26
 description: "A bio-inspired visual attention model leverages event cameras and SpiNNaker neuromorphic hardware to give robotic agents low-latency, depth-aware object focus."
 video: vwT_3bNNStg

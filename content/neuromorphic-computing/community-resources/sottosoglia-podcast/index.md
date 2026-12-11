@@ -9,8 +9,8 @@ video: "j6nGd5APAXE"
 resource_type: "Podcast" 
 website: "https://www.youtube.com/@Sottosoglia"
 author:
-  - "Giulia D'Angelo"
-  - "Fabrizio Ottati"
+  - "giulia-dangelo"
+  - "fabrizio-ottati"
 is_supporter: false
 resource_log:
   - date: "2025-08-02"

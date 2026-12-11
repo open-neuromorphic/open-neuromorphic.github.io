@@ -1,11 +1,10 @@
 ---
 title: 'Luuk van Keeken: NIR Introduction and Graph Tracing with torch.fx'
 author:
-  - Luuk van Keeken
-  - Jens E. Pedersen
+  - "luuk-van-keeken"
+  - "jens-e-pedersen"
 date: 2024-12-02T00:00:00.000Z
 description: "Learn how extracting computational graphs with torch.fx allows the Neuromorphic Intermediate Representation (NIR) to bridge PyTorch models and SNN hardware."
-upcoming: false
 video: FIqxexNQX4k
 image: luuk-van-keeken-nir-intro-torch-fx.jpg
 type: hacking-hours

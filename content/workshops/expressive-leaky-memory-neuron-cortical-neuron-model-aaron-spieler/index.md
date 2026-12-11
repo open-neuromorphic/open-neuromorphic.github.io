@@ -1,11 +1,10 @@
 ---
 title: "The ELM Neuron: An Expressive and Efficient Cortical Neuron Model Can Solve Long-Horizon Tasks"
 author:
-  - Aaron Spieler
-  - Gregor Lenz
+  - "aaron-spieler"
+  - "gregor-lenz"
 date: 2024-02-27
 draft: false
-upcoming: false
 video: q0shX-zCk4c
 image: elm-neuron-expressive-leaky-memory.png
 description: "The Expressive Leaky Memory (ELM) neuron leverages few memory states and nonlinear dendritic processing to solve long-horizon tasks efficiently."

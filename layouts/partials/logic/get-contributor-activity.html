@@ -1,0 +1,89 @@
+{{- $typesToScan := slice "blog" "workshops" "hacking-hours" "initiatives" "student-talks" -}}
+{{- $allPotentialPages := where site.RegularPages "Type" "in" $typesToScan -}}
+{{- $bySlug := dict -}}
+{{- $allYears := slice -}}
+
+{{- range $page := $allPotentialPages -}}
+  {{- if and $page.Date (not $page.Date.IsZero) -}}
+    {{- if $page.Params.active_contributors -}}
+      {{- range $yearBlock := $page.Params.active_contributors -}}
+        {{- $year := string $yearBlock.year -}}
+        {{- $allYears = $allYears | append $year -}}
+        {{- if $yearBlock.names -}}
+          {{- range $name := $yearBlock.names -}}
+            {{- $contrib := partial "helpers/resolve-contributor.html" $name -}}
+            {{- $slug := $contrib.Slug -}}
+            {{- $existing := index $bySlug $slug | default slice -}}
+            {{- $obj := dict "Page" $page "Year" $year "Role" "Contributor" -}}
+            {{- $bySlug = merge $bySlug (dict $slug ($existing | append $obj)) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $yearBlock.roles -}}
+          {{- range $r := $yearBlock.roles -}}
+            {{- $contrib := partial "helpers/resolve-contributor.html" $r.name -}}
+            {{- $slug := $contrib.Slug -}}
+            {{- $existing := index $bySlug $slug | default slice -}}
+            {{- $obj := dict "Page" $page "Year" $year "Role" $r.role -}}
+            {{- $bySlug = merge $bySlug (dict $slug ($existing | append $obj)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
+      {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
+        {{- $dateEndVal := "" -}}
+        {{- if isset $page.Params "date_end" -}}
+          {{- $dateEndVal = $page.Params.date_end -}}
+        {{- else if isset $page.Params "date-end" -}}
+          {{- $dateEndVal = index $page.Params "date-end" -}}
+        {{- end -}}
+        {{- with $dateEndVal -}}
+          {{- with time.AsTime . -}}
+            {{- $startYear := $page.Date.Format "2006" | int -}}
+            {{- $endYear := .Year -}}
+            {{- if gt $endYear $startYear -}}
+              {{- range seq (add $startYear 1) $endYear -}}
+                {{- $yearsToCredit = $yearsToCredit | append (string .) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- range $year := $yearsToCredit -}}
+        {{- $allYears = $allYears | append $year -}}
+        {{- if $page.Params.author -}}
+          {{- $authors := cond (reflect.IsSlice $page.Params.author) $page.Params.author (slice $page.Params.author) -}}
+          {{- range $authorRef := $authors -}}
+            {{- $contrib := partial "helpers/resolve-contributor.html" $authorRef -}}
+            {{- $slug := $contrib.Slug -}}
+            {{- $existing := index $bySlug $slug | default slice -}}
+            {{- $alreadyExists := false -}}
+            {{- range $e := $existing -}}
+              {{- if and (eq $e.Page $page) (eq $e.Year $year) (eq $e.Role "Author") -}}
+                {{- $alreadyExists = true -}}
+              {{- end -}}
+            {{- end -}}
+            {{- if not $alreadyExists -}}
+              {{- $obj := dict "Page" $page "Year" $year "Role" "Author" -}}
+              {{- $bySlug = merge $bySlug (dict $slug ($existing | append $obj)) -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $page.Params.production_credits -}}
+          {{- range $credit := $page.Params.production_credits -}}
+            {{- $contrib := partial "helpers/resolve-contributor.html" $credit.name -}}
+            {{- $slug := $contrib.Slug -}}
+            {{- $existing := index $bySlug $slug | default slice -}}
+            {{- $obj := dict "Page" $page "Year" $year "Role" $credit.role -}}
+            {{- $bySlug = merge $bySlug (dict $slug ($existing | append $obj)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $yearsDesc := $allYears | uniq | sort | collections.Reverse -}}
+
+{{- return (dict "by_slug" $bySlug "years_desc" $yearsDesc) -}}

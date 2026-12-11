@@ -1,9 +1,9 @@
 ---
 title: "IBM NorthPole - Neural inference at the frontier of energy, space, and time"
 author:
-  - "Carlos Ortega-Otero"
-  - Fabrizio Ottati
-  - Jason Eshraghian
+  - "carlos-ortega-otero"
+  - "fabrizio-ottati"
+  - "jason-eshraghian"
 date: 2024-01-25
 description: "IBM's NorthPole chip intertwines memory and compute, achieving 25x higher energy and 5x higher space efficiency than conventional architectures."
 video: 7s1M09z_ql8

@@ -1,10 +1,10 @@
 ---
 title: "NIR: A unified instruction set for brain-inspired computing"
 author:
-  - Jens E. Pedersen
-  - Bernhard Vogginger
-  - Jason Eshraghian
-  - Felix Bauer
+  - "jens-e-pedersen"
+  - "bernhard-vogginger"
+  - "jason-eshraghian"
+  - "felix-bauer"
 date: 2024-02-05
 video: A96rInDg8zo
 speaker_code: "https://github.com/neuromorphs/nir"

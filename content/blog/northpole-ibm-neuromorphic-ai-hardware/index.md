@@ -6,7 +6,7 @@ draft: false
 date: 2023-12-26
 showTableOfContents: true
 author:
-  - Fabrizio Ottati
+  - "fabrizio-ottati"
 hardware_tags: ["northpole-ibm","truenorth-ibm"]
 ---
 

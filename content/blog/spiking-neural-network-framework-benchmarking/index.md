@@ -5,11 +5,11 @@ lastmod: 2024-02-20
 description: "Discover the fastest Spiking Neural Network (SNN) frameworks for deep learning-based optimization. Performance, flexibility, and more analyzed in-depth"
 draft: false
 author: 
-- "Gregor Lenz"
-- "Kade Heckel"
-- "Sumit Bam Shrestha"
-- "Cameron Barker"
-- "Jens E. Pedersen"
+- "gregor-lenz"
+- "kade-heckel"
+- "sumit-bam-shrestha"
+- "cameron-barker"
+- "jens-e-pedersen"
 image: neurons-race.png
 tags: ["snn", "framework", "library", "pytorch", "JAX"]
 software_tags: ["spyx", "snntorch", "spikingjelly", "lava", "sinabs", "rockpool", "norse"]

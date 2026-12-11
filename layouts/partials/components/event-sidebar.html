@@ -1,4 +1,3 @@
-{{/* layouts/partials/components/event-sidebar.html */}}
 {{ $context := .context | default . }}
 {{ $title := .title }}
 {{ $type := .type }}
@@ -44,7 +43,7 @@
           {{ if .Page.Params.author }}
             <div class="flex items-center">
               {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}
-              <span>{{ delimit .Page.Params.author ", " }}</span>
+              <span>{{ partial "components/author-links.html" .Page }}</span>
             </div>
           {{ end }}
           <div class="flex items-center mt-1">

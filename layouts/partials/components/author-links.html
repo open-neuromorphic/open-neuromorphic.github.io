@@ -1,16 +1,15 @@
 {{ with .Params.author }}
-{{ $numAuthors := len . }}
-{{ range $index, $authorNameFromFrontmatter := . }}
-{{ $contrib := partial "helpers/resolve-contributor.html" $authorNameFromFrontmatter }}
-{{- /* Output author name or link */ -}}
-{{- if $contrib.Page -}}
-<a href="{{ $contrib.Page.RelPermalink }}">{{ $authorNameFromFrontmatter }}</a>
-{{- else -}}
-{{- $authorNameFromFrontmatter -}}
-{{- end -}}
-{{- /* Add comma and space if not the last author. */ -}}
-{{- if lt $index (sub $numAuthors 1) -}}, {{ end -}}
-{{ end }}
+  {{ $authors := cond (reflect.IsSlice .) . (slice .) }}
+  {{ $numAuthors := len $authors }}
+  {{ range $index, $authorRef := $authors }}
+    {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
+    {{- if $contrib.Page -}}
+      <a href="{{ $contrib.Page.RelPermalink }}">{{ $contrib.Name }}</a>
+    {{- else -}}
+      {{- $contrib.Name -}}
+    {{- end -}}
+    {{- if lt $index (sub $numAuthors 1) -}}, {{ end -}}
+  {{ end }}
 {{ else }}
-Anonymous
+  Anonymous
 {{ end }}

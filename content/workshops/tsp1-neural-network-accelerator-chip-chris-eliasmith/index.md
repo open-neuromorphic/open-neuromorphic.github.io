@@ -1,14 +1,13 @@
 ---
 title: "The TSP1 Neural Network Accelerator Chip: Advancing Brain-Inspired Computing"
 author:
-  - "Chris Eliasmith"
-  - "Danny Rosen"
+  - "chris-eliasmith"
+  - "danny-rosen"
 date: 2025-11-11
-start_time: "8:00"
-end_time: "9:00"
+start_datetime: "2025-11-11T08:00:00-05:00"
+end_datetime: "2025-11-11T09:00:00-05:00"
 time_zone: "EST"
 description: "The TSP1 accelerator chip runs Legendre Memory Units (LMUs) to deliver state-of-the-art time-series inference at milliwatt power levels."
-upcoming: false
 video: "gk-ieigCkmM"
 aliases:
   - /workshops/tsp1-neural-chip-chris-eliasmith/

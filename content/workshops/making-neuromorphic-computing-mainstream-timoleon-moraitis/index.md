@@ -1,8 +1,8 @@
 ---
 title: "Making Neuromorphic Computing Mainstream"
 author:
-  - Timoleon Moraitis
-  - Fabrizio Ottati
+  - "timoleon-moraitis"
+  - "fabrizio-ottati"
 date: 2023-11-16
 video: 5qctRLrVTKg
 description: "SoftHebb learning and short-term plasticity mechanisms improve state-of-the-art AI performance on dynamic tasks without relying on non-local backpropagation."

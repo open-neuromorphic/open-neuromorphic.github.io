@@ -1,13 +1,12 @@
 ---
 title: "Advances in Neuromorphic Visual Place Recognition"
 author:
-  - Tobias Fischer
-  - Jason Eshraghian
+  - "tobias-fischer"
+  - "jason-eshraghian"
 date: 2024-04-18
 description: "Sampling a tiny subset of high-variance event pixels allows robotic visual place recognition systems to successfully operate with low latency and minimal storage."
 draft: false
 video: dTE6eDzwSJU
-upcoming: false
 image: advances-in-neuromorphic-visual-place-rec.png
 type: "workshops"
 experience_tags: ["researcher", "practitioner"]

@@ -53,9 +53,9 @@
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <span class="block">
                   {{ if $contrib.Page }}
-                    <a href="{{ $contrib.Page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ . }}</a>
+                    <a href="{{ $contrib.Page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ $contrib.Name }}</a>
                   {{ else }}
-                    {{ . }}
+                    {{ $contrib.Name }}
                   {{ end }}
                 </span>
               {{ end }}

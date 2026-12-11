@@ -4,189 +4,101 @@
   <div class="container">
     <div class="mt-6 mb-12">
       {{ partial "components/content-contribute-cta.html" (dict
-      "icon" "solid user-group"
-      "title" "Ready to <span class=\"gradient-text\">Join Us?</span>"
-      "description" "Become part of our growing community of researchers, developers, and enthusiasts. Explore the many ways you can contribute to the future of open-source neuromorphic computing."
-      "link" "/getting-involved/"
-      "link_text" "See How to Get Involved"
+        "icon" "solid user-group"
+        "title" "Ready to <span class=\"gradient-text\">Join Us?</span>"
+        "description" "Become part of our growing community of researchers, developers, and enthusiasts. Explore the many ways you can contribute to the future of open-source neuromorphic computing."
+        "link" "/getting-involved/"
+        "link_text" "See How to Get Involved"
       ) }}
     </div>
 
-    {{- .Scratch.Set "contributorMap" (dict) -}}
-    {{- $contentSectionsToScan := slice "blog" "workshops" -}}
-    {{- $contentTypesToScan := slice "hacking-hours" "initiatives" "student-talks" -}}
-    {{- $allPotentialPages := where site.RegularPages "Type" "in" (union $contentSectionsToScan $contentTypesToScan) -}}
-
-    {{- range $page := $allPotentialPages -}}
-    {{- if or $page.Date (not $page.Date.IsZero) -}}
-    {{- if $page.Params.active_contributors -}}
-    {{- range $yearBlock := $page.Params.active_contributors -}}
-    {{- $year := string $yearBlock.year -}}
-    {{- if $yearBlock.names -}}
-    {{- range $name := $yearBlock.names -}}
-    {{- $contrib := partial "helpers/resolve-contributor.html" $name -}}
-    {{- $slug := $contrib.Slug -}}
-    {{- $contribObj := dict "Page" $page "Year" $year "Role" "Contributor" -}}
-    {{- $currentMap := $.Scratch.Get "contributorMap" -}}
-    {{- $existing := index $currentMap $slug | default slice -}}
-    {{- $.Scratch.SetInMap "contributorMap" $slug ($existing | append $contribObj) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- if $yearBlock.roles -}}
-    {{- range $r := $yearBlock.roles -}}
-    {{- $contrib := partial "helpers/resolve-contributor.html" $r.name -}}
-    {{- $slug := $contrib.Slug -}}
-    {{- $contribObj := dict "Page" $page "Year" $year "Role" $r.role -}}
-    {{- $currentMap := $.Scratch.Get "contributorMap" -}}
-    {{- $existing := index $currentMap $slug | default slice -}}
-    {{- $.Scratch.SetInMap "contributorMap" $slug ($existing | append $contribObj) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- else -}}
-    {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
-    {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
-    {{- $dateEndVal := "" -}}
-    {{- if isset $page.Params "date_end" }}{{ $dateEndVal = $page.Params.date_end }}{{ else if isset $page.Params "date-end" }}{{ $dateEndVal = index $page.Params "date-end" }}{{ end -}}
-    {{- with $dateEndVal -}}
-    {{- with time.AsTime . -}}
-    {{- $startYear := $page.Date.Format "2006" | int -}}
-    {{- $endYear := .Year -}}
-    {{- if gt $endYear $startYear -}}
-    {{- range seq (add $startYear 1) $endYear -}}
-    {{- $yearsToCredit = $yearsToCredit | append (string .) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- range $year := $yearsToCredit -}}
-    {{- if $page.Params.author -}}
-    {{- $authors := cond (reflect.IsSlice $page.Params.author) $page.Params.author (slice $page.Params.author) -}}
-    {{- range $authorName := $authors -}}
-    {{- $contrib := partial "helpers/resolve-contributor.html" $authorName -}}
-    {{- $slug := $contrib.Slug -}}
-    {{- $contribObj := dict "Page" $page "Year" $year "Role" "Author" -}}
-    {{- $currentMap := $.Scratch.Get "contributorMap" -}}
-    {{- $existing := index $currentMap $slug | default slice -}}
-    {{- $alreadyExists := false -}}
-    {{- range $e := $existing -}}
-    {{- if and (eq $e.Page $page) (eq $e.Year $year) (eq $e.Role "Author") -}}{{ $alreadyExists = true }}{{- end -}}
-    {{- end -}}
-    {{- if not $alreadyExists -}}
-    {{- $.Scratch.SetInMap "contributorMap" $slug ($existing | append $contribObj) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- if $page.Params.production_credits -}}
-    {{- range $credit := $page.Params.production_credits -}}
-    {{- $contrib := partial "helpers/resolve-contributor.html" $credit.name -}}
-    {{- $slug := $contrib.Slug -}}
-    {{- $contribObj := dict "Page" $page "Year" $year "Role" $credit.role -}}
-    {{- $currentMap := $.Scratch.Get "contributorMap" -}}
-    {{- $existing := index $currentMap $slug | default slice -}}
-    {{- $.Scratch.SetInMap "contributorMap" $slug ($existing | append $contribObj) -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-    {{- end -}}
-
-    {{- $contributorMap := .Scratch.Get "contributorMap" -}}
-    {{- $allYearsSlice := slice -}}
-    {{- range $slug, $contributions := $contributorMap -}}
-    {{- range $c := $contributions -}}
-    {{- $allYearsSlice = $allYearsSlice | append $c.Year -}}
-    {{- end -}}
-    {{- end -}}
-    {{- $uniqueYearsSorted := $allYearsSlice | uniq | sort | collections.Reverse -}}
-
+    {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
     {{- $contributionSectionDefs := slice
-    (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
-    (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
-    (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
-    (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
+      (dict "id" "blog" "plural" "Blog Posts" "matchField" "Section")
+      (dict "id" "workshops" "plural" "Workshops" "matchField" "Section")
+      (dict "id" "student-talks" "plural" "Student Talks" "matchField" "Type")
+      (dict "id" "hacking-hours" "plural" "Hacking Hours" "matchField" "Type")
     -}}
+    {{- $allContributorProfiles := where site.RegularPages "Section" "contributors" -}}
 
-    {{- range $year_str := $uniqueYearsSorted -}}
-    <div class="year-section mb-6">
-      <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
+    {{- range $year_str := $activity.years_desc -}}
+      <div class="year-section mb-6">
+        <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
 
-      {{- $contributorsInThisYear := slice -}}
-      {{- $allContributorProfiles := where site.RegularPages "Section" "contributors" -}}
+        {{- $contributorsInThisYear := slice -}}
+        {{- range $profile := $allContributorProfiles -}}
+          {{- $slug := "" -}}
+          {{- if $profile.File -}}
+            {{- $slug = path.Base $profile.File.Dir -}}
+          {{- else -}}
+            {{- $slug = $profile.Title | urlize -}}
+          {{- end -}}
 
-      {{- range $profile := $allContributorProfiles -}}
-      {{- $contrib := partial "helpers/resolve-contributor.html" $profile.Title -}}
-      {{- $slug := $contrib.Slug -}}
+          {{- $allContributions := index $activity.by_slug $slug -}}
+          {{- if $allContributions -}}
+            {{- $myContributionsThisYear := slice -}}
+            {{- range $c := $allContributions -}}
+              {{- if eq $c.Year $year_str -}}
+                {{- $myContributionsThisYear = $myContributionsThisYear | append $c -}}
+              {{- end -}}
+            {{- end -}}
 
-      {{- $allContributions := index $contributorMap $slug -}}
-      {{- if $allContributions -}}
-      {{- $myContributionsThisYear := slice -}}
-      {{- range $c := $allContributions -}}
-      {{- if eq $c.Year $year_str -}}
-      {{- $myContributionsThisYear = $myContributionsThisYear | append $c -}}
-      {{- end -}}
-      {{- end -}}
+            {{- if gt (len $myContributionsThisYear) 0 -}}
+              {{- $badges := dict -}}
+              {{- $initiativesLed := slice -}}
 
-      {{- if gt (len $myContributionsThisYear) 0 -}}
-      {{- $badges := dict -}}
-      {{- $initiativesLed := slice -}}
+              {{- range $c := $myContributionsThisYear -}}
+                {{- $page := $c.Page -}}
+                {{- if eq (lower $page.Type) "initiatives" -}}
+                  {{- if not (in $initiativesLed $page) -}}
+                    {{- $initiativesLed = $initiativesLed | append $page -}}
+                  {{- end -}}
+                {{- else -}}
+                  {{- range $def := $contributionSectionDefs -}}
+                    {{- $matchValue := cond (eq $def.matchField "Section") $page.Section $page.Type -}}
+                    {{- if eq (lower $matchValue) (lower $def.id) -}}
+                      {{- $currentCount := index $badges $def.plural | default 0 -}}
+                      {{- $badges = merge $badges (dict $def.plural (add $currentCount 1)) -}}
+                    {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+              {{- end -}}
 
-      {{- range $c := $myContributionsThisYear -}}
-      {{- $page := $c.Page -}}
-      {{- if eq (lower $page.Type) "initiatives" -}}
-      {{- if not (in $initiativesLed $page) -}}
-      {{- $initiativesLed = $initiativesLed | append $page -}}
-      {{- end -}}
-      {{- else -}}
-      {{- range $def := $contributionSectionDefs -}}
-      {{- $matchValue := cond (eq $def.matchField "Section") $page.Section $page.Type -}}
-      {{- if eq (lower $matchValue) (lower $def.id) -}}
-      {{- $currentCount := index $badges $def.plural | default 0 -}}
-      {{- $badges = merge $badges (dict $def.plural (add $currentCount 1)) -}}
-      {{- end -}}
-      {{- end -}}
-      {{- end -}}
-      {{- end -}}
+              {{- $badgeCount := 0 -}}
+              {{- range $k, $v := $badges -}}{{ $badgeCount = add $badgeCount $v }}{{- end -}}
+              {{- $total := add (len $initiativesLed) $badgeCount -}}
 
-      {{- $badgeCount := 0 -}}
-      {{- range $k, $v := $badges -}}{{ $badgeCount = add $badgeCount $v }}{{- end -}}
-      {{- $total := add (len $initiativesLed) $badgeCount -}}
+              {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
+                "profile" $profile
+                "badges" $badges
+                "initiatives_led" $initiativesLed
+                "has_initiatives" (gt (len $initiativesLed) 0)
+                "total" $total
+              ) -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
 
-      {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
-      "profile" $profile
-      "badges" $badges
-      "initiatives_led" $initiativesLed
-      "has_initiatives" (gt (len $initiativesLed) 0)
-      "total" $total
-      )
-      -}}
-      {{- end -}}
-      {{- end -}}
-      {{- end -}}
+        {{- $sortedContributors := sort $contributorsInThisYear "has_initiatives" "desc" "total" "desc" -}}
 
-      {{- $sortedContributors := sort $contributorsInThisYear "has_initiatives" "desc" "total" "desc" -}}
-
-      {{- if $sortedContributors -}}
-      <div class="row">
-        {{- range $data := $sortedContributors -}}
-        <div class="md:col-6 lg:col-4 mb-8 flex flex-col">
-          {{- partial "components/author-card.html" (dict
-          "ctx" $data.profile
-          "variant" "compact"
-          "contribution_badges" $data.badges
-          "initiatives_led" $data.initiatives_led
-          "total_contributions" $data.total
-          )
-          -}}
-        </div>
+        {{- if $sortedContributors -}}
+          <div class="row">
+            {{- range $data := $sortedContributors -}}
+              <div class="md:col-6 lg:col-4 mb-8 flex flex-col">
+                {{- partial "components/author-card.html" (dict
+                  "ctx" $data.profile
+                  "variant" "compact"
+                  "contribution_badges" $data.badges
+                  "initiatives_led" $data.initiatives_led
+                  "total_contributions" $data.total
+                ) -}}
+              </div>
+            {{- end -}}
+          </div>
+        {{- else -}}
+          <p class="italic text-gray-600 dark:text-darkmode-light/80 text-center">No contributors found for {{ $year_str }}.</p>
         {{- end -}}
       </div>
-      {{- else -}}
-      <p class="italic text-gray-600 dark:text-darkmode-light/80 text-center">No contributors found for {{ $year_str }}.</p>
-      {{- end -}}
-    </div>
     {{- end -}}
   </div>
 </section>

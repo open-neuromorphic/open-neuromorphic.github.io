@@ -14,7 +14,7 @@ license: GPL-2.0
 supports_hardware: false
 supports_NIR: false
 language: Python
-maintainer: Fabrizio Ottati
+maintainer: "fabrizio-ottati"
 draft: false
 category: data-tool
 url: /neuromorphic-computing/software/data-tools/expelliarmus/

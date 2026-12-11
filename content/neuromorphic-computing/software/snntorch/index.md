@@ -14,7 +14,7 @@ license: MIT
 supports_hardware: false
 supports_NIR: true
 language: Python
-maintainer: Jason Eshraghian
+maintainer: "jason-eshraghian"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/snntorch/
