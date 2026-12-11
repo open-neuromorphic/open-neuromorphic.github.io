@@ -17,7 +17,16 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     {{ end }}
   {{ end }}
 {{ end }}
-{{ if not $imageUrls }}{{ with site.Params.metadata.image }}{{ $imageUrls = slice (. | absURL) }}{{ end }}{{ end }}
+{{ if not $imageUrls }}
+  {{ with site.Params.metadata.image }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = slice $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = slice (strings.TrimPrefix "/" . | absURL) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
 
 {{ $authorsLD := slice }}
 {{ with $page_context.Params.author }}

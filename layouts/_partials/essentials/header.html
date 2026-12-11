@@ -12,7 +12,7 @@
     <button id="nav-toggler" class="lg:hidden order-3 cursor-pointer flex items-center text-dark dark:text-white" aria-label="Open Mobile Menu">
       <svg class="h-6 fill-current" viewBox="0 0 20 20">
         <title>Menu Open</title>
-        <path d="M0 3h20v2H0V3z m0 6h20v2H0V0z"></path>
+        <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"></path>
       </svg>
     </button>
 
@@ -21,26 +21,34 @@
       {{ $pageURL := $currentPage.RelPermalink }}
       {{ range site.Menus.main }}
       {{ if .HasChildren }}
-      <li class="nav-item nav-dropdown group {{ if ne .Identifier "explore-resources" }}relative{{ end }}">
-      <span class="nav-link {{ range .Children }}{{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}{{ if eq $cr.url $pageURL }}active{{ end }}{{ end }} inline-flex items-center text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
+      {{ $isMega := eq .Identifier "explore-resources" }}
+      {{ $childEntries := slice }}
+      {{ $hasActiveChild := false }}
+      {{ range .Children.ByWeight }}
+        {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+        {{ $href := $cr.url }}
+        {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+          {{ $href = printf "%s%s" site.Home.RelPermalink .URL }}
+        {{ end }}
+        {{ $isActive := eq $cr.url $pageURL }}
+        {{ if $isActive }}{{ $hasActiveChild = true }}{{ end }}
+        {{ $childEntries = $childEntries | append (dict "name" .Name "href" $href "is_external" $cr.is_external "is_active" $isActive) }}
+      {{ end }}
+      <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
+      <span class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
               {{ .Name }}
               <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </span>
-      {{ if eq .Identifier "explore-resources" }}
+      {{ if $isMega }}
       {{ partialCached "components/mega-menu.html" . .Identifier }}
       {{ else }}
       <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100">
-        {{ range .Children.ByWeight }}
-        {{ $childResolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-        {{ $childHref := $childResolved.url }}
-        {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
-          {{ $childHref = printf "%s%s" site.Home.RelPermalink .URL }}
-        {{ end }}
+        {{ range $childEntries }}
         <li class="nav-dropdown-item">
-          <a class="nav-dropdown-link {{ if eq $childResolved.url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
-             {{ if $childResolved.is_external }}target="_blank" rel="noopener"{{ end }}
-             href="{{ $childHref }}">
-            {{ .Name }}
+          <a class="nav-dropdown-link {{ if .is_active }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+             {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
+             href="{{ .href }}">
+            {{ .name }}
           </a>
         </li>
         {{ end }}

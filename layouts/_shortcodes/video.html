@@ -1,20 +1,23 @@
-{{ $videoPath:= .Get `src` }}
-{{ $width:= .Get `width` }}
-{{ $height:= .Get `height` }}
-{{ $autoplay:= .Get `autoplay` | default `false` }}
-{{ $loop:= .Get `loop` | default `false` }}
-{{ $muted:= .Get `muted` | default `false` }}
-{{ $controls:= .Get `controls` | default `true` }}
-{{ $class:= .Get `class` }}
-{{ $poster:= .Get `poster` }}
+{{ $videoPath := .Get `src` }}
+{{ $width := .Get `width` }}
+{{ $height := .Get `height` }}
+{{ $autoplay := .Get `autoplay` | default `false` }}
+{{ $loop := .Get `loop` | default `false` }}
+{{ $muted := .Get `muted` | default `false` }}
+{{ $controls := .Get `controls` | default `true` }}
+{{ $class := .Get `class` }}
+{{ $poster := .Get `poster` }}
 
 {{ $finalVideoPath := "" }}
-{{ if hasPrefix $videoPath "http" }}
+{{ if or (hasPrefix $videoPath "http://") (hasPrefix $videoPath "https://") }}
   {{ $finalVideoPath = $videoPath }}
-{{ else if fileExists (add `assets/` $videoPath) }}
-  {{ $finalVideoPath = (resources.Get $videoPath).RelPermalink }}
 {{ else }}
-  {{ $finalVideoPath = $videoPath | relURL }}
+  {{ $trimmed := strings.TrimPrefix "/" $videoPath }}
+  {{ with resources.Get $trimmed }}
+    {{ $finalVideoPath = .RelPermalink }}
+  {{ else }}
+    {{ $finalVideoPath = $trimmed | relURL }}
+  {{ end }}
 {{ end }}
 
 {{ if $finalVideoPath }}

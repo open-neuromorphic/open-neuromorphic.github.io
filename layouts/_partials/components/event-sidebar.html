@@ -28,13 +28,13 @@ cta_text    (string) required — CTA button text
   {{ $pages_to_check := index $eventsIndex.by_type $type | default slice }}
 
   {{ range $pages_to_check }}
-    {{ $times := partial "logic/get-event-times.html" . }}
+    {{ $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) }}
     {{ if $times.is_upcoming }}
       {{ $upcoming_events = $upcoming_events | append (dict "page" . "times" $times) }}
     {{ end }}
   {{ end }}
 
-  {{ $sorted_events := sort $upcoming_events ".page.Date" }}
+  {{ $sorted_events := sort $upcoming_events ".times.start" }}
   {{ if gt $limit 0 }}
     {{ $sorted_events = first $limit $sorted_events }}
   {{ end }}

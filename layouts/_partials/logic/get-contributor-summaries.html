@@ -21,7 +21,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice of summary di
       {{- $timeline = $timeline | append $c -}}
     {{- end -}}
   {{- end -}}
-  {{- $sortedTimeline := sort $timeline "Year" "desc" -}}
+  {{- $sortedTimeline := sort (sort $timeline "Page.Date" "desc") "Year" "desc" -}}
   {{- $s.SetInMap "bySlug" $slug (dict "initiatives" $initiatives "timeline" $sortedTimeline) -}}
 {{- end -}}
 

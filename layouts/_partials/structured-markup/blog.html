@@ -19,7 +19,12 @@ OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
 
 {{ if not $imageUrls }}
   {{ with site.Params.metadata.image }}
-    {{ $imageUrls = $imageUrls | append (. | absURL) }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = $imageUrls | append (strings.TrimPrefix "/" . | absURL) }}
+    {{ end }}
   {{ end }}
 {{ end }}
 

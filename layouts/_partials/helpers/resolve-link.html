@@ -48,7 +48,7 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
       {{- if $warn -}}
         {{- warnf "resolve-link: could not resolve internal path %q" $raw -}}
       {{- end -}}
-      {{- $resolved = printf "%s%s" ($pathPart | relURL) $fragment -}}
+      {{- $resolved = printf "%s%s" (strings.TrimPrefix "/" $pathPart | relURL) $fragment -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

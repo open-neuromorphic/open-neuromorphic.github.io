@@ -7,7 +7,7 @@
 
 {{ $isUpcomingEvent := false }}
 {{ if isset $eventsIndex.by_permalink $page.RelPermalink }}
-  {{ $times := partial "logic/get-event-times.html" $page }}
+  {{ $times := partialCached "logic/get-event-times.html" $page (cond (ne $page.RelPermalink "") $page.RelPermalink $page.Title) }}
   {{ $isUpcomingEvent = $times.is_upcoming }}
 {{ end }}
 
@@ -20,7 +20,7 @@
 {{ $ogImageDisplayURL := "" }}
 {{ if $og.res16x9 }}
   {{ $img := partial "helpers/resolve-image.html" (dict "resource" $og.res16x9 "command" "Resize" "size" "600x") }}
-  {{ $ogImageDisplayURL = $img.permalink }}
+  {{ $ogImageDisplayURL = $img.url }}
 {{ else if $og.url16x9 }}
   {{ $ogImageDisplayURL = $og.url16x9 }}
 {{ else }}

@@ -36,12 +36,14 @@ OUTPUT: dict — google, outlook, ics URLs
 
 {{- $outlookUrl := printf "https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=%s&startdt=%s&enddt=%s&body=%s&location=%s" $title $start_utc_iso $end_utc_iso $descriptionEncoded $locationEncoded -}}
 
-{{- $safeDesc := $rawDesc | plainify | replaceRE "(\r\n|\n)" " " -}}
-{{- if $location -}}
-  {{- $safeDesc = printf "%s\\n\\nEvent Link: %s" $safeDesc $location -}}
+{{- $icsSummary := $rawTitle | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- $icsLocation := $location | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- $safeDesc := $rawDesc | plainify | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- if $icsLocation -}}
+  {{- $safeDesc = printf "%s\\n\\nEvent Link: %s" $safeDesc $icsLocation -}}
 {{- end -}}
-{{- $uid := $rawTitle | urlize -}}
-{{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid (now.UTC.Format "20060102T150405Z") $start_utc_compact $end_utc_compact $rawTitle $location $safeDesc $rawPermalink $rawPermalink -}}
+{{- $uid := printf "%s-%s" ($rawTitle | urlize) $start_utc_compact -}}
+{{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid $start_utc_compact $start_utc_compact $end_utc_compact $icsSummary $icsLocation $safeDesc $rawPermalink $rawPermalink -}}
 {{- $icsDataUri := printf "data:text/calendar;charset=utf-8;base64,%s" ($icsStr | base64Encode) -}}
 
 {{- return dict "google" $googleUrl "outlook" $outlookUrl "ics" $icsDataUri -}}

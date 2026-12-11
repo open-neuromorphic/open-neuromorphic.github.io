@@ -184,8 +184,10 @@
       } else {
         const contentMatch = matches.find(m => m.key === 'content');
         if (contentMatch && item.content) {
-          const start = Math.max(0, contentMatch.indices[0][0] - 30);
-          const end = Math.min(item.content.length, contentMatch.indices[0][1] + 30);
+          const firstStart = contentMatch.indices.reduce((min, [i]) => Math.min(min, i), contentMatch.indices[0][0]);
+          const firstEnd = contentMatch.indices.reduce((min, [i, j]) => (i === firstStart ? j : min), contentMatch.indices[0][1]);
+          const start = Math.max(0, firstStart - 30);
+          const end = Math.min(item.content.length, firstEnd + 30);
           const snippet = item.content.substring(start, end);
           const adjustedIndices = contentMatch.indices
             .map(([i, j]) => [i - start, j - start])
@@ -219,9 +221,10 @@
 
   function highlight(text, indices) {
     if (!text) return '';
+    const sortedIndices = [...indices].sort((a, b) => a[0] - b[0]);
     let result = '';
     let lastIndex = 0;
-    indices.forEach(([start, end]) => {
+    sortedIndices.forEach(([start, end]) => {
       if (start > lastIndex) {
         result += escapeHtml(text.substring(lastIndex, start));
       }

@@ -3,7 +3,7 @@
 */}}
 {{ $ribbon := . }}
 {{ $defaultImg := partial "helpers/resolve-image.html" (dict "src" $ribbon.default_image_path) }}
-{{ $image_to_display_src := cond $defaultImg.found $defaultImg.url ($ribbon.default_image_path | relURL) }}
+{{ $image_to_display_src := cond $defaultImg.found $defaultImg.url (strings.TrimPrefix "/" $ribbon.default_image_path | relURL) }}
 {{ $alt_text_for_image := $ribbon.alt_text }}
 {{ $contributor_page_resource := "" }}
 

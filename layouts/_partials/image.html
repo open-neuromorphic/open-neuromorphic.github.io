@@ -67,20 +67,26 @@ placeholder (bool)     optional — default false
       {{ with $height }}height="{{ . }}"{{ end }} />
   {{ else if $size }}
     {{ $webpSpec := cond $webp (printf "%s webp" $size) (string $size) }}
-    {{ $imageFallback := $image.Resize $size }}
-    {{ $imageWebp := $image.Resize $webpSpec }}
+    {{ $imageFallback := "" }}
+    {{ $imageWebp := "" }}
     {{ if eq $command "fit" }}
       {{ $imageFallback = $image.Fit $size }}
-      {{ $imageWebp = $image.Fit $webpSpec }}
+      {{ $imageWebp = cond $webp ($image.Fit $webpSpec) $imageFallback }}
     {{ else if eq $command "fill" }}
       {{ $imageFallback = $image.Fill $size }}
-      {{ $imageWebp = $image.Fill $webpSpec }}
+      {{ $imageWebp = cond $webp ($image.Fill $webpSpec) $imageFallback }}
     {{ else if eq $command "crop" }}
       {{ $imageFallback = $image.Crop $size }}
-      {{ $imageWebp = $image.Crop $webpSpec }}
+      {{ $imageWebp = cond $webp ($image.Crop $webpSpec) $imageFallback }}
+    {{ else }}
+      {{ $imageFallback = $image.Resize $size }}
+      {{ $imageWebp = cond $webp ($image.Resize $webpSpec) $imageFallback }}
     {{ end }}
 
-    {{ $placeholderImage := ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
 
     <img
       {{ if $placeholder }}
@@ -93,41 +99,51 @@ placeholder (bool)     optional — default false
       class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
       width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
       height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
-      onerror="this.onerror=null;this.src='{{ $imageFallback.RelPermalink }}';" />
+      {{ if $webp }}onerror="this.onerror=null;this.src='{{ $imageFallback.RelPermalink }}';"{{ end }} />
   {{ else if or (lt ($image.Width) 500) (not $resize) }}
     {{ $naturalSize := printf "%dx%d" $image.Width $image.Height }}
     {{ $webpSpec := cond $webp (printf "%s webp" $naturalSize) $naturalSize }}
-    {{ $imageWebp := $image.Resize $webpSpec }}
-    {{ if eq $command "fit" }}
+    {{ $imageWebp := "" }}
+    {{ if not $webp }}
+      {{ $imageWebp = $image }}
+    {{ else if eq $command "fit" }}
       {{ $imageWebp = $image.Fit $webpSpec }}
     {{ else if eq $command "fill" }}
       {{ $imageWebp = $image.Fill $webpSpec }}
     {{ else if eq $command "crop" }}
       {{ $imageWebp = $image.Crop $webpSpec }}
+    {{ else }}
+      {{ $imageWebp = $image.Resize $webpSpec }}
     {{ end }}
 
-    {{ $placeholderImage := ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
 
     <img
       {{ if $placeholder }}
         src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
-        data-src="{{ $imageWebp.RelPermalink }}" alt="placeholder"
+        data-src="{{ $imageWebp.RelPermalink }}"
       {{ else }}
         src="{{ $imageWebp.RelPermalink }}" loading="{{ $loading }}" decoding="async"
-        alt="{{ $alt }}"
       {{ end }}
+      alt="{{ $alt }}"
       class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
       width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
       height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
-      onerror="this.onerror=null;this.src='{{ $image.RelPermalink }}';" />
+      {{ if $webp }}onerror="this.onerror=null;this.src='{{ $image.RelPermalink }}';"{{ end }} />
   {{ else }}
     {{ $imageFallback := $image.Resize "1110x" }}
-    {{ $imageXL := $image.Resize (cond $webp "1110x webp" "1110x") }}
+    {{ $imageXL := cond $webp ($image.Resize "1110x webp") $imageFallback }}
     {{ $imageLG := $image.Resize (cond $webp "700x webp" "700x") }}
     {{ $imageMD := $image.Resize (cond $webp "600x webp" "600x") }}
     {{ $imageSM := $image.Resize (cond $webp "545x webp" "545x") }}
 
-    {{ $placeholderImage := ($imageFallback.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageFallback.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
 
     <picture>
       <source

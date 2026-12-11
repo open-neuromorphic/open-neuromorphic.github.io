@@ -34,7 +34,7 @@ cta_text    (string) required
     </div>
   {{ end }}
 
-  {{ $lookup := cond (hasPrefix $url_segment "/") $url_segment (printf "./%s" $url_segment) }}
+  {{ $lookup := cond (or (hasPrefix $url_segment "/") (hasPrefix $url_segment "http://") (hasPrefix $url_segment "https://")) $url_segment (printf "./%s" $url_segment) }}
   {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $lookup "ctx" $ctx) }}
   {{ $final_url := $resolved.url }}
   {{ if and (not $resolved.is_external) (not $resolved.page) }}

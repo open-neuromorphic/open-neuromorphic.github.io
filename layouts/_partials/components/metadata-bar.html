@@ -6,9 +6,13 @@ type (string) optional — "general" | "blog" | "event", default "general"
 {{ $type := .type | default "general" }}
 
 {{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
-{{ $times := partial "logic/get-event-times.html" $ctx }}
 {{ $is_event := isset $eventsIndex.by_permalink $ctx.RelPermalink }}
-{{ $is_upcoming := and $is_event $times.is_upcoming }}
+{{ $times := dict }}
+{{ $is_upcoming := false }}
+{{ if $is_event }}
+  {{ $times = partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
+  {{ $is_upcoming = $times.is_upcoming }}
+{{ end }}
 
 {{ $hasInfo := or $ctx.Params.author $ctx.Date }}
 {{ $hasButtons := false }}
