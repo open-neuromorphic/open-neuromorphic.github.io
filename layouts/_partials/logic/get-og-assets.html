@@ -1,5 +1,5 @@
 {{- /* INPUT CONTRACT
-. (Page) required — Hugo Page
+. (Page) required — Hugo Page (invoke with partialCached ... .RelPermalink)
 OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
 */ -}}
 {{- $page := . -}}
@@ -8,20 +8,22 @@ OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
   {{- $slug = "og-image" -}}
 {{- end -}}
 
-{{- $variants := slice
+{{- $specs := slice
   (dict "key" "16x9" "label" "16:9 Aspect Ratio")
   (dict "key" "4x3" "label" "4:3 Aspect Ratio")
   (dict "key" "1x1" "label" "1:1 Square")
+  (dict "key" "portrait" "label" "Event Announcement (Portrait)")
 -}}
 
 {{- $urls := slice -}}
 {{- $standardModal := slice -}}
+{{- $portraitModal := "" -}}
 {{- $url16x9 := "" -}}
 {{- $res16x9 := "" -}}
 
-{{- range $variants -}}
-  {{- $suffix := .key -}}
-  {{- $filename := cond $page.IsHome (printf "og-image-%s.jpg" $suffix) (printf "%s-og-%s.jpg" $slug $suffix) -}}
+{{- range $specs -}}
+  {{- $key := .key -}}
+  {{- $filename := cond $page.IsHome (printf "og-image-%s.jpg" $key) (printf "%s-og-%s.jpg" $slug $key) -}}
   {{- $res := "" -}}
   {{- $url := "" -}}
 
@@ -32,7 +34,7 @@ OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
     {{- end -}}
   {{- end -}}
 
-  {{- if not $res -}}
+  {{- if not $url -}}
     {{- $assetPath := printf "images/%s" $filename -}}
     {{- with resources.Get $assetPath -}}
       {{- $res = . -}}
@@ -45,35 +47,17 @@ OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
   {{- end -}}
 
   {{- if $url -}}
-    {{- $urls = $urls | append $url -}}
-    {{- $standardModal = $standardModal | append (dict "url" $url "label" .label "filename" $filename) -}}
-    {{- if eq $suffix "16x9" -}}
-      {{- $url16x9 = $url -}}
-      {{- $res16x9 = $res -}}
+    {{- if eq $key "portrait" -}}
+      {{- $portraitModal = dict "url" $url "label" .label "filename" $filename -}}
+    {{- else -}}
+      {{- $urls = $urls | append $url -}}
+      {{- $standardModal = $standardModal | append (dict "url" $url "label" .label "filename" $filename) -}}
+      {{- if eq $key "16x9" -}}
+        {{- $url16x9 = $url -}}
+        {{- $res16x9 = $res -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
-{{- end -}}
-
-{{- $portraitModal := "" -}}
-{{- $portraitFilename := cond $page.IsHome "og-image-portrait.jpg" (printf "%s-og-portrait.jpg" $slug) -}}
-{{- $portraitUrl := "" -}}
-{{- if and (not $page.IsHome) $page.File -}}
-  {{- with $page.Resources.GetMatch $portraitFilename -}}
-    {{- $portraitUrl = .Permalink -}}
-  {{- end -}}
-{{- end -}}
-{{- if not $portraitUrl -}}
-  {{- $assetPath := printf "images/%s" $portraitFilename -}}
-  {{- with resources.Get $assetPath -}}
-    {{- $portraitUrl = .Permalink -}}
-  {{- else -}}
-    {{- if fileExists (printf "static/%s" $assetPath) -}}
-      {{- $portraitUrl = $assetPath | absURL -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- if $portraitUrl -}}
-  {{- $portraitModal = dict "url" $portraitUrl "label" "Event Announcement (Portrait)" "filename" $portraitFilename -}}
 {{- end -}}
 
 {{- return (dict

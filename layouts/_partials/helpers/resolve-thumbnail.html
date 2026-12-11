@@ -3,7 +3,7 @@ INPUT:  ctx (Page) — the event or content page
 OUTPUT: dict with keys: Resource (Resource | nil), URL (string), Alt (string)
 */}}
 {{- $page := . -}}
-{{- $og := partial "logic/get-og-assets.html" $page -}}
+{{- $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink -}}
 {{- $img_resource := $og.res16x9 -}}
 {{- $img_url := "" -}}
 {{- $img_alt := $page.Title -}}

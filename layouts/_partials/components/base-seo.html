@@ -53,7 +53,7 @@
 <meta name="twitter:title" content="{{ $ogTitle }}" />
 <meta name="twitter:description" content="{{ $description }}" />
 
-{{ $og := partial "logic/get-og-assets.html" . }}
+{{ $og := partialCached "logic/get-og-assets.html" . .RelPermalink }}
 {{ $ogImageURL := partial "helpers/resolve-og-image.html" . }}
 
 {{ if $ogImageURL }}

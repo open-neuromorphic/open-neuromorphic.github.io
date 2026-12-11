@@ -38,7 +38,7 @@
   {{ if hugo.IsProduction }}
     {{ $cookieScript = $cookieScript | minify | fingerprint }}
   {{ end }}
-  <script crossorigin="anonymous" integrity="{{ $cookieScript.Data.Integrity }}" src="{{ $cookieScript.RelPermalink }}"></script>
+  <script crossorigin="anonymous" {{ with $cookieScript.Data.Integrity }}integrity="{{ . }}" {{ end }}src="{{ $cookieScript.RelPermalink }}"></script>
 {{ else }}
   {{ warnf "plugins/cookie.js not found in assets." }}
 {{ end }}
@@ -47,5 +47,5 @@
 
 <script
   crossorigin="anonymous"
-  integrity="{{ $concatenatedScripts.Data.Integrity }}"
+  {{ with $concatenatedScripts.Data.Integrity }}integrity="{{ . }}"{{ end }}
   src="{{ $concatenatedScripts.RelPermalink }}"></script>

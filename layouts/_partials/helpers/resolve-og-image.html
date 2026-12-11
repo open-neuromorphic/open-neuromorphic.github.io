@@ -4,7 +4,7 @@ ctx (Page) required — the Hugo page being rendered
 OUTPUT: string — absolute URL of the OG image
 */}}
 {{- $ctx := . -}}
-{{- $og := partial "logic/get-og-assets.html" $ctx -}}
+{{- $og := partialCached "logic/get-og-assets.html" $ctx $ctx.RelPermalink -}}
 {{- $ogImageURL := $og.url16x9 -}}
 
 {{- if not $ogImageURL -}}

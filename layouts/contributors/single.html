@@ -74,7 +74,7 @@
                           </h4>
 
                           <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ if or (eq $item.Page.Type "initiatives") (eq $item.Role "Contributor") }}
+                            {{ if eq $item.Role "Contributor" }}
                               Active in {{ $item.Year }}
                             {{ else }}
                               {{ $item.Page.Date.Format "January 2" }}

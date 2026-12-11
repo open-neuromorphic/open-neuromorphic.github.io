@@ -3,7 +3,7 @@
 OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
 */}}
 {{ $page_context := . }}
-{{ $og := partial "logic/get-og-assets.html" $page_context }}
+{{ $og := partialCached "logic/get-og-assets.html" $page_context $page_context.RelPermalink }}
 {{ $imageUrls := $og.urls }}
 
 {{ if not $imageUrls }}

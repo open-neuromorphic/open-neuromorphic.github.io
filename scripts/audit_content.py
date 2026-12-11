@@ -205,7 +205,7 @@ def audit_software_category_landings() -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit Hugo content front matter, config/data links, contributor refs, and cross-reference tags.")
-    parser.add_argument("--strict", action="store_true", help="Exit with status 1 if legacy/deprecated fields, broken tags, or broken internal data/menu paths are found.")
+    parser.add_argument("--strict", action="store_true", help="Exit with status 1 if legacy/deprecated fields, missing event types, broken tags, or broken internal data/menu paths are found.")
     args = parser.parse_args()
 
     contributors_dir = CONTENT / "contributors"
@@ -327,7 +327,7 @@ def main() -> int:
     for err in software_landing_errors:
         print(f"  - {err}")
 
-    if args.strict and (legacy_events or upcoming_flag_events or deprecated_params or broken_tags or broken_data_links or software_landing_errors):
+    if args.strict and (legacy_events or upcoming_flag_events or events_missing_type or deprecated_params or broken_tags or broken_data_links or software_landing_errors):
         return 1
     return 0
 

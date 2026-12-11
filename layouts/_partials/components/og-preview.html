@@ -2,7 +2,7 @@
 . (Page) required — the page context for generating the OG preview
 */}}
 {{ $page := . }}
-{{ $og := partial "logic/get-og-assets.html" $page }}
+{{ $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink }}
 
 {{ $isUpcomingEvent := false }}
 {{ if in (slice "workshops" "student-talks" "hacking-hours") $page.Type }}

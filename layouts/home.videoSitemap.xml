@@ -12,7 +12,7 @@
   {{- end -}}
 
   {{- range $videoPages -}}
-    {{- $og := partial "logic/get-og-assets.html" . -}}
+    {{- $og := partialCached "logic/get-og-assets.html" . .RelPermalink -}}
     {{- $thumbnail_url := $og.url16x9 | default (printf "https://i.ytimg.com/vi/%s/maxresdefault.jpg" .Params.video) -}}
     <url>
       <loc>{{ .Permalink }}</loc>

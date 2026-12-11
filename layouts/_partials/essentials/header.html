@@ -108,18 +108,23 @@
       {{ $currentPage := . }}
       {{ range site.Menus.main }}
       {{ if .HasChildren }}
+      {{ $parent := . }}
       <li class="mobile-nav-parent-item">
         <span>{{ .Name }}</span>
         <ul class="mobile-nav-child-list">
           {{ $children := .Children.ByWeight }}
           {{ range $index, $child := $children }}
           {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+          {{ $childHref := $cr.url }}
+          {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+            {{ $childHref = printf "%s%s" site.Home.RelPermalink .URL }}
+          {{ end }}
           <li>
-            <a href="{{ $cr.url }}" class="{{ if eq $cr.url $currentPage.RelPermalink }}active{{ end }}"{{ if $cr.is_external }} target="_blank" rel="noopener"{{ end }}>
+            <a href="{{ $childHref }}" class="{{ if eq $cr.url $currentPage.RelPermalink }}active{{ end }}"{{ if $cr.is_external }} target="_blank" rel="noopener"{{ end }}>
               {{ .Name }}
             </a>
           </li>
-          {{ if and (eq $index 0) (gt (len $children) 1) }}
+          {{ if and (eq $parent.Identifier "explore-resources") (eq $index 0) (gt (len $children) 1) }}
           <li class="px-4"><div class="h-px bg-border dark:bg-darkmode-border my-1"></div></li>
           {{ end }}
           {{ end }}
@@ -127,8 +132,12 @@
       </li>
       {{ else }}
       {{ $ir := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+      {{ $itemHref := $ir.url }}
+      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
+      {{ end }}
       <li>
-        <a href="{{ $ir.url }}" class="{{ if eq $ir.url $currentPage.RelPermalink }}active{{ end }}"{{ if $ir.is_external }} target="_blank" rel="noopener"{{ end }}>
+        <a href="{{ $itemHref }}" class="{{ if eq $ir.url $currentPage.RelPermalink }}active{{ end }}"{{ if $ir.is_external }} target="_blank" rel="noopener"{{ end }}>
           {{ .Name }}
         </a>
       </li>
