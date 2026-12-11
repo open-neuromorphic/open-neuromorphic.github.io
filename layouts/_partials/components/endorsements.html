@@ -41,23 +41,5 @@ show_heading (bool) optional — default true
         </div>
       {{ end }}
     </div>
-
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        const slideshow = document.getElementById('endorsement-slideshow');
-        if (!slideshow) return;
-        const slides = slideshow.querySelectorAll('.endorsement-slide');
-        if (slides.length <= 1) return;
-        let currentSlide = 0;
-        function showNextSlide() {
-          slides[currentSlide].classList.remove('visible', 'opacity-100');
-          slides[currentSlide].classList.add('invisible', 'opacity-0');
-          currentSlide = (currentSlide + 1) % slides.length;
-          slides[currentSlide].classList.remove('invisible', 'opacity-0');
-          slides[currentSlide].classList.add('visible', 'opacity-100');
-        }
-        setInterval(showNextSlide, 7000);
-      });
-    </script>
   </div>
 {{ end }}

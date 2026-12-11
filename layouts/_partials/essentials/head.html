@@ -4,7 +4,6 @@
   name="viewport"
   content="width=device-width, initial-scale=1, maximum-scale=5" />
 
-{{- /* RSS Discovery Links - Single Best Feed Strategy */ -}}
 {{- $feed := "" -}}
 {{- $feedTitle := "" -}}
 {{- $feedProviderPage := "" -}}
@@ -42,6 +41,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
 
 {{ partial "components/base-seo.html" . }}
+
+{{ if site.Params.theme_switcher }}
+  <script>
+    if ((localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+{{ end }}
 
 {{ if hugo.IsProduction }}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WLX91Y92H4"></script>

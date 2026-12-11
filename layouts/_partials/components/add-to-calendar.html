@@ -1,3 +1,8 @@
+{{- /* INPUT CONTRACT
+urls       (dict)   required — Google, Outlook, ICS URLs from logic/get-calendar-urls.html
+filename   (string) optional — download filename, default "event.ics"
+text_class (string) optional — CSS text sizing class, default "text-xs"
+*/ -}}
 {{- $urls := .urls -}}
 {{- $filename := .filename | default "event.ics" -}}
 {{- $text_class := .text_class | default "text-xs" -}}
@@ -27,44 +32,4 @@
       </div>
     </div>
   </div>
-
-  <script>
-    (function() {
-      const container = document.currentScript.previousElementSibling;
-      const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
-      const menu = container.querySelector('.calendar-dropdown-menu');
-
-      toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isHidden = menu.classList.contains('hidden');
-
-        if (isHidden) {
-          menu.classList.remove('hidden');
-          setTimeout(() => {
-            menu.classList.remove('opacity-0', 'scale-95');
-            menu.classList.add('opacity-100', 'scale-100');
-          }, 10);
-          toggleBtn.setAttribute('aria-expanded', 'true');
-        } else {
-          menu.classList.remove('opacity-100', 'scale-100');
-          menu.classList.add('opacity-0', 'scale-95');
-          setTimeout(() => {
-            menu.classList.add('hidden');
-          }, 200);
-          toggleBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!container.contains(e.target) && !menu.classList.contains('hidden')) {
-          menu.classList.remove('opacity-100', 'scale-100');
-          menu.classList.add('opacity-0', 'scale-95');
-          setTimeout(() => {
-            menu.classList.add('hidden');
-          }, 200);
-          toggleBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-    })();
-  </script>
 {{- end -}}

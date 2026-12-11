@@ -10,6 +10,9 @@
 
   if (!searchModal) return;
 
+  const fuseJSSrc = searchModal.dataset.fuseJsSrc || window.fuseJSSrc;
+  const searchIndexURL = searchModal.dataset.searchIndexUrl || window.searchIndexURL;
+
   let fuse;
   let searchData;
   let isFuseInitialized = false;
@@ -29,18 +32,18 @@
     if (isFuseInitialized) return;
     try {
       if (typeof Fuse === 'undefined') {
-        if (!window.fuseJSSrc) {
-          throw new Error('Fuse.js library source URL not provided via window.fuseJSSrc');
+        if (!fuseJSSrc) {
+          throw new Error('Fuse.js library source URL not provided');
         }
-        await loadScript(window.fuseJSSrc);
+        await loadScript(fuseJSSrc);
       }
 
-      if (!window.searchIndexURL) {
-        throw new Error('Search index URL not provided via window.searchIndexURL');
+      if (!searchIndexURL) {
+        throw new Error('Search index URL not provided');
       }
-      const response = await fetch(window.searchIndexURL);
+      const response = await fetch(searchIndexURL);
       if (!response.ok) {
-        throw new Error('Search index not found at ' + window.searchIndexURL);
+        throw new Error('Search index not found at ' + searchIndexURL);
       }
       searchData = await response.json();
       const options = {
@@ -115,7 +118,7 @@
     }
   });
 
-  if(searchInput) {
+  if (searchInput) {
     searchInput.addEventListener('input', () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {

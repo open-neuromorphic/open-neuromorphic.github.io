@@ -9,34 +9,4 @@
     {{ partial "icon.html" (dict "style" "solid" "name" "sun" "class" "sun-icon h-5 w-5 block dark:hidden") }}
     {{ partial "icon.html" (dict "style" "solid" "name" "moon" "class" "moon-icon h-5 w-5 hidden dark:block") }}
   </button>
-  <script>
-    (function() {
-      const themeSwitcherBtn = document.getElementById('theme-switcher-btn');
-      if (!themeSwitcherBtn) {
-        return;
-      }
-
-      const applyTheme = (theme) => {
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      };
-
-      const toggleTheme = () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      };
-
-      let initialTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      applyTheme(initialTheme);
-
-      document.addEventListener("DOMContentLoaded", () => {
-        themeSwitcherBtn.addEventListener('click', () => {
-          toggleTheme();
-        });
-      });
-    })();
-  </script>
 {{ end }}
