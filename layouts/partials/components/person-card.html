@@ -45,7 +45,7 @@ social      (slice)  optional
       {{ range $socials }}
       <li>
         <a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .name | default .title }}" class="text-xl">
-          <i class="{{ .icon }}"></i>
+          {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}
         </a>
       </li>
       {{ end }}

@@ -63,7 +63,7 @@ hide_contributions_info (bool)   optional
   <div class="author-card__description prose prose-sm dark:prose-invert max-w-none">{{ $ctx.Content | plainify | truncate 150 }}</div>
   {{ with $ctx.Params.social }}
   <ul class="social-icons author-card__social-icons mt-4">
-    {{ range . }}<li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow" title="{{ .title }}"><span class="sr-only">{{ .title }}</span><i class="{{ .icon }}"></i></a></li>{{ end }}
+    {{ range . }}<li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener nofollow" title="{{ .title }}"><span class="sr-only">{{ .title }}</span>{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>{{ end }}
   </ul>
   {{ end }}
   {{ end }}

@@ -11,35 +11,35 @@
 
     {{ $pages := slice }}
     {{ if or (eq $ctx.Section "workshops") (eq $ctx.Section "contributors") }}
-      {{ $ncPage := site.GetPage "neuromorphic-computing" }}
-      {{ $pages = $pages | append (dict "Title" ($ncPage.Title | default "Neuromorphic Computing") "Permalink" $ncPage.RelPermalink) }}
+    {{ $ncPage := site.GetPage "neuromorphic-computing" }}
+    {{ $pages = $pages | append (dict "Title" ($ncPage.Title | default "Neuromorphic Computing") "RelPermalink" $ncPage.RelPermalink) }}
     {{ end }}
 
     {{ range $ctx.Ancestors.Reverse }}
-      {{ if and (not .IsHome) (ne .Title "Pages") (ne .Title "") }}
-        {{ $pages = $pages | append . }}
-      {{ end }}
+    {{ if and (not .IsHome) (ne .Title "Pages") (ne .Title "") }}
+    {{ $pages = $pages | append . }}
+    {{ end }}
     {{ end }}
 
     {{/* INJECT VIRTUAL CATEGORY PARENT FOR FLATTENED SOFTWARE TOOLS */}}
     {{ if and $ctx.IsPage (eq $ctx.Type "neuromorphic-software") $ctx.Params.category }}
-      {{ $categories := index site.Data.taxonomies "software-categories" }}
-      {{ $catMeta := index $categories $ctx.Params.category }}
-      {{ if $catMeta }}
-        {{ $landingPage := site.GetPage (printf "neuromorphic-computing/software/%s" $catMeta.landing_path) }}
-        {{ if $landingPage }}
-          {{ $pages = $pages | append $landingPage }}
-        {{ end }}
-      {{ end }}
+    {{ $categories := index site.Data.taxonomies "software-categories" }}
+    {{ $catMeta := index $categories $ctx.Params.category }}
+    {{ if $catMeta }}
+    {{ $landingPage := site.GetPage (printf "neuromorphic-computing/software/%s" $catMeta.landing_path) }}
+    {{ if $landingPage }}
+    {{ $pages = $pages | append $landingPage }}
+    {{ end }}
+    {{ end }}
     {{ end }}
 
     {{ range $pages }}
-      <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>
-      <li>
-        <a class="breadcrumb-link-parent text-indigo-600 dark:text-indigo-400" href="{{ .Permalink }}">
-          <span class="breadcrumb-link-text">{{ .Title }}</span>
-        </a>
-      </li>
+    <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>
+    <li>
+      <a class="breadcrumb-link-parent text-indigo-600 dark:text-indigo-400" href="{{ .RelPermalink }}">
+        <span class="breadcrumb-link-text">{{ .Title }}</span>
+      </a>
+    </li>
     {{ end }}
 
     <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>

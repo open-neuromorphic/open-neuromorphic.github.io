@@ -43,7 +43,7 @@
 
     {{ $hacking_hours_all := where site.RegularPages "Type" "hacking-hours" }}
     {{ $hacking_hours_sorted := partial "logic/get-past-events.html" $hacking_hours_all }}
-    {{ partial "custom/modern-recent-events-section.html" (dict "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/software/hacking-hours/" "view_all_text" "View All Hacking Hours" "page_context" .) }}
+    {{ partial "custom/modern-recent-events-section.html" (dict "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/hacking-hours/" "view_all_text" "View All Hacking Hours" "page_context" .) }}
 
     {{ $student_talks_all := where site.RegularPages "Type" "student-talks" }}
     {{ $student_talks_sorted := partial "logic/get-past-events.html" $student_talks_all }}
