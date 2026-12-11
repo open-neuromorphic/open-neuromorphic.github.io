@@ -22,7 +22,7 @@
           <div class="content mb-10">
             {{ .Content }}
           </div>
-          
+
           {{ partial "shared/related-content.html" . }}
 
           <div class="max-w-4xl mx-auto mt-12 mb-16">
@@ -40,22 +40,6 @@
         </article>
         {{ partial "components/sidebar-toc-shared.html" . }}
       </div>
-
-      <!-- Related posts -->
-      {{ $related := (where site.RegularPages "Section" "blog") | intersect (where
-      site.RegularPages ".Title" "!=" .Title) | union (site.RegularPages.Related . ) }}
-      {{ $related = $related | shuffle | first 3 }}
-      {{ with $related }}
-        <div class="section pb-0">
-          <div class="row">
-            {{ range . }}
-              <div class="lg:col-4">
-                {{ partial "components/blog-card" . }}
-              </div>
-            {{ end }}
-          </div>
-        </div>
-      {{ end }}
     </div>
   </section>
 {{ end }}

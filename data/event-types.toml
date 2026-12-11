@@ -11,7 +11,7 @@ section = "neuromorphic-computing/student-talks"
 [[event_types]]
 id = "hacking-hours"
 label = "Hacking Hours"
-section = "neuromorphic-computing/software/hacking-hours"
+section = "neuromorphic-computing/hacking-hours"
 
 [[event_types]]
 id = "town-hall"
