@@ -3,6 +3,7 @@ title: Neuromorphic Hardware Guide
 description: Explore cutting-edge neuromorphic chips and architectures, featuring innovative designs and advanced neural processing technologies.
 type: "neuromorphic-hardware"
 maintainers:
+  - "justin-riddiough"
   - "shashank-sharma"
 glossary:
 - term: Spiking Neural Network (SNN)
