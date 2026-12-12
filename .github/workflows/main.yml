@@ -18,6 +18,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -92,13 +93,19 @@ jobs:
       - name: Determine Base URL
         id: base_url
         run: |
-          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" && "${{ github.ref_name }}" == "main" ]]; then
+          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" ]]; then
+            if [[ "${{ github.ref_name }}" != "main" ]]; then
+              echo "ERROR: Refusing to build/deploy non-main branch '${{ github.ref_name }}' on primary repository."
+              exit 1
+            fi
             BASE_URL="https://open-neuromorphic.org/"
-          elif [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" && "${{ github.ref_name }}" == "staging" ]]; then
-            BASE_URL="https://open-neuromorphic.github.io/staging-preview/"
           else
             REPO_NAME=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
-            BASE_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/"
+            if [[ "${REPO_NAME}" == "${{ github.repository_owner }}.github.io" ]]; then
+              BASE_URL="https://${{ github.repository_owner }}.github.io/"
+            else
+              BASE_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/"
+            fi
           fi
           echo "BASE_URL=${BASE_URL}" >> $GITHUB_ENV
           echo "Determined baseURL: ${BASE_URL}"
@@ -132,6 +139,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     needs: build
+    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
@@ -141,7 +149,7 @@ jobs:
     name: Generate PR Screenshot
     runs-on: ubuntu-24.04
     needs: deploy
-    if: startsWith(github.ref_name, 'bot/')
+    if: startsWith(github.ref_name, 'bot/') && github.repository != 'open-neuromorphic/open-neuromorphic.github.io'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -175,7 +183,12 @@ jobs:
           fi
 
           URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/_*index\.md$//' | sed 's/\.md$/\//')
-          FULL_URL="https://${{ github.repository_owner }}.github.io/$(echo "${{ github.repository }}" | cut -d '/' -f 2)/${URL_PATH}"
+          REPO_NAME=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
+          if [[ "${REPO_NAME}" == "${{ github.repository_owner }}.github.io" ]]; then
+            FULL_URL="https://${{ github.repository_owner }}.github.io/${URL_PATH}"
+          else
+            FULL_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/${URL_PATH}"
+          fi
 
           echo "Taking screenshot of: $FULL_URL"
 
