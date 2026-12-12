@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
-{{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
+{{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
 
 <section class="section pt-8">
   <div class="container">
@@ -23,9 +23,9 @@
           {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid microchip"
           "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
-          "description" "Our hardware guide is community-maintained. If you know of a chip we should add, see an error, or have updated information, please let us know by opening an issue on our GitHub repository."
-          "link" $newIssueUrl
-          "link_text" "Suggest an Edit on GitHub"
+          "description" "Our hardware guide is community-maintained. Know a neuromorphic chip or system we should feature? Submit a new hardware entry directly via our GitHub form."
+          "link" $newHardwareUrl
+          "link_text" "Submit Hardware"
           ) }}
         </div>
       </div>

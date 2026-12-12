@@ -25,6 +25,8 @@ const REQUIRED_SITE_LINKS = [
   'github_edit_content',
   'github_issues',
   'github_new_issue',
+  'github_new_hardware',
+  'github_new_software',
   'discord_invite',
   'youtube_channel',
   'contact_email',

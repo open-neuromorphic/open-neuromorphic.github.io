@@ -59,7 +59,7 @@
                 {{ with index $sw.by_category_meta $catSlug }}
                   {{ if gt $i 0 }}, {{ end }}
                   {{ if .landing_page }}
-                    <a href="{{ .landing_page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ .link_title }}</a>
+                    <a href="{{ .landing_page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ .link_title }}</a>
                   {{ else }}
                     {{ .link_title }}
                   {{ end }}
@@ -90,7 +90,7 @@
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <span class="block">
                   {{ if $contrib.page }}
-                    <a href="{{ $contrib.page.RelPermalink }}" class="no-underline hover:underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
+                    <a href="{{ $contrib.page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
                   {{ else }}
                     {{ $contrib.name }}
                   {{ end }}
@@ -114,7 +114,7 @@
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
         <dd class="text-right">
-          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="text-primary dark:text-darkmode-primary hover:underline">{{ . }}</a>
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ . }}</a>
         </dd>
       </div>
       {{ end }}
