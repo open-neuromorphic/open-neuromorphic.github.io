@@ -7,6 +7,7 @@ body:
     attributes:
       value: |
         Thanks for contributing to the Open Neuromorphic Software Guide!
+        Each entry lives as a bundle under `content/neuromorphic-computing/software/<home-category>/<slug>/index.md`.
 
   - type: input
     id: software_name
@@ -17,15 +18,32 @@ body:
       required: true
 
   - type: dropdown
-    id: category
+    id: home_category
     attributes:
-      label: Category
-      description: Which part of the Software Guide does this belong in? # Keep in sync with data/taxonomies/software-categories.json
+      label: Primary (Home) Category
+      description: Primary category folder for the canonical URL (`software/<home-category>/<slug>/`). Keep in sync with `content/neuromorphic-computing/software/<category>/_index.md`.
       options:
-        - SNN Framework
-        - Data Tool
+        - snn-frameworks (SNN Frameworks)
+        - data-tools (Data Tools)
+        - simulators (Simulators)
+        - fpga-implementations (FPGA Implementations)
+        - benchmarks (Benchmarks)
+        - compilers (Compilers)
     validations:
       required: true
+
+  - type: checkboxes
+    id: secondary_categories
+    attributes:
+      label: Additional Categories (Optional)
+      description: Select any secondary categories where this software should also be listed (`secondary_categories` in front matter).
+      options:
+        - label: snn-frameworks (SNN Frameworks)
+        - label: data-tools (Data Tools)
+        - label: simulators (Simulators)
+        - label: fpga-implementations (FPGA Implementations)
+        - label: benchmarks (Benchmarks)
+        - label: compilers (Compilers)
 
   - type: textarea
     id: description
@@ -53,7 +71,7 @@ body:
     id: pypi_id
     attributes:
       label: PyPI Package Name (if applicable)
-      description: Used to generate the version badge.
+      description: Used to link the PyPI package on the software sidebar.
       placeholder: "e.g. snntorch"
 
   - type: input
@@ -92,11 +110,18 @@ body:
         - label: Supports Neuromorphic Hardware
         - label: Supports NIR (Neuromorphic Intermediate Representation)
 
+  - type: input
+    id: hardware_tags
+    attributes:
+      label: Related Hardware Slugs (Optional)
+      description: Comma-separated folder slugs from `content/neuromorphic-computing/hardware/` (e.g., `loihi-2, spinnaker`).
+      placeholder: "e.g. loihi-2"
+
   - type: textarea
     id: maintainers
     attributes:
       label: Maintainer(s)
-      description: Name of the primary maintainer or organization.
+      description: Contributor folder slug(s) from `content/contributors/` (e.g., `jason-eshraghian`), or full name / organization if no profile exists.
     validations:
       required: true
 

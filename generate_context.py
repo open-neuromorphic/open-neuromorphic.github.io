@@ -47,6 +47,7 @@ SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
 LAYOUT_CORE_FILES = {
     "ARCHITECTURE.md",
+    "generate_context.py",
     "hugo.toml",
     "package.json",
     "tailwind.config.js",
@@ -64,12 +65,11 @@ LAYOUT_CORE_FILES = {
 }
 
 # scripts/ files excluded even though "scripts/" is in LAYOUT_CORE_PREFIXES
-# below: personal/manual tooling unrelated to the Hugo build or content
-# validation (currently just the YouTube-transcript curation pair). Add new
-# one-off scripts here if they shouldn't appear whenever someone asks about
-# the site's architecture.
+# below: personal/manual or one-off migration tooling unrelated to the regular
+# Hugo build or content validation.
 LAYOUT_SCRIPTS_EXCLUDE = {
     "scripts/extract_transcripts.py",
+    "scripts/migrate_software_hierarchy.py",
     "scripts/prep_rebuild_contnet.py",
 }
 
@@ -78,8 +78,8 @@ LAYOUT_CORE_PREFIXES = (
     "archetypes/",
     "assets/js/",
     "config/_default/",
-    "data/taxonomies/",
     "scripts/",
+    ".github/ISSUE_TEMPLATE/",
     ".github/workflows/",
 )
 
@@ -153,7 +153,7 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
     elif scope == "assets":
         return root_dir in ("assets", "static")
     elif scope == "config":
-        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js")
+        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js", "generate_context.py")
     return True
 
 
@@ -362,7 +362,7 @@ RULES:
    - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
    - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` — never `relLangURL` with hardcoded paths (breaks subdirectory deploys).
    - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
-5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir`, `node scripts/validateContentTaxonomy.js`, `python3 scripts/audit_content.py --strict`) and end every response with a commit message stating WHY and GOAL.
+5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
 """
 
     print(f"Crawling project directory (Scope: {args.scope})...")
