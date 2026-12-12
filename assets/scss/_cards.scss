@@ -172,8 +172,31 @@
 }
 
 .news-card {
-  @apply card-surface-interactive p-6;
-  border-left: 4px solid theme('colors.accent');
+  @apply relative p-6 rounded-none transition-all duration-300;
+  background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 4rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    transition: width 0.3s ease;
+  }
+
+  &:hover {
+    @apply -translate-y-0.5;
+    background-color: color-mix(in srgb, var(--color-primary) 9%, transparent);
+
+    &::before {
+      width: 7rem;
+    }
+  }
+
   h4 a:hover {
     @apply text-primary dark:text-darkmode-primary;
   }
@@ -181,7 +204,17 @@
     @apply text-xs text-gray-500 dark:text-gray-400 mb-2;
   }
   .news-summary {
-    @apply text-sm text-gray-600 dark:text-gray-400;
+    @apply text-sm text-gray-600 dark:text-gray-300;
+  }
+}
+
+.dark .news-card {
+  background-color: rgba(255, 255, 255, 0.035);
+  border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.06);
   }
 }
 
