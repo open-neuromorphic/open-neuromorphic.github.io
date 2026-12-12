@@ -171,8 +171,9 @@
   }
 }
 
+.editorial-callout,
 .news-card {
-  @apply relative p-6 rounded-none transition-all duration-300;
+  @apply relative rounded-none transition-all duration-300;
   background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
@@ -187,6 +188,10 @@
     background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
     transition: width 0.3s ease;
   }
+}
+
+.news-card {
+  @apply p-6;
 
   &:hover {
     @apply -translate-y-0.5;
@@ -208,14 +213,15 @@
   }
 }
 
+.dark .editorial-callout,
 .dark .news-card {
   background-color: rgba(255, 255, 255, 0.035);
   border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
   border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
 
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-  }
+.dark .news-card:hover {
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
 .journey-ribbon-card {

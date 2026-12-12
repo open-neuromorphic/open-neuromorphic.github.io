@@ -13,12 +13,12 @@ id           (string) optional — HTML anchor id
 {{ end }}
 
 {{ if and $project_data (gt (len $project_data.all_issues) 0) }}
-  <div {{ with $id }}id="{{ . }}"{{ end }} class="mission-board-promo content-panel p-4 my-6 border-l-4 border-primary dark:border-darkmode-primary bg-indigo-50 dark:bg-darkmode-theme-dark/50">
+  <div {{ with $id }}id="{{ . }}"{{ end }} class="mission-board-promo editorial-callout p-5 my-6">
     <h4 class="text-lg font-bold mb-2 text-dark dark:text-darkmode-dark flex items-center">
       {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "class" "mr-2 text-primary dark:text-darkmode-primary") }}
       Help Wanted: Contribute to {{ $project_data.name }}
     </h4>
-    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+    <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
       This project has outstanding issues on our community mission board where your help is needed to move the field forward.
     </p>
     <ul class="list-disc list-inside text-sm space-y-1 pl-1">
