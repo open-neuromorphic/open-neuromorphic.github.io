@@ -9,7 +9,7 @@ The Open Neuromorphic Town Hall is a weekly meeting for the entire community.
 It serves to provide a dedicated space for us to connect, align, and discuss the direction of ONM.
 
 These sessions are an opportunity to:
--   Get updates on ongoing initiatives from the Executive Committee and community leads.
+-   Get updates on ongoing initiatives from the Core Leadership Team and community leads.
 -   Discuss new ideas and proposals.
 -   Ask questions and provide feedback directly.
 -   Connect with other members of the neuromorphic community.

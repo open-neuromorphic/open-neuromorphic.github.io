@@ -3,7 +3,7 @@ title: "About Open Neuromorphic"
 image: ONM.png
 description: "Learn about Open Neuromorphic: our mission, community, governance with our Core Leadership Team, and how our founders sparked this collaborative hub for neuromorphic computing."
 showTableOfContents: true
-executive_committee:
+core_leadership_team:
   - name: "Justin Riddiough"
     role: "Governance Chair"
     contributor_slug: "justin-riddiough"
@@ -53,9 +53,9 @@ Our vision is to be the central, community-driven hub for anyone interested in n
 
 ## Our Governance: Core Leadership Team
 
-As Open Neuromorphic has grown, so has the need for a structure to support our community and guide our initiatives. In 2025, we established our first **Core Leadership Team** to provide leadership, coordinate activities, and ensure the sustainable growth of ONM. This step formalizes our commitment to transparency and community empowerment, as outlined in our [Organisational Charter](charter/).
+As Open Neuromorphic has grown, so has the need for a structure to support our community and guide our initiatives. In 2025, we established our first **Core Leadership Team** to provide leadership, coordinate activities, and ensure the sustainable growth of ONM. This step formalizes our commitment to transparency and community empowerment, as outlined in our [Organisational Charter](/about/governance/organisational-charter/).
 
-{{< display-executive-committee >}}
+{{< display-core-leadership-team >}}
 
 ## Voting Members
 

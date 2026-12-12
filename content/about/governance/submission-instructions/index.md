@@ -17,7 +17,7 @@ All initiative proposals are managed in our public [communications repository](h
 - **Paste your drafted proposal** into the new file and open a pull request.
 
 ## 3. Collaborate and Refine
-The Executive Committee and community members will review your proposal in the pull request. This is a collaborative process where you can receive feedback to refine your plan.
+The Core Leadership Team and community members will review your proposal in the pull request. This is a collaborative process where you can receive feedback to refine your plan.
 
 Once your proposal is approved, it will be merged and officially listed on our [ONM Initiatives](/neuromorphic-computing/initiatives/) page.
 

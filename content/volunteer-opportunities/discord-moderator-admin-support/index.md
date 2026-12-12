@@ -16,7 +16,7 @@ Our Discord server is the vibrant heart of the Open Neuromorphic community. To h
 - **Bot Management:** Research, recommend, and help implement Discord bots to automate tasks such as spam prevention, role assignment, and new member onboarding.
 - **Security & Access:** Help refine our sign-up and verification procedures to minimize malicious actors while keeping the server accessible to new members.
 - **Community Support:** Act as a point of contact for members who have questions about server rules or need assistance.
-- **Collaboration:** Work with the Executive Committee to improve the overall structure and safety of our Discord community.
+- **Collaboration:** Work with the Core Leadership Team to improve the overall structure and safety of our Discord community.
 
 ## Who We're Looking For
 - An experienced Discord user, preferably with moderation or administration experience in other communities.
