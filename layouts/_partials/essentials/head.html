@@ -9,33 +9,33 @@
 {{- $feedProviderPage := "" -}}
 
 {{- if .IsPage -}}
-  {{- $feedProviderPage = .Parent -}}
+{{- $feedProviderPage = .Parent -}}
 {{- else if .IsSection -}}
-  {{- $feedProviderPage = . -}}
+{{- $feedProviderPage = . -}}
 {{- else if .IsHome -}}
-  {{- $feedProviderPage = . -}}
+{{- $feedProviderPage = . -}}
 {{- end -}}
 
 {{- if and $feedProviderPage ($feedProviderPage.OutputFormats.Get "rss") -}}
-  {{- with site.Home.OutputFormats.Get "rss" -}}
-    {{- $homeFeedPermalink := .Permalink -}}
-    {{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
-    {{- if or (ne $specificFeed.Permalink $homeFeedPermalink) $.IsHome -}}
-      {{- $feed = $specificFeed -}}
-      {{- $feedTitle = printf "%s | %s" $feedProviderPage.Title site.Title -}}
-    {{- end -}}
-  {{- end -}}
+{{- with site.Home.OutputFormats.Get "rss" -}}
+{{- $homeFeedPermalink := .Permalink -}}
+{{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
+{{- if or (ne $specificFeed.Permalink $homeFeedPermalink) $.IsHome -}}
+{{- $feed = $specificFeed -}}
+{{- $feedTitle = printf "%s | %s" $feedProviderPage.Title site.Title -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}
 
 {{- if not $feed -}}
-  {{- with site.Home.OutputFormats.Get "rss" -}}
-    {{- $feed = . -}}
-    {{- $feedTitle = printf "%s | RSS Feed" site.Title -}}
-  {{- end -}}
+{{- with site.Home.OutputFormats.Get "rss" -}}
+{{- $feed = . -}}
+{{- $feedTitle = printf "%s | RSS Feed" site.Title -}}
+{{- end -}}
 {{- end -}}
 
 {{- with $feed -}}
-  <link rel="alternate" type="application/rss+xml" title="{{ $feedTitle }}" href="{{ .Permalink }}">
+<link rel="alternate" type="application/rss+xml" title="{{ $feedTitle }}" href="{{ .Permalink }}">
 {{- end -}}
 
 <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
@@ -45,32 +45,32 @@
 {{ partial "components/base-seo.html" . }}
 
 {{ if site.Params.theme_switcher }}
-  {{ $themeDefault := site.Params.theme_default | default "system" }}
-  <script>
-    (function () {
-      var stored = null;
-      var def = {{ $themeDefault | jsonify }};
-      try { stored = localStorage.getItem('theme'); } catch (e) {}
-      var active = stored || (def === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : def);
-      if (active === 'dark') document.documentElement.classList.add('dark');
-    })();
-  </script>
+{{ $themeDefault := site.Params.theme_default | default "system" }}
+<script>
+  (function () {
+    var stored = null;
+    var def = '{{ $themeDefault }}';
+    try { stored = localStorage.getItem('theme'); } catch (e) {}
+    var active = stored || (def === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : def);
+    if (active === 'dark') document.documentElement.classList.add('dark');
+  })();
+</script>
 {{ end }}
 
 {{ if hugo.IsProduction }}
-  {{ with site.Params.google_analytics }}
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', {{ . | jsonify }});
-    </script>
-  {{ end }}
+{{ with site.Params.google_analytics }}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ . }}');
+</script>
+{{ end }}
 {{ end }}
 
 {{ if .Params.math }}
-  {{ partial "helpers/katex.html" . }}
+{{ partial "helpers/katex.html" . }}
 {{ end }}
 
 <style>
