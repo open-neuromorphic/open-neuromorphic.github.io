@@ -67,11 +67,6 @@ slug = "tonic"
 repo = "neuromorphs/tonic"
 description = "A PyTorch-like library for downloading and manipulating neuromorphic datasets."
 
-[[projects.issues]]
-title = "Find new maintainer: Contact Gregor Lenz"
-url = "https://open-neuromorphic.org/contributors/gregor-lenz/"
-tags = [ ]
-
 [[projects]]
 name = "Neuromorphic Drivers"
 slug = "neuromorphic-drivers"
