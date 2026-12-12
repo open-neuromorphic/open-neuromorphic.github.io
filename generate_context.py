@@ -50,8 +50,6 @@ LAYOUT_CORE_FILES = {
     "hugo.toml",
     "package.json",
     "tailwind.config.js",
-    "scripts/audit_content.py",
-    "scripts/validateContentTaxonomy.js",
     "data/community_projects.toml",
     "data/endorsements.toml",
     "data/event-types.toml",
@@ -65,12 +63,24 @@ LAYOUT_CORE_FILES = {
     "data/town_halls.toml",
 }
 
+# scripts/ files excluded even though "scripts/" is in LAYOUT_CORE_PREFIXES
+# below: personal/manual tooling unrelated to the Hugo build or content
+# validation (currently just the YouTube-transcript curation pair). Add new
+# one-off scripts here if they shouldn't appear whenever someone asks about
+# the site's architecture.
+LAYOUT_SCRIPTS_EXCLUDE = {
+    "scripts/extract_transcripts.py",
+    "scripts/prep_rebuild_contnet.py",
+}
+
 LAYOUT_CORE_PREFIXES = (
     "layouts/",
     "archetypes/",
     "assets/js/",
     "config/_default/",
     "data/taxonomies/",
+    "scripts/",
+    ".github/workflows/",
 )
 
 SAMPLING_DIRS = [
@@ -135,6 +145,8 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
     parts = rel_path.split("/")
     root_dir = parts[0]
     if scope == "layouts":
+        if rel_path in LAYOUT_SCRIPTS_EXCLUDE:
+            return False
         return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
     elif scope == "content":
         return root_dir == "content"
