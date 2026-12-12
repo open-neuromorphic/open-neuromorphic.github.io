@@ -41,7 +41,6 @@ summary: >-
   energy per synaptic operation among digital designs. ODIN was fabricated in
   28nm CMOS and can be prototyped in small FPGAs.
 title: Odin by Charlotte Frenkel
-category: uncategorized
 ---
 
 ## Overview

@@ -39,7 +39,6 @@ summary: >-
   network accelerator and a RISCV core. T1 targets applications in
   battery-powered, power-limited and latency-critical devices.
 title: Spiking Neural Processor T1 by Innatera
-category: uncategorized
 ---
 
 ## Overview

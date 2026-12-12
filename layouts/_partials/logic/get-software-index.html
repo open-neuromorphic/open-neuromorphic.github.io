@@ -1,22 +1,56 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached index of neuromorphic-software pages sorted by repo stars and category metadata
-OUTPUT: dict — all (slice of enriched dicts), by_category (category -> sorted slice), categories (sorted slice of category dicts), main_page (Page|nil)
+. (any) — site-wide cached index of neuromorphic-software pages sorted by repo stars and home/secondary categories
+OUTPUT: dict — all, by_category, by_category_meta, by_permalink, categories, main_page
 */ -}}
+{{- $mainPage := site.GetPage "neuromorphic-computing/software" -}}
 {{- $s := newScratch -}}
 {{- $allItems := slice -}}
+{{- $validCategorySlugs := slice -}}
+
+{{- if $mainPage -}}
+  {{- range $mainPage.Sections -}}
+    {{- $catSlug := partial "helpers/page-slug.html" . -}}
+    {{- if $catSlug -}}
+      {{- $validCategorySlugs = $validCategorySlugs | append $catSlug -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 
 {{- range $page := where site.RegularPages "Type" "neuromorphic-software" -}}
   {{- $repo := partial "logic/get-repo-info.html" $page -}}
+  {{- $homeCat := "" -}}
+  {{- with $page.CurrentSection -}}
+    {{- $secSlug := partial "helpers/page-slug.html" . -}}
+    {{- if in $validCategorySlugs $secSlug -}}
+      {{- $homeCat = $secSlug -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $cats := slice -}}
+  {{- if ne $homeCat "" -}}
+    {{- $cats = $cats | append $homeCat -}}
+  {{- end -}}
+  {{- range (partial "helpers/to-slice.html" $page.Params.secondary_categories) -}}
+    {{- $secCat := string . -}}
+    {{- if and (in $validCategorySlugs $secCat) (not (in $cats $secCat)) -}}
+      {{- $cats = $cats | append $secCat -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $item := dict
     "page" $page
+    "title" (lower $page.Title)
     "stars" $repo.stars
     "repo_path" $repo.repo_path
     "is_github" $repo.is_github
     "is_gitlab" $repo.is_gitlab
+    "home_category" $homeCat
+    "categories" $cats
   -}}
   {{- $allItems = $allItems | append $item -}}
-  {{- with $page.Params.category -}}
-    {{- $cat := string . -}}
+  {{- $s.SetInMap "byPermalink" $page.RelPermalink $item -}}
+
+  {{- range $cat := $cats -}}
     {{- $curMap := $s.Get "byCategory" | default dict -}}
     {{- $existing := index $curMap $cat | default slice -}}
     {{- $s.SetInMap "byCategory" $cat ($existing | append $item) -}}
@@ -25,27 +59,38 @@ OUTPUT: dict — all (slice of enriched dicts), by_category (category -> sorted 
   {{- end -}}
 {{- end -}}
 
-{{- $sortedAll := sort $allItems "stars" "desc" -}}
+{{- $sortedAll := sort (sort $allItems "title" "asc") "stars" "desc" -}}
 {{- range $cat, $items := ($s.Get "byCategory" | default dict) -}}
-  {{- $s.SetInMap "sortedByCategory" $cat (sort $items "stars" "desc") -}}
+  {{- $s.SetInMap "sortedByCategory" $cat (sort (sort $items "title" "asc") "stars" "desc") -}}
 {{- end -}}
 
-{{- $rawCats := index hugo.Data.taxonomies "software-categories" -}}
 {{- $counts := $s.Get "counts" | default dict -}}
 {{- $catSlice := slice -}}
-{{- range $k, $v := $rawCats -}}
-  {{- $landingPage := site.GetPage (printf "neuromorphic-computing/software/%s" $v.landing_path) -}}
-  {{- $catSlice = $catSlice | append (merge $v (dict
-    "slug" $k
-    "count" (index $counts $k | default 0)
-    "landing_page" $landingPage
-  )) -}}
+{{- if $mainPage -}}
+  {{- range $sec := $mainPage.Sections.ByWeight -}}
+    {{- $slug := partial "helpers/page-slug.html" $sec -}}
+    {{- if $slug -}}
+      {{- $catMeta := dict
+        "slug" $slug
+        "title" $sec.Title
+        "link_title" $sec.LinkTitle
+        "description" $sec.Description
+        "icon" ($sec.Params.icon | default "")
+        "order" $sec.Weight
+        "count" (index $counts $slug | default 0)
+        "landing_page" $sec
+      -}}
+      {{- $catSlice = $catSlice | append $catMeta -}}
+      {{- $s.SetInMap "byCategoryMeta" $slug $catMeta -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
-{{- $catSlice = sort $catSlice "order" -}}
 
 {{- return (dict
   "all" $sortedAll
   "by_category" ($s.Get "sortedByCategory" | default dict)
+  "by_category_meta" ($s.Get "byCategoryMeta" | default dict)
+  "by_permalink" ($s.Get "byPermalink" | default dict)
   "categories" $catSlice
-  "main_page" (site.GetPage "neuromorphic-computing/software")
+  "main_page" $mainPage
 ) -}}

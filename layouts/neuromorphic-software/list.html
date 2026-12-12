@@ -6,6 +6,11 @@
     <div class="container">
       <div class="row gx-5">
         <div class="lg:col-8">
+          {{ with .Content }}
+            <div class="content mb-8">
+              {{ . }}
+            </div>
+          {{ end }}
           {{ partial "components/software-list.html" . }}
         </div>
 

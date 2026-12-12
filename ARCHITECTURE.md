@@ -8,8 +8,8 @@
 | `workshops` | `content/workshops/` | `archetypes/workshops.md` | `cascade.type = "workshops"` | `layouts/workshops/list.html`, `single.html` |
 | `student-talks` | `content/neuromorphic-computing/student-talks/` | `archetypes/student-talks.md` | `cascade.type = "student-talks"` | `layouts/student-talks/list.html`, `single.html` |
 | `hacking-hours` | `content/neuromorphic-computing/hacking-hours/` | `archetypes/hacking-hours.md` | `cascade.type = "hacking-hours"` | `layouts/hacking-hours/list.html`, `single.html` |
-| `neuromorphic-hardware` | `content/neuromorphic-computing/hardware/` | `archetypes/neuromorphic-hardware.md` | `cascade.type = "neuromorphic-hardware"` | `layouts/neuromorphic-hardware/list.html`, `single.html` |
-| `neuromorphic-software` | `content/neuromorphic-computing/software/` | `archetypes/neuromorphic-software.md` | `cascade.type = "neuromorphic-software"` | `layouts/neuromorphic-software/list.html`, `single.html` |
+| `neuromorphic-hardware` | `content/neuromorphic-computing/hardware/<slug>/` | `archetypes/neuromorphic-hardware.md` | `cascade.type = "neuromorphic-hardware"` | `layouts/neuromorphic-hardware/list.html`, `single.html` |
+| `neuromorphic-software` | `content/neuromorphic-computing/software/<category>/<slug>/` | `archetypes/neuromorphic-software.md` | `cascade.type = "neuromorphic-software"` | `layouts/neuromorphic-software/list.html`, `single.html` |
 | `initiatives` | `content/neuromorphic-computing/initiatives/` | `archetypes/initiatives.md` | `cascade.type = "initiatives"` | `layouts/initiatives/list.html`, `single.html` |
 | `community-resources` | `content/neuromorphic-computing/community-resources/` | `archetypes/community-resources.md` | `cascade.type = "community-resources"` | `layouts/community-resources/list.html`, `single.html`, `card.html` |
 | `research` (ONR guide) | `content/neuromorphic-computing/research/` | — | `type: research` | `layouts/research/list.html`, `single.html` |
@@ -17,6 +17,12 @@
 | `contributors` | `content/contributors/` | `archetypes/contributors.md` | Section `contributors` | `layouts/contributors/list.html`, `single.html` |
 | `volunteer-opportunities` | `content/volunteer-opportunities/` | `archetypes/volunteer-opportunities.md` | Section `volunteer-opportunities` | `layouts/volunteer-opportunities/list.html`, `single.html` |
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
+
+## Software Category Hierarchy
+
+* Software category landing pages live directly under `content/neuromorphic-computing/software/<category>/_index.md` (`title` for H1/SEO, `linkTitle` for concise sidebar/pills/breadcrumbs, `description`, `weight`, optional `icon`, and Markdown body intro).
+* Each tool bundle sits inside its home category directory (`content/neuromorphic-computing/software/<home-category>/<slug>/index.md`), deriving its canonical URL without front-matter `url:` overrides.
+* Tools belonging to multiple categories list additional category folder slugs under `secondary_categories: [...]`.
 
 ## Shared Helpers (`layouts/_partials/helpers/`)
 
@@ -35,8 +41,7 @@
 
 * `get-events.html` (`partialCached`): Single-pass index of all event `RegularPages` (`all`, `by_type`, `by_permalink`, `types_by_id`) driven by `data/event-types.toml`.
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
-* `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all` and `by_category` items with `page`, `stars`, `repo_path`, `is_github`, `is_gitlab`; plus `categories` and `main_page`).
-* `get-contributor-index.html` (`partialCached`): Indexes contributor pages by `by_slug` and lowercase `by_title`.
+* `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-activity.html` (`partialCached`): Indexes authored content, initiatives, and production credits by contributor slug and year.
 * `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, sorted contributor badge/initiative summaries (`years_desc`, `by_year`) and per-slug `initiatives` / `timeline` slices (`by_slug`).
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).
@@ -62,5 +67,5 @@
 * Interactive behaviors live in `assets/js/` and are concatenated in `layouts/_partials/essentials/script.html` (avoid inline `<script>` / `<style>` in partials).
 * Run before committing:
   * `python3 scripts/normalize_content.py` (add `--apply` to write front-matter fixes)
-  * `hugo --gc --minify --cleanDestinationDir`
+  * `hugo --gc --minify --cleanDestinationDir --printPathWarnings`
   * `npm run validate`

@@ -3,7 +3,8 @@
 */}}
 {{ $sw := partialCached "logic/get-software-index.html" . }}
 {{ $isMainSoftwarePage := and $sw.main_page (eq .RelPermalink $sw.main_page.RelPermalink) }}
-{{ $items := cond $isMainSoftwarePage $sw.all (index $sw.by_category (.Params.category_id | default "") | default slice) }}
+{{ $catSlug := partial "helpers/page-slug.html" . }}
+{{ $items := cond $isMainSoftwarePage $sw.all (index $sw.by_category $catSlug | default slice) }}
 
 <div class="mb-4">
   <ul class="list-none p-0">
@@ -18,6 +19,20 @@
             {{ partial "software/stars-badge.html" (dict "is_github" .is_github "is_gitlab" .is_gitlab "repo_path" .repo_path) }}
           </div>
         </div>
+
+        {{ with .categories }}
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            {{ range . }}
+              {{ with index $sw.by_category_meta . }}
+                {{ if .landing_page }}
+                  <a href="{{ .landing_page.RelPermalink }}" class="no-underline text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200 hover:bg-indigo-200 dark:hover:bg-indigo-800 transition-colors">
+                    {{ .link_title }}
+                  </a>
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          </div>
+        {{ end }}
 
         <p class="mb-4 text-text dark:text-darkmode-text">{{ $page.Params.description }}</p>
 

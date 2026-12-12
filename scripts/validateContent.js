@@ -150,36 +150,6 @@ async function auditConfigAndDataLinks(validPaths) {
   return broken;
 }
 
-async function auditSoftwareCategoryLandings(swCategories) {
-  const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
-  const errors = [];
-  const seenLandingPaths = new Map();
-  for (const [catKey, meta] of Object.entries(swCategories)) {
-    const landingPath = meta && meta.landing_path;
-    if (!landingPath) {
-      errors.push(`software-categories.json missing landing_path for ${JSON.stringify(catKey)}`);
-      continue;
-    }
-    if (seenLandingPaths.has(landingPath)) {
-      errors.push(`software-categories.json duplicate landing_path ${JSON.stringify(landingPath)} for ${JSON.stringify(catKey)} and ${JSON.stringify(seenLandingPaths.get(landingPath))}`);
-      continue;
-    }
-    seenLandingPaths.set(landingPath, catKey);
-    const landingIndex = path.join(softwareDir, landingPath, '_index.md');
-    if (!(await pathExists(landingIndex))) {
-      errors.push(`missing landing page ${toPosixRel(landingIndex)} for ${JSON.stringify(catKey)}`);
-      continue;
-    }
-    const fm = parseFrontMatter(await fs.readFile(landingIndex, 'utf8'));
-    if (fm.category_id !== catKey) {
-      errors.push(
-        `${toPosixRel(landingIndex)} has category_id=${JSON.stringify(fm.category_id)}, expected ${JSON.stringify(catKey)}`
-      );
-    }
-  }
-  return errors;
-}
-
 async function auditParamsLinks() {
   const paramsFile = path.join(ROOT, 'config/_default/params.toml');
   if (!(await pathExists(paramsFile))) {
@@ -204,6 +174,75 @@ async function collectBundleDirSlugs(dir) {
   return slugs;
 }
 
+async function collectSoftwareLayout(softwareDir) {
+  const categorySlugs = new Set();
+  const softwareSlugs = new Set();
+  const slugToRel = new Map();
+  const errors = [];
+
+  if (!(await pathExists(softwareDir))) {
+    return { categorySlugs, softwareSlugs, errors };
+  }
+
+  const topEntries = await fs.readdir(softwareDir, { withFileTypes: true });
+  for (const entry of topEntries) {
+    if (!entry.isDirectory()) continue;
+    const catDir = path.join(softwareDir, entry.name);
+    const hasBranch = await pathExists(path.join(catDir, '_index.md'));
+    const hasLeaf = await pathExists(path.join(catDir, 'index.md'));
+
+    if (hasLeaf) {
+      errors.push([
+        toPosixRel(path.join(catDir, 'index.md')),
+        'software bundle must live inside a home category directory (software/<category>/<slug>/index.md)',
+      ]);
+      continue;
+    }
+    if (!hasBranch) {
+      errors.push([
+        toPosixRel(catDir),
+        'directory directly under software/ must contain _index.md as a category section',
+      ]);
+      continue;
+    }
+
+    categorySlugs.add(entry.name);
+    const subEntries = await fs.readdir(catDir, { withFileTypes: true });
+    for (const sub of subEntries) {
+      const subPath = path.join(catDir, sub.name);
+      if (sub.isDirectory()) {
+        const leafPath = path.join(subPath, 'index.md');
+        if (!(await pathExists(leafPath))) {
+          errors.push([toPosixRel(subPath), 'software bundle directory is missing index.md']);
+          continue;
+        }
+        if (sub.name === entry.name || categorySlugs.has(sub.name)) {
+          errors.push([toPosixRel(leafPath), `software slug ${JSON.stringify(sub.name)} collides with a category slug`]);
+        }
+        if (slugToRel.has(sub.name)) {
+          errors.push([
+            toPosixRel(leafPath),
+            `duplicate software slug ${JSON.stringify(sub.name)} (already defined at ${slugToRel.get(sub.name)})`,
+          ]);
+        } else {
+          slugToRel.set(sub.name, toPosixRel(leafPath));
+          softwareSlugs.add(sub.name);
+        }
+      } else if (sub.name.endsWith('.md') && sub.name !== '_index.md') {
+        errors.push([toPosixRel(subPath), 'software entries must be leaf bundles (<slug>/index.md)']);
+      }
+    }
+  }
+
+  for (const slug of softwareSlugs) {
+    if (categorySlugs.has(slug)) {
+      errors.push([slugToRel.get(slug), `software slug ${JSON.stringify(slug)} collides with a category slug`]);
+    }
+  }
+
+  return { categorySlugs, softwareSlugs, errors };
+}
+
 async function main() {
   const strict = process.argv.includes('--strict');
 
@@ -225,7 +264,8 @@ async function main() {
     }
   }
 
-  const softwareSlugs = await collectBundleDirSlugs(path.join(CONTENT, 'neuromorphic-computing/software'));
+  const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
+  const { categorySlugs: validSwCats, softwareSlugs, errors: layoutErrors } = await collectSoftwareLayout(softwareDir);
   const hardwareSlugs = await collectBundleDirSlugs(path.join(CONTENT, 'neuromorphic-computing/hardware'));
 
   const initiativeDir = path.join(CONTENT, 'neuromorphic-computing/initiatives');
@@ -239,13 +279,6 @@ async function main() {
     }
   }
 
-  const swCatsFile = path.join(ROOT, 'data/taxonomies/software-categories.json');
-  const hwCatsFile = path.join(ROOT, 'data/taxonomies/hardware-categories.json');
-  const swCategories = (await pathExists(swCatsFile)) ? JSON.parse(await fs.readFile(swCatsFile, 'utf8')) : {};
-  const hwCategories = (await pathExists(hwCatsFile)) ? JSON.parse(await fs.readFile(hwCatsFile, 'utf8')) : {};
-  const validSwCats = new Set(Object.keys(swCategories));
-  const validHwCats = new Set(Object.keys(hwCategories));
-
   const mdFiles = (await findAllMarkdownFiles(CONTENT)).sort();
   const indexCache = new Map();
   const validPaths = new Set(['']);
@@ -258,7 +291,7 @@ async function main() {
   const nameRefs = [];
   const unknownPeople = [];
   const brokenTags = [];
-  const taxonomyErrors = [];
+  const taxonomyErrors = [...layoutErrors];
 
   for (const mdPath of mdFiles) {
     const rel = toPosixRel(mdPath);
@@ -285,6 +318,13 @@ async function main() {
 
     if (typeof fm.url === 'string' && fm.url.trim()) {
       validPaths.add(fm.url.trim().replace(/^\/+|\/+$/g, ''));
+    }
+    if (Array.isArray(fm.aliases)) {
+      for (const alias of fm.aliases) {
+        if (typeof alias === 'string' && alias.trim()) {
+          validPaths.add(alias.trim().replace(/^\/+|\/+$/g, ''));
+        }
+      }
     }
 
     if (!fm || Object.keys(fm).length === 0) {
@@ -322,20 +362,42 @@ async function main() {
       }
     }
 
-    if (fileName !== '_index.md') {
-      const cat = fm.category;
-      if (effectiveType === 'neuromorphic-software' && validSwCats.size > 0) {
-        if (!cat) {
-          taxonomyErrors.push([rel, 'missing category for neuromorphic-software']);
-        } else if (!validSwCats.has(cat)) {
-          taxonomyErrors.push([rel, `invalid software category ${JSON.stringify(cat)}`]);
+    if (rel.startsWith('content/neuromorphic-computing/software/')) {
+      if (fileName === '_index.md') {
+        if ('category_id' in fm) {
+          deprecatedParams.push([rel, 'obsolete category_id (category slug comes from folder name)']);
         }
-      } else if (effectiveType === 'neuromorphic-hardware' && validHwCats.size > 0) {
-        if (!cat) {
-          taxonomyErrors.push([rel, 'missing category for neuromorphic-hardware']);
-        } else if (!validHwCats.has(cat)) {
-          taxonomyErrors.push([rel, `invalid hardware category ${JSON.stringify(cat)}`]);
+      } else {
+        if ('category' in fm) {
+          deprecatedParams.push([rel, 'obsolete category (home category comes from parent folder)']);
         }
+        if ('url' in fm) {
+          taxonomyErrors.push([rel, "software entries must not set front-matter 'url' (derived from home category folder)"]);
+        }
+        const homeCat = path.basename(path.dirname(path.dirname(mdPath)));
+        if (!validSwCats.has(homeCat)) {
+          taxonomyErrors.push([rel, `invalid or missing software home category folder ${JSON.stringify(homeCat)}`]);
+        }
+        if ('secondary_categories' in fm && fm.secondary_categories != null) {
+          if (!Array.isArray(fm.secondary_categories)) {
+            taxonomyErrors.push([rel, 'secondary_categories must be an array']);
+          } else {
+            for (const secCat of fm.secondary_categories) {
+              if (!validSwCats.has(secCat)) {
+                taxonomyErrors.push([rel, `invalid secondary_categories entry ${JSON.stringify(secCat)}`]);
+              } else if (secCat === homeCat) {
+                taxonomyErrors.push([rel, `secondary_categories duplicates home category ${JSON.stringify(homeCat)}`]);
+              }
+            }
+          }
+        }
+      }
+    } else if (rel.startsWith('content/neuromorphic-computing/hardware/') && fileName !== '_index.md') {
+      if ('category' in fm) {
+        deprecatedParams.push([rel, 'obsolete category on hardware entry']);
+      }
+      if ('url' in fm) {
+        taxonomyErrors.push([rel, "hardware entries must not set front-matter 'url'"]);
       }
     }
 
@@ -403,10 +465,10 @@ async function main() {
   }
 
   const brokenDataLinks = await auditConfigAndDataLinks(validPaths);
-  const softwareLandingErrors = await auditSoftwareCategoryLandings(swCategories);
   const missingSiteLinks = await auditParamsLinks();
 
   console.log(`Contributors indexed: ${slugs.size}`);
+  console.log(`Software categories indexed: ${validSwCats.size}, software tools indexed: ${softwareSlugs.size}`);
   console.log(`Malformed front matter files: ${malformedFrontmatter.length}`);
   for (const [rel, msg] of malformedFrontmatter.slice(0, 10)) {
     console.log(`  - ${rel}: ${msg}`);
@@ -427,8 +489,8 @@ async function main() {
   for (const [rel, msg] of deprecatedParams) {
     console.log(`  - ${rel}: ${msg}`);
   }
-  console.log(`Taxonomy category errors: ${taxonomyErrors.length}`);
-  for (const [rel, msg] of taxonomyErrors.slice(0, 10)) {
+  console.log(`Taxonomy & hierarchy errors: ${taxonomyErrors.length}`);
+  for (const [rel, msg] of taxonomyErrors.slice(0, 20)) {
     console.log(`  - ${rel}: ${msg}`);
   }
   console.log(`Person refs using display name instead of slug: ${nameRefs.length}`);
@@ -440,10 +502,6 @@ async function main() {
   console.log(`Broken internal links in data/menus: ${brokenDataLinks.length}`);
   for (const [src, target] of brokenDataLinks) {
     console.log(`  - ${src}: ${JSON.stringify(target)}`);
-  }
-  console.log(`Software category landing errors: ${softwareLandingErrors.length}`);
-  for (const err of softwareLandingErrors) {
-    console.log(`  - ${err}`);
   }
   console.log(`Missing required [params.links] keys: ${missingSiteLinks.length}`);
   for (const k of missingSiteLinks) {
@@ -458,7 +516,6 @@ async function main() {
     taxonomyErrors.length > 0 ||
     brokenTags.length > 0 ||
     brokenDataLinks.length > 0 ||
-    softwareLandingErrors.length > 0 ||
     missingSiteLinks.length > 0;
 
   if (malformedFrontmatter.length > 0 || (strict && hasStrictFailures)) {

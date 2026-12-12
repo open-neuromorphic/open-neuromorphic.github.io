@@ -38,7 +38,6 @@ summary: >-
   in-memory techniques. With 1M neurons, it can implement convolutional network
   models like LeNet and ResNet, interfacing directly to sensors like DVS cameras
   for low-latency, always-on vision applications.
-category: uncategorized
 ---
 
 The DynapCNN is an ultra-low power event-driven neuromorphic processor chip designed for implementing spiking convolutional neural networks (SCNNs). It was developed by SynSense AG, a neuromorphic engineering startup based in Zurich, Switzerland.

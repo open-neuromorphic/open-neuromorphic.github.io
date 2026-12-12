@@ -39,7 +39,6 @@ summary: >-
   three-terminal memristive devices. It serves as a research platform for hybrid
   CMOS-memristor neuromorphic systems.
 title: TEXEL - University of Groningen
-category: uncategorized
 ---
 
 ## Overview
