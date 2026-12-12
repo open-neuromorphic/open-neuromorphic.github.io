@@ -1,6 +1,6 @@
 ---
 title: "Justin Riddiough"
-description: "Strategic digital solutions partner and open-source advocate. As Vice-Chair of the ONM Executive Committee, Justin focuses on building robust digital infrastructure and fostering community growth."
+description: "Strategic digital solutions partner and open-source advocate. As Governance Chair of the ONM Core Leadership Team, Justin focuses on building robust digital infrastructure and fostering community growth."
 image: "justin-riddiough.png"
 social:
   - icon: "fa-brands fa-github"
@@ -14,7 +14,7 @@ social:
     title: "website"
 draft: false
 ---
-Justin Riddiough is a strategic digital solutions partner and dedicated open-source advocate. As the Vice-Chair of the Open Neuromorphic Executive Committee, he plays a key role in shaping the community's growth and digital strategy.
+Justin Riddiough is a strategic digital solutions partner and dedicated open-source advocate. As the Governance Chair of the Open Neuromorphic Core Leadership Team, he plays a key role in shaping the community's growth and digital strategy.
 
 He designed and built the [Open Neuromorphic website](/), creating the central hub for our resources, events, and community engagement.
 

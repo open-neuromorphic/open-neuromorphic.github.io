@@ -19,7 +19,7 @@ This page provides the official markdown template for proposing a new initiative
 **Due Date:** <due date>
 
 **Contributors:** @<contributors>, [others]
-**Informed:** Leadership Team, Stakeholders
+**Informed:** Core Leadership Team, Stakeholders
 
 ---
 

@@ -15,7 +15,7 @@ As our Social Media Coordinator, you will play a key role in shaping Open Neurom
 ## Responsibilities
 - Curate and schedule posts about ONM news, blog articles, and upcoming events.
 - Monitor social media channels for questions and comments, fostering a positive and engaging environment.
-- Collaborate with the Executive Committee and initiative leads to highlight community projects.
+- Collaborate with the Core Leadership Team and initiative leads to highlight community projects.
 - Help track engagement and suggest ways to grow our online presence.
 
 ## Who We're Looking For
