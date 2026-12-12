@@ -15,9 +15,17 @@
   {{ end }}
 {{ end }}
 {{ $styles = $styles | append (resources.Get "scss/main.scss" | toCSS) }}
+{{ with resources.Get "scss/buttons-theme.scss" }}
+  {{ $styles = $styles | append (. | toCSS) }}
+{{ end }}
+{{ with resources.Get "scss/links-theme.scss" }}
+  {{ $styles = $styles | append (. | toCSS) }}
+{{ end }}
 {{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
 {{ if hugo.IsProduction }}
   {{ $styles = $styles | minify | fingerprint | resources.PostProcess }}
+{{ else }}
+  {{ $styles = $styles | fingerprint }}
 {{ end }}
 <link
   href="{{ $styles.RelPermalink }}"

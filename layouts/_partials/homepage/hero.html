@@ -9,12 +9,17 @@
     <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-3xl mx-auto">
       {{ site.Params.homepageTitle }}
     </p>
-    <div class="space-x-4">
+    <div class="flex flex-wrap items-center justify-center gap-4">
       {{ with site.GetPage "neuromorphic-computing" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-primary text-lg">Explore Resources</a>
+        <a href="{{ .RelPermalink }}" class="btn btn-primary !px-6 !py-3 !text-base !rounded-lg inline-flex items-center justify-center gap-2 !no-underline">
+          <span>Explore Resources</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.875rem" "height" "0.875rem") }}
+        </a>
       {{ end }}
       {{ with site.GetPage "getting-involved" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary text-lg">Get Involved</a>
+        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary !px-6 !py-3 !text-base !rounded-lg inline-flex items-center justify-center !no-underline">
+          Get Involved
+        </a>
       {{ end }}
     </div>
   </div>

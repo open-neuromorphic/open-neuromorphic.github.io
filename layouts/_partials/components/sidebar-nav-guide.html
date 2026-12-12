@@ -1,7 +1,7 @@
 {{/* INPUT CONTRACT
 ctx   (Page)   required — current Hugo Page
 title (string) required — guide panel heading
-items (slice)  required — entries from data/nav_sidebars.toml (each with .path)
+items (slice)  required — entries from data/nav_sidebars.toml (each with .path and optional .title)
 */}}
 {{ $currentPage := .ctx }}
 {{ $title := .title }}
@@ -11,11 +11,12 @@ items (slice)  required — entries from data/nav_sidebars.toml (each with .path
   <strong class="text-xl pl-3">{{ $title }}</strong>
   <nav class="sidebar-nav mt-4" aria-label="{{ $title }}">
     <ul>
-      {{ range $items }}
-        {{ with site.GetPage .path }}
+      {{ range $item := $items }}
+        {{ with site.GetPage $item.path }}
           {{ $isActive := eq (strings.TrimRight "/" $currentPage.RelPermalink) (strings.TrimRight "/" .RelPermalink) }}
+          {{ $label := $item.title | default .Title }}
           <li class="{{ if $isActive }}active{{ end }}">
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <a href="{{ .RelPermalink }}">{{ $label }}</a>
           </li>
         {{ end }}
       {{ end }}
