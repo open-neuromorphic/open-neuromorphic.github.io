@@ -12,7 +12,7 @@
 .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
 .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
 .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-a.styled-link {
+a.styled-link:not(.footnote-ref):not(.footnote-backref) {
   color: #2e3268 !important;
   border-bottom: 0 !important;
   background-image: none !important;
@@ -38,13 +38,13 @@ a.styled-link {
 .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
 .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
 .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-a.styled-link strong,
+a.styled-link:not(.footnote-ref):not(.footnote-backref) strong,
 .content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) em,
 .content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) code,
 .prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) em,
 .prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) code,
-a.styled-link em,
-a.styled-link code {
+a.styled-link:not(.footnote-ref):not(.footnote-backref) em,
+a.styled-link:not(.footnote-ref):not(.footnote-backref) code {
   color: inherit !important;
 }
 
@@ -62,7 +62,7 @@ a.styled-link code {
 .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
 .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
 .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-a.styled-link:hover {
+a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
   color: #4338ca !important;
   text-decoration-color: #4338ca !important;
   text-decoration-thickness: 2px !important;
@@ -82,7 +82,7 @@ a.styled-link:hover {
 .dark .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
 .dark .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
 .dark .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark a.styled-link {
+.dark a.styled-link:not(.footnote-ref):not(.footnote-backref) {
   color: #e2e6ff !important;
   text-decoration-color: #a5b4fc !important;
   text-decoration-thickness: 2px !important;
@@ -103,42 +103,79 @@ a.styled-link:hover {
 .dark .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
 .dark .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
 .dark .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark a.styled-link:hover {
+.dark a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
   color: #c7d2fe !important;
   text-decoration-color: #e0e7ff !important;
 }
 
+.content sup[id*="fnref"],
+.prose sup[id*="fnref"],
+.content sup:has(> a.footnote-ref),
+.prose sup:has(> a.footnote-ref) {
+  margin-left: 0.15em;
+}
+
+.content sup[id*="fnref"] + sup[id*="fnref"],
+.prose sup[id*="fnref"] + sup[id*="fnref"],
+.content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref),
+.prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref) {
+  margin-left: 0 !important;
+}
+
+.content sup[id*="fnref"] + sup[id*="fnref"]::before,
+.prose sup[id*="fnref"] + sup[id*="fnref"]::before,
+.content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before,
+.prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
+  content: ",";
+  margin-right: 0.16em;
+  font-size: 0.85em;
+  color: #6b7280;
+  text-decoration: none !important;
+  display: inline;
+}
+
+.dark .content sup[id*="fnref"] + sup[id*="fnref"]::before,
+.dark .prose sup[id*="fnref"] + sup[id*="fnref"]::before,
+.dark .content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before,
+.dark .prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
+  color: #9ca3af;
+}
+
 .content a.footnote-ref,
 .prose a.footnote-ref {
+  display: inline;
   padding: 0 !important;
   margin: 0 !important;
-  color: #2e3268 !important;
+  letter-spacing: -0.01em;
+  color: #3730a3 !important;
   border-bottom: 0 !important;
   background-image: none !important;
   text-decoration-line: underline !important;
   text-decoration-style: solid !important;
   text-decoration-color: rgba(67, 56, 202, 0.72) !important;
-  text-decoration-thickness: 1.25px !important;
+  text-decoration-thickness: 1.5px !important;
   text-underline-offset: 1.5px !important;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .content a.footnote-ref:hover,
 .prose a.footnote-ref:hover {
-  color: #4338ca !important;
-  text-decoration-color: #4338ca !important;
+  color: #1e1b4b !important;
+  text-decoration-color: #1e1b4b !important;
 }
 
 .dark .content a.footnote-ref,
 .dark .prose a.footnote-ref {
-  color: #e2e6ff !important;
-  text-decoration-color: #a5b4fc !important;
+  color: #c7d2fe !important;
+  text-decoration-color: rgba(165, 180, 252, 0.82) !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 1.5px !important;
 }
 
 .dark .content a.footnote-ref:hover,
 .dark .prose a.footnote-ref:hover {
-  color: #c7d2fe !important;
-  text-decoration-color: #e0e7ff !important;
+  color: #ffffff !important;
+  text-decoration-color: #ffffff !important;
 }
 
 .content a.footnote-backref,
@@ -161,16 +198,6 @@ a.styled-link:hover {
 }
 
 @layer components {
-  .content sup[id^="fnref"],
-  .prose sup[id^="fnref"] {
-    margin-left: 0.12em;
-  }
-
-  .content sup[id^="fnref"] + sup[id^="fnref"],
-  .prose sup[id^="fnref"] + sup[id^="fnref"] {
-    margin-left: 0.35em;
-  }
-
   .content blockquote,
   .prose blockquote {
     background-color: #e5edf0;
