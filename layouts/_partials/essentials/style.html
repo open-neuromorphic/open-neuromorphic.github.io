@@ -15,13 +15,9 @@
   {{ end }}
 {{ end }}
 {{ $styles = $styles | append (resources.Get "scss/main.scss" | toCSS) }}
-{{ $styles = $styles | append (resources.Get "scss/components/_youtube-lite.scss" | toCSS) }}
-{{ $styles := $styles | resources.Concat "css/style.css" }}
-{{ $styles = $styles | css.PostCSS }}
+{{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
 {{ if hugo.IsProduction }}
-  {{ $styles = $styles | resources.ExecuteAsTemplate "css/style.css" . | minify | fingerprint | resources.PostProcess }}
-{{ else }}
-  {{ $styles = $styles | resources.ExecuteAsTemplate "css/style.css" . }}
+  {{ $styles = $styles | minify | fingerprint | resources.PostProcess }}
 {{ end }}
 <link
   href="{{ $styles.RelPermalink }}"

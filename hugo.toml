@@ -1,13 +1,9 @@
-# hugo.toml — Build configuration only. Site params live in config/_default/params.toml.
 baseURL = "https://open-neuromorphic.org/"
 title = "Open Neuromorphic"
 timeZone = "America/New_York"
 pagerSize = 12
 summaryLength = 10
 hasCJKLanguage = false
-
-[permalinks.page]
-"pages" = "/:slug/"
 
 [module]
 [[module.mounts]]
@@ -46,6 +42,7 @@ section = ["HTML", "RSS"]
 [imaging]
 quality = 90
 resampleFilter = "Lanczos"
+anchor = "Center"
 
 [caches]
 [caches.images]
@@ -68,15 +65,7 @@ startLevel = 2
 endLevel = 5
 ordered = true
 
-[mediaTypes]
-[mediaTypes."application/manifest+json"]
-suffixes = ["webmanifest"]
-
 [outputFormats]
-[outputFormats.WebAppManifest]
-mediaType = "application/manifest+json"
-rel = "manifest"
-
 [outputFormats.SearchIndex]
 mediaType = "application/json"
 baseName = "searchindex"

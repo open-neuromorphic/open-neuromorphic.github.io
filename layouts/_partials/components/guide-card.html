@@ -34,13 +34,9 @@ cta_text    (string) required
     </div>
   {{ end }}
 
-  {{ $lookup := cond (or (hasPrefix $url_segment "/") (hasPrefix $url_segment "http://") (hasPrefix $url_segment "https://")) $url_segment (printf "./%s" $url_segment) }}
+  {{ $lookup := cond (or (hasPrefix $url_segment "/") (hasPrefix $url_segment "./") (hasPrefix $url_segment "http://") (hasPrefix $url_segment "https://")) $url_segment (printf "./%s" $url_segment) }}
   {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $lookup "ctx" $ctx) }}
-  {{ $final_url := $resolved.url }}
-  {{ if and (not $resolved.is_external) (not $resolved.page) (not (hasPrefix $url_segment "/")) }}
-    {{ $final_url = path.Join $ctx.RelPermalink $url_segment }}
-  {{ end }}
-  <a href="{{ $final_url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-new-primary btn-sm mt-auto w-full md:w-auto md:self-start py-2 px-4 text-base">
+  <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-new-primary btn-sm mt-auto w-full md:w-auto md:self-start py-2 px-4 text-base">
     {{ $cta_text }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1 text-xs") }}
   </a>
 </div>

@@ -2,13 +2,17 @@
 /* jshint esversion: 8 */
 "use strict";
 
-const { join, dirname, basename, sep, resolve } = require('path');
+const { join, dirname, basename, sep } = require('path');
 const { readFile, mkdir, writeFile } = require('fs/promises');
 const mimeTypes = require('mime-types');
 const crypto = require('crypto');
-const matter = require('gray-matter');
-const toml = require('@iarna/toml');
-const { pathExists, findMarkdownFiles } = require('./lib/utils');
+const {
+  pathExists,
+  findMarkdownFiles,
+  parseFrontMatter,
+  getCascadedType,
+  loadContributors,
+} = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
 const CONTENT_ROOT_DIR = join(PROJECT_ROOT, 'content');
@@ -60,56 +64,6 @@ function createHash(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-function parseFrontMatter(content) {
-  try {
-    const clean = content.replace(/^\uFEFF/, '');
-    if (clean.startsWith('+++')) {
-      return matter(clean, {
-        delimiters: '+++',
-        language: 'toml',
-        engines: { toml: (str) => toml.parse(str) },
-      }).data || {};
-    }
-    return matter(clean).data || {};
-  } catch (e) {
-    return {};
-  }
-}
-
-async function getCascadedType(mdFile, indexCache) {
-  let cur = dirname(resolve(mdFile));
-  const resolvedRoot = resolve(CONTENT_ROOT_DIR);
-  while (true) {
-    if (!indexCache.has(cur)) {
-      const idxPath = join(cur, '_index.md');
-      let fm = null;
-      if (await pathExists(idxPath)) {
-        fm = parseFrontMatter(await readFile(idxPath, 'utf8'));
-      }
-      indexCache.set(cur, fm);
-    }
-    const fm = indexCache.get(cur);
-    if (fm && fm.cascade) {
-      const cascade = fm.cascade;
-      if (Array.isArray(cascade)) {
-        for (const item of cascade) {
-          if (item && typeof item === 'object' && item.type && !('_target' in item)) {
-            return String(item.type).trim();
-          }
-        }
-      } else if (typeof cascade === 'object' && cascade.type) {
-        return String(cascade.type).trim();
-      }
-    }
-    const parent = dirname(cur);
-    if (cur === resolvedRoot || parent === cur) {
-      break;
-    }
-    cur = parent;
-  }
-  return '';
-}
-
 async function getImageDataUri(filePath) {
   try {
     if (!filePath || !(await pathExists(filePath))) {
@@ -123,43 +77,17 @@ async function getImageDataUri(filePath) {
   }
 }
 
-let contributorMap;
-
-async function buildContributorMap() {
-  const map = new Map();
-  const contributorsDir = join(CONTENT_ROOT_DIR, 'contributors');
-  if (await pathExists(contributorsDir)) {
-    const mdFiles = await findMarkdownFiles(contributorsDir);
-    for (const md of mdFiles) {
-      if (basename(md) === '_index.md') {
-        continue;
-      }
-      try {
-        const content = await readFile(md, 'utf8');
-        const fm = parseFrontMatter(content);
-        const slug = basename(dirname(md)).toLowerCase().trim();
-        const displayName = fm['title'] ? String(fm['title']).trim() : slug;
-        const imagePath = fm['image'] ? join(dirname(md), fm['image']) : null;
-        const entry = { name: displayName, imagePath };
-        map.set(slug, entry);
-        if (fm['title']) {
-          map.set(displayName.toLowerCase(), entry);
-        }
-      } catch (e) {}
-    }
-  }
-  return map;
-}
+let contributorByKey;
 
 async function resolveContributor(authorRef) {
   if (!authorRef) {
     return { name: '', imagePath: null };
   }
-  if (!contributorMap) {
-    contributorMap = await buildContributorMap();
+  if (!contributorByKey) {
+    ({ byKey: contributorByKey } = await loadContributors(CONTENT_ROOT_DIR));
   }
   const key = String(authorRef).toLowerCase().trim();
-  return contributorMap.get(key) || { name: String(authorRef).trim(), imagePath: null };
+  return contributorByKey.get(key) || { name: String(authorRef).trim(), imagePath: null };
 }
 
 function toDateValue(raw) {
@@ -260,7 +188,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
 
     let contentType = fm['type'] ? String(fm['type']).trim() : '';
     if (!contentType) {
-      contentType = await getCascadedType(mdFile, indexCache);
+      contentType = (await getCascadedType(mdFile, CONTENT_ROOT_DIR, indexCache)) || '';
     }
     if (!contentType) {
       if (pathParts.includes('hacking-hours')) {

@@ -9,9 +9,9 @@
   <div class="sticky top-24 space-y-6">
     <div class="px-3 pt-5 pb-5 content-panel">
       <div class="pb-3">
-        <strong class="text-xl">Table of Contents</strong>
+        <strong class="text-xl pl-3">Table of Contents</strong>
       </div>
-      <div id="tableOfContentContainer" class="max-h-[calc(100vh-28rem)] overflow-y-auto">
+      <div id="tableOfContentContainer">
         {{ .TableOfContents }}
       </div>
 
@@ -22,6 +22,7 @@
       {{ range $index, $page := $sorted_hardware }}
       {{ if eq $page.RelPermalink $.RelPermalink }}
       {{ $currentPageIndex = $index }}
+      {{ break }}
       {{ end }}
       {{ end }}
 

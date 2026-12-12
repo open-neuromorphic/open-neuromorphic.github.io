@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -50,6 +51,7 @@ LAYOUT_CORE_FILES = {
     "generate_context.py",
     "hugo.toml",
     "package.json",
+    "postcss.config.js",
     "tailwind.config.js",
     "data/community_projects.toml",
     "data/endorsements.toml",
@@ -62,14 +64,11 @@ LAYOUT_CORE_FILES = {
     "data/supporters.toml",
     "data/theme.json",
     "data/town_halls.toml",
+    "data/used_icons.yml",
 }
 
-# scripts/ files excluded even though "scripts/" is in LAYOUT_CORE_PREFIXES
-# below: personal/manual or one-off migration tooling unrelated to the regular
-# Hugo build or content validation.
 LAYOUT_SCRIPTS_EXCLUDE = {
     "scripts/extract_transcripts.py",
-    "scripts/migrate_software_hierarchy.py",
     "scripts/prep_rebuild_contnet.py",
 }
 
@@ -83,28 +82,38 @@ LAYOUT_CORE_PREFIXES = (
     ".github/workflows/",
 )
 
+DESIGN_CORE_FILES = {
+    "ARCHITECTURE.md",
+    "generate_context.py",
+    "hugo.toml",
+    "postcss.config.js",
+    "tailwind.config.js",
+    "data/theme.json",
+    "data/used_icons.yml",
+}
+
+DESIGN_CORE_PREFIXES = (
+    "layouts/",
+    "assets/scss/",
+    "assets/js/",
+    "assets/og-template/",
+)
+
 SAMPLING_DIRS = [
-    "content/neuromorphic-computing/hardware",
-    "content/neuromorphic-computing/software",
+    "content/blog",
     "content/contributors",
-    "content/neuromorphic-computing/student-talks",
+    "content/neuromorphic-computing/community-resources",
     "content/neuromorphic-computing/hacking-hours",
+    "content/neuromorphic-computing/hardware",
+    "content/neuromorphic-computing/initiatives",
+    "content/neuromorphic-computing/research/papers",
+    "content/neuromorphic-computing/software",
+    "content/neuromorphic-computing/student-talks",
+    "content/volunteer-opportunities",
     "content/workshops",
 ]
 
-COLLAPSE_MAP_DIRS = (
-    "content/blog",
-    "content/contributors",
-    "content/workshops",
-    "content/neuromorphic-computing/hardware",
-    "content/neuromorphic-computing/software",
-    "content/neuromorphic-computing/student-talks",
-    "content/neuromorphic-computing/hacking-hours",
-    "content/neuromorphic-computing/community-resources",
-    "content/neuromorphic-computing/initiatives",
-    "content/neuromorphic-computing/research/papers",
-    "content/volunteer-opportunities",
-)
+COLLAPSE_MAP_DIRS = tuple(SAMPLING_DIRS)
 
 SAMPLED_DATA_FILES = {
     "data/community_projects.toml": 2,
@@ -112,6 +121,11 @@ SAMPLED_DATA_FILES = {
     "data/redirects.toml": 3,
     "data/supporters.toml": 2,
     "data/town_halls.toml": 2,
+}
+
+SAMPLED_JSON_FILES = {
+    "data/fetched_issues.json": 2,
+    "data/github_stars.json": 5,
 }
 
 
@@ -139,7 +153,7 @@ def get_changed_files_since(git_ref: str) -> set:
     return set()
 
 
-def is_in_scope(rel_path: str, scope: str) -> bool:
+def _match_scope(rel_path: str, scope: str) -> bool:
     if scope == "all":
         return True
     parts = rel_path.split("/")
@@ -148,13 +162,19 @@ def is_in_scope(rel_path: str, scope: str) -> bool:
         if rel_path in LAYOUT_SCRIPTS_EXCLUDE:
             return False
         return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
+    elif scope == "design":
+        return rel_path in DESIGN_CORE_FILES or rel_path.startswith(DESIGN_CORE_PREFIXES)
     elif scope == "content":
         return root_dir == "content"
     elif scope == "assets":
         return root_dir in ("assets", "static")
     elif scope == "config":
-        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js", "generate_context.py")
+        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js", "postcss.config.js", "generate_context.py")
     return True
+
+
+def is_in_scope(rel_path: str, scopes: list[str]) -> bool:
+    return any(_match_scope(rel_path, scope) for scope in scopes)
 
 
 def extract_frontmatter_only(content: str) -> str:
@@ -197,6 +217,22 @@ def sample_toml_by_table(content: str, max_per_table: int) -> str:
     return "\n".join(out)
 
 
+def sample_json_object(content: str, max_keys: int) -> str:
+    try:
+        data = json.loads(content)
+    except Exception:
+        return content
+    if not isinstance(data, dict) or len(data) <= max_keys:
+        return content
+    sampled = {}
+    for i, (k, v) in enumerate(data.items()):
+        if i >= max_keys:
+            break
+        sampled[k] = v
+    sampled["_elided"] = f"{len(data) - max_keys} additional entries elided"
+    return json.dumps(sampled, indent=2)
+
+
 def build_git_history_section() -> str:
     lines = [
         "## RECENT ACTIVITY LOG (Git History)",
@@ -235,7 +271,7 @@ def build_git_history_section() -> str:
     return "\n".join(lines)
 
 
-def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatter_only: bool = False) -> tuple[str, str, int]:
+def gather_project_data(root_dir: str, scopes: list[str], since: str = None, frontmatter_only: bool = False) -> tuple[str, str, int]:
     changed_files = get_changed_files_since(since) if since else None
     map_paths = []
     collapsed_counts = {}
@@ -277,7 +313,7 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
 
             if changed_files is not None and rel_path not in changed_files:
                 continue
-            if not is_in_scope(rel_path, scope):
+            if not is_in_scope(rel_path, scopes):
                 continue
 
             if rel_path.startswith("content/blog/") and ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"}:
@@ -313,6 +349,8 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
                     content = clean_toml_content(content)
                     if rel_path in SAMPLED_DATA_FILES:
                         content = sample_toml_by_table(content, SAMPLED_DATA_FILES[rel_path])
+                elif ext == ".json" and rel_path in SAMPLED_JSON_FILES:
+                    content = sample_json_object(content, SAMPLED_JSON_FILES[rel_path])
 
                 lang = get_language(ext)
                 bundled_blocks.extend([f"### `{rel_path}`", f"```{lang}", content, "```", ""])
@@ -341,7 +379,12 @@ def gather_project_data(root_dir: str, scope: str, since: str = None, frontmatte
 
 def main():
     parser = argparse.ArgumentParser(description="Generate an economical AI context file for the ONM Hugo project.")
-    parser.add_argument("--scope", choices=["all", "layouts", "content", "assets", "config"], default="all")
+    parser.add_argument(
+        "--scope",
+        nargs="+",
+        choices=["all", "layouts", "design", "content", "assets", "config"],
+        default=["all"],
+    )
     parser.add_argument("--since", help="Only bundle files modified since a commit SHA or 'yesterday'.")
     parser.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits in the prompt.")
     parser.add_argument("--frontmatter-only", action="store_true", help="For content .md files, include only frontmatter to save tokens.")
@@ -349,7 +392,7 @@ def main():
 
     ai_directive = """# SYSTEM PROMPT & CONTEXT
 
-STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS. Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + 9-file layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
 
 RULES:
 1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
@@ -360,12 +403,13 @@ RULES:
    - Bulk content/front-matter migrations: provide a Python 3 stdlib-compatible script (dry-run by default, `--apply` to write) so large refactors run deterministically without manual IDE edits.
 4. Hugo conventions:
    - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
-   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` — never `relLangURL` with hardcoded paths (breaks subdirectory deploys).
+   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` — never `relLangURL`.
    - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
+   - Register all Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
 5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
 """
 
-    print(f"Crawling project directory (Scope: {args.scope})...")
+    print(f"Crawling project directory (Scope: {', '.join(args.scope)})...")
     git_history_str = build_git_history_section() + "\n" if args.with_git_history else ""
 
     dir_map_str, bundle_str, bundled_count = gather_project_data(

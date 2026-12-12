@@ -12,14 +12,14 @@ variant (string) optional — "wide" | "grid", default "grid"
     <div class="{{ if $isWide }}flex flex-col md:flex-row gap-6 md:gap-8 flex-grow{{ else }}flex flex-col flex-grow{{ end }}">
       <div class="{{ if $isWide }}flex-grow flex flex-col justify-center md:w-2/3{{ else }}flex flex-col flex-grow{{ end }}">
         <div class="flex items-center justify-between {{ if $isWide }}mb-4{{ else }}mb-3{{ end }} w-full">
-          <span class="date-badge {{ if $isWide }}text-sm{{ else }}text-xs{{ end }}">{{ $event.date.Format "Jan 2, 2006" }}</span>
+          <span class="date-badge {{ if $isWide }}!text-sm !py-1.5 !px-3{{ end }}">{{ $event.date.Format "Jan 2, 2006" }}</span>
           {{ with $event.event_type }}
             {{ $typePage := "" }}
             {{ with $event.event_type_section }}{{ $typePage = site.GetPage . }}{{ end }}
             {{ if $typePage }}
-              <a href="{{ $typePage.RelPermalink }}" class="event-type-tag-link{{ if $isWide }} !text-sm{{ end }}">{{ . }}</a>
+              <a href="{{ $typePage.RelPermalink }}" class="event-type-tag-link{{ if $isWide }} text-sm{{ end }}">{{ . }}</a>
             {{ else }}
-              <span class="event-type-tag-link{{ if $isWide }} !text-sm{{ end }} cursor-default">{{ . }}</span>
+              <span class="event-type-tag-link{{ if $isWide }} text-sm{{ end }} cursor-default">{{ . }}</span>
             {{ end }}
           {{ end }}
         </div>
@@ -36,7 +36,7 @@ variant (string) optional — "wide" | "grid", default "grid"
           {{ if $event.is_recurring }}
             <div class="flex items-center gap-3 mb-4 mt-auto">
               <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-500 flex-shrink-0 shadow-sm">
-                {{ partial "icon.html" (dict "style" "solid" "name" "users" "class" "text-lg") }}
+                {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "text-lg") }}
               </div>
               <div class="text-sm font-bold text-dark dark:text-darkmode-dark leading-tight line-clamp-2">
                 {{ $event.host }}
@@ -75,7 +75,7 @@ variant (string) optional — "wide" | "grid", default "grid"
         <div class="flex-shrink-0 flex flex-col items-center justify-center md:w-1/3 md:border-l border-border dark:border-darkmode-border md:pl-8 pt-6 md:pt-0 border-t md:border-t-0 mt-2 md:mt-0">
           {{ if $event.is_recurring }}
             <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border-4 border-white dark:border-darkmode-theme-light flex items-center justify-center text-gray-500 shadow-md mb-4">
-              {{ partial "icon.html" (dict "style" "solid" "name" "users" "class" "text-4xl") }}
+              {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "text-4xl") }}
             </div>
             <div class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark leading-tight text-center">
               {{ $event.host }}

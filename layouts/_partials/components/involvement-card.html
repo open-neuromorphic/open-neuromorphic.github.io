@@ -11,7 +11,7 @@ cta_text    (string) optional — CTA label, default "Learn More"
 {{ $link := .link }}
 {{ $cta_text := .cta_text | default "Learn More" }}
 
-<div class="involvement-card group social-icons">
+<div class="involvement-card group">
   {{ if $icon }}
     <div class="involvement-card__icon">
       {{ $iconData := partial "helpers/parse-fa-class.html" $icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-white") }}

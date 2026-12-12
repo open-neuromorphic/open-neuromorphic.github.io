@@ -66,11 +66,11 @@
           <div class="flex flex-col md:flex-row items-start gap-5">
 
             {{ with $item.Params.image }}
-              {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "160x90 Lanczos") }}
+              {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "320x180 Lanczos") }}
               {{ if $img.found }}
                 <div class="flex-shrink-0 w-full md:w-40 text-center">
                   <a href="{{ $item.RelPermalink }}">
-                    <img src="{{ $img.url }}" alt="{{ $item.Title }}" class="w-full h-auto rounded-md object-cover">
+                    <img src="{{ $img.url }}" alt="{{ $item.Title }}" class="w-full h-auto aspect-video rounded-md object-cover">
                   </a>
                 </div>
               {{ end }}

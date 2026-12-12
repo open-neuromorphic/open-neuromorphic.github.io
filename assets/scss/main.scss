@@ -2,47 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "mixins";
-
 @layer base {
-  @import "base";
   @import "fonts";
+  @import "base";
 }
 
 @layer components {
   @import "components";
-  @import "navigation";
-  @import "components/mobile-nav";
   @import "buttons";
+  @import "navigation";
+  @import "cards";
+  @import "features";
 }
 
-@layer utilities {
-  @import "utilities";
-}
-
-@import "images";
-
-@import "module-overrides";
-@import "custom";
-
-@import "components/cookie-consent";
-@import "components/card-surface";
-@import "components/author-card";
-@import "components/event-card";
-
-@import "components/breadcrumbs";
-@import "components/news-card";
-@import "components/journey-ribbon";
-@import "components/footer";
-@import "components/involvement-card";
-@import "components/hardware-card-wide";
-@import "components/community-partners";
-@import "components/link-card";
-
-@import "components/og-preview";
-@import "components/contributor-timeline";
-
-@import "components/mega-menu";
-@import "components/og-modal";
-@import "components/misc";
-@import "typography-custom";
+@import "typography";

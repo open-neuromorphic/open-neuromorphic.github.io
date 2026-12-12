@@ -35,7 +35,8 @@
   {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" true) }}
 
   <div class="flex justify-center items-center space-x-2 mb-4">
-    {{ $repo := partial "logic/get-repo-info.html" $page }}
+    {{ $repo := $swItem }}
+    {{ if not $repo }}{{ $repo = partial "logic/get-repo-info.html" $page }}{{ end }}
     {{ partial "software/stars-badge.html" (dict "is_github" $repo.is_github "is_gitlab" $repo.is_gitlab "repo_path" $repo.repo_path "class" "inline-block h-5") }}
   </div>
 

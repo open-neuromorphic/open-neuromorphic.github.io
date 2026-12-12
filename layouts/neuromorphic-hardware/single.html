@@ -1,23 +1,22 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
-  {{ $hasToc := partial "helpers/has-toc.html" . }}
+  {{ partial "page-header.html" . }}
+  {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
   {{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
   <section class="section pt-6">
     <div class="container">
       <div class="row mb-8">
         <div class="lg:col-12">
           <div class="content-panel p-6 shadow-lg">
-            {{ partial "hardware/product-info" .Page }}
+            {{ partial "hardware/product-info.html" .Page }}
           </div>
         </div>
       </div>
 
       <div class="row lg:items-stretch">
-        <article
-          class="{{ if $hasToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
+        <article class="{{ if $showToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
           <p class="mb-6 text-xl">{{ .Params.summary }}</p>
           <div class="content-panel p-6 shadow-lg mb-8">
-            {{ partial "hardware/company-info" .Page }}
+            {{ partial "hardware/company-info.html" .Page }}
           </div>
           <div class="content mb-10">
             {{ .Content }}

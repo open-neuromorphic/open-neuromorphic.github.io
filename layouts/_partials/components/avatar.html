@@ -1,7 +1,7 @@
 {{/* INPUT CONTRACT
 contrib           (dict)   optional — result from helpers/resolve-contributor.html
 name              (string) optional — contributor display name
-fill              (string) optional — Hugo image Fill spec, default "80x80 Lanczos"
+fill              (string) optional — Hugo image Fill spec, default "80x80 Smart Lanczos"
 class             (string) optional — sizing/border classes applied to img or placeholder div
 rounded_class     (string) optional — border-radius class, default "rounded-full"
 placeholder_class (string) optional — fallback background class, default "bg-gray-200 dark:bg-darkmode-theme-dark"
@@ -14,7 +14,10 @@ title             (string) optional — title attribute override
 {{- if and (not $contrib) $name -}}
   {{- $contrib = partial "helpers/resolve-contributor.html" $name -}}
 {{- end -}}
-{{- $fill := .fill | default "80x80 Lanczos" -}}
+{{- $fill := .fill | default "80x80 Smart Lanczos" -}}
+{{- if not (findRE `(?i)\b(smart|center|top|bottom|left|right|topleft|topright|bottomleft|bottomright)\b` $fill) -}}
+  {{- $fill = printf "%s Smart" $fill -}}
+{{- end -}}
 {{- $class := .class | default "w-10 h-10" -}}
 {{- $roundedClass := .rounded_class | default "rounded-full" -}}
 {{- $placeholderClass := .placeholder_class | default "bg-gray-200 dark:bg-darkmode-theme-dark" -}}

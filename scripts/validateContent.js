@@ -5,10 +5,20 @@ const fs = require('fs/promises');
 const path = require('path');
 const matter = require('gray-matter');
 const toml = require('@iarna/toml');
-const { pathExists } = require('./lib/utils');
+const {
+  pathExists,
+  findFilesWithExt,
+  parseFrontMatter,
+  getCascadedType,
+  loadContributors,
+} = require('./lib/utils');
 
 const ROOT = process.cwd();
 const CONTENT = path.join(ROOT, 'content');
+const LAYOUTS = path.join(ROOT, 'layouts');
+const PARTIALS = path.join(LAYOUTS, '_partials');
+const ASSETS_JS = path.join(ROOT, 'assets', 'js');
+const ASSETS_SCSS = path.join(ROOT, 'assets', 'scss');
 const REQUIRED_SITE_LINKS = [
   'github_repo',
   'github_dev_content',
@@ -19,83 +29,38 @@ const REQUIRED_SITE_LINKS = [
   'youtube_channel',
   'contact_email',
 ];
+const FA_MODIFIERS = new Set([
+  'fa', 'fa-fw', 'fa-lg', 'fa-sm', 'fa-xs', 'fa-2xs', 'fa-xl', 'fa-2xl',
+  'fa-spin', 'fa-pulse', 'fa-beat', 'fa-bounce', 'fa-fade', 'fa-shake',
+  'fa-inverse', 'fa-border', 'fa-pull-left', 'fa-pull-right',
+]);
 
 function toPosixRel(targetPath) {
   return path.relative(ROOT, targetPath).split(path.sep).join('/');
 }
 
-function parseFrontMatter(raw) {
-  const clean = raw.replace(/^\uFEFF/, '');
-  if (clean.startsWith('+++')) {
-    const parsed = matter(clean, {
-      delimiters: '+++',
-      language: 'toml',
-      engines: {
-        toml: (str) => toml.parse(str),
-      },
-    });
-    return parsed.data || {};
-  }
-  if (clean.startsWith('---')) {
-    const parsed = matter(clean);
-    return parsed.data || {};
-  }
-  return {};
-}
+function parseIconSpec(classString) {
+  const parts = String(classString || '').trim().split(/\s+/).filter(Boolean);
+  let style = 'solid';
+  let faName = '';
+  let fallbackName = '';
 
-async function findAllMarkdownFiles(dir) {
-  const results = [];
-  if (!(await pathExists(dir))) {
-    return results;
-  }
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...(await findAllMarkdownFiles(fullPath)));
-    } else if (entry.name.endsWith('.md')) {
-      results.push(fullPath);
+  for (const part of parts) {
+    if (part === 'fas' || part === 'fa-solid' || part === 'solid') {
+      style = 'solid';
+    } else if (part === 'far' || part === 'fa-regular' || part === 'regular') {
+      style = 'regular';
+    } else if (part === 'fab' || part === 'fa-brands' || part === 'brands') {
+      style = 'brands';
+    } else if (FA_MODIFIERS.has(part) || /^fa-([1-9]0?x|rotate-|flip-)/.test(part)) {
+      continue;
+    } else if (!faName && part.startsWith('fa-')) {
+      faName = part.slice(3);
+    } else if (!fallbackName) {
+      fallbackName = part;
     }
   }
-  return results;
-}
-
-async function getCascadedType(mdPath, indexCache) {
-  let cur = path.dirname(path.resolve(mdPath));
-  const resolvedContent = path.resolve(CONTENT);
-  while (true) {
-    if (!indexCache.has(cur)) {
-      const idxPath = path.join(cur, '_index.md');
-      let fm = null;
-      if (await pathExists(idxPath)) {
-        try {
-          fm = parseFrontMatter(await fs.readFile(idxPath, 'utf8'));
-        } catch {
-          fm = null;
-        }
-      }
-      indexCache.set(cur, fm);
-    }
-    const fm = indexCache.get(cur);
-    if (fm && fm.cascade) {
-      const cascade = fm.cascade;
-      if (Array.isArray(cascade)) {
-        for (const item of cascade) {
-          if (item && typeof item === 'object' && item.type && !('_target' in item)) {
-            return String(item.type).trim();
-          }
-        }
-      } else if (typeof cascade === 'object' && cascade.type) {
-        return String(cascade.type).trim();
-      }
-    }
-    const parent = path.dirname(cur);
-    if (cur === resolvedContent || parent === cur) {
-      break;
-    }
-    cur = parent;
-  }
-  return null;
+  return { style, name: faName || fallbackName };
 }
 
 function extractTomlLinksFromObject(node, keySet, found) {
@@ -158,6 +123,178 @@ async function auditParamsLinks() {
   const parsed = toml.parse(await fs.readFile(paramsFile, 'utf8'));
   const links = parsed && parsed.links && typeof parsed.links === 'object' ? parsed.links : {};
   return REQUIRED_SITE_LINKS.filter((k) => !String(links[k] || '').trim());
+}
+
+async function auditThemeConfig() {
+  const errors = [];
+  const themeFile = path.join(ROOT, 'data/theme.json');
+  if (!(await pathExists(themeFile))) {
+    return ['missing data/theme.json'];
+  }
+  const theme = JSON.parse(await fs.readFile(themeFile, 'utf8'));
+  const themeKeys = ['primary', 'secondary', 'accent', 'body', 'border', 'theme_light', 'theme_dark'];
+  const textKeys = ['default', 'dark', 'light'];
+
+  for (const mode of ['default', 'darkmode']) {
+    const section = theme && theme.colors && theme.colors[mode];
+    if (!section) {
+      errors.push(`theme.json missing colors.${mode}`);
+      continue;
+    }
+    for (const key of themeKeys) {
+      if (!String((section.theme_color || {})[key] || '').trim()) {
+        errors.push(`theme.json empty colors.${mode}.theme_color.${key}`);
+      }
+    }
+    for (const key of textKeys) {
+      if (!String((section.text_color || {})[key] || '').trim()) {
+        errors.push(`theme.json empty colors.${mode}.text_color.${key}`);
+      }
+    }
+  }
+  return errors;
+}
+
+async function auditIcons(layoutFiles) {
+  const errors = [];
+  const usedIconsPath = path.join(ROOT, 'data/used_icons.yml');
+  if (!(await pathExists(usedIconsPath))) {
+    return [['data/used_icons.yml', 'missing file']];
+  }
+  const rawYml = await fs.readFile(usedIconsPath, 'utf8');
+  const parsedYml = matter(`---\n${rawYml}\n---`).data || {};
+  const svgs = Array.isArray(parsedYml.fontawesome_svgs) ? parsedYml.fontawesome_svgs : [];
+  const declared = new Set();
+  const svgBase = path.join(ROOT, 'static/plugins/font-awesome/svgs');
+  const hasSvgAssets = await pathExists(svgBase);
+
+  for (const item of svgs) {
+    if (!item || !item.style || !item.name) {
+      errors.push(['data/used_icons.yml', `invalid icon entry: ${JSON.stringify(item)}`]);
+      continue;
+    }
+    const key = `${item.style}:${item.name}`;
+    declared.add(key);
+    if (hasSvgAssets) {
+      const svgFile = path.join(svgBase, String(item.style), `${item.name}.svg`);
+      if (!(await pathExists(svgFile))) {
+        errors.push(['data/used_icons.yml', `SVG missing on disk for ${key}`]);
+      }
+    }
+  }
+
+  const checkIconString = (src, rawIcon) => {
+    const { style, name } = parseIconSpec(rawIcon);
+    if (name && !declared.has(`${style}:${name}`)) {
+      errors.push([src, `icon ${JSON.stringify(rawIcon)} (${style}:${name}) is not registered in data/used_icons.yml`]);
+    }
+  };
+
+  const menusPath = path.join(ROOT, 'config/_default/menus.en.toml');
+  if (await pathExists(menusPath)) {
+    const menus = toml.parse(await fs.readFile(menusPath, 'utf8'));
+    const menuIcons = [];
+    extractTomlLinksFromObject(menus, new Set(['icon']), menuIcons);
+    for (const ic of menuIcons) checkIconString('config/_default/menus.en.toml', ic);
+  }
+
+  const homepagePath = path.join(ROOT, 'data/homepage.toml');
+  if (await pathExists(homepagePath)) {
+    const homepage = toml.parse(await fs.readFile(homepagePath, 'utf8'));
+    const hpIcons = [];
+    extractTomlLinksFromObject(homepage, new Set(['icon']), hpIcons);
+    for (const ic of hpIcons) checkIconString('data/homepage.toml', ic);
+  }
+
+  const socialPath = path.join(ROOT, 'data/social.json');
+  if (await pathExists(socialPath)) {
+    const social = JSON.parse(await fs.readFile(socialPath, 'utf8'));
+    for (const entry of social.main || []) {
+      if (entry && entry.icon) checkIconString('data/social.json', entry.icon);
+    }
+  }
+
+  const iconCallRe = /partial\s+"icon\.html"\s+\(dict\b((?:[^()]|\([^()]*\))*)\)/g;
+  for (const filePath of layoutFiles) {
+    const raw = await fs.readFile(filePath, 'utf8');
+    let match;
+    while ((match = iconCallRe.exec(raw)) !== null) {
+      const args = match[1];
+      const nameMatch = args.match(/"name"\s+"([^"]+)"/);
+      if (!nameMatch) continue;
+      const styleMatch = args.match(/"style"\s+"([^"]+)"/);
+      const styleArgPresent = /"style"\s+/.test(args);
+      if (styleArgPresent && !styleMatch) continue;
+      const style = styleMatch ? styleMatch[1] : 'solid';
+      const name = nameMatch[1];
+      if (!declared.has(`${style}:${name}`)) {
+        errors.push([toPosixRel(filePath), `literal icon ${style}:${name} is not registered in data/used_icons.yml`]);
+      }
+    }
+  }
+
+  return errors;
+}
+
+async function auditLayouts(layoutFiles) {
+  const errors = [];
+  const partialRe = /\{\{-?\s*(?:partial|partialCached)\s+"([^"]+)"/g;
+
+  for (const filePath of layoutFiles) {
+    const rel = toPosixRel(filePath);
+    const raw = await fs.readFile(filePath, 'utf8');
+
+    if (/\{\{\/\*\s*---|\/\/\s*---/.test(raw)) {
+      errors.push([rel, 'decorative comment found (forbidden by CI)']);
+    }
+    if (/\brelLangURL\b/.test(raw)) {
+      errors.push([rel, 'relLangURL found (use site.GetPage or helpers/resolve-link.html)']);
+    }
+    if (/(?:^|[^A-Za-z0-9_])(?:site|\.Site)\.Data\b/.test(raw)) {
+      errors.push([rel, 'deprecated site.Data / .Site.Data found (use hugo.Data)']);
+    }
+    if (rel.startsWith('layouts/_partials/') && !raw.includes('INPUT CONTRACT')) {
+      errors.push([rel, 'partial is missing INPUT CONTRACT header']);
+    }
+
+    let match;
+    while ((match = partialRe.exec(raw)) !== null) {
+      const target = match[1];
+      const exactPath = path.join(PARTIALS, target);
+      const htmlPath = path.join(PARTIALS, `${target}.html`);
+      if (!(await pathExists(exactPath)) && !(await pathExists(htmlPath))) {
+        errors.push([rel, `missing partial target ${JSON.stringify(target)}`]);
+      }
+    }
+  }
+  return errors;
+}
+
+async function auditAssets() {
+  const errors = [];
+  const assetFiles = [
+    ...(await findFilesWithExt(ASSETS_JS, ['.js'])),
+    ...(await findFilesWithExt(ASSETS_SCSS, ['.scss'])),
+  ];
+
+  for (const filePath of assetFiles) {
+    const raw = await fs.readFile(filePath, 'utf8');
+    if (/\/\/\s*---/.test(raw)) {
+      errors.push([toPosixRel(filePath), 'decorative comment found']);
+    }
+  }
+
+  if (await pathExists(ASSETS_SCSS)) {
+    const entries = await fs.readdir(ASSETS_SCSS, { withFileTypes: true });
+    const scssNames = new Set(entries.filter((e) => e.isFile() && e.name.endsWith('.scss')).map((e) => e.name));
+    for (const name of scssNames) {
+      if (!name.startsWith('_') && name !== 'main.scss' && scssNames.has(`_${name}`)) {
+        errors.push([`assets/scss/${name}`, `duplicates partial assets/scss/_${name} and breaks @import resolution`]);
+      }
+    }
+  }
+
+  return errors;
 }
 
 async function collectBundleDirSlugs(dir) {
@@ -246,23 +383,7 @@ async function collectSoftwareLayout(softwareDir) {
 async function main() {
   const strict = process.argv.includes('--strict');
 
-  const contributorsDir = path.join(CONTENT, 'contributors');
-  const slugs = new Set();
-  const titleToSlug = new Map();
-  if (await pathExists(contributorsDir)) {
-    const entries = await fs.readdir(contributorsDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const idxPath = path.join(contributorsDir, entry.name, 'index.md');
-      if (!(await pathExists(idxPath))) continue;
-      slugs.add(entry.name);
-      const fm = parseFrontMatter(await fs.readFile(idxPath, 'utf8'));
-      const title = String(fm.title || '').trim();
-      if (title) {
-        titleToSlug.set(title.toLowerCase(), entry.name);
-      }
-    }
-  }
+  const { slugs, titleToSlug } = await loadContributors(CONTENT);
 
   const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
   const { categorySlugs: validSwCats, softwareSlugs, errors: layoutErrors } = await collectSoftwareLayout(softwareDir);
@@ -279,12 +400,14 @@ async function main() {
     }
   }
 
-  const mdFiles = (await findAllMarkdownFiles(CONTENT)).sort();
+  const mdFiles = (await findFilesWithExt(CONTENT, ['.md'])).sort();
+  const layoutFiles = (await findFilesWithExt(LAYOUTS, ['.html'])).sort();
   const indexCache = new Map();
   const validPaths = new Set(['']);
 
   const malformedFrontmatter = [];
   const legacyEvents = [];
+  const invalidEventDates = [];
   const upcomingFlagEvents = [];
   const eventsMissingType = [];
   const deprecatedParams = [];
@@ -348,11 +471,24 @@ async function main() {
     }
 
     const rawType = fm.type ? String(fm.type).trim() : null;
-    const effectiveType = rawType || (await getCascadedType(mdPath, indexCache));
+    const effectiveType = rawType || (await getCascadedType(mdPath, CONTENT, indexCache));
 
     if (expectedEventType !== null) {
       if ('start_time' in fm && !('start_datetime' in fm)) {
         legacyEvents.push(rel);
+      }
+      if ('start_datetime' in fm && fm.start_datetime) {
+        const sDt = new Date(fm.start_datetime);
+        if (Number.isNaN(sDt.getTime())) {
+          invalidEventDates.push([rel, `invalid start_datetime ${JSON.stringify(fm.start_datetime)}`]);
+        } else if ('end_datetime' in fm && fm.end_datetime) {
+          const eDt = new Date(fm.end_datetime);
+          if (Number.isNaN(eDt.getTime())) {
+            invalidEventDates.push([rel, `invalid end_datetime ${JSON.stringify(fm.end_datetime)}`]);
+          } else if (eDt.getTime() < sDt.getTime()) {
+            invalidEventDates.push([rel, 'end_datetime is earlier than start_datetime']);
+          }
+        }
       }
       if ('upcoming' in fm) {
         upcomingFlagEvents.push([rel, fm.upcoming]);
@@ -466,57 +602,60 @@ async function main() {
 
   const brokenDataLinks = await auditConfigAndDataLinks(validPaths);
   const missingSiteLinks = await auditParamsLinks();
+  const themeErrors = await auditThemeConfig();
+  const iconErrors = await auditIcons(layoutFiles);
+  const templateErrors = await auditLayouts(layoutFiles);
+  const assetErrors = await auditAssets();
 
   console.log(`Contributors indexed: ${slugs.size}`);
   console.log(`Software categories indexed: ${validSwCats.size}, software tools indexed: ${softwareSlugs.size}`);
   console.log(`Malformed front matter files: ${malformedFrontmatter.length}`);
-  for (const [rel, msg] of malformedFrontmatter.slice(0, 10)) {
-    console.log(`  - ${rel}: ${msg}`);
-  }
+  for (const [rel, msg] of malformedFrontmatter.slice(0, 10)) console.log(`  - ${rel}: ${msg}`);
   console.log(`Events missing start_datetime (legacy start_time): ${legacyEvents.length}`);
-  for (const e of legacyEvents.slice(0, 10)) {
-    console.log(`  - ${e}`);
-  }
+  for (const e of legacyEvents.slice(0, 10)) console.log(`  - ${e}`);
+  console.log(`Events with invalid start/end datetime: ${invalidEventDates.length}`);
+  for (const [rel, msg] of invalidEventDates.slice(0, 10)) console.log(`  - ${rel}: ${msg}`);
   console.log(`Events with obsolete 'upcoming' param: ${upcomingFlagEvents.length}`);
-  for (const [e, v] of upcomingFlagEvents.slice(0, 10)) {
-    console.log(`  - ${e}: upcoming=${v}`);
-  }
+  for (const [e, v] of upcomingFlagEvents.slice(0, 10)) console.log(`  - ${e}: upcoming=${v}`);
   console.log(`Events with missing/mismatched 'type' param: ${eventsMissingType.length}`);
   for (const [rel, actual, expected] of eventsMissingType.slice(0, 10)) {
     console.log(`  - ${rel}: type=${JSON.stringify(actual)}, expected=${JSON.stringify(expected)}`);
   }
   console.log(`Deprecated front-matter params: ${deprecatedParams.length}`);
-  for (const [rel, msg] of deprecatedParams) {
-    console.log(`  - ${rel}: ${msg}`);
-  }
+  for (const [rel, msg] of deprecatedParams) console.log(`  - ${rel}: ${msg}`);
   console.log(`Taxonomy & hierarchy errors: ${taxonomyErrors.length}`);
-  for (const [rel, msg] of taxonomyErrors.slice(0, 20)) {
-    console.log(`  - ${rel}: ${msg}`);
-  }
+  for (const [rel, msg] of taxonomyErrors.slice(0, 20)) console.log(`  - ${rel}: ${msg}`);
   console.log(`Person refs using display name instead of slug: ${nameRefs.length}`);
   console.log(`Person refs not matching any contributor: ${unknownPeople.length}`);
   console.log(`Broken cross-reference tags: ${brokenTags.length}`);
-  for (const [rel, field, tag] of brokenTags) {
-    console.log(`  - ${rel} [${field}]: ${JSON.stringify(tag)}`);
-  }
+  for (const [rel, field, tag] of brokenTags) console.log(`  - ${rel} [${field}]: ${JSON.stringify(tag)}`);
   console.log(`Broken internal links in data/menus: ${brokenDataLinks.length}`);
-  for (const [src, target] of brokenDataLinks) {
-    console.log(`  - ${src}: ${JSON.stringify(target)}`);
-  }
+  for (const [src, target] of brokenDataLinks) console.log(`  - ${src}: ${JSON.stringify(target)}`);
   console.log(`Missing required [params.links] keys: ${missingSiteLinks.length}`);
-  for (const k of missingSiteLinks) {
-    console.log(`  - ${k}`);
-  }
+  for (const k of missingSiteLinks) console.log(`  - ${k}`);
+  console.log(`Theme token errors: ${themeErrors.length}`);
+  for (const msg of themeErrors) console.log(`  - ${msg}`);
+  console.log(`Icon registry/usage errors: ${iconErrors.length}`);
+  for (const [src, msg] of iconErrors) console.log(`  - ${src}: ${msg}`);
+  console.log(`Template convention/partial errors: ${templateErrors.length}`);
+  for (const [src, msg] of templateErrors) console.log(`  - ${src}: ${msg}`);
+  console.log(`Asset convention/SCSS errors: ${assetErrors.length}`);
+  for (const [src, msg] of assetErrors) console.log(`  - ${src}: ${msg}`);
 
   const hasStrictFailures =
     legacyEvents.length > 0 ||
+    invalidEventDates.length > 0 ||
     upcomingFlagEvents.length > 0 ||
     eventsMissingType.length > 0 ||
     deprecatedParams.length > 0 ||
     taxonomyErrors.length > 0 ||
     brokenTags.length > 0 ||
     brokenDataLinks.length > 0 ||
-    missingSiteLinks.length > 0;
+    missingSiteLinks.length > 0 ||
+    themeErrors.length > 0 ||
+    iconErrors.length > 0 ||
+    templateErrors.length > 0 ||
+    assetErrors.length > 0;
 
   if (malformedFrontmatter.length > 0 || (strict && hasStrictFailures)) {
     process.exit(1);
