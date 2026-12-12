@@ -2,9 +2,9 @@
 . (Page) required — Hugo Page rendered for sticky On This Page TOC card
 */}}
 {{ if and .Params.showTableOfContents (partial "helpers/has-toc.html" .) }}
-  <div class="sticky top-24 px-3 pt-5 pb-5 content-panel">
-    <strong class="text-xl pl-3">On This Page</strong>
-    <div id="tableOfContentContainer" class="mt-4">
+  <div class="sticky top-24 p-5 content-panel rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+    <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3">On This Page</h3>
+    <div id="tableOfContentContainer" class="mt-3 max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
       {{ .TableOfContents }}
     </div>
   </div>
