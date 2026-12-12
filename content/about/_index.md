@@ -92,7 +92,7 @@ ONM is dedicated to providing a comprehensive ecosystem for the neuromorphic com
 
 The heart of Open Neuromorphic is its community. Whether you're looking to learn, contribute your expertise, or find collaborators, there's a place for you here.
 *   **Engage with us** on our [Discord server](https://discord.gg/hUygPUdD8E).
-*   **Contribute** to our[website and projects on GitHub](https://github.com/open-neuromorphic/open-neuromorphic.github.io).
+*   **Contribute** to our [website and projects on GitHub](https://github.com/open-neuromorphic/open-neuromorphic.github.io).
 *   **Share your knowledge** by giving a talk, writing a blog post, or leading an initiative.
 *   **Contact us** via email at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com) for partnerships or direct inquiries.
 

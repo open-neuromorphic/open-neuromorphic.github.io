@@ -23,9 +23,9 @@ Each initiative page lists the goals and the key contributors. To get involved, 
 
 Have an idea that could benefit the neuromorphic community? We strongly encourage members to lead new efforts! Whether it's creating a new tutorial series, benchmarking a new set of tools, or starting a study group, your leadership is welcome.
 
-To propose a new initiative, please follow the instructions on our GitHub repository.
+To propose a new initiative, please follow our governance submission guide.
 
-{{< cta-button text="Propose a New Initiative on GitHub" link="https://github.com/open-neuromorphic/communications/blob/main/docs/initiatives/submit_initiative_instructions.md" target="_blank" >}}
+{{< cta-button text="How to Submit an Initiative" link="/about/governance/submission-instructions/" >}}
 
 This process helps us formalize the initiative and provide the necessary support and visibility.
 
