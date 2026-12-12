@@ -178,10 +178,11 @@ def is_in_scope(rel_path: str, scopes: list[str]) -> bool:
 
 
 def extract_frontmatter_only(content: str) -> str:
-    if content.startswith("---"):
-        end = content.find("---", 3)
-        if end != -1:
-            return content[:end + 3]
+    for delim in ("---", "+++"):
+        if content.startswith(delim):
+            end = content.find(f"\n{delim}", len(delim))
+            if end != -1:
+                return content[:end + len(delim) + 1]
     return content
 
 
@@ -271,7 +272,14 @@ def build_git_history_section() -> str:
     return "\n".join(lines)
 
 
-def gather_project_data(root_dir: str, scopes: list[str], since: str = None, frontmatter_only: bool = False) -> tuple[str, str, int]:
+def gather_project_data(
+    root_dir: str,
+    scopes: list[str],
+    since: str = None,
+    frontmatter_only: bool = False,
+    content_sample_limit: int = 3,
+    sample_data: bool = True,
+) -> tuple[str, str, int]:
     changed_files = get_changed_files_since(since) if since else None
     map_paths = []
     collapsed_counts = {}
@@ -300,6 +308,11 @@ def gather_project_data(root_dir: str, scopes: list[str], since: str = None, fro
             full_path = os.path.join(root, f)
             rel_path = os.path.relpath(full_path, root_dir).replace("\\", "/")
 
+            if rel_path.startswith("content/blog/") and (
+                ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"
+            ):
+                continue
+
             collapsed_target = None
             if f != "_index.md":
                 for cdir in COLLAPSE_MAP_DIRS:
@@ -316,24 +329,20 @@ def gather_project_data(root_dir: str, scopes: list[str], since: str = None, fro
             if not is_in_scope(rel_path, scopes):
                 continue
 
-            if rel_path.startswith("content/blog/") and ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"}:
-                continue
-            if rel_path.startswith("content/blog/") and f == "Dockerfile":
-                continue
-
             if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py"):
                 continue
             if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
                 continue
 
             elided = False
-            for s_dir in SAMPLING_DIRS:
-                if rel_path.startswith(s_dir + "/") and f != "_index.md" and ext == ".md":
-                    sampling_counts[s_dir] = sampling_counts.get(s_dir, 0) + 1
-                    if sampling_counts[s_dir] > 3:
-                        elided_counts[s_dir] = elided_counts.get(s_dir, 0) + 1
-                        elided = True
-                    break
+            if content_sample_limit > 0:
+                for s_dir in SAMPLING_DIRS:
+                    if rel_path.startswith(s_dir + "/") and f != "_index.md" and ext == ".md":
+                        sampling_counts[s_dir] = sampling_counts.get(s_dir, 0) + 1
+                        if sampling_counts[s_dir] > content_sample_limit:
+                            elided_counts[s_dir] = elided_counts.get(s_dir, 0) + 1
+                            elided = True
+                        break
             if elided:
                 continue
 
@@ -347,9 +356,9 @@ def gather_project_data(root_dir: str, scopes: list[str], since: str = None, fro
                     content = extract_frontmatter_only(content)
                 if ext == ".toml":
                     content = clean_toml_content(content)
-                    if rel_path in SAMPLED_DATA_FILES:
+                    if sample_data and rel_path in SAMPLED_DATA_FILES:
                         content = sample_toml_by_table(content, SAMPLED_DATA_FILES[rel_path])
-                elif ext == ".json" and rel_path in SAMPLED_JSON_FILES:
+                elif ext == ".json" and sample_data and rel_path in SAMPLED_JSON_FILES:
                     content = sample_json_object(content, SAMPLED_JSON_FILES[rel_path])
 
                 lang = get_language(ext)
@@ -388,7 +397,23 @@ def main():
     parser.add_argument("--since", help="Only bundle files modified since a commit SHA or 'yesterday'.")
     parser.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits in the prompt.")
     parser.add_argument("--frontmatter-only", action="store_true", help="For content .md files, include only frontmatter to save tokens.")
+    parser.add_argument(
+        "--sample-limit",
+        type=int,
+        default=None,
+        help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when 'content' is in --scope, otherwise 3; 0 disables data sampling too).",
+    )
     args = parser.parse_args()
+
+    if args.sample_limit is not None:
+        content_sample_limit = max(0, args.sample_limit)
+        sample_data = args.sample_limit != 0
+    elif "content" in args.scope:
+        content_sample_limit = 0
+        sample_data = True
+    else:
+        content_sample_limit = 3
+        sample_data = True
 
     ai_directive = """# SYSTEM PROMPT & CONTEXT
 
@@ -416,7 +441,9 @@ RULES:
         SCRIPT_DIR,
         args.scope,
         args.since,
-        args.frontmatter_only
+        args.frontmatter_only,
+        content_sample_limit,
+        sample_data,
     )
 
     output = "\n".join([ai_directive, dir_map_str, git_history_str, bundle_str])
