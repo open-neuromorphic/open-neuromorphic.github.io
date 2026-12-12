@@ -25,7 +25,7 @@ The definition of an open resource, outlining requirements for sharing, modifica
 </div>
 
 <h2 class="h3 mt-12 mb-6">Proposing an Initiative &amp; Becoming a Voting Member</h2>
-<p class="mb-8">A key way to contribute and become a voting member is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/#membership" class="styled-link">Organisational Charter</a>. Use these resources to get started.</p>
+<p class="mb-8">A key way to contribute and become a voting member is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. Use these resources to get started.</p>
 
 <div class="space-y-4">
   {{< link-card title="Submission Guide" href="./submission-instructions/" >}}
