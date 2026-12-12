@@ -51,14 +51,14 @@ sidebar         (string) required — sidebar partial path
       </div>
     </article>
 
-    {{ $eventsIndex := partialCached "logic/get-events.html" $page_context }}
+    {{ $eventCols := partialCached "logic/get-event-collections.html" $page_context }}
     {{ $related := slice }}
-    {{ range (index $eventsIndex.by_type $related_section_name | default slice) }}
+    {{ range (index $eventCols.past_by_type $related_section_name | default slice) }}
       {{ if ne .Permalink $page_context.Permalink }}
         {{ $related = $related | append . }}
       {{ end }}
     {{ end }}
-    {{ $filteredRelated := partial "logic/get-past-events.html" $related | shuffle | first 3 }}
+    {{ $filteredRelated := $related | shuffle | first 3 }}
     {{ with $filteredRelated }}
     <div class="section pb-0">
       <h2 class="h3 mb-4">Related {{ $related_section_name | humanize }}</h2>

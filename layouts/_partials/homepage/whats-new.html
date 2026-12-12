@@ -2,8 +2,7 @@
 . (any) — renders homepage upcoming events, most recent past event, and recent blog insights
 */}}
 {{ $sortedAllUpcomingEvents := partialCached "logic/get-sorted-upcoming-events.html" . }}
-{{ $all_events := (partialCached "logic/get-events.html" .).all }}
-{{ $sorted_past_events := partial "logic/get-past-events.html" $all_events }}
+{{ $sorted_past_events := (partialCached "logic/get-event-collections.html" .).past_all }}
 {{ $most_recent_past_event := cond (gt (len $sorted_past_events) 0) (index $sorted_past_events 0) "" }}
 
 <section class="mt-8 mb-14">

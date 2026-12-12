@@ -40,6 +40,7 @@
 * `has-toc.html`: Returns `true` when `.TableOfContents` contains at least one rendered heading.
 * `site-link.html`: Resolves keys from `[params.links]` in `config/_default/params.toml` with canonical defaults.
 * `resolve-link.html`: Resolves internal content paths, relative `./` paths, `#fragments`, and external `http(s)` links via `site.GetPage` / `relURL`.
+* `resolve-supporter-page.html`: Resolves supporter software targets by `slug`, `page_path`, or fallback external `website`.
 * `resolve-image.html`: Resolves bundle, `assets/`, `static/`, and external images with SVG/GIF-safe Hugo imaging (`Fill`, `Fit`, `Crop`, `Resize`); also used as the backing resolver for `layouts/_partials/image.html`.
 * `resolve-contributor.html`: Maps contributor slug or display name to `(page, name, slug, image_resource)`.
 * `resolve-thumbnail.html` & `resolve-og-image.html`: Resolves 16:9 event/page thumbnails `(resource, url, alt)` and absolute OG image URLs.
@@ -49,6 +50,7 @@
 ## Cached Logic Partials (`layouts/_partials/logic/`)
 
 * `get-events.html` (`partialCached`): Single-pass index of all event `RegularPages` (`all`, `by_type`, `by_permalink`, `types_by_id`) driven by `data/event-types.toml`.
+* `get-event-collections.html` (`partialCached`): Precomputes time-partitioned `past_all`, `past_by_type`, `upcoming_all`, and `upcoming_by_type` event collections from `get-events.html` and `get-event-times.html`.
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
 * `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-activity.html` (`partialCached`): Indexes authored content, initiatives, and production credits by contributor slug and year.
@@ -56,13 +58,13 @@
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).
 * `get-mission-board.html` (`partialCached`): Merges `data/community_projects.toml` and `data/fetched_issues`.
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.
-* `get-og-assets.html` (cached per page with `.RelPermalink`): Resolves `16x9`, `4x3`, `1x1`, and `portrait` social assets.
+* `get-og-assets.html` (cached per page with `.RelPermalink`): Resolves `16x9`, `4x3`, `1x1`, and event `portrait` social assets.
 * `get-event-times.html`, `get-past-events.html`, `get-sorted-upcoming-events.html`, `get-next-occurrence-date.html`, `get-calendar-urls.html`: Event timing, filtering, and calendar export generation (`snake_case` dicts).
 * `get-breadcrumbs.html`, `get-repo-info.html`: Navigation and repository star lookups.
 
 ## Partial Layout Organization (`layouts/_partials/`)
 
-* `components/`: Reusable UI components (`event-time.html`, `avatar.html`, `avatar-stack.html`, `person-links.html`, `author-card.html`, `event-card.html`, `upcoming-event-card.html`, `recent-events-section.html`, `sidebar-nav-guide.html`, `sidebar-on-this-page.html`, `project-item.html`, `software-categories.html`, `software-list.html`, etc.).
+* `components/`: Reusable UI components (`event-time.html`, `avatar.html`, `avatar-stack.html`, `person-links.html`, `author-card.html`, `event-card.html`, `link-card.html`, `upcoming-event-card.html`, `recent-events-section.html`, `sidebar-nav-guide.html`, `sidebar-on-this-page.html`, `project-item.html`, `software-categories.html`, `software-list.html`, etc.).
 * `onr/`: Open Neuromorphic Research guide/promo partials (`page-header-hero.html`, `program-lead.html`, `promo-card.html`, `sidebar-guide.html`).
 * `software/`: Software directory partials (`at-a-glance.html`, `mission-board-promo.html`, `resource-counts.html`, `stars-badge.html`).
 * `shared/` & `essentials/` & `homepage/` & `structured-markup/`: Shared page shells, global chrome (`footer_explore`, `footer_community`, `footer_legal`), homepage sections, and JSON-LD builders (`structured-markup/person-list.html`).
@@ -74,7 +76,8 @@
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
 * Interactive behaviors live in `assets/js/` and are concatenated in `layouts/_partials/essentials/script.html` (avoid inline `<script>` / `<style>` in partials).
-* Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, theme tokens, decorative comments, and partial references).
+* Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, SCSS collision safety, theme tokens, decorative comments, and partial references).
+* Shared Node.js automation utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `findFilesWithExt`) live in `scripts/lib/utils.js`.
 * Run before committing:
   * `python3 scripts/normalize_content.py` (add `--apply` to write front-matter fixes)
   * `node scripts/validateContent.js --strict`

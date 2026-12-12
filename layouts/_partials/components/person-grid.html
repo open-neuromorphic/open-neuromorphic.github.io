@@ -8,16 +8,9 @@ role_default (string) optional — fallback role label
 {{ if $people }}
 <div class="my-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
   {{ range $people }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" .name }}
-  {{ $contributorPage := "" }}
-  {{ if .contributor_slug }}
-  {{ $contributorPage = site.GetPage (printf "contributors/%s" .contributor_slug) }}
-  {{ else }}
-  {{ $contributorPage = $contrib.page }}
-  {{ end }}
-
-  {{ if $contributorPage }}
-  {{ partial "components/author-card.html" (dict "ctx" $contributorPage "variant" "compact" "role_override" (.role | default $role_default) "hide_contributions_info" true) }}
+  {{ $contrib := partial "helpers/resolve-contributor.html" (.contributor_slug | default .name) }}
+  {{ if $contrib.page }}
+  {{ partial "components/author-card.html" (dict "ctx" $contrib.page "variant" "compact" "role_override" (.role | default $role_default) "hide_contributions_info" true) }}
   {{ else }}
   <div class="author-card-compact">
     <div class="mx-auto author-card__image author-card__image--compact author-card__image-placeholder">

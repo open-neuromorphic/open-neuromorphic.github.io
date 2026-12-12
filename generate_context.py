@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -50,6 +51,7 @@ LAYOUT_CORE_FILES = {
     "generate_context.py",
     "hugo.toml",
     "package.json",
+    "postcss.config.js",
     "tailwind.config.js",
     "data/community_projects.toml",
     "data/endorsements.toml",
@@ -62,6 +64,7 @@ LAYOUT_CORE_FILES = {
     "data/supporters.toml",
     "data/theme.json",
     "data/town_halls.toml",
+    "data/used_icons.yml",
 }
 
 LAYOUT_SCRIPTS_EXCLUDE = {
@@ -86,6 +89,7 @@ DESIGN_CORE_FILES = {
     "postcss.config.js",
     "tailwind.config.js",
     "data/theme.json",
+    "data/used_icons.yml",
 }
 
 DESIGN_CORE_PREFIXES = (
@@ -96,27 +100,20 @@ DESIGN_CORE_PREFIXES = (
 )
 
 SAMPLING_DIRS = [
-    "content/neuromorphic-computing/hardware",
-    "content/neuromorphic-computing/software",
+    "content/blog",
     "content/contributors",
-    "content/neuromorphic-computing/student-talks",
+    "content/neuromorphic-computing/community-resources",
     "content/neuromorphic-computing/hacking-hours",
+    "content/neuromorphic-computing/hardware",
+    "content/neuromorphic-computing/initiatives",
+    "content/neuromorphic-computing/research/papers",
+    "content/neuromorphic-computing/software",
+    "content/neuromorphic-computing/student-talks",
+    "content/volunteer-opportunities",
     "content/workshops",
 ]
 
-COLLAPSE_MAP_DIRS = (
-    "content/blog",
-    "content/contributors",
-    "content/workshops",
-    "content/neuromorphic-computing/hardware",
-    "content/neuromorphic-computing/software",
-    "content/neuromorphic-computing/student-talks",
-    "content/neuromorphic-computing/hacking-hours",
-    "content/neuromorphic-computing/community-resources",
-    "content/neuromorphic-computing/initiatives",
-    "content/neuromorphic-computing/research/papers",
-    "content/volunteer-opportunities",
-)
+COLLAPSE_MAP_DIRS = tuple(SAMPLING_DIRS)
 
 SAMPLED_DATA_FILES = {
     "data/community_projects.toml": 2,
@@ -124,6 +121,11 @@ SAMPLED_DATA_FILES = {
     "data/redirects.toml": 3,
     "data/supporters.toml": 2,
     "data/town_halls.toml": 2,
+}
+
+SAMPLED_JSON_FILES = {
+    "data/fetched_issues.json": 2,
+    "data/github_stars.json": 5,
 }
 
 
@@ -213,6 +215,22 @@ def sample_toml_by_table(content: str, max_per_table: int) -> str:
             continue
         out.append(line)
     return "\n".join(out)
+
+
+def sample_json_object(content: str, max_keys: int) -> str:
+    try:
+        data = json.loads(content)
+    except Exception:
+        return content
+    if not isinstance(data, dict) or len(data) <= max_keys:
+        return content
+    sampled = {}
+    for i, (k, v) in enumerate(data.items()):
+        if i >= max_keys:
+            break
+        sampled[k] = v
+    sampled["_elided"] = f"{len(data) - max_keys} additional entries elided"
+    return json.dumps(sampled, indent=2)
 
 
 def build_git_history_section() -> str:
@@ -331,6 +349,8 @@ def gather_project_data(root_dir: str, scopes: list[str], since: str = None, fro
                     content = clean_toml_content(content)
                     if rel_path in SAMPLED_DATA_FILES:
                         content = sample_toml_by_table(content, SAMPLED_DATA_FILES[rel_path])
+                elif ext == ".json" and rel_path in SAMPLED_JSON_FILES:
+                    content = sample_json_object(content, SAMPLED_JSON_FILES[rel_path])
 
                 lang = get_language(ext)
                 bundled_blocks.extend([f"### `{rel_path}`", f"```{lang}", content, "```", ""])

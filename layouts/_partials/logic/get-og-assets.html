@@ -8,12 +8,17 @@ OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
   {{- $slug = "og-image" -}}
 {{- end -}}
 
+{{- $eventsIndex := partialCached "logic/get-events.html" $page -}}
+{{- $isEvent := and (not $page.IsHome) (isset $eventsIndex.by_permalink $page.RelPermalink) -}}
+
 {{- $specs := slice
   (dict "key" "16x9" "label" "16:9 Aspect Ratio")
   (dict "key" "4x3" "label" "4:3 Aspect Ratio")
   (dict "key" "1x1" "label" "1:1 Square")
-  (dict "key" "portrait" "label" "Event Announcement (Portrait)")
 -}}
+{{- if $isEvent -}}
+  {{- $specs = $specs | append (dict "key" "portrait" "label" "Event Announcement (Portrait)") -}}
+{{- end -}}
 
 {{- $urls := slice -}}
 {{- $standardModal := slice -}}

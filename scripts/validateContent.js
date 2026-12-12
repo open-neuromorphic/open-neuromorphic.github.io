@@ -5,12 +5,20 @@ const fs = require('fs/promises');
 const path = require('path');
 const matter = require('gray-matter');
 const toml = require('@iarna/toml');
-const { pathExists } = require('./lib/utils');
+const {
+  pathExists,
+  findFilesWithExt,
+  parseFrontMatter,
+  getCascadedType,
+  loadContributors,
+} = require('./lib/utils');
 
 const ROOT = process.cwd();
 const CONTENT = path.join(ROOT, 'content');
 const LAYOUTS = path.join(ROOT, 'layouts');
 const PARTIALS = path.join(LAYOUTS, '_partials');
+const ASSETS_JS = path.join(ROOT, 'assets', 'js');
+const ASSETS_SCSS = path.join(ROOT, 'assets', 'scss');
 const REQUIRED_SITE_LINKS = [
   'github_repo',
   'github_dev_content',
@@ -29,25 +37,6 @@ const FA_MODIFIERS = new Set([
 
 function toPosixRel(targetPath) {
   return path.relative(ROOT, targetPath).split(path.sep).join('/');
-}
-
-function parseFrontMatter(raw) {
-  const clean = raw.replace(/^\uFEFF/, '');
-  if (clean.startsWith('+++')) {
-    const parsed = matter(clean, {
-      delimiters: '+++',
-      language: 'toml',
-      engines: {
-        toml: (str) => toml.parse(str),
-      },
-    });
-    return parsed.data || {};
-  }
-  if (clean.startsWith('---')) {
-    const parsed = matter(clean);
-    return parsed.data || {};
-  }
-  return {};
 }
 
 function parseIconSpec(classString) {
@@ -72,61 +61,6 @@ function parseIconSpec(classString) {
     }
   }
   return { style, name: faName || fallbackName };
-}
-
-async function findFilesWithExt(dir, exts) {
-  const results = [];
-  if (!(await pathExists(dir))) {
-    return results;
-  }
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...(await findFilesWithExt(fullPath, exts)));
-    } else if (exts.some((ext) => entry.name.endsWith(ext))) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
-async function getCascadedType(mdPath, indexCache) {
-  let cur = path.dirname(path.resolve(mdPath));
-  const resolvedContent = path.resolve(CONTENT);
-  while (true) {
-    if (!indexCache.has(cur)) {
-      const idxPath = path.join(cur, '_index.md');
-      let fm = null;
-      if (await pathExists(idxPath)) {
-        try {
-          fm = parseFrontMatter(await fs.readFile(idxPath, 'utf8'));
-        } catch {
-          fm = null;
-        }
-      }
-      indexCache.set(cur, fm);
-    }
-    const fm = indexCache.get(cur);
-    if (fm && fm.cascade) {
-      const cascade = fm.cascade;
-      if (Array.isArray(cascade)) {
-        for (const item of cascade) {
-          if (item && typeof item === 'object' && item.type && !('_target' in item)) {
-            return String(item.type).trim();
-          }
-        }
-      } else if (typeof cascade === 'object' && cascade.type) {
-        return String(cascade.type).trim();
-      }
-    }
-    const parent = path.dirname(cur);
-    if (cur === resolvedContent || parent === cur) {
-      break;
-    }
-    cur = parent;
-  }
-  return null;
 }
 
 function extractTomlLinksFromObject(node, keySet, found) {
@@ -259,7 +193,6 @@ async function auditIcons(layoutFiles) {
   const menusPath = path.join(ROOT, 'config/_default/menus.en.toml');
   if (await pathExists(menusPath)) {
     const menus = toml.parse(await fs.readFile(menusPath, 'utf8'));
-    extractTomlLinksFromObject(menus, new Set(['icon']), []);
     const menuIcons = [];
     extractTomlLinksFromObject(menus, new Set(['icon']), menuIcons);
     for (const ic of menuIcons) checkIconString('config/_default/menus.en.toml', ic);
@@ -320,6 +253,9 @@ async function auditLayouts(layoutFiles) {
     if (/(?:^|[^A-Za-z0-9_])(?:site|\.Site)\.Data\b/.test(raw)) {
       errors.push([rel, 'deprecated site.Data / .Site.Data found (use hugo.Data)']);
     }
+    if (rel.startsWith('layouts/_partials/') && !raw.includes('INPUT CONTRACT')) {
+      errors.push([rel, 'partial is missing INPUT CONTRACT header']);
+    }
 
     let match;
     while ((match = partialRe.exec(raw)) !== null) {
@@ -331,6 +267,33 @@ async function auditLayouts(layoutFiles) {
       }
     }
   }
+  return errors;
+}
+
+async function auditAssets() {
+  const errors = [];
+  const assetFiles = [
+    ...(await findFilesWithExt(ASSETS_JS, ['.js'])),
+    ...(await findFilesWithExt(ASSETS_SCSS, ['.scss'])),
+  ];
+
+  for (const filePath of assetFiles) {
+    const raw = await fs.readFile(filePath, 'utf8');
+    if (/\/\/\s*---/.test(raw)) {
+      errors.push([toPosixRel(filePath), 'decorative comment found']);
+    }
+  }
+
+  if (await pathExists(ASSETS_SCSS)) {
+    const entries = await fs.readdir(ASSETS_SCSS, { withFileTypes: true });
+    const scssNames = new Set(entries.filter((e) => e.isFile() && e.name.endsWith('.scss')).map((e) => e.name));
+    for (const name of scssNames) {
+      if (!name.startsWith('_') && name !== 'main.scss' && scssNames.has(`_${name}`)) {
+        errors.push([`assets/scss/${name}`, `duplicates partial assets/scss/_${name} and breaks @import resolution`]);
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -420,23 +383,7 @@ async function collectSoftwareLayout(softwareDir) {
 async function main() {
   const strict = process.argv.includes('--strict');
 
-  const contributorsDir = path.join(CONTENT, 'contributors');
-  const slugs = new Set();
-  const titleToSlug = new Map();
-  if (await pathExists(contributorsDir)) {
-    const entries = await fs.readdir(contributorsDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const idxPath = path.join(contributorsDir, entry.name, 'index.md');
-      if (!(await pathExists(idxPath))) continue;
-      slugs.add(entry.name);
-      const fm = parseFrontMatter(await fs.readFile(idxPath, 'utf8'));
-      const title = String(fm.title || '').trim();
-      if (title) {
-        titleToSlug.set(title.toLowerCase(), entry.name);
-      }
-    }
-  }
+  const { slugs, titleToSlug } = await loadContributors(CONTENT);
 
   const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
   const { categorySlugs: validSwCats, softwareSlugs, errors: layoutErrors } = await collectSoftwareLayout(softwareDir);
@@ -524,7 +471,7 @@ async function main() {
     }
 
     const rawType = fm.type ? String(fm.type).trim() : null;
-    const effectiveType = rawType || (await getCascadedType(mdPath, indexCache));
+    const effectiveType = rawType || (await getCascadedType(mdPath, CONTENT, indexCache));
 
     if (expectedEventType !== null) {
       if ('start_time' in fm && !('start_datetime' in fm)) {
@@ -658,6 +605,7 @@ async function main() {
   const themeErrors = await auditThemeConfig();
   const iconErrors = await auditIcons(layoutFiles);
   const templateErrors = await auditLayouts(layoutFiles);
+  const assetErrors = await auditAssets();
 
   console.log(`Contributors indexed: ${slugs.size}`);
   console.log(`Software categories indexed: ${validSwCats.size}, software tools indexed: ${softwareSlugs.size}`);
@@ -691,6 +639,8 @@ async function main() {
   for (const [src, msg] of iconErrors) console.log(`  - ${src}: ${msg}`);
   console.log(`Template convention/partial errors: ${templateErrors.length}`);
   for (const [src, msg] of templateErrors) console.log(`  - ${src}: ${msg}`);
+  console.log(`Asset convention/SCSS errors: ${assetErrors.length}`);
+  for (const [src, msg] of assetErrors) console.log(`  - ${src}: ${msg}`);
 
   const hasStrictFailures =
     legacyEvents.length > 0 ||
@@ -704,7 +654,8 @@ async function main() {
     missingSiteLinks.length > 0 ||
     themeErrors.length > 0 ||
     iconErrors.length > 0 ||
-    templateErrors.length > 0;
+    templateErrors.length > 0 ||
+    assetErrors.length > 0;
 
   if (malformedFrontmatter.length > 0 || (strict && hasStrictFailures)) {
     process.exit(1);
