@@ -18,6 +18,15 @@
 | `volunteer-opportunities` | `content/volunteer-opportunities/` | `archetypes/volunteer-opportunities.md` | Section `volunteer-opportunities` | `layouts/volunteer-opportunities/list.html`, `single.html` |
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
 
+## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/scss/`)
+
+* **Single source of design tokens**: `data/theme.json` defines light/dark colors and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `layouts/_partials/essentials/head.html` injects `--color-primary`, `--color-secondary`, and `--color-accent` CSS custom properties for runtime light/dark switching.
+* **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs) are never purged.
+* **9-file layered SCSS (`assets/scss/main.scss`)**:
+  * `@layer base`: `_fonts.scss` (self-hosted Inter & Roboto Slab), `_base.scss` (element defaults, scroll behavior, headings).
+  * `@layer components`: `_components.scss` (`.section`, `.container`, `.content` prose/tables/blockquotes/images), `_buttons.scss`, `_navigation.scss` (navbar, dropdowns, `.mega-menu`, `.mobile-nav-*`, `.footer-*`), `_cards.scss` (`.card-surface*`, `.date-badge`, `.author-card*`, `.event-card*`, `.involvement-card`, `.link-card`, `.news-card`, `.journey-ribbon-*`), `_features.scss` (`.hero-section`, `.community-partners-section`, `.contributor-timeline`, `.og-preview-*`, `.cookie-box`, `.filter-panel-glow`, `.support-badge`, etc.).
+  * Unlayered typography rules: `_typography.scss` (`.gradient-text`, `nav#TableOfContents` / `nav.sidebar-nav`, scoped link underline styles, image attribution captions).
+
 ## Software Category Hierarchy
 
 * Software category landing pages live directly under `content/neuromorphic-computing/software/<category>/_index.md` (`title` for H1/SEO, `linkTitle` for concise sidebar/pills/breadcrumbs, `description`, `weight`, optional `icon`, and Markdown body intro).
@@ -56,7 +65,7 @@
 * `components/`: Reusable UI components (`event-time.html`, `avatar.html`, `avatar-stack.html`, `person-links.html`, `author-card.html`, `event-card.html`, `upcoming-event-card.html`, `recent-events-section.html`, `sidebar-nav-guide.html`, `sidebar-on-this-page.html`, `project-item.html`, `software-categories.html`, `software-list.html`, etc.).
 * `onr/`: Open Neuromorphic Research guide/promo partials (`page-header-hero.html`, `program-lead.html`, `promo-card.html`, `sidebar-guide.html`).
 * `software/`: Software directory partials (`at-a-glance.html`, `mission-board-promo.html`, `resource-counts.html`, `stars-badge.html`).
-* `shared/` & `essentials/` & `homepage/` & `structured-markup/`: Shared page shells, global chrome, homepage sections, and JSON-LD builders (including `structured-markup/person-list.html`).
+* `shared/` & `essentials/` & `homepage/` & `structured-markup/`: Shared page shells, global chrome (`footer_explore`, `footer_community`, `footer_legal`), homepage sections, and JSON-LD builders (`structured-markup/person-list.html`).
 * External community/repository/issue URLs live in `config/_default/params.toml` under `[params.links]` and are accessed via `helpers/site-link.html`.
 
 ## Conventions & Verification
@@ -65,7 +74,9 @@
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
 * Interactive behaviors live in `assets/js/` and are concatenated in `layouts/_partials/essentials/script.html` (avoid inline `<script>` / `<style>` in partials).
+* Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, theme tokens, decorative comments, and partial references).
 * Run before committing:
   * `python3 scripts/normalize_content.py` (add `--apply` to write front-matter fixes)
+  * `node scripts/validateContent.js --strict`
   * `hugo --gc --minify --cleanDestinationDir --printPathWarnings`
-  * `npm run validate`
+  * `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`

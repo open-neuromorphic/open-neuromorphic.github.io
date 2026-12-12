@@ -1,20 +1,14 @@
-# config/_default/params.toml — Site parameters. Build configuration lives in hugo.toml.
-favicon = "images/favicon.png"
 logo = "images/logo.png"
 logo_darkmode = "images/logo-darkmode.png"
 logo_width = "350px"
 logo_height = "54px"
 logo_webp = true
 logo_text = "Open Neuromorphic"
-navbar_fixed = true
 theme_switcher = true
 theme_default = "system"
-mainSections = ["blog","workshops"]
-contact_form_action = "#"
-google_tag_manager = ""
-google_adsense = ""
-custom_script = ""
-homepageTitle = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware. "
+dateFormatSingle = "January 2, 2006"
+google_analytics = "G-WLX91Y92H4"
+homepageTitle = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware."
 defaultOgImage = "images/og-image.png"
 
 [links]
@@ -50,23 +44,12 @@ include_sections = [
   "volunteer-opportunities",
   "workshops",
 ]
-show_image = false
-show_description = true
-show_tags = true
-show_categories = true
 
 [metadata]
 keywords = ["neuromorphic computing", "artificial intelligence", "open source"]
 description = "Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation"
 author = "Open Neuromorphic"
 image = "images/og-image.png"
-
-[site_verification]
-google = ""
-bing = ""
-baidu = ""
-facebook = ""
-mastodon = ""
 
 [cookies]
 enable = true
@@ -79,9 +62,3 @@ link = "plugins/lazy-loader.js"
 
 [[plugins.js]]
 link = "plugins/youtube-lite.js"
-
-[widgets]
-sidebar = []
-
-[subscription]
-enable = false

@@ -22,17 +22,45 @@ main {
   @apply font-secondary text-dark dark:text-darkmode-light mb-4 block text-xl font-normal;
 }
 
+.img {
+  max-width: 100%;
+  height: auto;
+}
+
+.logo {
+  &-light {
+    display: initial;
+  }
+  &-dark {
+    display: none;
+  }
+}
+
+.dark .logo {
+  &-light {
+    display: none;
+  }
+  &-dark {
+    display: initial;
+  }
+}
+
 .social-icons {
   @apply space-x-4;
   li {
     @apply inline-block;
     a {
       @apply bg-primary dark:bg-darkmode-primary dark:text-dark flex h-9 w-9 items-center justify-center rounded text-center leading-9 text-white;
+      color: #fff !important;
       svg {
         @apply h-5 w-5;
       }
     }
   }
+}
+
+.dark .social-icons a {
+  color: #000 !important;
 }
 
 .content {
@@ -63,6 +91,8 @@ main {
   @apply prose-img:max-w-full prose-img:rounded;
   @apply prose-hr:border-border prose-hr:dark:border-darkmode-border;
   @apply prose-p:text-base;
+  @apply prose-code:px-1;
+  @apply prose-a:underline hover:prose-a:text-primary hover:prose-a:dark:text-darkmode-primary;
 
   blockquote {
     @apply card-surface p-6 not-italic font-primary font-normal text-base;
@@ -77,6 +107,10 @@ main {
     }
   }
 
+  :where(blockquote p:first-of-type):not(:where([class~="not-prose"], [class~="not-prose"] *))::before {
+    content: none;
+  }
+
   ul ul,
   ul ol,
   ol ul,
@@ -84,15 +118,88 @@ main {
     @apply my-3;
   }
 
-  @apply prose-pre:rounded-lg prose-pre:bg-theme-light prose-pre:dark:bg-darkmode-theme-light;
-  @apply prose-code:px-1;
+  :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
+    @apply bg-gray-100 text-gray-800 dark:bg-black dark:text-[#cdf3f5] rounded px-1.5 py-0.5;
+  }
+
+  :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+    background-color: #000 !important;
+    border-radius: 12px;
+
+    code {
+      color: #cdf3f5;
+      background-color: transparent;
+      padding: 0;
+    }
+  }
 
   strong {
     color: inherit;
     font-weight: 600;
   }
 
-  @apply prose-a:underline hover:prose-a:text-primary hover:prose-a:dark:text-darkmode-primary;
+  img {
+    max-width: 100%;
+    margin-bottom: 0;
+    height: auto;
+    display: inline-block;
+
+    &.glightbox {
+      cursor: pointer;
+    }
+    &.img-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    &.img-left {
+      display: block;
+      margin-left: 0;
+      margin-right: auto;
+    }
+    &.img-right {
+      display: block;
+      margin-left: auto;
+      margin-right: 0;
+    }
+    &.img-float-left {
+      float: left;
+      margin-right: 1.5rem;
+    }
+    &.img-float-right {
+      float: right;
+      margin-left: 1.5rem;
+    }
+  }
+
+  figure {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+
+    img {
+      margin-bottom: 0.7rem;
+    }
+    &.img-center {
+      display: block;
+      text-align: center;
+    }
+    &.img-left {
+      display: block;
+      text-align: left;
+    }
+    &.img-right {
+      display: block;
+      text-align: right;
+    }
+    &.img-float-left {
+      float: left;
+      margin-right: 1.5rem;
+    }
+    &.img-float-right {
+      float: right;
+      margin-left: 1.5rem;
+    }
+  }
 
   table {
     @apply w-full table-auto text-left shadow-md rounded-xl my-8 overflow-hidden;
@@ -133,10 +240,23 @@ main {
 }
 
 .dark .content {
-  --tw-prose-body: #f9f4fa;
+  --tw-prose-body: #ffffff;
+  --tw-prose-bullets: #ffffff;
   --tw-prose-counters: #d1d5db;
   --tw-prose-quotes: #f9f4fa;
   --tw-prose-captions: #b4afb6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.gslider img {
+  background: #fbfbfb;
+  padding: 20px;
+}
+
+.gdesc-inner {
+  background: #474747;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 400;
 }

@@ -20,13 +20,13 @@ role_default (string) optional — fallback role label
   {{ partial "components/author-card.html" (dict "ctx" $contributorPage "variant" "compact" "role_override" (.role | default $role_default) "hide_contributions_info" true) }}
   {{ else }}
   <div class="author-card-compact">
-    <div class="mx-auto mb-2 rounded-full object-cover bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center" style="width: 100px; height: 100px;">
+    <div class="mx-auto author-card__image author-card__image--compact author-card__image-placeholder">
       {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-3xl text-gray-400 dark:text-gray-500") }}
     </div>
     <h4 class="mb-1 text-lg font-semibold">{{ .name }}</h4>
     {{ $display_role := .role | default $role_default }}
     {{ if $display_role }}
-    <p class="role-compact text-sm text-text dark:text-darkmode-light mt-1">{{ $display_role }}</p>
+    <p class="author-card__role author-card__role--compact">{{ $display_role }}</p>
     {{ end }}
     <p class="text-xs text-red-500 mt-1 italic">(Contributor profile not found)</p>
   </div>

@@ -1,9 +1,6 @@
-// assets/scss/_typography-custom.scss
-
 $link-underline-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
 $link-underline-hover-color: var(--color-secondary);
 
-// Gradient text class
 .gradient-text {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   -webkit-background-clip: text;
@@ -12,20 +9,8 @@ $link-underline-hover-color: var(--color-secondary);
   color: transparent !important;
 }
 
-// Specific overrides for header navigation links if Tailwind classes aren't enough
-.navbar-nav .nav-link {
-  @apply text-gray-700 dark:text-darkmode-light px-3 py-2;
-}
-.navbar-nav .nav-link:hover,
-.navbar-nav .nav-link.active {
-  color: theme('colors.primary');
-}
-
-h1.homepage {
-  font-size: 1.7em;
-}
-
-nav#TableOfContents {
+nav#TableOfContents,
+nav.sidebar-nav {
   background-color: transparent !important;
 
   ul, ol {
@@ -60,14 +45,12 @@ nav#TableOfContents {
   }
 }
 
-// Dark Mode Overrides for ToC
 .dark {
-  nav#TableOfContents {
-    a {
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.05);
-        border-left-color: theme('colors.darkmode.border');
-      }
+  nav#TableOfContents,
+  nav.sidebar-nav {
+    a:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-left-color: theme('colors.darkmode.border');
     }
 
     li.active > a {
@@ -85,37 +68,24 @@ nav#TableOfContents {
   }
 }
 
-.code span {
-  color: #000;
-}
-
-figcaption {
-  color: #000;
-  margin-top: 0 !important;
-}
-
-.authorContent {
-  ul li {
-    list-style: disc;
-    margin-left: 25px;
-    padding: 10px 30px 10px 0;
-  }
-
-  p {
-    margin-bottom: 10px;
-  }
-}
-
-//Links
-a {
-  overflow-wrap: break-word;
-}
-
-// REFACTORED: Centralized Link Styling
 .styled-link,
 .byline-link,
 .content :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *, .btn))),
-section a:not(.breadcrumb-link-parent, .social-link-container, .btn, .hardware-card-wide-link, .social-icon, .no-style, .project-filter-link, .event-type-tag-link),
+section a:not(
+  .breadcrumb-link-parent,
+  .social-link-container,
+  .btn,
+  .hardware-card-wide-link,
+  .resource-card-link,
+  .social-icon,
+  .no-style,
+  .project-filter-link,
+  .event-type-tag-link,
+  .supporter-card,
+  .partner-logo-link,
+  .next-article-card,
+  .event-card__image-link
+):not(.contributor-socials a):not(nav[aria-label="Pagination"] a),
 section a.social-link-container .social-link-text,
 .breadcrumb-link-text,
 .author-card-compact h4 a,
@@ -134,9 +104,9 @@ section a.social-link-container .social-link-text,
   }
 }
 
-// Container for hardware card link, which contains the h3 we want styled
 .hardware-card-wide-link,
-.resource-card-link {
+.resource-card-link,
+a.breadcrumb-link-parent {
   text-decoration: none !important;
 }
 
@@ -145,57 +115,13 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
   font-weight: inherit !important;
 }
 
-.social-icons a {
-  color: #FFF !important;
-}
-
-.dark {
-  figcaption {
-    color: #FFF;
-  }
-
-  h1 a, h2 a, h3 a, h4 a, h5 a {
-    color: #ffffff !important;
-  }
-
-  .social-icons a {
-    color: #000 !important;
-  }
-
-  .role-compact {
-    @apply text-sm text-text dark:text-darkmode-text mt-1;
-  }
-}
-
-// Style for the date badge within an event card context
-.event-card .date-badge {
-  background-color: theme('colors.primary');
-  @apply text-white py-2 px-4 rounded-md text-sm font-semibold inline-block;
-}
-
-.software-hacking-hours-promo {
-  .past-event-promo {
-    .flex {
-      div h4 a {
-        font-size: 1.1rem;
-      }
-    }
-  }
-}
-
-// Breadcrumb Links
-a.breadcrumb-link-parent {
-  text-decoration-line: none !important;
-}
-
 .image-attribution-caption {
   @apply text-right text-xs italic -mt-8 mb-4 pr-2 relative z-10;
 
   .attribution-backdrop {
-    @apply inline-block px-2 py-1 rounded-md;
+    @apply inline-block px-2 py-1 rounded-md text-white;
     background-color: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(2px);
-    color: white;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 
     a {

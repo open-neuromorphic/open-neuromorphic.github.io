@@ -9,7 +9,7 @@ items (slice)  required — entries from data/nav_sidebars.toml (each with .path
 
 <div class="px-3 pt-5 pb-5 content-panel mb-6">
   <strong class="text-xl pl-3">{{ $title }}</strong>
-  <nav id="TableOfContents" class="mt-4">
+  <nav class="sidebar-nav mt-4" aria-label="{{ $title }}">
     <ul>
       {{ range $items }}
         {{ with site.GetPage .path }}

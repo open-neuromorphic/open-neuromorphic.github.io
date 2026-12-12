@@ -14,7 +14,7 @@
 
       <div class="lg:col-span-1 text-center md:text-left">
         <a class="inline-block mb-4" href="{{ site.Home.RelPermalink }}">
-          {{ partial "logo" (dict "force_dark_logo" true) }}
+          {{ partial "logo.html" (dict "force_dark_logo" true) }}
         </a>
         <p class="text-sm text-gray-400 mb-6">
           A global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.
@@ -32,9 +32,9 @@
       </div>
 
       {{ $columns := slice
-        (dict "heading" "Explore" "aria_label" "Explore our resources" "menu" site.Menus.footer_explore_new)
+        (dict "heading" "Explore" "aria_label" "Explore our resources" "menu" site.Menus.footer_explore)
         (dict "heading" "Community" "aria_label" "Community links" "menu" site.Menus.footer_community)
-        (dict "heading" "About & Legal" "aria_label" "About and legal information" "menu" site.Menus.footer_legal_new)
+        (dict "heading" "About & Legal" "aria_label" "About and legal information" "menu" site.Menus.footer_legal)
       }}
       {{ range $columns }}
         <div class="text-center md:text-left">

@@ -1,19 +1,19 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
 
-
-  <section class="section">
+  <section class="section pt-6">
     <div class="container">
       <div class="row gx-5">
-        <!-- blog posts -->
-        <div class="lg:col-8">
+        <div class="lg:col-12">
           <div class="row">
-            {{ range .Data.Pages }}
-              <div class="md:col-6 mb-14">
-                {{ partial "components/blog-card" . }}
+            {{ $paginator := .Paginate .Data.Pages }}
+            {{ range $paginator.Pages }}
+              <div class="md:col-6 lg:col-4 mb-14">
+                {{ partial "components/blog-card.html" . }}
               </div>
             {{ end }}
           </div>
+          {{ partial "components/pagination.html" . }}
         </div>
       </div>
     </div>

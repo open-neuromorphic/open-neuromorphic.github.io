@@ -1,7 +1,7 @@
 {{/* INPUT CONTRACT
 . (Page) required — Hugo Page rendered for GitHub dev edit link
 */}}
-{{ if and .IsPage .File }}
+{{ if and (or .IsPage .IsSection) .File }}
 {{ with .File.Path }}
 {{ $base := partial "helpers/site-link.html" "github_dev_content" }}
 {{ $dev_url := printf "%s/%s" (strings.TrimSuffix "/" $base) . }}

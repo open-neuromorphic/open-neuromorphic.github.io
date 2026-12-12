@@ -18,7 +18,7 @@ hide_contributions_info (bool)   optional
 {{ $is_compact := eq $variant "compact" }}
 {{ $imgSize := cond $is_compact "100x100" "120x120" }}
 {{ $roundedClass := cond $is_compact "rounded-full" "rounded" }}
-{{ $imgClass := printf "mx-auto %sauthor-card__image %s" (cond $is_compact "image-100 " "") (cond $is_compact "author-card__image--compact" "author-card__image--default") }}
+{{ $imgClass := printf "mx-auto author-card__image %s" (cond $is_compact "author-card__image--compact" "author-card__image--default") }}
 
 <div class="author-card {{ if $is_compact }}author-card-compact flex-grow{{ else }}p-8 text-center rounded bg-theme-light dark:bg-darkmode-theme-light shadow{{ end }}">
   <div class="author-card__image-wrapper">

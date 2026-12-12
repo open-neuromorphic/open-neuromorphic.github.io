@@ -1,5 +1,7 @@
 html {
   @apply text-base;
+  scroll-behavior: smooth;
+  scroll-padding-top: 120px;
 }
 
 body {
@@ -7,7 +9,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  scroll-padding-top: 120px;
 }
+
 h1,
 h2,
 h3,
@@ -47,12 +51,25 @@ h6,
   @apply text-h6 font-medium;
 }
 
+a {
+  overflow-wrap: break-word;
+}
 
 code {
   @apply after:border-none;
+  overflow-x: auto;
+  white-space: pre-wrap;
 }
 
 blockquote > p {
   @apply my-0 #{!important};
 }
 
+figcaption {
+  color: #000;
+  margin-top: 0 !important;
+}
+
+.dark figcaption {
+  color: #fff;
+}

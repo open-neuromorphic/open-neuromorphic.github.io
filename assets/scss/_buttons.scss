@@ -1,0 +1,51 @@
+.btn {
+  @apply inline-block rounded border border-transparent px-5 py-2 font-semibold capitalize transition no-underline;
+}
+
+.btn-sm {
+  @apply rounded-sm px-4 py-1.5 text-sm;
+}
+
+.btn-new-primary {
+  @apply text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 ease-in-out inline-block text-center;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  &:hover {
+    @apply transform -translate-y-px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.btn-new-outline {
+  @apply border-2 font-semibold py-3 px-6 rounded-lg ease-in-out duration-300 inline-block text-center;
+  transition-property: background-color, border-color, transform;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: transparent;
+  &:hover {
+    background-color: var(--color-primary);
+    @apply text-white dark:text-darkmode-theme-dark;
+  }
+}
+
+.btn-primary {
+  @apply text-white border;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 85%, black);
+    border-color: color-mix(in srgb, var(--color-primary) 85%, black);
+  }
+}
+
+.btn-outline-primary {
+  @extend .btn-new-outline;
+}
+
+.btn-details-mini {
+  @apply inline-block text-xs p-1 py-0 ml-2;
+}
+
+section .btn {
+  text-decoration-line: none !important;
+}

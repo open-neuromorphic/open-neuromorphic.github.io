@@ -66,7 +66,6 @@ LAYOUT_CORE_FILES = {
 
 LAYOUT_SCRIPTS_EXCLUDE = {
     "scripts/extract_transcripts.py",
-    "scripts/migrate_software_hierarchy.py",
     "scripts/prep_rebuild_contnet.py",
 }
 
@@ -373,7 +372,7 @@ def main():
 
     ai_directive = """# SYSTEM PROMPT & CONTEXT
 
-STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS. Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + 9-file layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
 
 RULES:
 1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
@@ -384,8 +383,9 @@ RULES:
    - Bulk content/front-matter migrations: provide a Python 3 stdlib-compatible script (dry-run by default, `--apply` to write) so large refactors run deterministically without manual IDE edits.
 4. Hugo conventions:
    - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
-   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` — never `relLangURL` with hardcoded paths (breaks subdirectory deploys).
+   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` — never `relLangURL`.
    - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
+   - Register all Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
 5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
 """
 

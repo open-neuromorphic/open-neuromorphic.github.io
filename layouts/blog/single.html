@@ -1,14 +1,14 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
-{{ $hasToc := partial "helpers/has-toc.html" . }}
+{{ partial "page-header.html" . }}
+{{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
 <section class="section pt-6">
   <div class="container">
     <div class="row lg:items-stretch">
-      <article class="{{ if $hasToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
-        {{ $image:= .Params.image }}
+      <article class="{{ if $showToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
+        {{ $image := .Params.image }}
         {{ if $image }}
         <div class="mb-6">
-          {{ partial "image" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill") }}
+          {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill") }}
           {{ partial "components/image-attribution.html" . }}
         </div>
         {{ end }}
@@ -46,7 +46,7 @@
       <div class="row">
         {{ range . }}
         <div class="lg:col-4">
-          {{ partial "components/blog-card" . }}
+          {{ partial "components/blog-card.html" . }}
         </div>
         {{ end }}
       </div>
