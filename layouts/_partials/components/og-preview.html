@@ -8,62 +8,62 @@
 
 {{ $isUpcomingEvent := false }}
 {{ if isset $eventsIndex.by_permalink $page.RelPermalink }}
-  {{ $times := partialCached "logic/get-event-times.html" $page $cacheKey }}
-  {{ $isUpcomingEvent = $times.is_upcoming }}
+{{ $times := partialCached "logic/get-event-times.html" $page $cacheKey }}
+{{ $isUpcomingEvent = $times.is_upcoming }}
 {{ end }}
 
 {{ $ogImagesForModal := slice }}
 {{ if and $isUpcomingEvent $og.portrait_modal }}
-  {{ $ogImagesForModal = $ogImagesForModal | append $og.portrait_modal }}
+{{ $ogImagesForModal = $ogImagesForModal | append $og.portrait_modal }}
 {{ end }}
 {{ range $og.standard_modal }}
-  {{ $ogImagesForModal = $ogImagesForModal | append . }}
+{{ $ogImagesForModal = $ogImagesForModal | append . }}
 {{ end }}
 
 {{ $ogImageDisplayURL := "" }}
 {{ if $og.res16x9 }}
-  {{ $img := partial "helpers/resolve-image.html" (dict "resource" $og.res16x9 "command" "Resize" "size" "600x") }}
-  {{ $ogImageDisplayURL = $img.url }}
+{{ $img := partial "helpers/resolve-image.html" (dict "resource" $og.res16x9 "command" "Resize" "size" "600x") }}
+{{ $ogImageDisplayURL = $img.url }}
 {{ else if $og.url16x9 }}
-  {{ $ogImageDisplayURL = $og.url16x9 }}
+{{ $ogImageDisplayURL = $og.url16x9 }}
 {{ else }}
-  {{ $ogImageDisplayURL = partial "helpers/resolve-og-image.html" $page }}
+{{ $ogImageDisplayURL = partial "helpers/resolve-og-image.html" $page }}
 {{ end }}
 
 {{ $ogAssetsJson := $ogImagesForModal | jsonify }}
 
 {{ if $ogImageDisplayURL }}
-  <div class="og-preview-wrapper">
-    <div class="og-preview-container">
-      <img src="{{ $ogImageDisplayURL }}" alt="Social share preview for {{ .Title }}" class="og-preview-image-tag" />
+<div class="og-preview-wrapper">
+  <div class="og-preview-container dark:border dark:border-white/10">
+    <img src="{{ $ogImageDisplayURL }}" alt="Social share preview for {{ .Title }}" class="og-preview-image-tag dark:grayscale dark:invert-[0.88] dark:contrast-[1.06]" />
 
-      <div class="image-dark-overlay"></div>
-      <div class="social-share-overlay">
-        <div class="social-icons-container">
-          <a href="https://twitter.com/intent/tweet/?text={{ .Title | urlquery }}&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on X/Twitter">
-            {{ partial "icon.html" (dict "style" "brands" "name" "x-twitter") }}
-          </a>
-          <a href="https://www.facebook.com/sharer/sharer.php?u={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on Facebook">
-            {{ partial "icon.html" (dict "style" "brands" "name" "facebook") }}
-          </a>
-          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on LinkedIn">
-            {{ partial "icon.html" (dict "style" "brands" "name" "linkedin") }}
-          </a>
-          {{ if gt (len $ogImagesForModal) 0 }}
-            <a href="#" data-og-assets="{{ $ogAssetsJson }}" class="social-icon" title="View Social Assets">
-              {{ partial "icon.html" (dict "style" "regular" "name" "images") }}
-            </a>
-          {{ end }}
-        </div>
-      </div>
-      <div class="sharing-runner">
-        <span>Share this post</span>
-        <div class="runner-icons">
+    <div class="image-dark-overlay"></div>
+    <div class="social-share-overlay">
+      <div class="social-icons-container">
+        <a href="https://twitter.com/intent/tweet/?text={{ .Title | urlquery }}&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on X/Twitter">
           {{ partial "icon.html" (dict "style" "brands" "name" "x-twitter") }}
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on Facebook">
           {{ partial "icon.html" (dict "style" "brands" "name" "facebook") }}
+        </a>
+        <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener" class="social-icon" title="Share on LinkedIn">
           {{ partial "icon.html" (dict "style" "brands" "name" "linkedin") }}
-        </div>
+        </a>
+        {{ if gt (len $ogImagesForModal) 0 }}
+        <a href="#" data-og-assets="{{ $ogAssetsJson }}" class="social-icon" title="View Social Assets">
+          {{ partial "icon.html" (dict "style" "regular" "name" "images") }}
+        </a>
+        {{ end }}
+      </div>
+    </div>
+    <div class="sharing-runner">
+      <span>Share this post</span>
+      <div class="runner-icons">
+        {{ partial "icon.html" (dict "style" "brands" "name" "x-twitter") }}
+        {{ partial "icon.html" (dict "style" "brands" "name" "facebook") }}
+        {{ partial "icon.html" (dict "style" "brands" "name" "linkedin") }}
       </div>
     </div>
   </div>
+</div>
 {{ end }}

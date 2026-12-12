@@ -1,0 +1,152 @@
+.content p a:not(.btn):not([class*="no-underline"]),
+.content blockquote a:not(.btn):not([class*="no-underline"]),
+.content td a:not(.btn):not([class*="no-underline"]),
+.content th a:not(.btn):not([class*="no-underline"]),
+.content figcaption a:not(.btn):not([class*="no-underline"]),
+.content > ul li a:not(.btn):not([class*="no-underline"]),
+.content > ol li a:not(.btn):not([class*="no-underline"]),
+.prose p a:not(.btn):not([class*="no-underline"]),
+.prose blockquote a:not(.btn):not([class*="no-underline"]),
+.prose td a:not(.btn):not([class*="no-underline"]),
+.prose th a:not(.btn):not([class*="no-underline"]),
+.prose figcaption a:not(.btn):not([class*="no-underline"]),
+.prose > ul li a:not(.btn):not([class*="no-underline"]),
+.prose > ol li a:not(.btn):not([class*="no-underline"]),
+a.styled-link {
+  color: #2e3268 !important;
+  border-bottom: 0 !important;
+  background-image: none !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: solid !important;
+  text-decoration-color: rgba(67, 56, 202, 0.72) !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 3px !important;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+}
+
+.content p a:not(.btn):not([class*="no-underline"]) strong,
+.content blockquote a:not(.btn):not([class*="no-underline"]) strong,
+.content td a:not(.btn):not([class*="no-underline"]) strong,
+.content th a:not(.btn):not([class*="no-underline"]) strong,
+.content figcaption a:not(.btn):not([class*="no-underline"]) strong,
+.content > ul li a:not(.btn):not([class*="no-underline"]) strong,
+.content > ol li a:not(.btn):not([class*="no-underline"]) strong,
+.prose p a:not(.btn):not([class*="no-underline"]) strong,
+.prose blockquote a:not(.btn):not([class*="no-underline"]) strong,
+.prose td a:not(.btn):not([class*="no-underline"]) strong,
+.prose th a:not(.btn):not([class*="no-underline"]) strong,
+.prose figcaption a:not(.btn):not([class*="no-underline"]) strong,
+.prose > ul li a:not(.btn):not([class*="no-underline"]) strong,
+.prose > ol li a:not(.btn):not([class*="no-underline"]) strong,
+a.styled-link strong,
+.content p a:not(.btn):not([class*="no-underline"]) em,
+.content p a:not(.btn):not([class*="no-underline"]) code,
+.prose p a:not(.btn):not([class*="no-underline"]) em,
+.prose p a:not(.btn):not([class*="no-underline"]) code,
+a.styled-link em,
+a.styled-link code {
+  color: inherit !important;
+}
+
+.content p a:not(.btn):not([class*="no-underline"]):hover,
+.content blockquote a:not(.btn):not([class*="no-underline"]):hover,
+.content td a:not(.btn):not([class*="no-underline"]):hover,
+.content th a:not(.btn):not([class*="no-underline"]):hover,
+.content figcaption a:not(.btn):not([class*="no-underline"]):hover,
+.content > ul li a:not(.btn):not([class*="no-underline"]):hover,
+.content > ol li a:not(.btn):not([class*="no-underline"]):hover,
+.prose p a:not(.btn):not([class*="no-underline"]):hover,
+.prose blockquote a:not(.btn):not([class*="no-underline"]):hover,
+.prose td a:not(.btn):not([class*="no-underline"]):hover,
+.prose th a:not(.btn):not([class*="no-underline"]):hover,
+.prose figcaption a:not(.btn):not([class*="no-underline"]):hover,
+.prose > ul li a:not(.btn):not([class*="no-underline"]):hover,
+.prose > ol li a:not(.btn):not([class*="no-underline"]):hover,
+a.styled-link:hover {
+  color: #4338ca !important;
+  text-decoration-color: #4338ca !important;
+  text-decoration-thickness: 2px !important;
+}
+
+.dark .content p a:not(.btn):not([class*="no-underline"]),
+.dark .content blockquote a:not(.btn):not([class*="no-underline"]),
+.dark .content td a:not(.btn):not([class*="no-underline"]),
+.dark .content th a:not(.btn):not([class*="no-underline"]),
+.dark .content figcaption a:not(.btn):not([class*="no-underline"]),
+.dark .content > ul li a:not(.btn):not([class*="no-underline"]),
+.dark .content > ol li a:not(.btn):not([class*="no-underline"]),
+.dark .prose p a:not(.btn):not([class*="no-underline"]),
+.dark .prose blockquote a:not(.btn):not([class*="no-underline"]),
+.dark .prose td a:not(.btn):not([class*="no-underline"]),
+.dark .prose th a:not(.btn):not([class*="no-underline"]),
+.dark .prose figcaption a:not(.btn):not([class*="no-underline"]),
+.dark .prose > ul li a:not(.btn):not([class*="no-underline"]),
+.dark .prose > ol li a:not(.btn):not([class*="no-underline"]),
+.dark a.styled-link {
+  color: #e2e6ff !important;
+  text-decoration-color: #a5b4fc !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 4px !important;
+}
+
+.dark .content p a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content blockquote a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content td a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content th a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content figcaption a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content > ul li a:not(.btn):not([class*="no-underline"]):hover,
+.dark .content > ol li a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose p a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose blockquote a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose td a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose th a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose figcaption a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose > ul li a:not(.btn):not([class*="no-underline"]):hover,
+.dark .prose > ol li a:not(.btn):not([class*="no-underline"]):hover,
+.dark a.styled-link:hover {
+  color: #c7d2fe !important;
+  text-decoration-color: #e0e7ff !important;
+}
+
+.dark .link-card__title {
+  text-decoration-color: rgba(165, 180, 252, 0.85) !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 4px !important;
+}
+
+@layer components {
+  .content blockquote,
+  .prose blockquote {
+    background-color: #e5edf0;
+    border-left: 4px solid #4f46e5;
+    border-radius: 0 0.75rem 0.75rem 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.75rem 0;
+    font-size: 1.15em;
+    line-height: 1.65;
+    color: #1f2937;
+  }
+
+  .content blockquote p,
+  .prose blockquote p {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .content blockquote > :first-child,
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .content blockquote > :last-child,
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .dark .content blockquote,
+  .dark .prose blockquote {
+    background-color: #262626;
+    border-left-color: var(--color-primary);
+    color: #f3eef5;
+  }
+}

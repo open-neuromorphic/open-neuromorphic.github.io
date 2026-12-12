@@ -1,11 +1,28 @@
 ---
 title: "ONM Governance"
-description: "The central hub for Open Neuromorphic's governance documents, including our organisational charter, voting member details, and initiative proposal process."
+description: "The central hub for Open Neuromorphic's governance documents, organisational charter, and how to participate in governance actions via the communications repository."
 ---
 
-Welcome to the governance hub for Open Neuromorphic. As a community-driven organization, we are committed to transparency, collaboration, and clear processes that empower our members. This section contains the documents that define our structure, mission, and how you can get involved in shaping our future.
+Welcome to the governance hub for Open Neuromorphic. As a community-driven organization, we are committed to transparency, collaboration, and clear processes that empower our members to shape the direction of the community.
 
-ONM governance operations occur and are officially maintained by the Core Leadership Team in the [communications](https://github.com/open-neuromorphic/communications/tree/main/docs) repository.
+**All ONM governance actions take place publicly in our [communications repository](https://github.com/open-neuromorphic/communications) on GitHub.** If you are interested in getting involved in governance—participating in community consultations, reviewing proposals, discussing policy updates, or proposing a new initiative—that repository is the primary place to follow ongoing decisions and contribute via Issues and Pull Requests.
+
+<h2 class="h3 mt-12 mb-6">Get Involved in Governance</h2>
+<p class="mb-8">Follow active governance work, weigh in on open discussions, and see who serves on the <a href="/about/#our-governance-core-leadership-team" class="styled-link">Core Leadership Team</a> and as <a href="/about/#voting-members" class="styled-link">Voting Members</a> on our <a href="/about/" class="styled-link">About page</a>.</p>
+
+<div class="space-y-4">
+  {{< link-card title="ONM Communications Repository" href="https://github.com/open-neuromorphic/communications" >}}
+  The active home for ONM governance—where proposals, policy updates, documentation, and initiative pull requests are managed.
+  {{< /link-card >}}
+
+  {{< link-card title="Active Governance Issues & Discussions" href="https://github.com/open-neuromorphic/communications/issues" >}}
+  Browse open governance actions, strategic roadmaps, and community consultations, or open an issue to share feedback and get involved.
+  {{< /link-card >}}
+
+  {{< link-card title="Core Leadership Team & Voting Members" href="/about/#our-governance-core-leadership-team" >}}
+  View the current Core Leadership Team officers and Voting Members steering Open Neuromorphic on the About page.
+  {{< /link-card >}}
+</div>
 
 <h2 class="h3 mt-12 mb-6">Core Governance Documents</h2>
 <p class="mb-8">The foundational texts that guide our community's operations and values.</p>
@@ -15,28 +32,28 @@ ONM governance operations occur and are officially maintained by the Core Leader
   Our foundational document, outlining ONM's mission, leadership structure, and decision-making processes.
   {{< /link-card >}}
 
-{{< link-card title="Code of Conduct" href="/code-of-conduct/" >}}
-The principles and expectations for respectful and constructive engagement within our community.
-{{< /link-card >}}
+  {{< link-card title="Code of Conduct" href="/code-of-conduct/" >}}
+  The principles and expectations for respectful and constructive engagement within our community.
+  {{< /link-card >}}
 
-{{< link-card title="ONM's Principles for Open Resources" href="./open-definition/" >}}
-The definition of an open resource, outlining requirements for sharing, modification, and licensing.
-{{< /link-card >}}
+  {{< link-card title="ONM's Principles for Open Resources" href="./open-definition/" >}}
+  The definition of an open resource, outlining requirements for sharing, modification, and licensing.
+  {{< /link-card >}}
 </div>
 
 <h2 class="h3 mt-12 mb-6">Proposing an Initiative &amp; Becoming a Voting Member</h2>
-<p class="mb-8">A key way to contribute and become a voting member is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. Use these resources to get started.</p>
+<p class="mb-8">A key way to contribute and become one of our <a href="/about/#voting-members" class="styled-link">Voting Members</a> is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. All initiative proposals are reviewed and merged in the <a href="https://github.com/open-neuromorphic/communications" target="_blank" rel="noopener" class="styled-link">communications repository</a>—use these resources to get started.</p>
 
 <div class="space-y-4">
   {{< link-card title="Submission Guide" href="./submission-instructions/" >}}
   A step-by-step guide on how to prepare and submit your initiative proposal for community review.
   {{< /link-card >}}
 
-{{< link-card title="Proposal Template" href="./initiative-template/" >}}
-The official template for structuring your initiative. Copy this to ensure your idea is presented clearly.
-{{< /link-card >}}
+  {{< link-card title="Proposal Template" href="./initiative-template/" >}}
+  The official template for structuring your initiative. Copy this to ensure your idea is presented clearly.
+  {{< /link-card >}}
 
-{{< link-card title="View Current Initiatives" href="/neuromorphic-computing/initiatives/" >}}
-Explore the active projects and collaborations currently being led by our community members.
-{{< /link-card >}}
+  {{< link-card title="View Current Initiatives" href="/neuromorphic-computing/initiatives/" >}}
+  Explore the active projects and collaborations currently being led by our community members.
+  {{< /link-card >}}
 </div>

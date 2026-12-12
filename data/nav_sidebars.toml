@@ -12,6 +12,9 @@ path = "/neuromorphic-computing/research/guide/badge-system/"
 [[governance]]
 path = "/about/governance/"
 [[governance]]
+path = "/about/"
+title = "Organizing Members"
+[[governance]]
 path = "/about/governance/organisational-charter/"
 [[governance]]
 path = "/about/governance/submission-instructions/"

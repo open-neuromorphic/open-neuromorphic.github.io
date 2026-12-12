@@ -4,7 +4,7 @@
 <header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
   <nav class="navbar container">
     <div class="order-0">
-      <a class="navbar-brand block text-2xl font-bold gradient-text" href="{{ site.Home.RelPermalink }}">
+      <a class="navbar-brand block text-2xl font-bold gradient-text !no-underline" href="{{ site.Home.RelPermalink }}">
         {{ site.Params.logo_text | default site.Title }}
       </a>
     </div>
@@ -84,16 +84,15 @@
       {{ with site.Params.navigation_button }}
       {{ if .enable }}
       {{ $navBtn := partial "helpers/resolve-link.html" (dict "url" .link) }}
-      <a href="{{ $navBtn.url }}" class="btn btn-new-primary btn-sm !py-1 !px-3 hidden lg:inline-flex items-center" {{ if $navBtn.is_external }}target="_blank" rel="noopener"{{ end }}>
-        <div class="text-center">
-          <span class="block text-sm font-semibold leading-tight">{{ .label }}</span>
-          {{ with .label_sub }}
-          <span class="block text-[10px] font-normal leading-tight opacity-80 -mt-px">{{ . }}</span>
-          {{ end }}
-        </div>
+      {{ $subClean := (.label_sub | default "") | strings.TrimPrefix "(" | strings.TrimSuffix ")" }}
+      <a href="{{ $navBtn.url }}" class="btn btn-new-primary btn-sm hidden lg:inline-flex items-center gap-2 !py-1.5 !px-3.5 !rounded-lg !no-underline" {{ if $navBtn.is_external }}target="_blank" rel="noopener"{{ end }}>
         {{- if $navBtn.is_external -}}
-        {{- partial "icon.html" (dict "style" "brands" "name" "discord" "class" "ml-2") -}}
+          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
         {{- end -}}
+        <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
+        {{ with $subClean }}
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
+        {{ end }}
       </a>
       {{ end }}
       {{ end }}
@@ -154,14 +153,16 @@
     </ul>
     {{ if site.Params.navigation_button.enable }}
     {{ $mobileNavBtn := partial "helpers/resolve-link.html" (dict "url" site.Params.navigation_button.link) }}
+    {{ $mobileSubClean := (site.Params.navigation_button.label_sub | default "") | strings.TrimPrefix "(" | strings.TrimSuffix ")" }}
     <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      <a href="{{ $mobileNavBtn.url }}" class="btn btn-new-primary w-full text-center"{{ if $mobileNavBtn.is_external }} target="_blank" rel="noopener"{{ end }}>
-        <div class="text-center">
-          <span class="block text-sm font-semibold leading-tight">{{ site.Params.navigation_button.label }}</span>
-          {{ with site.Params.navigation_button.label_sub }}
-          <span class="block text-[10px] font-normal leading-tight opacity-80 -mt-px">{{ . }}</span>
-          {{ end }}
-        </div>
+      <a href="{{ $mobileNavBtn.url }}" class="btn btn-new-primary w-full inline-flex items-center justify-center gap-2 !py-2.5 !px-4 !rounded-lg !no-underline"{{ if $mobileNavBtn.is_external }} target="_blank" rel="noopener"{{ end }}>
+        {{- if $mobileNavBtn.is_external -}}
+          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
+        {{- end -}}
+        <span class="text-sm font-semibold whitespace-nowrap">{{ site.Params.navigation_button.label }}</span>
+        {{ with $mobileSubClean }}
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
+        {{ end }}
       </a>
     </div>
     {{ end }}
