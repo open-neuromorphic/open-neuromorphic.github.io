@@ -1,7 +1,9 @@
 ---
 title: "Software Name - Purpose"
-type: "neuromorphic-software" # Do not change
-category: "" # REQUIRED. Must match a key in data/taxonomies/software-categories.json
+type: "neuromorphic-software" # Inherited from section cascade; do not change
+# Home category is determined by the parent folder under content/neuromorphic-computing/software/
+# Optional additional category slugs (benchmarks, compilers, data-tools, fpga-implementations, simulators, snn-frameworks)
+secondary_categories: []
 description: "Discover [Software Name], a framework/tool for [primary function] in neuromorphic computing."
 logo: "software-logo.png"
 website: "https://official-website.com"

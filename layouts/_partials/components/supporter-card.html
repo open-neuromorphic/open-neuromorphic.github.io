@@ -2,21 +2,35 @@
 . (dict) required — supporter entry from data/supporters.toml
 */}}
 {{ $supporter := . }}
+{{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
 {{ $page := "" }}
 {{ $link := "#" }}
 {{ $is_external := false }}
 
-{{ if $supporter.page_path }}
+{{ if $supporter.slug }}
+  {{ with index $tagIndex.software_by_slug $supporter.slug }}
+    {{ $page = . }}
+    {{ $link = .RelPermalink }}
+  {{ end }}
+{{ end }}
+
+{{ if and (not $page) $supporter.page_path }}
   {{ with site.GetPage $supporter.page_path }}
     {{ $page = . }}
     {{ $link = .RelPermalink }}
   {{ else }}
-    {{ warnf "supporter-card: could not resolve page_path %q for supporter %q" $supporter.page_path $supporter.name }}
-    {{ $fallback := partial "helpers/resolve-link.html" (dict "url" ($supporter.website | default "#")) }}
-    {{ $link = $fallback.url }}
-    {{ $is_external = $fallback.is_external }}
+    {{ $fallbackSlug := path.Base (strings.TrimSuffix "/" $supporter.page_path) }}
+    {{ with index $tagIndex.software_by_slug $fallbackSlug }}
+      {{ $page = . }}
+      {{ $link = .RelPermalink }}
+    {{ else }}
+      {{ warnf "supporter-card: could not resolve page_path %q for supporter %q" $supporter.page_path $supporter.name }}
+      {{ $fallback := partial "helpers/resolve-link.html" (dict "url" ($supporter.website | default "#")) }}
+      {{ $link = $fallback.url }}
+      {{ $is_external = $fallback.is_external }}
+    {{ end }}
   {{ end }}
-{{ else if $supporter.website }}
+{{ else if and (not $page) $supporter.website }}
   {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $supporter.website) }}
   {{ $link = $resolved.url }}
   {{ $is_external = $resolved.is_external }}

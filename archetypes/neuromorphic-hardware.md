@@ -6,7 +6,6 @@ image: "hardware-image.png"
 draft: true
 active_product: true
 type: "neuromorphic-hardware"
-category: "uncategorized" # Scaffold field for future hardware taxonomy. Must match a key in data/taxonomies/hardware-categories.json.
 
 organization:
   group_name: "Optional Research Group Name"
@@ -48,4 +47,3 @@ Describe the chip architecture, including number of cores, neuron types, synapse
 
 ## Software and Tools
 What software development kits (SDKs), frameworks, or tools are used to program or interface with this hardware?
-

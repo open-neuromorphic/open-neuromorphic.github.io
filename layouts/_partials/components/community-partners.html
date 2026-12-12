@@ -22,14 +22,28 @@
               {{- range $supporter := $supporters -}}
                 {{- $display_name := $supporter.name -}}
                 {{- $display_page_path := $supporter.page_path -}}
+                {{- $display_slug := $supporter.slug | default "" -}}
                 {{- if $supporter.hero_display -}}
                   {{- $display_name = $supporter.hero_display.name -}}
                   {{- $display_page_path = $supporter.hero_display.page_path -}}
+                  {{- $display_slug = $supporter.hero_display.slug | default $display_slug -}}
                 {{- end -}}
 
                 {{- $page := "" -}}
-                {{- with $display_page_path -}}
-                  {{- $page = site.GetPage . -}}
+                {{- if $display_slug -}}
+                  {{- with index $tagIndex.software_by_slug $display_slug -}}
+                    {{- $page = . -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- if and (not $page) $display_page_path -}}
+                  {{- with site.GetPage $display_page_path -}}
+                    {{- $page = . -}}
+                  {{- else -}}
+                    {{- $fallbackSlug := path.Base (strings.TrimSuffix "/" $display_page_path) -}}
+                    {{- with index $tagIndex.software_by_slug $fallbackSlug -}}
+                      {{- $page = . -}}
+                    {{- end -}}
+                  {{- end -}}
                 {{- end -}}
 
                 {{- if $page -}}

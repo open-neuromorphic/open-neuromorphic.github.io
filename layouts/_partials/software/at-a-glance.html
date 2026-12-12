@@ -2,6 +2,8 @@
 . (Page) required — neuromorphic-software Page
 */}}
 {{ $page := . }}
+{{ $sw := partialCached "logic/get-software-index.html" $page }}
+{{ $swItem := index $sw.by_permalink $page.RelPermalink }}
 {{ with $page.Params }}
 <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
   {{ with .logo }}
@@ -39,6 +41,26 @@
 
   <div class="border-t border-border dark:border-darkmode-border pt-4">
     <dl class="text-sm text-text dark:text-darkmode-text space-y-2">
+      {{ with $swItem }}
+        {{ with .categories }}
+          <div class="flex justify-between items-start">
+            <dt class="font-semibold shrink-0 pr-2">{{ cond (gt (len .) 1) "Categories" "Category" }}:</dt>
+            <dd class="text-right">
+              {{ range $i, $catSlug := . }}
+                {{ with index $sw.by_category_meta $catSlug }}
+                  {{ if gt $i 0 }}, {{ end }}
+                  {{ if .landing_page }}
+                    <a href="{{ .landing_page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ .title }}</a>
+                  {{ else }}
+                    {{ .title }}
+                  {{ end }}
+                {{ end }}
+              {{ end }}
+            </dd>
+          </div>
+        {{ end }}
+      {{ end }}
+
       {{ with .maintainer }}
       <div class="flex justify-between items-start">
         <dt class="font-semibold pt-2 shrink-0 pr-2">Maintainer(s):</dt>

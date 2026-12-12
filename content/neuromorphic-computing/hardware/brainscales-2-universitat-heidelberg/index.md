@@ -43,7 +43,6 @@ software_tags:
   - hxtorch
   - jaxsnn
   - pynn-brainscales2
-category: uncategorized
 ---
 
 The BrainScaleS-2 accelerated neuromorphic system is an integrated circuit architecture for emulating biologically-inspired spiking neural networks. It was developed by researchers at the Heidelberg University and collaborators. Key features of the BrainScaleS-2 system include:

@@ -1,0 +1,7 @@
+can you do an architectural review on hardware and software entries? we have a weird situation that feels kind of un-elegant where the leaf nodes sit in the same folder as the category nodes,and everything requires a url to be provided in the front matter to ensure they land in the right place.
+
+this happened because we try to organize content hierarchically for SEO, and wanted dedicated hardware and software sections.
+
+I'm trying to find the best way to set it up so that contributors can add content - and having to add a node for a new category and update taxonomy docs is maybe somewhat needed somehow, but it feels like we haven't implemented the right approaches here.
+
+i dont know if hardware and software listings should be moved into json files rather than each having their own folder, or if there is some other approach that would make more sense.

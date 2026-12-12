@@ -1,50 +1,50 @@
 [[foundational]]
 name = "AEStream"
 logo = "aestream.png"
-page_path = "neuromorphic-computing/software/aestream/"
+page_path = "neuromorphic-computing/software/data-tools/aestream/"
 dark_logo_invert = false
 
 [[foundational]]
 name = "BindsNET"
 logo = "bindsnet.jpg"
-page_path = "neuromorphic-computing/software/bindsnet/"
+page_path = "neuromorphic-computing/software/snn-frameworks/bindsnet/"
 dark_logo_invert = false
 
 [[foundational]]
 name = "Brian"
 logo = "brian.webp"
-page_path = "neuromorphic-computing/software/brian/"
+page_path = "neuromorphic-computing/software/snn-frameworks/brian/"
 dark_logo_invert = false
 
 [[foundational]]
 name = "Faery"
 logo = "faery.png"
-page_path = "neuromorphic-computing/software/faery/"
+page_path = "neuromorphic-computing/software/data-tools/faery/"
 dark_logo_invert = false
 
 [[foundational]]
 name = "GeNN"
 logo = "genn.png"
-page_path = "neuromorphic-computing/software/genn/"
+page_path = "neuromorphic-computing/software/snn-frameworks/genn/"
 dark_logo_invert = true
 
 [[foundational]]
 name = "Neuromorphic Intermediate Representation (NIR)"
 logo = "nir-logo.png"
-page_path = "neuromorphic-computing/software/neuromorphic-intermediate-representation/"
+page_path = "neuromorphic-computing/software/data-tools/neuromorphic-intermediate-representation/"
 dark_logo_invert = false
-hero_display = { name = "NIRTorch", page_path = "neuromorphic-computing/software/nirtorch/" }
+hero_display = { name = "NIRTorch", page_path = "neuromorphic-computing/software/snn-frameworks/nirtorch/" }
 
 [[foundational]]
 name = "snnTorch"
 logo = "snntorch.png"
-page_path = "neuromorphic-computing/software/snntorch/"
+page_path = "neuromorphic-computing/software/snn-frameworks/snntorch/"
 dark_logo_invert = false
 
 [[foundational]]
 name = "Neuromorphic Drivers"
 logo = "neuromorphic-drivers.png"
-page_path = "neuromorphic-computing/software/neuromorphic-drivers/"
+page_path = "neuromorphic-computing/software/data-tools/neuromorphic-drivers/"
 dark_logo_invert = true
 
 [[foundational]]

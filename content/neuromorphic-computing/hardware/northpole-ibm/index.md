@@ -39,7 +39,6 @@ summary: >-
   with memory on-chip. It is a low-precision, massively parallel, and
   energy-efficient spatial computing architecture.
 title: NorthPole - IBM
-category: uncategorized
 ---
 
 ## Overview

@@ -38,7 +38,6 @@ summary: >-
   uses interval-coded neural computation to handle sparse, asynchronous data
   natively, targeting the preprocessing bottleneck in event-based perception
   systems.
-category: uncategorized
 ---
 
 ## Overview

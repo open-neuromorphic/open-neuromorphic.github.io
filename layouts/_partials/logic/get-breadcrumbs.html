@@ -25,18 +25,4 @@ OUTPUT: slice of dicts — Title, RelPermalink, AbsURL
   {{- end -}}
 {{- end -}}
 
-{{- if and $ctx.IsPage (eq $ctx.Type "neuromorphic-software") $ctx.Params.category -}}
-  {{- $categories := index hugo.Data.taxonomies "software-categories" -}}
-  {{- $catMeta := index $categories $ctx.Params.category -}}
-  {{- if $catMeta -}}
-    {{- with site.GetPage (printf "neuromorphic-computing/software/%s" $catMeta.landing_path) -}}
-      {{- $ancestors = $ancestors | append (dict
-        "Title" .Title
-        "RelPermalink" .RelPermalink
-        "AbsURL" .Permalink
-      ) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
 {{- return $ancestors -}}

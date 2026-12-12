@@ -36,7 +36,6 @@ summary: >-
   enable hybrid networks that blend biological plausibility from neuroscience
   with predictive accuracy from deep learning.
 title: Tianjic - Tsinghua University
-category: uncategorized
 ---
 
 Tianjic is a unified neural network chip architecture proposed in 2019 that aims to efficiently support both spiking neural networks (SNNs) from the neuromorphic computing field and artificial neural networks (ANNs) commonly used in deep learning. It was unveiled by a team of researchers from Tsinghua University in Beijing, led by Professor Luping Shi.

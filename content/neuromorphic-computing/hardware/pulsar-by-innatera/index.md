@@ -37,7 +37,6 @@ summary: >-
   ultra-low-power, real-time intelligence in edge devices. It combines a Spiking
   Neural Network (SNN) engine with a RISC-V MCU and CNN acceleration to enable
   smart sensing applications without cloud dependency.
-category: uncategorized
 ---
 
 ## Overview
