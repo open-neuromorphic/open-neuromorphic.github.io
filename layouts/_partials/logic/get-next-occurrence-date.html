@@ -32,8 +32,8 @@ OUTPUT: dict — start (Time), end (Time), zone_string (string)
 
 {{- $daysMap := dict "Sunday" 0 "Monday" 1 "Tuesday" 2 "Wednesday" 3 "Thursday" 4 "Friday" 5 "Saturday" 6 -}}
 {{- $targetDayKey := $event.day_of_week | default "Monday" -}}
-{{- $targetDayIndex := index $daysMap $targetDayKey | default 1 -}}
-{{- $currentDayIndex := index $daysMap $localWeekdayStr | default 1 -}}
+{{- $targetDayIndex := cond (isset $daysMap $targetDayKey) (index $daysMap $targetDayKey) 1 -}}
+{{- $currentDayIndex := cond (isset $daysMap $localWeekdayStr) (index $daysMap $localWeekdayStr) 1 -}}
 
 {{- $daysToAdd := sub $targetDayIndex $currentDayIndex -}}
 {{- if lt $daysToAdd 0 -}}{{- $daysToAdd = add $daysToAdd 7 -}}{{- end -}}

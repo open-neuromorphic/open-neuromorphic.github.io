@@ -13,7 +13,7 @@ items (slice)  required — entries from data/nav_sidebars.toml (each with .path
     <ul>
       {{ range $items }}
         {{ with site.GetPage .path }}
-          {{ $isActive := eq ($currentPage.RelPermalink | strings.TrimRight "/") (strings.TrimRight .RelPermalink "/") }}
+          {{ $isActive := eq (strings.TrimRight "/" $currentPage.RelPermalink) (strings.TrimRight "/" .RelPermalink) }}
           <li class="{{ if $isActive }}active{{ end }}">
             <a href="{{ .RelPermalink }}">{{ .Title }}</a>
           </li>

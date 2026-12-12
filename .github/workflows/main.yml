@@ -59,9 +59,7 @@ jobs:
           fi
 
       - name: Validate Content & Taxonomy
-        run: |
-          node scripts/validateContentTaxonomy.js
-          python3 scripts/audit_content.py --strict
+        run: npm run validate
 
       - name: Setup Pages
         id: pages
@@ -176,7 +174,7 @@ jobs:
             exit 0
           fi
 
-          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/index\.md$//' | sed 's/\.md$/\//')
+          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/_*index\.md$//' | sed 's/\.md$/\//')
           FULL_URL="https://${{ github.repository_owner }}.github.io/$(echo "${{ github.repository }}" | cut -d '/' -f 2)/${URL_PATH}"
 
           echo "Taking screenshot of: $FULL_URL"
@@ -222,7 +220,7 @@ jobs:
 
           git push origin HEAD:refs/heads/pr-screenshots
 
-          IMG_URL="https://raw.githubusercontent.com/${{ github.repository }}/pr-screenshots/main/assets/$IMG_NAME"
+          IMG_URL="https://raw.githubusercontent.com/${{ github.repository }}/pr-screenshots/assets/$IMG_NAME"
 
           echo "Debug: Looking for PR on head ${{ github.repository_owner }}:${GITHUB_REF_NAME}"
 

@@ -7,12 +7,18 @@ OUTPUT: dict — Schema.org Organization JSON-LD payload
   {{ $socialLinks = $socialLinks | append .link }}
 {{ end }}
 
+{{ $logoResolved := partial "helpers/resolve-image.html" (dict "src" "images/ONM-logo.png") }}
+{{ if not $logoResolved.found }}
+  {{ $logoResolved = partial "helpers/resolve-image.html" (dict "src" (site.Params.logo | default "images/logo.png")) }}
+{{ end }}
+{{ $logoUrl := cond $logoResolved.found $logoResolved.permalink ("images/logo.png" | absURL) }}
+
 {{ $homepageLD := dict
   "@context" "https://schema.org"
   "@type" "Organization"
   "url" (site.BaseURL)
   "sameAs" $socialLinks
-  "logo" ("ONM-logo.png" | absURL)
+  "logo" $logoUrl
   "name" site.Title
   "description" site.Params.metadata.description
 }}

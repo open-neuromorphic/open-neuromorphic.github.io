@@ -27,7 +27,8 @@
     {{ end }}
     <div class="mb-4">
       {{ with .social_media_links.linkedin }}
-      {{ $fullLinkedinUsername := index (split . "com/") 1 }}
+      {{ $parsed := urls.Parse . }}
+      {{ $fullLinkedinUsername := strings.TrimPrefix "/" $parsed.Path | strings.TrimSuffix "/" | default . }}
       {{ $linkedinUsername := $fullLinkedinUsername | truncate 40 }}
       <a href="{{ . }}" target="_blank" rel="noopener" class="block social-link-container" title="{{ $fullLinkedinUsername }}">
         {{ $iconData := partial "helpers/parse-fa-class.html" "fab fa-linkedin" }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "mr-2") }}
@@ -35,7 +36,8 @@
       </a>
       {{ end }}
       {{ with .social_media_links.twitter }}
-      {{ $fullTwitterUsername := index (split . "/") 3 }}
+      {{ $parsed := urls.Parse . }}
+      {{ $fullTwitterUsername := strings.TrimPrefix "/" $parsed.Path | strings.TrimSuffix "/" | strings.TrimPrefix "@" | default . }}
       {{ $twitterUsername := $fullTwitterUsername | truncate 40 }}
       <a href="{{ . }}" target="_blank" rel="noopener" class="block social-link-container" title="{{ $fullTwitterUsername }}">
         {{ $iconData := partial "helpers/parse-fa-class.html" "fab fa-x-twitter" }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "mr-2") }}

@@ -58,10 +58,10 @@
 
     <div class="footer-bottom-bar">
       <p>
-        &copy; 2026 - {{ now.Year }} Open Neuromorphic | Site Built By: <a href="https://visioninit.dev">VisionInit</a>
+        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic | Site Built By: <a href="https://visioninit.dev">VisionInit</a>
       </p>
       <p class="mt-2">
-        Content licensed under <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY-SA 4.0</a> unless otherwise noted.
+        Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY-SA 4.0</a> unless otherwise noted.
       </p>
     </div>
   </div>

@@ -63,5 +63,4 @@
 * Run before committing:
   * `python3 scripts/normalize_content.py` (add `--apply` to write front-matter fixes)
   * `hugo --gc --minify --cleanDestinationDir`
-  * `node scripts/validateContentTaxonomy.js`
-  * `python3 scripts/audit_content.py --strict`
+  * `npm run validate`

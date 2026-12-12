@@ -23,7 +23,9 @@ async function updateMissionBoard() {
         issues = await fetchGithubAPI(`https://api.github.com/repos/${project.repo}/issues?state=open&sort=created&direction=desc&per_page=10`, GITHUB_TOKEN);
       }
       fetchedData[project.repo] = (issues || []).filter(i => !i.pull_request).slice(0, 3).map(i => ({
-        title: i.title, url: i.html_url, tags: i.labels.map(l => l.name).filter(n => ALLOWED_TAGS.has(n.toLowerCase()))
+        title: i.title,
+        url: i.html_url,
+        tags: i.labels.map(l => l.name.toLowerCase()).filter(n => ALLOWED_TAGS.has(n))
       }));
     } catch (e) { console.error(`Failed ${project.repo}:`, e.message); }
   }

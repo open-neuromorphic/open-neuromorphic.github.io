@@ -28,6 +28,13 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
   {{ end }}
 {{ end }}
 
+{{ $logoResolved := partial "helpers/resolve-image.html" (dict "src" "images/ONM-logo.png") }}
+{{ if not $logoResolved.found }}
+  {{ $logoResolved = partial "helpers/resolve-image.html" (dict "src" (site.Params.logo | default "images/logo.png")) }}
+{{ end }}
+{{ $logoUrl := cond $logoResolved.found $logoResolved.permalink ("images/logo.png" | absURL) }}
+{{ $publisher := dict "@type" "Organization" "name" "Open Neuromorphic" "logo" (dict "@type" "ImageObject" "url" $logoUrl) }}
+
 {{ $authorsLD := slice }}
 {{ with $page_context.Params.author }}
   {{ $authorsLD = partial "structured-markup/person-list.html" . }}
@@ -42,7 +49,7 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     "thumbnailUrl" $imageUrls
     "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")
     "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
-    "publisher" (dict "@type" "Organization" "name" "Open Neuromorphic" "logo" (dict "@type" "ImageObject" "url" ("ONM-logo.png" | absURL)))
+    "publisher" $publisher
   }}
   {{ if gt (len $authorsLD) 0 }}{{ $videoLD = merge $videoLD (dict "author" $authorsLD) }}{{ end }}
   {{ $schemaToReturn = $videoLD }}
@@ -54,7 +61,7 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     "image" $imageUrls
     "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")
     "description" $page_context.Description
-    "publisher" (dict "@type" "Organization" "name" "Open Neuromorphic" "logo" (dict "@type" "ImageObject" "url" ("ONM-logo.png" | absURL)))
+    "publisher" $publisher
   }}
   {{ if $page_context.Lastmod }}{{ $articleLD = merge $articleLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}{{ end }}
   {{ if gt (len $authorsLD) 0 }}{{ $articleLD = merge $articleLD (dict "author" $authorsLD) }}{{ end }}

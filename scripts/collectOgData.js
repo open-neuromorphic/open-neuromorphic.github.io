@@ -2,11 +2,12 @@
 /* jshint esversion: 8 */
 "use strict";
 
-const { join, dirname, basename, sep } = require('path');
+const { join, dirname, basename, sep, resolve } = require('path');
 const { readFile, mkdir, writeFile } = require('fs/promises');
 const mimeTypes = require('mime-types');
 const crypto = require('crypto');
 const matter = require('gray-matter');
+const toml = require('@iarna/toml');
 const { pathExists, findMarkdownFiles } = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
@@ -29,6 +30,21 @@ const SIZES = [
   { width: 1080, height: 1080, suffix: '1x1' },
 ];
 const EVENT_SIZE = { width: 1280, height: 1600, suffix: 'portrait' };
+const TZ_IANA_MAP = {
+  UTC: 'UTC',
+  GMT: 'Europe/London',
+  BST: 'Europe/London',
+  CET: 'Europe/Berlin',
+  CEST: 'Europe/Berlin',
+  EST: 'America/New_York',
+  EDT: 'America/New_York',
+  CST: 'America/Chicago',
+  CDT: 'America/Chicago',
+  MST: 'America/Denver',
+  MDT: 'America/Denver',
+  PST: 'America/Los_Angeles',
+  PDT: 'America/Los_Angeles',
+};
 
 async function ensureDir(dirPath) {
   try {
@@ -46,10 +62,52 @@ function createHash(data) {
 
 function parseFrontMatter(content) {
   try {
-    return matter(content).data || {};
+    const clean = content.replace(/^\uFEFF/, '');
+    if (clean.startsWith('+++')) {
+      return matter(clean, {
+        delimiters: '+++',
+        language: 'toml',
+        engines: { toml: (str) => toml.parse(str) },
+      }).data || {};
+    }
+    return matter(clean).data || {};
   } catch (e) {
     return {};
   }
+}
+
+async function getCascadedType(mdFile, indexCache) {
+  let cur = dirname(resolve(mdFile));
+  const resolvedRoot = resolve(CONTENT_ROOT_DIR);
+  while (true) {
+    if (!indexCache.has(cur)) {
+      const idxPath = join(cur, '_index.md');
+      let fm = null;
+      if (await pathExists(idxPath)) {
+        fm = parseFrontMatter(await readFile(idxPath, 'utf8'));
+      }
+      indexCache.set(cur, fm);
+    }
+    const fm = indexCache.get(cur);
+    if (fm && fm.cascade) {
+      const cascade = fm.cascade;
+      if (Array.isArray(cascade)) {
+        for (const item of cascade) {
+          if (item && typeof item === 'object' && item.type && !('_target' in item)) {
+            return String(item.type).trim();
+          }
+        }
+      } else if (typeof cascade === 'object' && cascade.type) {
+        return String(cascade.type).trim();
+      }
+    }
+    const parent = dirname(cur);
+    if (cur === resolvedRoot || parent === cur) {
+      break;
+    }
+    cur = parent;
+  }
+  return '';
 }
 
 async function getImageDataUri(filePath) {
@@ -104,6 +162,26 @@ async function resolveContributor(authorRef) {
   return contributorMap.get(key) || { name: String(authorRef).trim(), imagePath: null };
 }
 
+function parseOffsetMinutes(isoStr) {
+  if (typeof isoStr !== 'string') return null;
+  if (isoStr.endsWith('Z')) return 0;
+  const match = isoStr.match(/([+-])(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const sign = match[1] === '-' ? -1 : 1;
+  return sign * (parseInt(match[2], 10) * 60 + parseInt(match[3], 10));
+}
+
+function formatWithZone(date, options, ianaTz, offsetMinutes) {
+  if (ianaTz) {
+    return new Intl.DateTimeFormat('en-US', { ...options, timeZone: ianaTz }).format(date);
+  }
+  if (offsetMinutes !== null) {
+    const shifted = new Date(date.getTime() + offsetMinutes * 60000);
+    return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(shifted);
+  }
+  return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
+}
+
 function processEventDates(fm) {
   let isUpcoming = false;
   let eventDateStr = '';
@@ -116,38 +194,43 @@ function processEventDates(fm) {
   const endTime = fm['end_time'];
   const fmDate = fm['date'];
 
+  const tz = timeZone ? String(timeZone).trim() : '';
+  const ianaTz = tz ? (TZ_IANA_MAP[tz] || null) : null;
+
   if (startDatetime) {
     const startDt = new Date(startDatetime);
     const endDt = endDatetime ? new Date(endDatetime) : startDt;
-    isUpcoming = endDt.getTime() > Date.now();
+    if (!Number.isNaN(startDt.getTime()) && !Number.isNaN(endDt.getTime())) {
+      isUpcoming = endDt.getTime() > Date.now();
 
-    if (isUpcoming) {
-      eventDateStr = startDt.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      const formatTime = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-      const sTime = formatTime(startDt);
-      const eTime = formatTime(endDt);
+      if (isUpcoming) {
+        const startOffset = parseOffsetMinutes(String(startDatetime));
+        const endOffset = parseOffsetMinutes(String(endDatetime || startDatetime));
+        eventDateStr = formatWithZone(startDt, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, ianaTz, startOffset);
+        const sTime = formatWithZone(startDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, startOffset);
+        const eTime = formatWithZone(endDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, endOffset);
 
-      let tz = timeZone || "";
-      if (!tz) {
-        const match = startDatetime.match(/([+-]\d{2}:\d{2}|Z)$/);
-        tz = match ? match[1].replace('Z', 'UTC') : '';
+        let tzLabel = tz;
+        if (!tzLabel) {
+          const match = String(startDatetime).match(/([+-]\d{2}:\d{2}|Z)$/);
+          tzLabel = match ? match[1].replace('Z', 'UTC') : '';
+        }
+
+        eventTimeStr = sTime === eTime ? `${sTime} ${tzLabel}`.trim() : `${sTime} - ${eTime} ${tzLabel}`.trim();
       }
-
-      eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
     }
   } else {
     const fallbackEnd = fmDate ? new Date(fmDate) : new Date();
     if (endTime) {
-      const [hours, minutes] = endTime.split(':');
-      fallbackEnd.setHours(parseInt(hours, 10), parseInt(minutes, 10));
+      const [hours, minutes] = String(endTime).split(':');
+      fallbackEnd.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
     }
-    isUpcoming = fallbackEnd.getTime() > Date.now();
+    isUpcoming = !Number.isNaN(fallbackEnd.getTime()) && fallbackEnd.getTime() > Date.now();
 
     if (isUpcoming) {
-      eventDateStr = new Date(fmDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(fmDate));
       const sTime = startTime || "00:00";
       const eTime = endTime || sTime;
-      const tz = timeZone || "";
       eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
     }
   }
@@ -155,7 +238,7 @@ function processEventDates(fm) {
   return { isUpcoming, eventDateStr, eventTimeStr };
 }
 
-async function processMarkdownFile(mdFile, globalHash, outputData) {
+async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
@@ -165,13 +248,18 @@ async function processMarkdownFile(mdFile, globalHash, outputData) {
 
     const pathParts = join(dirname(mdFile), basename(mdFile)).replace(CONTENT_ROOT_DIR + sep, '').split(sep);
 
-    let contentType = '';
-    if (pathParts.includes('hacking-hours')) {
-      contentType = 'hacking-hours';
-    } else if (pathParts.includes('student-talks')) {
-      contentType = 'student-talks';
-    } else {
-      contentType = fm['type'] || (pathParts.length > 1 ? pathParts[0] : '');
+    let contentType = fm['type'] ? String(fm['type']).trim() : '';
+    if (!contentType) {
+      contentType = await getCascadedType(mdFile, indexCache);
+    }
+    if (!contentType) {
+      if (pathParts.includes('hacking-hours')) {
+        contentType = 'hacking-hours';
+      } else if (pathParts.includes('student-talks')) {
+        contentType = 'student-talks';
+      } else if (pathParts.length > 1) {
+        contentType = pathParts[0];
+      }
     }
 
     const isSingleEventPage = ['workshops', 'student-talks', 'hacking-hours'].includes(contentType) && basename(mdFile) === 'index.md';
@@ -251,8 +339,9 @@ async function collectData() {
   });
 
   const markdownFiles = await findMarkdownFiles(CONTENT_ROOT_DIR);
+  const indexCache = new Map();
   for (const mdFile of markdownFiles) {
-    await processMarkdownFile(mdFile, globalHash, outputData);
+    await processMarkdownFile(mdFile, globalHash, outputData, indexCache);
   }
 
   await writeFile(OUTPUT_JSON_PATH, JSON.stringify(outputData, null, 2));
