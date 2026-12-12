@@ -93,72 +93,73 @@ weight = 2
 
 [[main]]
 name = "About"
+identifier = "about"
 hasChildren = true
-weight = 4
+weight = 3
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "About Open Neuromorphic"
 url = "/about/"
 weight = 1
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "Getting Involved"
 url = "/getting-involved/"
 weight = 2
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "Volunteer Opportunities"
 url = "/volunteer-opportunities/"
 weight = 3
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "Supporters"
 url = "/supporters/"
 weight = 4
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "ONM Initiatives"
 url = "/neuromorphic-computing/initiatives/"
 weight = 5
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "Community Resources"
 url = "/neuromorphic-computing/community-resources/"
 weight = 6
 
 [[main]]
-parent = "About"
+parent = "about"
 name = "Governance"
 url = "/about/governance/"
 weight = 7
 
-[[footer_explore_new]]
+[[footer_explore]]
 name = "Neuromorphic Computing Hub"
 url = "/neuromorphic-computing/"
 weight = 1
-[[footer_explore_new]]
+[[footer_explore]]
 name = "Hardware Guide"
 url = "/neuromorphic-computing/hardware/"
 weight = 2
-[[footer_explore_new]]
+[[footer_explore]]
 name = "Software Guide"
 url = "/neuromorphic-computing/software/"
 weight = 3
-[[footer_explore_new]]
+[[footer_explore]]
 name = "ONM Blog"
 url = "/blog/"
 weight = 4
-[[footer_explore_new]]
+[[footer_explore]]
 name = "Community Peer Review (ONR)"
 url = "/neuromorphic-computing/research/"
 weight = 5
-[[footer_explore_new]]
+[[footer_explore]]
 name = "ONM Initiatives"
 url = "/neuromorphic-computing/initiatives/"
 weight = 6
@@ -192,19 +193,19 @@ name = "Join Our Discord"
 url = "https://discord.gg/hUygPUdD8E"
 weight = 7
 
-[[footer_legal_new]]
+[[footer_legal]]
 name = "About Open Neuromorphic"
 url = "/about/"
 weight = 1
-[[footer_legal_new]]
+[[footer_legal]]
 name = "Code of Conduct"
 url = "/code-of-conduct/"
 weight = 2
-[[footer_legal_new]]
+[[footer_legal]]
 name = "Privacy Policy"
 url = "/privacy/"
 weight = 3
-[[footer_legal_new]]
+[[footer_legal]]
 name = "Terms & Conditions"
 url = "/terms-conditions/"
 weight = 4

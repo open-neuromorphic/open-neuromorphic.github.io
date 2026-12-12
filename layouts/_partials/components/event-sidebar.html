@@ -23,18 +23,8 @@ cta_text    (string) required — CTA button text
 <div class="px-7 pt-7 content-panel">
   <h3 class="pb-5 pt-5 text-xl">{{ $title }}</h3>
 
-  {{ $upcoming_events := slice }}
-  {{ $eventsIndex := partialCached "logic/get-events.html" $context }}
-  {{ $pages_to_check := index $eventsIndex.by_type $type | default slice }}
-
-  {{ range $pages_to_check }}
-    {{ $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) }}
-    {{ if $times.is_upcoming }}
-      {{ $upcoming_events = $upcoming_events | append (dict "page" . "times" $times) }}
-    {{ end }}
-  {{ end }}
-
-  {{ $sorted_events := sort $upcoming_events ".times.start" }}
+  {{ $eventCols := partialCached "logic/get-event-collections.html" $context }}
+  {{ $sorted_events := index $eventCols.upcoming_by_type $type | default slice }}
   {{ if gt $limit 0 }}
     {{ $sorted_events = first $limit $sorted_events }}
   {{ end }}

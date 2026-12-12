@@ -1,4 +1,3 @@
-{{- /* layouts/_markup/render-link.html */ -}}
 {{- $dest := .Destination -}}
 {{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
 {{- $href := $dest -}}
@@ -10,19 +9,31 @@
     {{- $query = printf "?%s" (strings.TrimPrefix (printf "%s?" $baseDest) $dest) -}}
   {{- end -}}
   {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $baseDest "ctx" .Page) -}}
-  {{- $href = printf "%s%s" $resolved.url $query -}}
+  {{- if and (not $resolved.page) .Page -}}
+    {{- $cleanRef := strings.TrimPrefix "./" $baseDest -}}
+    {{- with .Page.Resources.GetMatch $cleanRef -}}
+      {{- $href = printf "%s%s" .RelPermalink $query -}}
+    {{- else -}}
+      {{- $href = printf "%s%s" $resolved.url $query -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $href = printf "%s%s" $resolved.url $query -}}
+  {{- end -}}
+{{- end -}}
+{{- $class := "" -}}
+{{- if in $dest "?class=" -}}
+  {{- $matches := findRE `class=([^&#]*)` $dest -}}
+  {{- if gt (len $matches) 0 -}}
+    {{- $class = index $matches 0 | replace `class=` `` | replace `+` ` ` -}}
+  {{- end -}}
 {{- end -}}
 <a href="{{ $href | safeURL }}"
    {{- with .Title }} title="{{ . }}"{{ end -}}
    {{- if $isExternal }} target="_blank" rel="noopener"{{ end -}}
-   {{- $class := "" -}}
-   {{- if in $dest "?class=" -}}
-     {{- $class = index (findRE `class=([^&#]*)` $dest) 0 | replace `class=` `` | replace `+` ` ` -}}
-     class="{{ $class }}"
-   {{- end -}}
+   {{- with $class }} class="{{ . }}"{{ end -}}
 >
 {{- .Text | safeHTML -}}
-{{- if and $isExternal (not (in (string $class) "btn")) (not (in (string $class) "breadcrumb-link-parent")) (not (in (string $class) "social-link-container")) -}}
+{{- if and $isExternal (not (in $class "btn")) (not (in $class "breadcrumb-link-parent")) (not (in $class "social-link-container")) -}}
   {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-0.5 pb-0.5" "width" "1em" "height" "0.7em") -}}
 {{- end -}}
 </a>{{- "" -}}

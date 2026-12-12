@@ -6,8 +6,8 @@
   {{ $recentBlogPosts := first 3 (where site.RegularPages.ByDate.Reverse "Section" "blog") }}
   {{ range $recentBlogPosts }}
     <article class="news-card">
-      <h4 class="text-xl font-semibold mb-1">
-        <a href="{{ .RelPermalink }}" class="text-text dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
+      <h4 class="text-xl font-semibold mb-1.5">
+        <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
       </h4>
       <ul class="news-meta text-xs text-gray-500 dark:text-gray-400 mb-2 flex flex-wrap items-center leading-tight">
         <li class="mr-3 flex items-center">

@@ -2,39 +2,16 @@
 . (dict) required — supporter entry from data/supporters.toml
 */}}
 {{ $supporter := . }}
-{{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
-{{ $page := "" }}
-{{ $link := "#" }}
-{{ $is_external := false }}
-
-{{ if $supporter.slug }}
-  {{ with index $tagIndex.software_by_slug $supporter.slug }}
-    {{ $page = . }}
-    {{ $link = .RelPermalink }}
-  {{ end }}
-{{ end }}
-
-{{ if and (not $page) $supporter.page_path }}
-  {{ with site.GetPage $supporter.page_path }}
-    {{ $page = . }}
-    {{ $link = .RelPermalink }}
-  {{ else }}
-    {{ $fallbackSlug := path.Base (strings.TrimSuffix "/" $supporter.page_path) }}
-    {{ with index $tagIndex.software_by_slug $fallbackSlug }}
-      {{ $page = . }}
-      {{ $link = .RelPermalink }}
-    {{ else }}
-      {{ warnf "supporter-card: could not resolve page_path %q for supporter %q" $supporter.page_path $supporter.name }}
-      {{ $fallback := partial "helpers/resolve-link.html" (dict "url" ($supporter.website | default "#")) }}
-      {{ $link = $fallback.url }}
-      {{ $is_external = $fallback.is_external }}
-    {{ end }}
-  {{ end }}
-{{ else if and (not $page) $supporter.website }}
-  {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $supporter.website) }}
-  {{ $link = $resolved.url }}
-  {{ $is_external = $resolved.is_external }}
-{{ end }}
+{{ $target := partial "helpers/resolve-supporter-page.html" (dict
+  "slug" ($supporter.slug | default "")
+  "page_path" ($supporter.page_path | default "")
+  "website" ($supporter.website | default "")
+  "name" ($supporter.name | default "")
+  "warn" true
+) }}
+{{ $page := $target.page }}
+{{ $link := $target.url }}
+{{ $is_external := $target.is_external }}
 
 <a href="{{ $link }}" {{ if $is_external }}target="_blank" rel="noopener"{{ end }} class="supporter-card block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-transform duration-300">
   <div class="flex flex-col items-center text-center h-full">

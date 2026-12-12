@@ -1,0 +1,284 @@
+main {
+  min-height: 70vh;
+  @apply mb-8;
+}
+
+.section {
+  @apply py-24 xl:py-28;
+  &-sm {
+    @apply py-16 xl:py-20;
+  }
+}
+
+.container {
+  @apply mx-auto px-4 2xl:max-w-[1320px];
+}
+
+.form-input {
+  @apply bg-theme-light text-dark placeholder:text-light focus:border-primary dark:border-darkmode-border dark:bg-darkmode-theme-light dark:text-darkmode-light w-full rounded border-transparent px-6 py-4 focus:ring-transparent;
+}
+
+.form-label {
+  @apply font-secondary text-dark dark:text-darkmode-light mb-4 block text-xl font-normal;
+}
+
+.img {
+  max-width: 100%;
+  height: auto;
+}
+
+.logo {
+  &-light {
+    display: initial;
+  }
+  &-dark {
+    display: none;
+  }
+}
+
+.dark .logo {
+  &-light {
+    display: none;
+  }
+  &-dark {
+    display: initial;
+  }
+}
+
+.social-icons {
+  @apply space-x-4;
+  li {
+    @apply inline-block;
+    a {
+      @apply bg-primary dark:bg-darkmode-primary dark:text-dark flex h-9 w-9 items-center justify-center rounded text-center leading-9 text-white;
+      color: #fff !important;
+      svg {
+        @apply h-5 w-5;
+      }
+    }
+  }
+}
+
+.dark .social-icons a {
+  color: #000 !important;
+}
+
+.content {
+  @apply prose max-w-none;
+  --tw-prose-body: #23272f;
+  --tw-prose-bullets: #4b5563;
+  --tw-prose-counters: #374151;
+  --tw-prose-quotes: #23272f;
+  --tw-prose-captions: #4b5563;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+
+  @apply prose-headings:leading-[1.3];
+  @apply prose-h1:text-[1.75rem] md:prose-h1:text-[2rem] prose-h1:mt-[1.5em] prose-h1:mb-[.6em];
+  @apply prose-h2:text-[1.5rem] md:prose-h2:text-[1.625rem] prose-h2:mt-[2em] prose-h2:mb-[.6em];
+  @apply prose-h3:text-[1.25rem] md:prose-h3:text-[1.3125rem] prose-h3:mt-[1.75em] prose-h3:mb-[.5em];
+  @apply prose-h4:text-[1.125rem] prose-h4:mt-[1.6em] prose-h4:mb-[.4em];
+  @apply prose-h5:text-h6;
+  @apply prose-h6:text-base prose-h6:font-semibold;
+
+  h2 + h3,
+  h3 + h4,
+  > h2:first-child,
+  > h3:first-child {
+    margin-top: 0;
+  }
+
+  @apply prose-img:max-w-full prose-img:rounded;
+  @apply prose-hr:border-border prose-hr:dark:border-darkmode-border;
+  @apply prose-p:text-base;
+  @apply prose-code:px-1;
+  @apply prose-a:underline hover:prose-a:text-primary hover:prose-a:dark:text-darkmode-primary;
+
+  blockquote {
+    @apply relative my-8 px-6 py-5 not-italic font-primary font-normal text-base rounded-none;
+    color: var(--tw-prose-body);
+    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    border: none;
+    border-inline-start: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    padding-inline-start: 1.5rem;
+
+    &::before {
+      content: "" !important;
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 4rem;
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    }
+
+    &::after {
+      content: "" !important;
+    }
+
+    > p + p {
+      @apply mt-3 #{!important};
+    }
+  }
+
+  :where(blockquote p:first-of-type):not(:where([class~="not-prose"], [class~="not-prose"] *))::before {
+    content: none;
+  }
+
+  ul ul,
+  ul ol,
+  ol ul,
+  ol ol {
+    @apply my-3;
+  }
+
+  :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
+    @apply bg-gray-100 text-gray-800 dark:bg-black dark:text-[#cdf3f5] rounded px-1.5 py-0.5;
+  }
+
+  :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+    background-color: #000 !important;
+    border-radius: 12px;
+
+    code {
+      color: #cdf3f5;
+      background-color: transparent;
+      padding: 0;
+    }
+  }
+
+  strong {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  img {
+    max-width: 100%;
+    margin-bottom: 0;
+    height: auto;
+    display: inline-block;
+
+    &.glightbox {
+      cursor: pointer;
+    }
+    &.img-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    &.img-left {
+      display: block;
+      margin-left: 0;
+      margin-right: auto;
+    }
+    &.img-right {
+      display: block;
+      margin-left: auto;
+      margin-right: 0;
+    }
+    &.img-float-left {
+      float: left;
+      margin-right: 1.5rem;
+    }
+    &.img-float-right {
+      float: right;
+      margin-left: 1.5rem;
+    }
+  }
+
+  figure {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+
+    img {
+      margin-bottom: 0.7rem;
+    }
+    &.img-center {
+      display: block;
+      text-align: center;
+    }
+    &.img-left {
+      display: block;
+      text-align: left;
+    }
+    &.img-right {
+      display: block;
+      text-align: right;
+    }
+    &.img-float-left {
+      float: left;
+      margin-right: 1.5rem;
+    }
+    &.img-float-right {
+      float: right;
+      margin-left: 1.5rem;
+    }
+  }
+
+  table {
+    @apply w-full table-auto text-left shadow-md rounded-xl my-8 overflow-hidden;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    &:before {
+      content: none !important;
+    }
+
+    thead {
+      @apply bg-gray-100 dark:bg-darkmode-theme-dark;
+      th {
+        @apply px-2 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300;
+      }
+    }
+
+    tbody {
+      @apply bg-white dark:bg-darkmode-theme-light divide-y divide-gray-200 dark:divide-gray-800;
+
+      tr {
+        @apply border-b-0;
+        &:nth-of-type(even) {
+          @apply bg-gray-50 dark:bg-darkmode-theme-dark/50;
+        }
+      }
+
+      td {
+        @apply px-3 py-4 text-sm align-middle;
+        color: var(--tw-prose-body);
+      }
+    }
+  }
+
+  .btn {
+    @apply dark:hover:text-dark no-underline hover:text-white #{!important};
+  }
+}
+
+.dark .content {
+  --tw-prose-body: #ffffff;
+  --tw-prose-bullets: #ffffff;
+  --tw-prose-counters: #d1d5db;
+  --tw-prose-quotes: #f9f4fa;
+  --tw-prose-captions: #b4afb6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  blockquote {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+}
+
+.gslider img {
+  background: #fbfbfb;
+  padding: 20px;
+}
+
+.gdesc-inner {
+  background: #474747;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 400;
+}

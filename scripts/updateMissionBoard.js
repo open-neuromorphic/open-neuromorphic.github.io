@@ -12,8 +12,13 @@ const ALLOWED_TAGS = new Set(['good first issue', 'documentation', 'bug', 'enhan
 async function updateMissionBoard() {
   if (!GITHUB_TOKEN) return console.error('ERROR: Missing Token. Exiting.');
   const data = toml.parse(await fs.readFile(TOML_PATH, 'utf8'));
-  const fetchedData = {};
 
+  let existingData = {};
+  try {
+    existingData = JSON.parse(await fs.readFile(OUTPUT_JSON_PATH, 'utf8'));
+  } catch (e) {}
+
+  const fetchedData = {};
   for (const project of data.projects || []) {
     if (!project.repo) continue;
     console.log(`- Fetching issues for ${project.repo}...`);
@@ -29,7 +34,12 @@ async function updateMissionBoard() {
         url: i.html_url,
         tags: i.labels.map(l => l.name.toLowerCase()).filter(n => ALLOWED_TAGS.has(n))
       }));
-    } catch (e) { console.error(`Failed ${project.repo}:`, e.message); }
+    } catch (e) {
+      console.error(`Failed ${project.repo}:`, e.message);
+      if (project.repo in existingData) {
+        fetchedData[project.repo] = existingData[project.repo];
+      }
+    }
   }
   await fs.writeFile(OUTPUT_JSON_PATH, JSON.stringify(fetchedData, null, 2));
   console.log('Mission board updated.');

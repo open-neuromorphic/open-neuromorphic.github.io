@@ -1,14 +1,11 @@
-// Base .btn style
 .btn {
   @apply inline-block rounded border border-transparent px-5 py-2 font-semibold capitalize transition no-underline;
 }
 
-// Base .btn-sm style
 .btn-sm {
   @apply rounded-sm px-4 py-1.5 text-sm;
 }
 
-// Project's main primary button (gradient)
 .btn-new-primary {
   @apply text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 ease-in-out inline-block text-center;
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
@@ -19,7 +16,6 @@
   }
 }
 
-// Project's main outline button (uses CSS vars for dynamic theme switching)
 .btn-new-outline {
   @apply border-2 font-semibold py-3 px-6 rounded-lg ease-in-out duration-300 inline-block text-center;
   transition-property: background-color, border-color, transform;
@@ -32,7 +28,6 @@
   }
 }
 
-// Standard .btn-primary (redefined as a solid fill button)
 .btn-primary {
   @apply text-white border;
   background-color: var(--color-primary);
@@ -43,17 +38,14 @@
   }
 }
 
-// Standard .btn-outline-primary
 .btn-outline-primary {
   @extend .btn-new-outline;
 }
 
-// Utility button style
 .btn-details-mini {
   @apply inline-block text-xs p-1 py-0 ml-2;
 }
 
-// General button style within sections
 section .btn {
   text-decoration-line: none !important;
 }

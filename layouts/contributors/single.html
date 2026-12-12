@@ -8,7 +8,7 @@
           <div class="sticky top-24">
             <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
               {{ if .Params.image }}
-                {{ partial "image" (dict "src" .Params.image "ctx" . "alt" .Title "class" "mx-auto mb-6 rounded-full" "size" "150x150" "command" "Fill") }}
+                {{ partial "image" (dict "src" .Params.image "ctx" . "alt" .Title "class" "mx-auto mb-6 rounded-full" "size" "150x150 Smart" "command" "Fill") }}
               {{ end }}
               <h2 class="text-3xl font-bold text-center mb-3">{{ .Title }}</h2>
               {{ if .Params.social }}

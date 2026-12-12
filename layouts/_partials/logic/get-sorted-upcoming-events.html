@@ -4,38 +4,38 @@ OUTPUT: slice of event dicts sorted ascending by date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
 {{- $defaultLocation := partial "helpers/site-link.html" "youtube_channel" -}}
 
-{{- range $eventsIndex.all -}}
-  {{- $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) -}}
-  {{- if $times.is_upcoming -}}
-    {{- $location := .Params.upcoming_url | default "" -}}
-    {{- if and (not $location) .Params.video -}}
-      {{- $location = printf "https://www.youtube.com/watch?v=%s" .Params.video -}}
-    {{- end -}}
-    {{- if not $location -}}{{- $location = $defaultLocation -}}{{- end -}}
-
-    {{- $meta := index $eventsIndex.by_permalink .RelPermalink -}}
-    {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
-      "title" .Title
-      "description" .Description
-      "date" $times.start
-      "raw_start" $times.start
-      "raw_end" $times.end
-      "start_time" ($times.start.Format "3:04 PM")
-      "end_time" ($times.end.Format "3:04 PM")
-      "time_zone" $times.zone_string
-      "permalink" .RelPermalink
-      "abs_permalink" .Permalink
-      "is_recurring" false
-      "authors" (partial "helpers/to-slice.html" .Params.author)
-      "image" .Params.image
-      "event_type" $meta.label
-      "event_type_section" $meta.section
-      "location_url" $location
-      "official_gcal" .Params.official_gcal
-      ) -}}
+{{- range $entry := $eventCols.upcoming_all -}}
+  {{- $page := $entry.page -}}
+  {{- $times := $entry.times -}}
+  {{- $location := $page.Params.upcoming_url | default "" -}}
+  {{- if and (not $location) $page.Params.video -}}
+    {{- $location = printf "https://www.youtube.com/watch?v=%s" $page.Params.video -}}
   {{- end -}}
+  {{- if not $location -}}{{- $location = $defaultLocation -}}{{- end -}}
+
+  {{- $meta := index $eventsIndex.by_permalink $page.RelPermalink -}}
+  {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
+    "title" $page.Title
+    "description" $page.Description
+    "date" $times.start
+    "raw_start" $times.start
+    "raw_end" $times.end
+    "start_time" ($times.start.Format "3:04 PM")
+    "end_time" ($times.end.Format "3:04 PM")
+    "time_zone" $times.zone_string
+    "permalink" $page.RelPermalink
+    "abs_permalink" $page.Permalink
+    "is_recurring" false
+    "authors" (partial "helpers/to-slice.html" $page.Params.author)
+    "image" $page.Params.image
+    "event_type" $meta.label
+    "event_type_section" $meta.section
+    "location_url" $location
+    "official_gcal" $page.Params.official_gcal
+    ) -}}
 {{- end -}}
 
 {{- $recurringEventData := hugo.Data.recurring_events.events -}}

@@ -37,15 +37,15 @@
       {{ partial "onr/promo-card.html" . }}
     </div>
 
-    {{ $eventsByType := (partialCached "logic/get-events.html" .).by_type }}
+    {{ $pastByType := (partialCached "logic/get-event-collections.html" .).past_by_type }}
 
-    {{ $workshops_sorted := partial "logic/get-past-events.html" (index $eventsByType "workshops") }}
+    {{ $workshops_sorted := index $pastByType "workshops" | default slice }}
     {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Workshops" "section_subtitle" "Catch up on our latest expert-led sessions and community discussions." "events_list" $workshops_sorted "view_all_link" "/workshops/" "view_all_text" "View All Workshops") }}
 
-    {{ $hacking_hours_sorted := partial "logic/get-past-events.html" (index $eventsByType "hacking-hours") }}
+    {{ $hacking_hours_sorted := index $pastByType "hacking-hours" | default slice }}
     {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/hacking-hours/" "view_all_text" "View All Hacking Hours") }}
 
-    {{ $student_talks_sorted := partial "logic/get-past-events.html" (index $eventsByType "student-talks") }}
+    {{ $student_talks_sorted := index $pastByType "student-talks" | default slice }}
     {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Student Talks" "section_subtitle" "Insights from students and early-career researchers in neuromorphic computing." "events_list" $student_talks_sorted "view_all_link" "/neuromorphic-computing/student-talks/" "view_all_text" "View All Student Talks") }}
 
     <div class="mb-0">

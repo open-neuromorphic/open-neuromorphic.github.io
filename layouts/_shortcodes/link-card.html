@@ -1,20 +1,7 @@
-{{ $href := .Get "href" | default "#" }}
-{{ $title := .Get "title" | default "Missing Title" }}
-{{ $page := .Page }}
-{{ $resolved := partial "helpers/resolve-link.html" (dict "url" $href "ctx" $page "warn" true) }}
-
-<div class="link-card group relative">
-  <div class="flex justify-between items-center">
-    <div>
-      <h3 class="link-card__title">{{ $title }}</h3>
-      <p class="link-card__description">{{ .Inner | markdownify | chomp }}</p>
-    </div>
-    <span class="link-card__arrow">
-      {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
-    </span>
-  </div>
-
-  <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="absolute inset-0 z-10" aria-label="Read more about {{ $title }}">
-    <span class="sr-only">Read more about {{ $title }}</span>
-  </a>
-</div>
+{{ partial "components/link-card.html" (dict
+  "ctx" .Page
+  "url" (.Get "href" | default "#")
+  "title" (.Get "title" | default "Missing Title")
+  "description" (.Inner | markdownify | chomp)
+  "warn" true
+) }}

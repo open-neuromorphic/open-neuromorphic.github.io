@@ -1,0 +1,168 @@
+.header {
+  @apply bg-body dark:bg-darkmode-body py-3;
+}
+
+.navbar {
+  @apply relative flex flex-wrap items-center justify-between;
+}
+
+.navbar-brand {
+  @apply text-dark dark:text-darkmode-dark text-xl font-semibold;
+}
+
+.navbar-nav {
+  @apply lg:text-left;
+  .nav-link {
+    @apply text-gray-700 dark:text-darkmode-light px-3 py-2;
+    &:hover,
+    &.active {
+      color: theme('colors.primary');
+    }
+  }
+}
+
+.nav-link {
+  @apply text-dark hover:text-primary dark:text-darkmode-dark block p-3 font-semibold transition lg:px-2 lg:py-3;
+}
+
+.nav-dropdown {
+  @apply mr-0;
+  & > svg {
+    @apply pointer-events-none;
+  }
+}
+
+.nav-dropdown-list {
+  @apply z-10 min-w-[300px] rounded-[10px] p-4 shadow bg-white dark:bg-darkmode-theme-dark hidden lg:invisible lg:absolute lg:block lg:opacity-0;
+}
+
+.nav-dropdown-item {
+  @apply [&:not(:last-child)]:mb-2;
+}
+
+.nav-dropdown-link {
+  @apply text-dark hover:text-primary dark:text-darkmode-text dark:hover:text-darkmode-primary block py-1 font-semibold transition;
+}
+
+.navbar .theme-switcher,
+.navbar .search-btn {
+  @apply flex items-center justify-center h-10 w-10 rounded-full transition-colors duration-300 bg-gray-100 text-gray-500;
+  &:hover {
+    @apply bg-gray-100 text-gray-700;
+  }
+}
+
+.dark .navbar .theme-switcher,
+.dark .navbar .search-btn {
+  @apply bg-darkmode-theme-dark text-darkmode-light;
+  &:hover {
+    @apply bg-gray-700;
+  }
+}
+
+.mega-menu {
+  @apply absolute left-0 top-full w-full bg-white dark:bg-darkmode-theme-dark shadow-lg rounded-b-lg border-t border-border dark:border-darkmode-border;
+  @apply invisible opacity-0 pointer-events-none;
+  transition: opacity 300ms ease-in-out, transform 300ms ease-in-out, visibility 300ms ease-in-out;
+  z-index: 20;
+  padding: 2.5rem 2rem;
+  transform: translateY(10px);
+
+  .group:hover &,
+  .group:focus-within & {
+    @apply visible opacity-100 pointer-events-auto;
+    transform: translateY(0);
+  }
+}
+
+.mega-menu-item {
+  @apply block p-4 rounded-lg transition-colors duration-200;
+  text-decoration: none !important;
+  &:hover {
+    @apply bg-gray-100 dark:bg-darkmode-theme-light;
+  }
+}
+
+.mobile-nav-panel {
+  @apply fixed top-0 right-0 h-full w-80 max-w-[90vw] bg-white dark:bg-darkmode-theme-dark shadow-xl p-6 z-50;
+  @apply transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col;
+
+  .nav-header {
+    @apply flex justify-between items-center pb-4 border-b border-border dark:border-darkmode-border;
+  }
+
+  .nav-body {
+    @apply flex-grow overflow-y-auto;
+  }
+
+  .nav-brand-mobile {
+    @apply text-xl font-bold gradient-text;
+  }
+
+  .close-btn {
+    @apply p-2 text-2xl text-text dark:text-darkmode-text hover:text-primary dark:hover:text-darkmode-primary;
+  }
+}
+
+.mobile-nav-list {
+  @apply list-none p-0 m-0 mt-6;
+
+  .mobile-nav-parent-item > span {
+    @apply block text-sm font-bold uppercase text-gray-500 dark:text-gray-400 mb-2 px-4;
+  }
+
+  .mobile-nav-child-list {
+    @apply list-none p-0 m-0 mb-4;
+  }
+
+  a {
+    @apply block py-2 px-4 rounded-md text-text dark:text-darkmode-text;
+    @apply hover:bg-theme-light hover:text-primary dark:hover:bg-darkmode-theme-light dark:hover:text-darkmode-primary;
+    @apply transition-colors duration-200;
+
+    &.active {
+      @apply bg-primary/10 text-primary dark:bg-darkmode-primary/20 dark:text-darkmode-primary font-semibold;
+    }
+  }
+}
+
+.mobile-nav-overlay {
+  @apply fixed inset-0 bg-black bg-opacity-0 z-40 invisible transition-opacity duration-300 ease-in-out;
+}
+
+body.is-mobile-nav-open {
+  @apply overflow-hidden lg:overflow-auto;
+  .mobile-nav-panel {
+    @apply translate-x-0;
+  }
+  .mobile-nav-overlay {
+    @apply visible bg-opacity-50;
+  }
+}
+
+.footer {
+  .navbar-brand {
+    @apply text-white;
+  }
+}
+
+.footer-heading {
+  @apply text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4;
+}
+
+.footer-link-list {
+  @apply space-y-3;
+}
+
+.footer-link {
+  @apply text-gray-300 hover:text-white hover:underline transition-colors duration-200;
+  text-decoration-color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+.footer-bottom-bar {
+  @apply border-t border-gray-700 pt-6 text-center text-xs text-gray-500;
+  a {
+    @apply text-gray-400 hover:text-white hover:underline;
+  }
+}

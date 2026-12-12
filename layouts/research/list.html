@@ -59,17 +59,11 @@
             }}
             {{ range $g := $guides }}
               {{ with site.GetPage $g.path }}
-              <a href="{{ .RelPermalink }}" class="group no-style block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                <div class="flex justify-between items-center">
-                  <div>
-                    <h3 class="text-xl font-semibold text-dark dark:text-darkmode-dark styled-link">{{ .Title }}</h3>
-                    <p class="text-text dark:text-darkmode-text mt-1">{{ .Params.description | default $g.fallback }}</p>
-                  </div>
-                  <span class="text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4 no-underline">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
-                  </span>
-                </div>
-              </a>
+              {{ partial "components/link-card.html" (dict
+                "page" .
+                "title" .Title
+                "description" (.Params.description | default $g.fallback)
+              ) }}
               {{ end }}
             {{ end }}
           </div>

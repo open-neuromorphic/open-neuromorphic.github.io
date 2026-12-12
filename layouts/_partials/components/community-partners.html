@@ -13,7 +13,7 @@
     (dict "key" "blog" "label" "Blogs")
   -}}
 
-  <div class="community-partners-section bg-gray-50 dark:bg-darkmode-theme-dark pt-16 pb-10 relative">
+  <div class="community-partners-section dark:bg-darkmode-theme-dark pt-16 pb-10 relative">
     <div class="container mx-auto px-6">
       <div class="partners-slider-wrapper mt-[120px]">
         <div class="partners-slider whitespace-nowrap">
@@ -29,24 +29,9 @@
                   {{- $display_slug = $supporter.hero_display.slug | default $display_slug -}}
                 {{- end -}}
 
-                {{- $page := "" -}}
-                {{- if $display_slug -}}
-                  {{- with index $tagIndex.software_by_slug $display_slug -}}
-                    {{- $page = . -}}
-                  {{- end -}}
-                {{- end -}}
-                {{- if and (not $page) $display_page_path -}}
-                  {{- with site.GetPage $display_page_path -}}
-                    {{- $page = . -}}
-                  {{- else -}}
-                    {{- $fallbackSlug := path.Base (strings.TrimSuffix "/" $display_page_path) -}}
-                    {{- with index $tagIndex.software_by_slug $fallbackSlug -}}
-                      {{- $page = . -}}
-                    {{- end -}}
-                  {{- end -}}
-                {{- end -}}
-
-                {{- if $page -}}
+                {{- $target := partial "helpers/resolve-supporter-page.html" (dict "slug" $display_slug "page_path" $display_page_path "name" $display_name) -}}
+                {{- with $target.page -}}
+                  {{- $page := . -}}
                   {{- $slug := partial "helpers/page-slug.html" $page -}}
 
                   {{- $contribution_strings := slice -}}

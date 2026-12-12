@@ -11,7 +11,7 @@
   {{ $contrib := partial "helpers/resolve-contributor.html" $ribbon.primary_contributor_name }}
   {{ $contributor_page_resource = $contrib.page }}
   {{ if and $contrib.page $contrib.page.Params.image }}
-    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 Lanczos") }}
+    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 Smart Lanczos") }}
     {{ if $avatarImg.found }}
       {{ $image_to_display_src = $avatarImg.url }}
       {{ $alt_text_for_image = printf "Profile image of %s" $contributor_page_resource.Title }}

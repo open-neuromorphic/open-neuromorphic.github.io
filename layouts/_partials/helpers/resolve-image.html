@@ -23,7 +23,7 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
     {{- $permalink = $src -}}
     {{- $found = true -}}
   {{- else -}}
-    {{- $trimmed := strings.TrimPrefix "/" $src -}}
+    {{- $trimmed := strings.TrimPrefix "/" (strings.TrimPrefix "./" $src) -}}
     {{- with .ctx -}}
       {{- with .Resources.GetMatch $src -}}
         {{- $resource = . -}}

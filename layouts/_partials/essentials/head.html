@@ -2,10 +2,7 @@
 . (Page) required — Hugo Page rendered for document metadata, RSS links, theme init, and CSS vars
 */}}
 <meta charset="utf-8" />
-
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1, maximum-scale=5" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
 
 {{- $feed := "" -}}
 {{- $feedTitle := "" -}}
@@ -48,28 +45,28 @@
 {{ partial "components/base-seo.html" . }}
 
 {{ if site.Params.theme_switcher }}
+  {{ $themeDefault := site.Params.theme_default | default "system" }}
   <script>
     (function () {
       var stored = null;
-      try {
-        stored = localStorage.getItem('theme');
-      } catch (e) {}
-      if ((stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
+      var def = {{ $themeDefault | jsonify }};
+      try { stored = localStorage.getItem('theme'); } catch (e) {}
+      var active = stored || (def === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : def);
+      if (active === 'dark') document.documentElement.classList.add('dark');
     })();
   </script>
 {{ end }}
 
 {{ if hugo.IsProduction }}
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WLX91Y92H4"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-WLX91Y92H4');
-  </script>
+  {{ with site.Params.google_analytics }}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', {{ . | jsonify }});
+    </script>
+  {{ end }}
 {{ end }}
 
 {{ if .Params.math }}
