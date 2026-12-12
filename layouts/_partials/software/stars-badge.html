@@ -2,11 +2,50 @@
 is_github (bool)   required
 is_gitlab (bool)   required
 repo_path (string) required
-class     (string) optional — image CSS classes, default "h-5"
+stars     (int)    optional — pre-fetched star count, default 0
+has_stars (bool)   optional — true when star count is backed by data/frontmatter, default false
+repo_url  (string) optional — repository URL to make badge clickable
+class     (string) optional — extra CSS classes
 */}}
-{{- $class := .class | default "h-5" -}}
-{{- if .is_github -}}
-  <img class="{{ $class }}" src="https://img.shields.io/github/stars/{{ .repo_path }}.svg?style=social" alt="GitHub Stars">
-{{- else if .is_gitlab -}}
-  <img class="{{ $class }}" src="https://img.shields.io/gitlab/stars/{{ .repo_path }}.svg?style=social" alt="GitLab Stars">
+{{- $isGithub := .is_github | default false -}}
+{{- $isGitlab := .is_gitlab | default false -}}
+{{- $stars := int (.stars | default 0) -}}
+{{- $hasStars := .has_stars | default false -}}
+{{- $showStars := or $hasStars (gt $stars 0) -}}
+{{- $repoUrl := string (.repo_url | default "") | strings.TrimSpace -}}
+{{- $isLink := or (hasPrefix $repoUrl "http://") (hasPrefix $repoUrl "https://") -}}
+{{- $extraClass := .class | default "" -}}
+
+{{- if or $isGithub $isGitlab $showStars -}}
+  {{- $hostLabel := cond $isGitlab "GitLab" (cond $isGithub "GitHub" "Repository") -}}
+  {{- $formattedStars := lang.FormatNumber 0 $stars -}}
+  {{- $labelText := cond $showStars (printf "%s %s stars" $formattedStars $hostLabel) $hostLabel -}}
+  {{- $titleText := cond $isLink (printf "%s — View repository" $labelText) $labelText -}}
+  {{- $baseClass := printf "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium leading-none tabular-nums whitespace-nowrap no-underline bg-gray-100 text-gray-700 border border-gray-200 dark:bg-white/[0.06] dark:text-gray-200 dark:border-white/15 %s" $extraClass -}}
+  {{- $hoverClass := cond $isLink "hover:bg-gray-200/80 hover:border-primary/40 dark:hover:bg-white/[0.12] dark:hover:border-darkmode-primary/40 transition-colors" "" -}}
+  {{- if $isLink -}}
+    <a href="{{ $repoUrl | safeURL }}" target="_blank" rel="noopener" title="{{ $titleText }}" aria-label="{{ $titleText }}" class="{{ $baseClass }} {{ $hoverClass }}">
+  {{- else -}}
+    <span title="{{ $titleText }}" class="{{ $baseClass }}">
+  {{- end -}}
+    {{- if $isGitlab -}}
+      {{- partial "icon.html" (dict "style" "brands" "name" "gitlab" "class" "w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0") -}}
+    {{- else if $isGithub -}}
+      {{- partial "icon.html" (dict "style" "brands" "name" "github" "class" "w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0") -}}
+    {{- end -}}
+    {{- if $showStars -}}
+      {{- if or $isGithub $isGitlab -}}
+        <span class="h-3 w-px bg-gray-300 dark:bg-white/15" aria-hidden="true"></span>
+      {{- end -}}
+      {{- partial "icon.html" (dict "style" "solid" "name" "star" "class" "w-3 h-3 text-amber-500 dark:text-amber-400 flex-shrink-0") -}}
+      <span class="font-semibold text-gray-900 dark:text-white">{{ $formattedStars }}</span>
+      <span class="sr-only">{{ $hostLabel }} stars</span>
+    {{- else -}}
+      <span>{{ $hostLabel }}</span>
+    {{- end -}}
+  {{- if $isLink -}}
+    </a>
+  {{- else -}}
+    </span>
+  {{- end -}}
 {{- end -}}

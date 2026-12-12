@@ -4,7 +4,7 @@
 
 <section class="section pt-8">
   <div class="container">
-    <div class="row gx-5">
+    <div class="row gx-5 lg:items-stretch">
       <div class="lg:col-8">
         <div class="prose dark:prose-invert max-w-none mb-12 text-center mx-auto">
           {{ if .Content }}
@@ -30,9 +30,11 @@
         </div>
       </div>
 
-      <aside class="lg:col-4">
-        <div class="sticky top-24 space-y-6">
+      <aside class="lg:col-4 mt-10 lg:mt-0">
+        <div class="mb-6">
           {{ partial "components/og-preview.html" . }}
+        </div>
+        <div class="sticky top-24 space-y-6">
           {{ partial "components/page-maintainers.html" . }}
         </div>
       </aside>

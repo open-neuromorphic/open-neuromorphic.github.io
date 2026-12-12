@@ -1,13 +1,14 @@
 {{- /* INPUT CONTRACT
 . (Page) required — neuromorphic-software Page
-OUTPUT: dict — repo_path (string), is_github (bool), is_gitlab (bool), stars (int)
+OUTPUT: dict — repo_path (string), repo_url (string), is_github (bool), is_gitlab (bool), stars (int), has_stars (bool)
 */ -}}
 {{- $page := . -}}
 {{- $repo_path := "" -}}
+{{- $repo_url := string ($page.Params.source_code | default "") | strings.TrimSpace -}}
 {{- $is_github := false -}}
 {{- $is_gitlab := false -}}
 
-{{- with $page.Params.source_code -}}
+{{- with $repo_url -}}
   {{- $parsed := urls.Parse . -}}
   {{- $host := lower $parsed.Host -}}
   {{- $path := $parsed.Path | strings.TrimPrefix "/" | strings.TrimSuffix "/" | strings.TrimSuffix ".git" -}}
@@ -36,13 +37,17 @@ OUTPUT: dict — repo_path (string), is_github (bool), is_gitlab (bool), stars (
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if and (not $foundLive) (isset $page.Params "stars") -}}
+{{- $hasParamsStars := and (isset $page.Params "stars") (ne $page.Params.stars nil) -}}
+{{- if and (not $foundLive) $hasParamsStars -}}
   {{- $stars = int $page.Params.stars -}}
 {{- end -}}
+{{- $has_stars := or $foundLive $hasParamsStars -}}
 
 {{- return (dict
   "repo_path" $repo_path
+  "repo_url" $repo_url
   "is_github" $is_github
   "is_gitlab" $is_gitlab
   "stars" $stars
+  "has_stars" $has_stars
 ) -}}
