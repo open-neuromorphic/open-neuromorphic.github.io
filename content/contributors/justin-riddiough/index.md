@@ -14,7 +14,7 @@ social:
     title: "website"
 draft: false
 ---
-Justin Riddiough is a strategic digital solutions partner and dedicated open-source advocate. As the Governance Chair of the Open Neuromorphic Core Leadership Team, he plays a key role in shaping the community's growth and digital strategy.
+Justin Riddiough is a strategic digital solutions partner and dedicated open-source advocate. As the Governance Chair of Open Neuromorphic's Core Leadership Team, he plays a key role in shaping the community's growth and digital strategy.
 
 He designed and built the [Open Neuromorphic website](/), creating the central hub for our resources, events, and community engagement.
 

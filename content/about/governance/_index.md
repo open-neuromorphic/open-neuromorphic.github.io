@@ -5,7 +5,7 @@ description: "The central hub for Open Neuromorphic's governance documents, incl
 
 Welcome to the governance hub for Open Neuromorphic. As a community-driven organization, we are committed to transparency, collaboration, and clear processes that empower our members. This section contains the documents that define our structure, mission, and how you can get involved in shaping our future.
 
-ONM governance operations occur and are officially kept by the secretary in the [communications](https://github.com/open-neuromorphic/communications/tree/main/docs) repository.
+ONM governance operations occur and are officially maintained by the Core Leadership Team in the [communications](https://github.com/open-neuromorphic/communications/tree/main/docs) repository.
 
 <h2 class="h3 mt-12 mb-6">Core Governance Documents</h2>
 <p class="mb-8">The foundational texts that guide our community's operations and values.</p>
@@ -24,8 +24,8 @@ The definition of an open resource, outlining requirements for sharing, modifica
 {{< /link-card >}}
 </div>
 
-<h2 class="h3 mt-12 mb-6">Proposing an Initiative</h2>
-<p class="mb-8">A key way to contribute and become a voting member is by leading a community initiative. Use these resources to get started.</p>
+<h2 class="h3 mt-12 mb-6">Proposing an Initiative &amp; Becoming a Voting Member</h2>
+<p class="mb-8">A key way to contribute and become a voting member is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/#membership" class="styled-link">Organisational Charter</a>. Use these resources to get started.</p>
 
 <div class="space-y-4">
   {{< link-card title="Submission Guide" href="./submission-instructions/" >}}
