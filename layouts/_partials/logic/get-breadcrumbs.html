@@ -8,7 +8,7 @@ OUTPUT: slice of dicts — Title, RelPermalink, AbsURL
 {{- if or (eq $ctx.Section "workshops") (eq $ctx.Section "contributors") -}}
   {{- with site.GetPage "neuromorphic-computing" -}}
     {{- $ancestors = $ancestors | append (dict
-      "Title" (.Title | default "Neuromorphic Computing")
+      "Title" (.LinkTitle | default "Neuromorphic Computing")
       "RelPermalink" .RelPermalink
       "AbsURL" .Permalink
     ) -}}
@@ -18,7 +18,7 @@ OUTPUT: slice of dicts — Title, RelPermalink, AbsURL
 {{- range $ctx.Ancestors.Reverse -}}
   {{- if and (not .IsHome) (ne .Title "Pages") (ne .Title "") -}}
     {{- $ancestors = $ancestors | append (dict
-      "Title" .Title
+      "Title" .LinkTitle
       "RelPermalink" .RelPermalink
       "AbsURL" .Permalink
     ) -}}

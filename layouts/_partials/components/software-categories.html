@@ -11,7 +11,7 @@
       {{ with $sw.main_page }}
         {{ $isAllActive := eq $currentRel .RelPermalink }}
         <li class="pb-3 border-b border-border dark:border-darkmode-border">
-          <a class="flex justify-between items-center {{ if $isAllActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
+          <a class="no-underline flex justify-between items-center {{ if $isAllActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
              href="{{ .RelPermalink }}"
              style="min-width: 150px;">
             <span class="text-xl font-semibold">All Software</span>
@@ -22,10 +22,10 @@
       {{ range $sw.categories }}
         {{ $isActive := and .landing_page (eq $currentRel .landing_page.RelPermalink) }}
         <li>
-          <a class="flex justify-between items-center {{ if $isActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
+          <a class="no-underline flex justify-between items-center {{ if $isActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
              href="{{ if .landing_page }}{{ .landing_page.RelPermalink }}{{ else }}#{{ end }}"
              style="min-width: 150px;">
-            <span class="text-xl font-semibold">{{ .title }}</span>
+            <span class="text-xl font-semibold">{{ .link_title }}</span>
             <span class="dark:bg-gray-500 dark:text-white bg-gray-300 font-bold text-black px-2 py-1 rounded-lg">{{ .count }}</span>
           </a>
         </li>

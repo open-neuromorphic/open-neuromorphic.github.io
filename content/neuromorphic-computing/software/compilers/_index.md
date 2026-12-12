@@ -1,5 +1,6 @@
 ---
 title: Compilers for Neuromorphic Software
+linkTitle: "Compilers"
 description: Discover open-source compilers and toolchains that turn trained neural networks into deployable spiking networks.
 type: neuromorphic-software
 image: image.jpeg

@@ -1,5 +1,6 @@
 ---
 title: Benchmarks for Neuromorphic Software
+linkTitle: "Benchmarks"
 description: Discover open-source benchmarks and evaluation tools for neuromorphic algorithms and systems.
 type: neuromorphic-software
 image: image.jpeg

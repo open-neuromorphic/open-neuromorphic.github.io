@@ -73,6 +73,7 @@ OUTPUT: dict — all, by_category, by_category_meta, by_permalink, categories, m
       {{- $catMeta := dict
         "slug" $slug
         "title" $sec.Title
+        "link_title" $sec.LinkTitle
         "description" $sec.Description
         "icon" ($sec.Params.icon | default "")
         "order" $sec.Weight

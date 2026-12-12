@@ -20,7 +20,7 @@
 
 ## Software Category Hierarchy
 
-* Software category landing pages live directly under `content/neuromorphic-computing/software/<category>/_index.md` (`title`, `description`, `weight`, optional `icon`, and Markdown body intro).
+* Software category landing pages live directly under `content/neuromorphic-computing/software/<category>/_index.md` (`title` for H1/SEO, `linkTitle` for concise sidebar/pills/breadcrumbs, `description`, `weight`, optional `icon`, and Markdown body intro).
 * Each tool bundle sits inside its home category directory (`content/neuromorphic-computing/software/<home-category>/<slug>/index.md`), deriving its canonical URL without front-matter `url:` overrides.
 * Tools belonging to multiple categories list additional category folder slugs under `secondary_categories: [...]`.
 
@@ -41,7 +41,7 @@
 
 * `get-events.html` (`partialCached`): Single-pass index of all event `RegularPages` (`all`, `by_type`, `by_permalink`, `types_by_id`) driven by `data/event-types.toml`.
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
-* `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories`.
+* `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-activity.html` (`partialCached`): Indexes authored content, initiatives, and production credits by contributor slug and year.
 * `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, sorted contributor badge/initiative summaries (`years_desc`, `by_year`) and per-slug `initiatives` / `timeline` slices (`by_slug`).
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).

@@ -50,9 +50,9 @@
                 {{ with index $sw.by_category_meta $catSlug }}
                   {{ if gt $i 0 }}, {{ end }}
                   {{ if .landing_page }}
-                    <a href="{{ .landing_page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ .title }}</a>
+                    <a href="{{ .landing_page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ .link_title }}</a>
                   {{ else }}
-                    {{ .title }}
+                    {{ .link_title }}
                   {{ end }}
                 {{ end }}
               {{ end }}
