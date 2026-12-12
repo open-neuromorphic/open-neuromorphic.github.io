@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
-{{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
+{{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
 <section class="section pt-6">
   <div class="container">
     <div class="row lg:gx-8 lg:items-stretch">
@@ -22,9 +22,9 @@
         "ctx" .
         "icon" "solid code"
         "title" "Help Improve this <span class='gradient-text'>Software Guide</span>"
-        "description" "Our software guide is maintained by the community. If you have updates, see an error, or want to suggest a new tool, please let us know by opening an issue on our GitHub repository."
-        "link" $newIssueUrl
-        "link_text" "Open an Issue"
+        "description" "Our software guide is maintained by the community. Want to add another tool or update details on this page? Submit new software or edit this page directly on GitHub."
+        "link" $newSoftwareUrl
+        "link_text" "Submit Software"
         ) }}
 
         <div class="mt-8 lg:hidden">
