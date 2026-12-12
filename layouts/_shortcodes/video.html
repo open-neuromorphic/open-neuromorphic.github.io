@@ -1,4 +1,4 @@
-{{ $videoPath := .Get `src` }}
+{{ $videoPath := .Get `src` | default "" }}
 {{ $width := .Get `width` }}
 {{ $height := .Get `height` }}
 {{ $autoplay := .Get `autoplay` | default `false` }}
@@ -6,18 +6,31 @@
 {{ $muted := .Get `muted` | default `false` }}
 {{ $controls := .Get `controls` | default `true` }}
 {{ $class := .Get `class` }}
-{{ $poster := .Get `poster` }}
+{{ $poster := .Get `poster` | default "" }}
 
 {{ $finalVideoPath := "" }}
-{{ if or (hasPrefix $videoPath "http://") (hasPrefix $videoPath "https://") }}
-  {{ $finalVideoPath = $videoPath }}
-{{ else }}
-  {{ $trimmed := strings.TrimPrefix "/" $videoPath }}
-  {{ with resources.Get $trimmed }}
-    {{ $finalVideoPath = .RelPermalink }}
+{{ if $videoPath }}
+  {{ if or (hasPrefix $videoPath "http://") (hasPrefix $videoPath "https://") }}
+    {{ $finalVideoPath = $videoPath }}
   {{ else }}
-    {{ $finalVideoPath = $trimmed | relURL }}
+    {{ $cleanRef := strings.TrimPrefix "./" $videoPath }}
+    {{ with .Page.Resources.GetMatch $cleanRef }}
+      {{ $finalVideoPath = .RelPermalink }}
+    {{ else }}
+      {{ $trimmed := strings.TrimPrefix "/" $cleanRef }}
+      {{ with resources.Get $trimmed }}
+        {{ $finalVideoPath = .RelPermalink }}
+      {{ else }}
+        {{ $finalVideoPath = $trimmed | relURL }}
+      {{ end }}
+    {{ end }}
   {{ end }}
+{{ end }}
+
+{{ $finalPoster := "" }}
+{{ if $poster }}
+  {{ $posterResolved := partial "helpers/resolve-image.html" (dict "src" $poster "ctx" .Page) }}
+  {{ $finalPoster = cond $posterResolved.found $posterResolved.url $poster }}
 {{ end }}
 
 {{ if $finalVideoPath }}
@@ -28,7 +41,7 @@
     {{ if eq $loop `true` }}loop{{ end }}
     {{ if eq $muted `true` }}muted{{ end }}
     {{ if eq $controls `true` }}controls{{ end }}
-    {{ with $poster }}poster="{{ . }}"{{ end }}
+    {{ with $finalPoster }}poster="{{ . }}"{{ end }}
     class="{{ $class }}"
     style="max-width:100%">
     <source src="{{ $finalVideoPath }}" type="video/mp4" />

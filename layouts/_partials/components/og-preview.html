@@ -2,12 +2,13 @@
 . (Page) required — the page context for generating the OG preview
 */}}
 {{ $page := . }}
-{{ $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink }}
+{{ $cacheKey := cond (ne $page.RelPermalink "") $page.RelPermalink (printf "%s-%s" $page.Kind $page.Title) }}
+{{ $og := partialCached "logic/get-og-assets.html" $page $cacheKey }}
 {{ $eventsIndex := partialCached "logic/get-events.html" $page }}
 
 {{ $isUpcomingEvent := false }}
 {{ if isset $eventsIndex.by_permalink $page.RelPermalink }}
-  {{ $times := partialCached "logic/get-event-times.html" $page (cond (ne $page.RelPermalink "") $page.RelPermalink $page.Title) }}
+  {{ $times := partialCached "logic/get-event-times.html" $page $cacheKey }}
   {{ $isUpcomingEvent = $times.is_upcoming }}
 {{ end }}
 
@@ -15,7 +16,9 @@
 {{ if and $isUpcomingEvent $og.portrait_modal }}
   {{ $ogImagesForModal = $ogImagesForModal | append $og.portrait_modal }}
 {{ end }}
-{{ $ogImagesForModal = $ogImagesForModal | append $og.standard_modal }}
+{{ range $og.standard_modal }}
+  {{ $ogImagesForModal = $ogImagesForModal | append . }}
+{{ end }}
 
 {{ $ogImageDisplayURL := "" }}
 {{ if $og.res16x9 }}

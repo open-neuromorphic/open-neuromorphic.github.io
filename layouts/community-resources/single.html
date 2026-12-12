@@ -33,13 +33,16 @@
               <div class="contributor-timeline">
                 {{ $currentYear := "" }}
                 {{ range . }}
-                  {{ $logDate := time.AsTime .date }}
-                  {{ $logYear := $logDate.Format "2006" }}
-                  {{ if ne $logYear $currentYear }}
-                    <div class="timeline-year">
-                      <span>{{ $logYear }}</span>
-                    </div>
-                    {{ $currentYear = $logYear }}
+                  {{ $logDate := "" }}
+                  {{ with .date }}
+                    {{ $logDate = time.AsTime . }}
+                    {{ $logYear := $logDate.Format "2006" }}
+                    {{ if ne $logYear $currentYear }}
+                      <div class="timeline-year">
+                        <span>{{ $logYear }}</span>
+                      </div>
+                      {{ $currentYear = $logYear }}
+                    {{ end }}
                   {{ end }}
                   <div class="timeline-item">
                     <div class="timeline-item-content">
@@ -52,9 +55,11 @@
                               {{ .title }}
                             {{ end }}
                           </h4>
-                          <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ $logDate.Format "January 2" }}
-                          </p>
+                          {{ if $logDate }}
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                              {{ $logDate.Format "January 2" }}
+                            </p>
+                          {{ end }}
                         </div>
                       </div>
                       <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ .description | markdownify }}</p>
@@ -80,9 +85,12 @@
 
               <h2 class="text-2xl font-bold text-center mb-4">{{ .Title }}</h2>
 
-              <a href="{{ .Params.website }}" target="_blank" rel="noopener" class="btn btn-new-primary w-full flex items-center justify-center">
-                Visit Resource {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-2") }}
-              </a>
+              {{ with .Params.website }}
+                {{ $siteResolved := partial "helpers/resolve-link.html" (dict "url" . "ctx" $) }}
+                <a href="{{ $siteResolved.url }}"{{ if $siteResolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-new-primary w-full flex items-center justify-center">
+                  Visit Resource {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-2") }}
+                </a>
+              {{ end }}
 
               <div class="border-t border-border dark:border-darkmode-border pt-4 mt-4">
                 <dl class="text-sm text-text dark:text-darkmode-text space-y-2">

@@ -98,11 +98,42 @@ def build_contributor_map():
     return slugs, title_to_slug
 
 
+def split_inline_items(inner: str):
+    items = []
+    buf = []
+    in_single = False
+    in_double = False
+    escape = False
+    for ch in inner:
+        if escape:
+            buf.append(ch)
+            escape = False
+            continue
+        if ch == "\\" and in_double:
+            buf.append(ch)
+            escape = True
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            buf.append(ch)
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+            buf.append(ch)
+        elif ch == "," and not in_single and not in_double:
+            items.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        items.append("".join(buf).strip())
+    return items
+
+
 def normalize_inline_list(val_part: str, slugs: set, title_to_slug: dict):
     inner = val_part[1:-1].strip()
     if not inner:
         return val_part, False
-    raw_items = [i.strip() for i in inner.split(",")]
+    raw_items = split_inline_items(inner)
     new_items = []
     changed = False
     for item in raw_items:
@@ -123,6 +154,8 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
     changed = False
     current_key = None
     in_production_credits = False
+    in_active_contributors = False
+    in_active_names = False
     has_cascade = any(re.match(r"^cascade\s*:", ln) for ln in lines)
 
     for line in lines:
@@ -145,9 +178,13 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                 out.append(line)
                 current_key = None
                 in_production_credits = False
+                in_active_contributors = False
+                in_active_names = False
                 continue
 
             in_production_credits = key == "production_credits"
+            in_active_contributors = key == "active_contributors"
+            in_active_names = False
             current_key = key
 
             if key in PERSON_KEYS and val_part:
@@ -204,6 +241,52 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                     changed = True
                 out.append(line)
                 continue
+
+        if in_active_contributors:
+            m_names_key = re.match(r"^(\s*(?:-\s+)?names\s*:\s*)(.*)$", line)
+            if m_names_key:
+                prefix, item_rest = m_names_key.group(1), m_names_key.group(2)
+                val_part, comment_part = split_value_and_comment(item_rest)
+                if val_part.startswith("[") and val_part.endswith("]"):
+                    new_list, list_changed = normalize_inline_list(val_part, slugs, title_to_slug)
+                    if list_changed:
+                        line = f"{prefix}{new_list}{comment_part}"
+                        changed = True
+                    in_active_names = False
+                elif not val_part:
+                    in_active_names = True
+                else:
+                    in_active_names = False
+                out.append(line)
+                continue
+
+            m_nested_key = re.match(r"^(\s*(?:-\s+)?[A-Za-z0-9_-]+\s*:\s*)(.*)$", line)
+            if m_nested_key:
+                in_active_names = False
+                m_role_name = re.match(r"^(\s*(?:-\s+)?name\s*:\s*)(.+)$", line)
+                if m_role_name:
+                    prefix, item_rest = m_role_name.group(1), m_role_name.group(2)
+                    val_part, comment_part = split_value_and_comment(item_rest)
+                    uq = unquote(val_part)
+                    resolved = resolve_person_token(uq, slugs, title_to_slug)
+                    if resolved != uq:
+                        line = f"{prefix}{quote_yaml(resolved)}{comment_part}"
+                        changed = True
+                out.append(line)
+                continue
+
+            if in_active_names:
+                m_item = re.match(r"^(\s*-\s+)(.+)$", line)
+                if m_item:
+                    prefix, item_rest = m_item.group(1), m_item.group(2)
+                    val_part, comment_part = split_value_and_comment(item_rest)
+                    uq = unquote(val_part)
+                    resolved = resolve_person_token(uq, slugs, title_to_slug)
+                    if resolved != uq:
+                        line = f"{prefix}{quote_yaml(resolved)}{comment_part}"
+                        changed = True
+                    out.append(line)
+                    continue
 
         out.append(line)
 

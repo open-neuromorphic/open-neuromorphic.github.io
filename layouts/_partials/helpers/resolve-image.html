@@ -9,7 +9,7 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
 {{- $src := .src | default "" -}}
 {{- $resource := .resource | default "" -}}
 {{- $command := lower (.command | default "") -}}
-{{- $size := .size | default "" -}}
+{{- $size := strings.TrimSpace (.size | default "") -}}
 {{- $processed := "" -}}
 {{- $url := "" -}}
 {{- $permalink := "" -}}
@@ -54,7 +54,11 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
   {{- $ext := lower (path.Ext $resource.Name) -}}
   {{- $skipProcess := or (eq $subType "svg") (eq $subType "svg+xml") (eq $subType "gif") (eq $ext ".svg") (eq $ext ".gif") -}}
   {{- if and (not $skipProcess) (ne $size "") (ne $command "") -}}
-    {{- if eq $command "fill" -}}
+    {{- $hasBothDims := findRE `^\d+x\d+` $size -}}
+    {{- if and (in (slice "fill" "fit" "crop") $command) (not $hasBothDims) -}}
+      {{- warnf "resolve-image: %s requires both width and height (got %q for %q); falling back to resize" $command $size $resource.Name -}}
+      {{- $processed = $resource.Resize $size -}}
+    {{- else if eq $command "fill" -}}
       {{- $processed = $resource.Fill $size -}}
     {{- else if eq $command "fit" -}}
       {{- $processed = $resource.Fit $size -}}

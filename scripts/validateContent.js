@@ -137,7 +137,7 @@ async function auditConfigAndDataLinks(validPaths) {
       if (/^(https?:\/\/|mailto:|tel:|#)/.test(rawLink)) {
         continue;
       }
-      const pathOnly = rawLink.split('#', 1)[0].replace(/^\/+|\/+$/g, '');
+      const pathOnly = rawLink.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
       if (validPaths.has(pathOnly)) {
         continue;
       }
@@ -153,12 +153,18 @@ async function auditConfigAndDataLinks(validPaths) {
 async function auditSoftwareCategoryLandings(swCategories) {
   const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
   const errors = [];
+  const seenLandingPaths = new Map();
   for (const [catKey, meta] of Object.entries(swCategories)) {
     const landingPath = meta && meta.landing_path;
     if (!landingPath) {
       errors.push(`software-categories.json missing landing_path for ${JSON.stringify(catKey)}`);
       continue;
     }
+    if (seenLandingPaths.has(landingPath)) {
+      errors.push(`software-categories.json duplicate landing_path ${JSON.stringify(landingPath)} for ${JSON.stringify(catKey)} and ${JSON.stringify(seenLandingPaths.get(landingPath))}`);
+      continue;
+    }
+    seenLandingPaths.set(landingPath, catKey);
     const landingIndex = path.join(softwareDir, landingPath, '_index.md');
     if (!(await pathExists(landingIndex))) {
       errors.push(`missing landing page ${toPosixRel(landingIndex)} for ${JSON.stringify(catKey)}`);
@@ -357,6 +363,24 @@ async function main() {
       for (const entry of fm.production_credits) {
         if (entry && typeof entry === 'object' && entry.name) {
           recordPersonRef('production_credits', String(entry.name));
+        }
+      }
+    }
+
+    if (Array.isArray(fm.active_contributors)) {
+      for (const block of fm.active_contributors) {
+        if (!block || typeof block !== 'object') continue;
+        if (Array.isArray(block.names)) {
+          for (const person of block.names) {
+            recordPersonRef('active_contributors.names', person);
+          }
+        }
+        if (Array.isArray(block.roles)) {
+          for (const roleEntry of block.roles) {
+            if (roleEntry && typeof roleEntry === 'object' && roleEntry.name) {
+              recordPersonRef('active_contributors.roles', String(roleEntry.name));
+            }
+          }
         }
       }
     }

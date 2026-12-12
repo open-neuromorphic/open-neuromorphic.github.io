@@ -42,7 +42,9 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 
 {{ with $page_context.Params.social }}
   {{ $socialLinks := slice }}
-  {{ range . }}{{ $socialLinks = $socialLinks | append .link }}{{ end }}
+  {{ range . }}
+    {{ with .link }}{{ $socialLinks = $socialLinks | append . }}{{ end }}
+  {{ end }}
   {{ if $socialLinks }}{{ $mainEntity = merge $mainEntity (dict "sameAs" $socialLinks) }}{{ end }}
 {{ end }}
 

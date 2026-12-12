@@ -8,11 +8,13 @@ OUTPUT: dict — start (Time), end (Time), is_upcoming (bool), zone_string (stri
 {{- $tz_display := .Params.time_zone | default "" -}}
 
 {{- if .Params.start_datetime -}}
-  {{- $start_dt = time .Params.start_datetime -}}
-  {{- $end_dt = time (.Params.end_datetime | default .Params.start_datetime) -}}
+  {{- $start_dt = time.AsTime .Params.start_datetime -}}
+  {{- $end_dt = time.AsTime (.Params.end_datetime | default .Params.start_datetime) -}}
   {{- if not $tz_display -}}
     {{- $tz_display = $start_dt.Format "MST" -}}
-    {{- if findRE "^[-+]\\d{4}$" $tz_display -}}{{- $tz_display = "" -}}{{- end -}}
+    {{- if findRE `^[-+]\d{4}$` $tz_display -}}
+      {{- $tz_display = printf "UTC%s" ($start_dt.Format "-07:00") -}}
+    {{- end -}}
   {{- end -}}
   {{- $is_upcoming = gt $end_dt.Unix now.Unix -}}
 {{- else if and .Date (not .Date.IsZero) -}}

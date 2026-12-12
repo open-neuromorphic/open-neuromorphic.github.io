@@ -41,6 +41,7 @@ cta_text    (string) required — CTA button text
 
   {{ if gt (len $sorted_events) 0 }}
     {{ range $sorted_events }}
+      {{ $displayDate := .times.start | default .page.Date }}
       <div class="mb-4">
         <a href="{{ .page.RelPermalink }}" class="block font-semibold hover:text-primary dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
         <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -50,10 +51,12 @@ cta_text    (string) required — CTA button text
               <span>{{ partial "components/author-links.html" .page }}</span>
             </div>
           {{ end }}
-          <div class="flex items-center mt-1">
-            {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
-            <span>{{ .page.Date.Format "January 2, 2006" }}</span>
-          </div>
+          {{ if and $displayDate (not $displayDate.IsZero) }}
+            <div class="flex items-center mt-1">
+              {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
+              <span>{{ $displayDate.Format "January 2, 2006" }}</span>
+            </div>
+          {{ end }}
           <div class="flex items-center mt-1">
             {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
             {{ partial "components/event-time.html" (dict "start" .times.start "end" .times.end "time_zone" .times.zone_string) }}

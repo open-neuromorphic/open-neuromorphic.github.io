@@ -13,22 +13,26 @@
     let activeTag = null;
 
     function scrollToElementWithOffset(element) {
-      if (!element || !stickyFilterPanel) return;
-      const stickyHeaderBottom = stickyFilterPanel.getBoundingClientRect().bottom;
+      if (!element) return;
+      let stickyHeaderBottom = 96;
+      if (stickyFilterPanel) {
+        const stickyTop = parseFloat(getComputedStyle(stickyFilterPanel).top) || 96;
+        stickyHeaderBottom = stickyTop + stickyFilterPanel.offsetHeight;
+      }
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.scrollY - stickyHeaderBottom - 20;
 
       window.scrollTo({
-        top: offsetPosition,
+        top: Math.max(0, offsetPosition),
         behavior: 'smooth'
       });
     }
 
-    function handleAnchorClick(e) {
-      const link = e.currentTarget;
+    function handleAnchorClick(e, link) {
       const targetId = link.getAttribute('href');
       if (targetId && targetId.startsWith('#')) {
         e.preventDefault();
+        if (activeTag) clearFilter();
         const targetElement = document.querySelector(targetId);
         if (targetElement) {
           scrollToElementWithOffset(targetElement);
@@ -38,16 +42,13 @@
     }
 
     projectLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
-        if (activeTag) clearFilter();
-        handleAnchorClick(e);
-      });
+      link.addEventListener('click', (e) => handleAnchorClick(e, link));
     });
 
     if (toc) {
       toc.addEventListener('click', (e) => {
         const link = e.target.closest('a');
-        if (link) handleAnchorClick({ currentTarget: link, preventDefault: () => e.preventDefault() });
+        if (link) handleAnchorClick(e, link);
       });
     }
 
@@ -58,7 +59,9 @@
         const issues = project.querySelectorAll('.issue-item');
         let projectHasVisibleIssue = false;
         issues.forEach(issue => {
-          const hasTag = issue.querySelector(`[data-issue-tag="${selectedTag}"]`);
+          const hasTag = Array.from(issue.querySelectorAll('[data-issue-tag]')).some(
+            tagEl => tagEl.dataset.issueTag === selectedTag
+          );
           issue.style.display = hasTag ? 'flex' : 'none';
           if (hasTag) {
             projectHasVisibleIssue = true;

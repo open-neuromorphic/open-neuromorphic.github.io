@@ -14,7 +14,9 @@ type (string) optional — "general" | "blog" | "event", default "general"
   {{ $is_upcoming = $times.is_upcoming }}
 {{ end }}
 
-{{ $hasInfo := or $ctx.Params.author $ctx.Date }}
+{{ $displayDate := cond $is_upcoming $times.start $ctx.Date }}
+{{ $hasDate := and $displayDate (not $displayDate.IsZero) }}
+{{ $hasInfo := or $ctx.Params.author $hasDate }}
 {{ $hasButtons := false }}
 {{ if eq $type "event" }}
   {{ $hasButtons = or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper $ctx.Params.video $is_upcoming }}
@@ -36,18 +38,18 @@ type (string) optional — "general" | "blog" | "event", default "general"
         </div>
       {{ end }}
 
-      {{ if $ctx.Date }}
+      {{ if $hasDate }}
         <div class="date-item flex items-center">
           {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
           <span>
-            {{ $ctx.Date.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}
+            {{ $displayDate.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}
 
             {{ if $is_upcoming }}
               <span class="mx-1 text-gray-400">·</span>
               {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
             {{ end }}
 
-            {{ if and (ne $type "event") (ne $ctx.Lastmod $ctx.Date) }}
+            {{ if and (ne $type "event") (not $ctx.Lastmod.IsZero) (gt $ctx.Lastmod.Unix $ctx.Date.Unix) (ne ($ctx.Lastmod.Format "2006-01-02") ($ctx.Date.Format "2006-01-02")) }}
               <span class="italic text-gray-500 ml-2">(Updated {{ $ctx.Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }})</span>
             {{ end }}
           </span>
@@ -71,10 +73,15 @@ type (string) optional — "general" | "blog" | "event", default "general"
               {{ with $def.val }}
                 {{ $href := . }}
                 {{ if not (or (hasPrefix . "http://") (hasPrefix . "https://")) }}
-                  {{ with $ctx.Resources.GetMatch . }}
+                  {{ $cleanRef := strings.TrimPrefix "./" . }}
+                  {{ with $ctx.Resources.GetMatch $cleanRef }}
                     {{ $href = .RelPermalink }}
                   {{ else }}
-                    {{ warnf "metadata-bar: local resource %q not found in bundle %q" . (cond (ne $ctx.File nil) $ctx.File.Path $ctx.Title) }}
+                    {{ $resolvedRes := partial "helpers/resolve-link.html" (dict "url" . "ctx" $ctx) }}
+                    {{ $href = $resolvedRes.url }}
+                    {{ if not $resolvedRes.page }}
+                      {{ warnf "metadata-bar: local resource %q not found in bundle %q" . (cond (ne $ctx.File nil) $ctx.File.Path $ctx.Title) }}
+                    {{ end }}
                   {{ end }}
                 {{ end }}
                 <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">

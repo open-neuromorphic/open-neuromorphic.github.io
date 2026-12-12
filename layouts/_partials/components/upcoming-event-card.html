@@ -102,7 +102,7 @@ variant (string) optional — "wide" | "grid", default "grid"
         View Details {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" (cond $isWide "ml-1.5" "ml-1")) }}
       </a>
 
-      {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $event.title "description" $event.description "permalink" $event.permalink "start" $event.raw_start "end" $event.raw_end "location" $event.location_url "official_gcal" $event.official_gcal) }}
+      {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $event.title "description" $event.description "permalink" ($event.abs_permalink | default $event.permalink) "start" $event.raw_start "end" $event.raw_end "location" $event.location_url "official_gcal" $event.official_gcal) }}
       {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" (printf "%s.ics" ($event.title | urlize)) "text_class" (cond $isWide "text-sm md:text-base font-bold" "text-xs font-semibold")) }}
     </div>
 

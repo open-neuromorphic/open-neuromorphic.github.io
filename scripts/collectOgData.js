@@ -118,7 +118,7 @@ async function getImageDataUri(filePath) {
     const buffer = await readFile(filePath);
     return `data:${mimeTypes.lookup(filePath) || 'image/png'};base64,${buffer.toString('base64')}`;
   } catch (err) {
-    console.error(`❌ Error reading image file at ${filePath}: ${err.message}`);
+    console.error(`Error reading image file at ${filePath}: ${err.message}`);
     return null;
   }
 }
@@ -162,10 +162,16 @@ async function resolveContributor(authorRef) {
   return contributorMap.get(key) || { name: String(authorRef).trim(), imagePath: null };
 }
 
-function parseOffsetMinutes(isoStr) {
-  if (typeof isoStr !== 'string') return null;
-  if (isoStr.endsWith('Z')) return 0;
-  const match = isoStr.match(/([+-])(\d{2}):(\d{2})$/);
+function toDateValue(raw) {
+  if (raw instanceof Date) return raw;
+  if (typeof raw === 'string' || typeof raw === 'number') return new Date(raw);
+  return new Date(NaN);
+}
+
+function parseOffsetMinutes(raw) {
+  if (raw instanceof Date || typeof raw !== 'string') return null;
+  if (raw.endsWith('Z')) return 0;
+  const match = raw.match(/([+-])(\d{2}):(\d{2})$/);
   if (!match) return null;
   const sign = match[1] === '-' ? -1 : 1;
   return sign * (parseInt(match[2], 10) * 60 + parseInt(match[3], 10));
@@ -198,21 +204,21 @@ function processEventDates(fm) {
   const ianaTz = tz ? (TZ_IANA_MAP[tz] || null) : null;
 
   if (startDatetime) {
-    const startDt = new Date(startDatetime);
-    const endDt = endDatetime ? new Date(endDatetime) : startDt;
+    const startDt = toDateValue(startDatetime);
+    const endDt = endDatetime ? toDateValue(endDatetime) : startDt;
     if (!Number.isNaN(startDt.getTime()) && !Number.isNaN(endDt.getTime())) {
       isUpcoming = endDt.getTime() > Date.now();
 
       if (isUpcoming) {
-        const startOffset = parseOffsetMinutes(String(startDatetime));
-        const endOffset = parseOffsetMinutes(String(endDatetime || startDatetime));
+        const startOffset = parseOffsetMinutes(startDatetime);
+        const endOffset = parseOffsetMinutes(endDatetime || startDatetime);
         eventDateStr = formatWithZone(startDt, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, ianaTz, startOffset);
         const sTime = formatWithZone(startDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, startOffset);
         const eTime = formatWithZone(endDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, endOffset);
 
         let tzLabel = tz;
-        if (!tzLabel) {
-          const match = String(startDatetime).match(/([+-]\d{2}:\d{2}|Z)$/);
+        if (!tzLabel && typeof startDatetime === 'string') {
+          const match = startDatetime.match(/([+-]\d{2}:\d{2}|Z)$/);
           tzLabel = match ? match[1].replace('Z', 'UTC') : '';
         }
 
@@ -220,7 +226,7 @@ function processEventDates(fm) {
       }
     }
   } else {
-    const fallbackEnd = fmDate ? new Date(fmDate) : new Date();
+    const fallbackEnd = fmDate ? toDateValue(fmDate) : new Date();
     if (endTime) {
       const [hours, minutes] = String(endTime).split(':');
       fallbackEnd.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
@@ -228,7 +234,7 @@ function processEventDates(fm) {
     isUpcoming = !Number.isNaN(fallbackEnd.getTime()) && fallbackEnd.getTime() > Date.now();
 
     if (isUpcoming) {
-      eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(fmDate));
+      eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(toDateValue(fmDate));
       const sTime = startTime || "00:00";
       const eTime = endTime || sTime;
       eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
@@ -239,6 +245,10 @@ function processEventDates(fm) {
 }
 
 async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
+  const fileName = basename(mdFile);
+  if (fileName !== 'index.md' && fileName !== '_index.md') {
+    return;
+  }
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
@@ -246,7 +256,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
       return;
     }
 
-    const pathParts = join(dirname(mdFile), basename(mdFile)).replace(CONTENT_ROOT_DIR + sep, '').split(sep);
+    const pathParts = join(dirname(mdFile), fileName).replace(CONTENT_ROOT_DIR + sep, '').split(sep);
 
     let contentType = fm['type'] ? String(fm['type']).trim() : '';
     if (!contentType) {
@@ -262,7 +272,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
       }
     }
 
-    const isSingleEventPage = ['workshops', 'student-talks', 'hacking-hours'].includes(contentType) && basename(mdFile) === 'index.md';
+    const isSingleEventPage = ['workshops', 'student-talks', 'hacking-hours'].includes(contentType) && fileName === 'index.md';
     let pageOutputs = SIZES.map(s => ({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' }));
     let pageData = { title: fm['title'], description: fm['description'], outputs: pageOutputs };
     let contentToHash = fm['title'] + fm['description'];
@@ -299,12 +309,12 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
     pageData.finalHash = createHash(contentToHash + globalHash);
     outputData.pages.push(pageData);
   } catch (err) {
-    console.error(`❌ Error processing ${mdFile}: ${err.message}`);
+    console.error(`Error processing ${mdFile}: ${err.message}`);
   }
 }
 
 async function collectData() {
-  console.log('📊 Collecting OG image data and calculating hashes...');
+  console.log('Collecting OG image data and calculating hashes...');
   await ensureDir(TMP_DIR);
 
   const templateBuffer = await readFile(OG_TEMPLATE_PATH);
@@ -318,7 +328,7 @@ async function collectData() {
   const absoluteLogoPath = join(ASSETS_DIR, LOGO_PATH_IN_ASSETS);
   const logoDataUri = await getImageDataUri(absoluteLogoPath);
   if (!logoDataUri) {
-    console.error(`❌ Critical: Could not load logo from ${absoluteLogoPath}.`);
+    console.error(`Critical: Could not load logo from ${absoluteLogoPath}.`);
     process.exit(1);
   }
 
@@ -345,10 +355,10 @@ async function collectData() {
   }
 
   await writeFile(OUTPUT_JSON_PATH, JSON.stringify(outputData, null, 2));
-  console.log(`✅ Data for ${outputData.pages.length} pages collected.`);
+  console.log(`Data for ${outputData.pages.length} pages collected.`);
 }
 
 collectData().catch(err => {
-  console.error("🔥 Error:", err);
+  console.error("Error:", err);
   process.exit(1);
 });

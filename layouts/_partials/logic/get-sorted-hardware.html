@@ -23,9 +23,18 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages)
 
 {{- $flat := slice -}}
 {{- range $year := $sorted_years -}}
-  {{- $pages := sort (index $groups $year) ".Params.product.release_date" "desc" -}}
+  {{- $withKey := slice -}}
+  {{- range (index $groups $year) -}}
+    {{- $rd := printf "%v" (.Params.product.release_date | default "") -}}
+    {{- $withKey = $withKey | append (dict "page" . "sort_date" $rd "title" (lower .Title)) -}}
+  {{- end -}}
+  {{- $sortedWrapped := sort (sort $withKey "title" "asc") "sort_date" "desc" -}}
+  {{- $pages := slice -}}
+  {{- range $sortedWrapped -}}
+    {{- $pages = $pages | append .page -}}
+    {{- $flat = $flat | append .page -}}
+  {{- end -}}
   {{- $s.SetInMap "sortedGroups" $year $pages -}}
-  {{- $flat = $flat | append $pages -}}
 {{- end -}}
 
 {{- return (dict

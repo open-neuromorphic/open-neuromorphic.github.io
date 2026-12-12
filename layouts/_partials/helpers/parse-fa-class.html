@@ -5,7 +5,8 @@ OUTPUT: dict — style ("solid"|"regular"|"brands"), name (string)
 {{- $classString := . | default "" -}}
 {{- $parts := split $classString " " -}}
 {{- $style := "solid" -}}
-{{- $name := "" -}}
+{{- $faName := "" -}}
+{{- $fallbackName := "" -}}
 {{- $modifiers := slice "fa" "fa-fw" "fa-lg" "fa-sm" "fa-xs" "fa-2xs" "fa-xl" "fa-2xl" "fa-spin" "fa-pulse" "fa-beat" "fa-bounce" "fa-fade" "fa-shake" "fa-inverse" "fa-border" "fa-pull-left" "fa-pull-right" -}}
 
 {{- range $part := $parts -}}
@@ -17,9 +18,12 @@ OUTPUT: dict — style ("solid"|"regular"|"brands"), name (string)
   {{- else if or (eq $part "fab") (eq $part "fa-brands") (eq $part "brands") -}}
     {{- $style = "brands" -}}
   {{- else if or (in $modifiers $part) (findRE `^fa-([1-9]0?x|rotate-|flip-)` $part) -}}
-  {{- else if eq $name "" -}}
-    {{- $name = strings.TrimPrefix "fa-" $part -}}
+  {{- else if and (eq $faName "") (hasPrefix $part "fa-") -}}
+    {{- $faName = strings.TrimPrefix "fa-" $part -}}
+  {{- else if eq $fallbackName "" -}}
+    {{- $fallbackName = $part -}}
   {{- end -}}
 {{- end -}}
 
+{{- $name := $faName | default $fallbackName -}}
 {{- return (dict "style" $style "name" $name) -}}

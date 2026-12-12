@@ -6,6 +6,7 @@ title (string) optional — override title, default "About the Author(s)"
 {{ $title_override := .title | default "" }}
 {{ $authors := partial "helpers/to-slice.html" $ctx.Params.author }}
 
+{{ if gt (len $authors) 0 }}
 <div class="author-bios-section mt-12 pt-8">
   <h2 class="text-3xl font-bold mb-8">
     {{ if $title_override }}{{ $title_override }}{{ else }}About the Author{{ if gt (len $authors) 1 }}s{{ end }}{{ end }}
@@ -50,3 +51,4 @@ title (string) optional — override title, default "About the Author(s)"
     </div>
   {{ end }}
 </div>
+{{ end }}

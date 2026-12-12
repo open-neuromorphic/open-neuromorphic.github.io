@@ -10,6 +10,7 @@ image_size (string) optional — default "500x"
 {{ $thumb := partial "helpers/resolve-thumbnail.html" $ctx }}
 {{ $video_id := $ctx.Params.video }}
 {{ $times := partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
+{{ $displayDate := cond $times.is_upcoming $times.start $ctx.Date }}
 
 {{ $base_class := "event-card" }}
 {{ $variant_class := printf "%s--%s" $base_class $variant }}
@@ -43,9 +44,9 @@ image_size (string) optional — default "500x"
       <li class="{{ $base_class }}__meta-item inline-flex items-center">
         {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}{{ partial "components/author-links.html" $ctx }}
       </li>
-      {{ if $ctx.Date }}
+      {{ if and $displayDate (not $displayDate.IsZero) }}
         <li class="{{ $base_class }}__meta-item inline-flex items-center">
-          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}{{ $ctx.Date.Format "January 2, 2006" }}
+          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}{{ $displayDate.Format "January 2, 2006" }}
         </li>
       {{ end }}
       {{ if $times.is_upcoming }}

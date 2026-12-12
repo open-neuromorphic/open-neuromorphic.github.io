@@ -21,16 +21,19 @@
                   <dt class="font-semibold shrink-0 pr-2">Commitment:</dt>
                   <dd class="text-right">{{ .Params.time_commitment | default "Varies" }}</dd>
                 </div>
-                <div class="flex justify-between items-start">
-                  <dt class="font-semibold shrink-0 pr-2">Contact:</dt>
-                  <dd class="text-right">
-                    {{ if strings.Contains .Params.contact "@" }}
-                      <a href="mailto:{{ .Params.contact }}" class="styled-link">{{ .Params.contact }}</a>
-                    {{ else }}
-                      <a href="{{ .Params.contact }}" target="_blank" rel="noopener" class="styled-link">{{ .Params.contact }}</a>
-                    {{ end }}
-                  </dd>
-                </div>
+                {{ with .Params.contact }}
+                  <div class="flex justify-between items-start">
+                    <dt class="font-semibold shrink-0 pr-2">Contact:</dt>
+                    <dd class="text-right">
+                      {{ if strings.Contains . "@" }}
+                        <a href="mailto:{{ . }}" class="styled-link">{{ . }}</a>
+                      {{ else }}
+                        {{ $contactResolved := partial "helpers/resolve-link.html" (dict "url" . "ctx" $) }}
+                        <a href="{{ $contactResolved.url }}"{{ if $contactResolved.is_external }} target="_blank" rel="noopener"{{ end }} class="styled-link">{{ . }}</a>
+                      {{ end }}
+                    </dd>
+                  </div>
+                {{ end }}
               </dl>
 
               {{ with .Params.initiative_tags }}

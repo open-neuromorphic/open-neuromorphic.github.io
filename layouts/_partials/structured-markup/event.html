@@ -47,10 +47,12 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     "name" $page_context.Title
     "description" $page_context.Description
     "thumbnailUrl" $imageUrls
-    "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")
     "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
     "publisher" $publisher
   }}
+  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
+    {{ $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
   {{ if gt (len $authorsLD) 0 }}{{ $videoLD = merge $videoLD (dict "author" $authorsLD) }}{{ end }}
   {{ $schemaToReturn = $videoLD }}
 {{ else }}
@@ -59,11 +61,15 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     "@type" "Article"
     "headline" $page_context.Title
     "image" $imageUrls
-    "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")
     "description" $page_context.Description
     "publisher" $publisher
   }}
-  {{ if $page_context.Lastmod }}{{ $articleLD = merge $articleLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}{{ end }}
+  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
+    {{ $articleLD = merge $articleLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
+  {{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
+    {{ $articleLD = merge $articleLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
   {{ if gt (len $authorsLD) 0 }}{{ $articleLD = merge $articleLD (dict "author" $authorsLD) }}{{ end }}
   {{ $schemaToReturn = $articleLD }}
 {{ end }}

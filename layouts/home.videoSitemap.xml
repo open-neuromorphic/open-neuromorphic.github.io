@@ -19,10 +19,10 @@
       <video:video>
         <video:thumbnail_loc>{{ $thumbnail_url }}</video:thumbnail_loc>
         <video:title>{{ .Title | plainify }}</video:title>
-        <video:description>{{ .Description | plainify }}</video:description>
+        <video:description>{{ .Description | default (.Summary | plainify) | default .Title | plainify }}</video:description>
         <video:player_loc>https://www.youtube.com/embed/{{ .Params.video }}</video:player_loc>
-        {{- with .Date -}}
-          <video:publication_date>{{ .Format "2006-01-02T15:04:05-07:00" }}</video:publication_date>
+        {{- if and .Date (not .Date.IsZero) -}}
+          <video:publication_date>{{ .Date.Format "2006-01-02T15:04:05-07:00" }}</video:publication_date>
         {{- end -}}
         <video:uploader info="{{ site.Home.Permalink }}">{{ site.Title }}</video:uploader>
         <video:live>no</video:live>

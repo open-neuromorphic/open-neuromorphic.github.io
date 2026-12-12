@@ -25,6 +25,8 @@
     }
     const activeBubbles = new Map();
     const recentlyHidden = new Set();
+    const hideTimers = new WeakMap();
+    const releaseTimers = new WeakMap();
     const COOLDOWN_PERIOD = BUBBLE_INTERVAL;
     let rafId = null;
     let isSectionInView = false;
@@ -88,11 +90,23 @@
     };
 
     const hideBubble = (partner, bubble) => {
+      const pendingHide = hideTimers.get(bubble);
+      if (pendingHide !== undefined) {
+        clearTimeout(pendingHide);
+        hideTimers.delete(bubble);
+      }
+      const pendingRelease = releaseTimers.get(bubble);
+      if (pendingRelease !== undefined) {
+        clearTimeout(pendingRelease);
+      }
       partner.classList.remove('is-highlighted');
       bubble.classList.remove('visible');
       activeBubbles.delete(partner);
       recentlyHidden.add(partner);
-      setTimeout(() => { bubble.dataset.busy = 'false'; }, 400);
+      releaseTimers.set(bubble, setTimeout(() => {
+        bubble.dataset.busy = 'false';
+        releaseTimers.delete(bubble);
+      }, 400));
       setTimeout(() => { recentlyHidden.delete(partner); }, COOLDOWN_PERIOD);
     };
 
@@ -105,7 +119,7 @@
       renderBubbleContent(bubble, partner);
       bubble.classList.add('visible');
       ensurePositionLoop();
-      setTimeout(() => hideBubble(partner, bubble), BUBBLE_LIFETIME);
+      hideTimers.set(bubble, setTimeout(() => hideBubble(partner, bubble), BUBBLE_LIFETIME));
     };
 
     const hoverBubble = document.createElement('div');
@@ -116,7 +130,7 @@
     partnersWithContributions.forEach(partner => {
       partner.addEventListener('mouseenter', () => {
         isHovering = true;
-        activeBubbles.forEach((bubble, p) => hideBubble(p, bubble));
+        Array.from(activeBubbles.entries()).forEach(([p, bubble]) => hideBubble(p, bubble));
 
         renderBubbleContent(hoverBubble, partner);
 

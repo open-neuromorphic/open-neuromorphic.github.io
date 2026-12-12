@@ -25,7 +25,7 @@
 {{ end }}
 
 {{ with $ctx.Params.software_tags }}
-  {{ $slugs := cond (reflect.IsSlice .) . (slice .) }}
+  {{ $slugs := partial "helpers/to-slice.html" . }}
   {{ range $slugs }}
     {{ with index $tagIndex.software_by_slug (string .) }}
       {{ if ne .Permalink $ctx.Permalink }}
@@ -36,7 +36,7 @@
 {{ end }}
 
 {{ with $ctx.Params.hardware_tags }}
-  {{ $slugs := cond (reflect.IsSlice .) . (slice .) }}
+  {{ $slugs := partial "helpers/to-slice.html" . }}
   {{ range $slugs }}
     {{ with index $tagIndex.hardware_by_slug (string .) }}
       {{ if ne .Permalink $ctx.Permalink }}
@@ -82,9 +82,9 @@
                   <h4 class="text-xl font-semibold mb-1">
                     <a href="{{ $item.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $item.Title }}</a>
                   </h4>
-                  {{ with $item.Params.date }}
+                  {{ if and $item.Date (not $item.Date.IsZero) }}
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                      {{ .Format "January 2, 2006" }}
+                      {{ $item.Date.Format "January 2, 2006" }}
                     </p>
                   {{ end }}
                 </div>

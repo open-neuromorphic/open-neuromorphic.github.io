@@ -15,7 +15,7 @@
 
     const basePath = (configEl.dataset.basePath || '/').replace(/\/+$/, '');
     let currentPath = window.location.pathname;
-    if (basePath && currentPath.startsWith(basePath)) {
+    if (basePath && (currentPath === basePath || currentPath.startsWith(basePath + '/'))) {
       currentPath = currentPath.slice(basePath.length) || '/';
     }
 
@@ -28,7 +28,11 @@
 
     for (const rule of rules) {
       if (rule && rule.path && rule.target && wildcardMatch(rule.path, currentPath)) {
-        window.location.href = rule.target;
+        let target = rule.target;
+        if (target.startsWith('/') && basePath && target !== basePath && !target.startsWith(basePath + '/')) {
+          target = `${basePath}${target}`;
+        }
+        window.location.replace(target);
         break;
       }
     }

@@ -16,6 +16,7 @@
   let fuse;
   let searchData;
   let isFuseInitialized = false;
+  let initPromise = null;
   let debounceTimer;
 
   const escapeHtml = (str) => {
@@ -38,50 +39,79 @@
     });
   }
 
-  async function initFuse() {
-    if (isFuseInitialized) return;
-    try {
-      if (typeof Fuse === 'undefined') {
-        if (!fuseJSSrc) {
-          throw new Error('Fuse.js library source URL not provided');
-        }
-        await loadScript(fuseJSSrc);
-      }
-
-      if (!searchIndexURL) {
-        throw new Error('Search index URL not provided');
-      }
-      const response = await fetch(searchIndexURL);
-      if (!response.ok) {
-        throw new Error('Search index not found at ' + searchIndexURL);
-      }
-      searchData = await response.json();
-      const options = {
-        keys: [
-          { name: 'title', weight: 1.0 },
-          { name: 'description', weight: 0.4 },
-          { name: 'content', weight: 0.2 },
-          { name: 'tags', weight: 0.4 },
-          { name: 'categories', weight: 0.4 }
-        ],
-        includeMatches: true,
-        minMatchCharLength: 2,
-        threshold: 0.2,
-        sortFn: (a, b) => {
-          if (a.score !== b.score) {
-            return a.score - b.score;
-          }
-          if (a.item.priority !== b.item.priority) {
-            return a.item.priority - b.item.priority;
-          }
-          return a.refIndex - b.refIndex;
-        }
-      };
-      fuse = new Fuse(searchData, options);
-      isFuseInitialized = true;
-    } catch (e) {
-      console.error('Failed to initialize Fuse.js:', e);
+  function runSearch(query) {
+    if (query.length < 2) {
+      searchResults.innerHTML = '';
+      if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
+      return;
     }
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'search', { search_term: query });
+    }
+
+    const results = fuse.search(query, { limit: 20 });
+    renderResults(results, query);
+  }
+
+  function initFuse() {
+    if (isFuseInitialized) return Promise.resolve();
+    if (initPromise) return initPromise;
+
+    initPromise = (async () => {
+      try {
+        if (typeof Fuse === 'undefined') {
+          if (!fuseJSSrc) {
+            throw new Error('Fuse.js library source URL not provided');
+          }
+          await loadScript(fuseJSSrc);
+        }
+
+        if (!searchIndexURL) {
+          throw new Error('Search index URL not provided');
+        }
+        const response = await fetch(searchIndexURL);
+        if (!response.ok) {
+          throw new Error('Search index not found at ' + searchIndexURL);
+        }
+        searchData = await response.json();
+        const options = {
+          keys: [
+            { name: 'title', weight: 1.0 },
+            { name: 'description', weight: 0.4 },
+            { name: 'content', weight: 0.2 },
+            { name: 'tags', weight: 0.4 },
+            { name: 'categories', weight: 0.4 }
+          ],
+          includeMatches: true,
+          minMatchCharLength: 2,
+          threshold: 0.2,
+          sortFn: (a, b) => {
+            if (a.score !== b.score) {
+              return a.score - b.score;
+            }
+            if (a.item.priority !== b.item.priority) {
+              return a.item.priority - b.item.priority;
+            }
+            return a.refIndex - b.refIndex;
+          }
+        };
+        fuse = new Fuse(searchData, options);
+        isFuseInitialized = true;
+
+        if (!searchModal.classList.contains('hidden') && searchInput) {
+          const pendingQuery = searchInput.value.trim();
+          if (pendingQuery.length >= 2) {
+            runSearch(pendingQuery);
+          }
+        }
+      } catch (e) {
+        initPromise = null;
+        console.error('Failed to initialize Fuse.js:', e);
+      }
+    })();
+
+    return initPromise;
   }
 
   const showModal = () => {
@@ -132,23 +162,18 @@
     searchInput.addEventListener('input', () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
-        if (!isFuseInitialized) {
-          searchResults.innerHTML = '<div class="text-center text-gray-500 py-4">Initializing search...</div>';
-          return;
-        }
         const query = searchInput.value.trim();
         if (query.length < 2) {
           searchResults.innerHTML = '';
           if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
           return;
         }
-
-        if (typeof gtag === 'function') {
-          gtag('event', 'search', { search_term: query });
+        if (!isFuseInitialized) {
+          searchResults.innerHTML = '<div class="text-center text-gray-500 py-4">Initializing search...</div>';
+          initFuse();
+          return;
         }
-
-        const results = fuse.search(query, { limit: 20 });
-        renderResults(results, query);
+        runSearch(query);
       }, 150);
     });
   }
@@ -171,7 +196,7 @@
       li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
 
       const titleMatch = matches.find(m => m.key === 'title');
-      const titleHtml = titleMatch
+      const titleHtml = titleMatch && titleMatch.indices.length > 0
         ? highlight(item.title, titleMatch.indices)
         : escapeHtml(item.title);
 
@@ -179,11 +204,11 @@
       const descriptionMatch = matches.find(m => m.key === 'description');
       let descriptionHtml;
 
-      if (descriptionMatch) {
+      if (descriptionMatch && descriptionMatch.indices.length > 0) {
         descriptionHtml = highlight(rawDescription, descriptionMatch.indices);
       } else {
         const contentMatch = matches.find(m => m.key === 'content');
-        if (contentMatch && item.content) {
+        if (contentMatch && contentMatch.indices.length > 0 && item.content) {
           const firstStart = contentMatch.indices.reduce((min, [i]) => Math.min(min, i), contentMatch.indices[0][0]);
           const firstEnd = contentMatch.indices.reduce((min, [i, j]) => (i === firstStart ? j : min), contentMatch.indices[0][1]);
           const start = Math.max(0, firstStart - 30);

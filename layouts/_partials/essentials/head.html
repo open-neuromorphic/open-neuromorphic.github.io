@@ -20,11 +20,13 @@
 {{- end -}}
 
 {{- if and $feedProviderPage ($feedProviderPage.OutputFormats.Get "rss") -}}
-  {{- $homeFeedPermalink := (site.Home.OutputFormats.Get "rss").Permalink -}}
-  {{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
-  {{- if or (ne $specificFeed.Permalink $homeFeedPermalink) .IsHome -}}
-    {{- $feed = $specificFeed -}}
-    {{- $feedTitle = printf "%s | %s" $feedProviderPage.Title site.Title -}}
+  {{- with site.Home.OutputFormats.Get "rss" -}}
+    {{- $homeFeedPermalink := .Permalink -}}
+    {{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
+    {{- if or (ne $specificFeed.Permalink $homeFeedPermalink) $.IsHome -}}
+      {{- $feed = $specificFeed -}}
+      {{- $feedTitle = printf "%s | %s" $feedProviderPage.Title site.Title -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
@@ -47,9 +49,15 @@
 
 {{ if site.Params.theme_switcher }}
   <script>
-    if ((localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (e) {}
+      if ((stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
   </script>
 {{ end }}
 

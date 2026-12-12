@@ -21,12 +21,23 @@ OUTPUT: dict — repo_path (string), is_github (bool), is_gitlab (bool), stars (
 {{- end -}}
 
 {{- $stars := 0 -}}
-{{- if isset $page.Params "stars" -}}
-  {{- $stars = $page.Params.stars -}}
-{{- else if and $is_github (ne $repo_path "") hugo.Data.github_stars -}}
-  {{- with index hugo.Data.github_stars $repo_path -}}
-    {{- $stars = . -}}
+{{- $foundLive := false -}}
+{{- if and $is_github (ne $repo_path "") hugo.Data.github_stars -}}
+  {{- if isset hugo.Data.github_stars $repo_path -}}
+    {{- $stars = int (index hugo.Data.github_stars $repo_path) -}}
+    {{- $foundLive = true -}}
+  {{- else -}}
+    {{- $targetLower := lower $repo_path -}}
+    {{- range $k, $v := hugo.Data.github_stars -}}
+      {{- if eq (lower $k) $targetLower -}}
+        {{- $stars = int $v -}}
+        {{- $foundLive = true -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- if and (not $foundLive) (isset $page.Params "stars") -}}
+  {{- $stars = int $page.Params.stars -}}
 {{- end -}}
 
 {{- return (dict

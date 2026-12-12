@@ -26,6 +26,7 @@ OUTPUT: slice of event dicts sorted ascending by date
       "end_time" ($times.end.Format "3:04 PM")
       "time_zone" $times.zone_string
       "permalink" .RelPermalink
+      "abs_permalink" .Permalink
       "is_recurring" false
       "authors" (partial "helpers/to-slice.html" .Params.author)
       "image" .Params.image
@@ -41,10 +42,17 @@ OUTPUT: slice of event dicts sorted ascending by date
 {{- range $recurringEventData -}}
   {{- if .active -}}
     {{- $next := partial "logic/get-next-occurrence-date.html" . -}}
-
-    {{- $detailsPage := "" -}}
-    {{- with site.GetPage .details_page_link -}}
-      {{- $detailsPage = . -}}
+    {{- $detailsLink := partial "helpers/resolve-link.html" (dict "url" (.details_page_link | default "")) -}}
+    {{- $relLink := $detailsLink.url -}}
+    {{- $absLink := $detailsLink.url -}}
+    {{- if $detailsLink.page -}}
+      {{- $relLink = $detailsLink.page.RelPermalink -}}
+      {{- $absLink = $detailsLink.page.Permalink -}}
+    {{- else if eq $relLink "#" -}}
+      {{- $relLink = .location_url | default site.Home.RelPermalink -}}
+      {{- $absLink = .location_url | default site.Home.Permalink -}}
+    {{- else if not $detailsLink.is_external -}}
+      {{- $absLink = (strings.TrimPrefix "/" .details_page_link) | absURL -}}
     {{- end -}}
 
     {{- $meta := index $eventsIndex.types_by_id .id | default (dict "id" .id "label" (.id | humanize | title) "section" (.details_page_link | default "")) -}}
@@ -58,7 +66,8 @@ OUTPUT: slice of event dicts sorted ascending by date
       "start_time" ($next.start.Format "3:04 PM")
       "end_time" ($next.end.Format "3:04 PM")
       "time_zone" $next.zone_string
-      "permalink" (cond (ne $detailsPage "") $detailsPage.RelPermalink "")
+      "permalink" $relLink
+      "abs_permalink" $absLink
       "is_recurring" true
       "host" .host
       "location_name" .location_name

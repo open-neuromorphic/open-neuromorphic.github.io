@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const initKatex = () => {
+  const renderKatex = () => {
     if (typeof renderMathInElement === 'function') {
       renderMathInElement(document.body, {
         delimiters: [
@@ -9,6 +9,14 @@
           { left: "$", right: "$", display: false }
         ]
       });
+      return true;
+    }
+    return false;
+  };
+
+  const initKatex = () => {
+    if (!renderKatex() && document.readyState !== 'complete') {
+      window.addEventListener('load', renderKatex, { once: true });
     }
   };
 

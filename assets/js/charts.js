@@ -32,11 +32,13 @@
       return;
     }
 
-    window.addEventListener('load', () => {
-      if (typeof window.Plotly !== 'undefined') {
-        renderCharts(containers);
-      }
-    }, { once: true });
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', () => {
+        if (typeof window.Plotly !== 'undefined') {
+          renderCharts(containers);
+        }
+      }, { once: true });
+    }
   };
 
   if (document.readyState === 'loading') {
