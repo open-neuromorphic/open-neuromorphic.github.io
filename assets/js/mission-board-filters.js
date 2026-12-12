@@ -5,7 +5,6 @@
     const filterTags = document.querySelectorAll('.filter-tag');
     const clearButton = document.getElementById('clear-filter-btn');
     const projectContainers = document.querySelectorAll('.project-container');
-    const pastContributionsSection = document.getElementById('past-contributions-section');
     const projectLinks = document.querySelectorAll('.project-filter-link');
     const stickyFilterPanel = document.querySelector('.filter-panel-glow');
     const toc = document.getElementById('TableOfContents');
@@ -54,7 +53,6 @@
 
     function applyFilter(selectedTag) {
       let firstVisibleProject = null;
-      if (pastContributionsSection) pastContributionsSection.style.display = 'none';
 
       projectContainers.forEach(project => {
         const issues = project.querySelectorAll('.issue-item');
@@ -80,8 +78,7 @@
     function clearFilter() {
       activeTag = null;
       updateTagStyles(null);
-      if(clearButton) clearButton.classList.add('hidden');
-      if (pastContributionsSection) pastContributionsSection.style.display = 'block';
+      if (clearButton) clearButton.classList.add('hidden');
       projectContainers.forEach(project => {
         project.style.display = 'block';
         project.querySelectorAll('.issue-item').forEach(issue => {
@@ -105,7 +102,7 @@
         }
         activeTag = selectedTag;
         updateTagStyles(selectedTag);
-        if(clearButton) clearButton.classList.remove('hidden');
+        if (clearButton) clearButton.classList.remove('hidden');
         const firstVisibleElement = applyFilter(selectedTag);
         if (firstVisibleElement) {
           scrollToElementWithOffset(firstVisibleElement);
@@ -113,7 +110,7 @@
       });
     });
 
-    if(clearButton) {
+    if (clearButton) {
       clearButton.addEventListener('click', clearFilter);
     }
 

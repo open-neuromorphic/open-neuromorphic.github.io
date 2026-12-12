@@ -61,31 +61,13 @@ software_pages (dict) required — map of software slug -> Page from logic/get-t
         <p class="text-md text-gray-600 dark:text-gray-400 leading-relaxed">{{ $project.description }}</p>
       </div>
     </div>
-
-    {{ with $project.completed_issues }}
-      {{ if gt (len .) 0 }}
-        <div class="flex items-start gap-x-3 text-sm text-gray-700 dark:text-gray-300 mt-3">
-          {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
-          <div class="leading-relaxed">
-            <span class="font-semibold mr-1.5">Completed:</span>
-            {{ $numIssues := len . }}
-            {{ range $index, $issue := . }}
-              <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link whitespace-nowrap">
-                {{- .title -}}
-                {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
-              </a>{{ if lt $index (sub $numIssues 1) }}, {{ end }}
-            {{ end }}
-          </div>
-        </div>
-      {{ end }}
-    {{ end }}
   </div>
 
   <div class="open-issues-list">
     {{ if and $all_issues (gt (len $all_issues) 0) }}
       <ul class="divide-y divide-border dark:divide-darkmode-border rounded-lg border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light/30 overflow-hidden">
         {{ range $all_issues }}
-          <li class="issue-item p-3 flex justify-between items-center gap-4">
+          <li class="issue-item p-3 flex items-center gap-4">
             <div class="flex-grow">
               <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link font-medium">
                 {{- .title -}}
@@ -97,13 +79,6 @@ software_pages (dict) required — map of software slug -> Page from logic/get-t
                     <span data-issue-tag="{{ . }}" class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">{{ . }}</span>
                   {{ end }}
                 </div>
-              {{ end }}
-            </div>
-            <div class="flex-shrink-0">
-              {{ with site.GetPage "supporters" }}
-                <a href="{{ .RelPermalink }}#bounties" title="Learn about Sponsoring" class="btn btn-sm btn-new-outline !px-3 !py-1 !text-xs">
-                  Sponsor
-                </a>
               {{ end }}
             </div>
           </li>

@@ -48,7 +48,7 @@
 
 ## Partial Layout Organization (`layouts/_partials/`)
 
-* `components/`: Reusable UI components (`event-time.html`, `avatar.html`, `avatar-stack.html`, `person-links.html`, `author-card.html`, `event-card.html`, `upcoming-event-card.html`, `recent-events-section.html`, `sidebar-nav-guide.html`, `sidebar-on-this-page.html`, `project-bounty-item.html`, `software-categories.html`, `software-list.html`, etc.).
+* `components/`: Reusable UI components (`event-time.html`, `avatar.html`, `avatar-stack.html`, `person-links.html`, `author-card.html`, `event-card.html`, `upcoming-event-card.html`, `recent-events-section.html`, `sidebar-nav-guide.html`, `sidebar-on-this-page.html`, `project-item.html`, `software-categories.html`, `software-list.html`, etc.).
 * `onr/`: Open Neuromorphic Research guide/promo partials (`page-header-hero.html`, `program-lead.html`, `promo-card.html`, `sidebar-guide.html`).
 * `software/`: Software directory partials (`at-a-glance.html`, `mission-board-promo.html`, `resource-counts.html`, `stars-badge.html`).
 * `shared/` & `essentials/` & `homepage/` & `structured-markup/`: Shared page shells, global chrome, homepage sections, and JSON-LD builders (including `structured-markup/person-list.html`).

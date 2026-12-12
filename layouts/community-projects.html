@@ -3,7 +3,6 @@
 
   {{ $board := partialCached "logic/get-mission-board.html" . }}
   {{ $projectsWithIssues := $board.with_issues }}
-  {{ $projectsWithOnlyCompleted := $board.with_only_completed }}
   {{ $sortedTags := $board.sorted_tags }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
   {{ $softwarePagesBySlug := $tagIndex.software_by_slug }}
@@ -45,23 +44,12 @@
               <div class="space-y-12">
                 {{ range $projectsWithIssues }}
                   <div id="{{ .name | anchorize }}" class="project-container">
-                    {{ partial "components/project-bounty-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
+                    {{ partial "components/project-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
                   </div>
                 {{ end }}
               </div>
-            {{ end }}
-
-            {{ if $projectsWithOnlyCompleted }}
-              <div id="past-contributions-section">
-                <h2 id="past-contributions" class="text-3xl font-bold my-8 pt-8 border-t border-border dark:border-darkmode-border">Past Contributions</h2>
-                <div class="space-y-12">
-                  {{ range $projectsWithOnlyCompleted }}
-                    <div id="{{ .name | anchorize }}" class="project-container">
-                      {{ partial "components/project-bounty-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
-                    </div>
-                  {{ end }}
-                </div>
-              </div>
+            {{ else }}
+              <p class="text-gray-600 dark:text-gray-400">No outstanding issues are currently listed. Check back soon or join our Discord to find active projects.</p>
             {{ end }}
           </div>
 
@@ -81,11 +69,11 @@
             {{ partial "components/og-preview.html" . }}
           </div>
           <div class="sticky top-24 space-y-6">
-            <div class="px-3 pt-5 pb-5 content-panel">
-              <strong class="text-xl">ONM Mission Board</strong>
-              <nav id="TableOfContents" class="mt-4">
-                <ul>
-                  {{ if $projectsWithIssues }}
+            {{ if $projectsWithIssues }}
+              <div class="px-3 pt-5 pb-5 content-panel">
+                <strong class="text-xl">ONM Mission Board</strong>
+                <nav id="TableOfContents" class="mt-4">
+                  <ul>
                     <li>
                       <a href="#outstanding-issues">Outstanding Issues</a>
                       <ul>
@@ -94,36 +82,12 @@
                         {{ end }}
                       </ul>
                     </li>
-                  {{ end }}
-                  {{ if $projectsWithOnlyCompleted }}
-                    <li>
-                      <a href="#past-contributions">Past Contributions</a>
-                      <ul>
-                        {{ range $projectsWithOnlyCompleted }}
-                          <li><a href="#{{ .name | anchorize }}">{{ .name }}</a></li>
-                        {{ end }}
-                      </ul>
-                    </li>
-                  {{ end }}
-                </ul>
-              </nav>
-            </div>
+                  </ul>
+                </nav>
+              </div>
+            {{ end }}
 
             {{ partial "components/page-maintainers.html" . }}
-
-            {{ $supportersPage := site.GetPage "supporters" }}
-            {{ if $supportersPage }}
-              <a href="{{ $supportersPage.RelPermalink }}#bounties" class="group block">
-                <div class="p-6 content-panel text-center border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-primary dark:hover:border-darkmode-primary hover:bg-gray-50 dark:hover:bg-darkmode-theme-dark/50 transition-all">
-                  {{ partial "icon.html" (dict "style" "solid" "name" "heart" "class" "text-primary dark:text-darkmode-primary text-3xl mx-auto mb-3") }}
-                  <h4 class="font-bold text-dark dark:text-darkmode-dark">Sponsor this Space</h4>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Feature your brand here and support the open-source neuromorphic community.</p>
-                  <span class="mt-3 inline-block font-semibold text-primary dark:text-darkmode-primary text-sm group-hover:underline">
-                    Learn More &rarr;
-                  </span>
-                </div>
-              </a>
-            {{ end }}
           </div>
         </aside>
 

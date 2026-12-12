@@ -1,10 +1,9 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached mission board data merging data/community_projects.toml and data/fetched_issues
-OUTPUT: dict — projects, by_slug, with_issues, with_only_completed, sorted_tags
+OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
 */ -}}
 {{- $projects := slice -}}
 {{- $withIssues := slice -}}
-{{- $withOnlyCompleted := slice -}}
 {{- $s := newScratch -}}
 
 {{- range hugo.Data.community_projects.projects -}}
@@ -41,8 +40,6 @@ OUTPUT: dict — projects, by_slug, with_issues, with_only_completed, sorted_tag
 
   {{- if gt (len $allIssues) 0 -}}
     {{- $withIssues = $withIssues | append $enriched -}}
-  {{- else if and .completed_issues (gt (len .completed_issues) 0) -}}
-    {{- $withOnlyCompleted = $withOnlyCompleted | append $enriched -}}
   {{- end -}}
 {{- end -}}
 
@@ -56,6 +53,5 @@ OUTPUT: dict — projects, by_slug, with_issues, with_only_completed, sorted_tag
   "projects" $projects
   "by_slug" ($s.Get "bySlug" | default dict)
   "with_issues" $withIssues
-  "with_only_completed" $withOnlyCompleted
   "sorted_tags" $sortedTags
 ) -}}
