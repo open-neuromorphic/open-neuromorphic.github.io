@@ -1,7 +1,6 @@
 {{- $index := slice -}}
 {{- $searchableSections := site.Params.search.include_sections | default (slice "blog") -}}
 {{- range where site.Pages "Kind" "in" (slice "page" "section" "home") -}}
-{{- $page := . -}}
 {{- if and (ne .Params.draft true) (ne .Params.exclude_sitemap true) -}}
 {{- $isSearchable := false -}}
 {{- if .IsHome -}}
@@ -9,7 +8,8 @@
 {{- else if .File -}}
 {{- $normalizedPath := replace .File.Path "\\" "/" -}}
 {{- range $searchableSections -}}
-{{- if hasPrefix $normalizedPath . -}}
+{{- $sec := strings.TrimSuffix "/" . -}}
+{{- if or (eq $normalizedPath $sec) (hasPrefix $normalizedPath (printf "%s/" $sec)) -}}
 {{- $isSearchable = true -}}
 {{- end -}}
 {{- end -}}

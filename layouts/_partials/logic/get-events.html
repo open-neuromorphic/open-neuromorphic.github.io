@@ -3,44 +3,38 @@
 OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink -> type meta), types_by_id (id -> type meta)
 */ -}}
 {{- $typesById := dict -}}
+{{- $byType := dict -}}
 {{- with (index hugo.Data "event-types") -}}
   {{- range .event_types -}}
     {{- $typesById = merge $typesById (dict .id .) -}}
+    {{- $byType = merge $byType (dict .id slice) -}}
   {{- end -}}
 {{- end -}}
 
-{{- $workshops := slice -}}
-{{- $studentTalks := slice -}}
-{{- $hackingHours := slice -}}
 {{- $all := slice -}}
 {{- $s := newScratch -}}
+{{- $s.Set "byType" $byType -}}
 
 {{- range site.RegularPages -}}
   {{- $kind := "" -}}
-  {{- if or (eq .Type "workshops") (eq .Section "workshops") -}}
-    {{- $kind = "workshops" -}}
-    {{- $workshops = $workshops | append . -}}
-  {{- else if or (eq .Type "student-talks") (eq .Section "student-talks") -}}
-    {{- $kind = "student-talks" -}}
-    {{- $studentTalks = $studentTalks | append . -}}
-  {{- else if or (eq .Type "hacking-hours") (eq .Section "hacking-hours") -}}
-    {{- $kind = "hacking-hours" -}}
-    {{- $hackingHours = $hackingHours | append . -}}
+  {{- if isset $typesById .Type -}}
+    {{- $kind = .Type -}}
+  {{- else if isset $typesById .Section -}}
+    {{- $kind = .Section -}}
   {{- end -}}
   {{- if ne $kind "" -}}
     {{- $all = $all | append . -}}
-    {{- $meta := index $typesById $kind | default (dict "id" $kind "label" ($kind | humanize | title) "section" $kind "counts_key" (replace $kind "-" "_")) -}}
+    {{- $curMap := $s.Get "byType" | default dict -}}
+    {{- $existing := index $curMap $kind | default slice -}}
+    {{- $s.SetInMap "byType" $kind ($existing | append .) -}}
+    {{- $meta := index $typesById $kind -}}
     {{- $s.SetInMap "byPermalink" .RelPermalink $meta -}}
   {{- end -}}
 {{- end -}}
 
 {{- return (dict
   "all" $all
-  "by_type" (dict
-    "workshops" $workshops
-    "student-talks" $studentTalks
-    "hacking-hours" $hackingHours
-  )
+  "by_type" ($s.Get "byType" | default dict)
   "by_permalink" ($s.Get "byPermalink" | default dict)
   "types_by_id" $typesById
 ) -}}

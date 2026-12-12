@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached index of contributor activity across content types
-OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_desc (slice of year strings)
+OUTPUT: dict — by_slug (slug -> slice of (Page, Year, Role)), by_slug_year (slug -> year -> slice), years_desc (slice of year strings)
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
@@ -50,17 +50,18 @@ OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_de
       {{- $allYears = $allYears | append $rec.year -}}
       {{- $contrib := partial "helpers/resolve-contributor.html" $rec.ref -}}
       {{- $slug := $contrib.slug -}}
-      {{- $curMap := $s.Get "bySlug" | default dict -}}
-      {{- $existing := index $curMap $slug | default slice -}}
-      {{- $alreadyExists := false -}}
-      {{- range $e := $existing -}}
-        {{- if and (eq $e.Page $page) (eq $e.Year $rec.year) (eq $e.Role $rec.role) -}}
-          {{- $alreadyExists = true -}}
-        {{- end -}}
-      {{- end -}}
-      {{- if not $alreadyExists -}}
+      {{- $seenKey := printf "seen_%s|%s|%s|%s" $slug $page.RelPermalink $rec.year $rec.role -}}
+      {{- if not ($s.Get $seenKey) -}}
+        {{- $s.Set $seenKey true -}}
         {{- $obj := dict "Page" $page "Year" $rec.year "Role" $rec.role -}}
+        {{- $curMap := $s.Get "bySlug" | default dict -}}
+        {{- $existing := index $curMap $slug | default slice -}}
         {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
+
+        {{- $yearMap := $s.Get "bySlugYear" | default dict -}}
+        {{- $slugYears := index $yearMap $slug | default dict -}}
+        {{- $yearItems := index $slugYears $rec.year | default slice -}}
+        {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $rec.year ($yearItems | append $obj))) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -68,4 +69,8 @@ OUTPUT: dict — by_slug (dict of slug -> slice of (Page, Year, Role)), years_de
 
 {{- $yearsDesc := $allYears | uniq | sort | collections.Reverse -}}
 
-{{- return (dict "by_slug" ($s.Get "bySlug" | default dict) "years_desc" $yearsDesc) -}}
+{{- return (dict
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "by_slug_year" ($s.Get "bySlugYear" | default dict)
+  "years_desc" $yearsDesc
+) -}}

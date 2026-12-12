@@ -27,6 +27,7 @@
     const recentlyHidden = new Set();
     const COOLDOWN_PERIOD = BUBBLE_INTERVAL;
     let rafId = null;
+    let isSectionInView = false;
 
     const updateBubblePositions = () => {
       if (activeBubbles.size === 0) {
@@ -134,23 +135,27 @@
       });
     });
 
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        isSectionInView = entries.some((entry) => entry.isIntersecting);
+      });
+      observer.observe(section);
+    } else {
+      isSectionInView = true;
+    }
+
     setInterval(() => {
-      if (isHovering || activeBubbles.size >= MAX_BUBBLES) return;
+      if (document.hidden || !isSectionInView || isHovering || activeBubbles.size >= MAX_BUBBLES) return;
 
-      const rect = section.getBoundingClientRect();
-      const isInView = rect.top < window.innerHeight && rect.bottom >= 0;
+      const availablePartners = partnersWithContributions.filter(p => {
+        if (activeBubbles.has(p) || recentlyHidden.has(p)) return false;
+        const r = p.getBoundingClientRect();
+        return r.left > 50 && r.right < window.innerWidth - 50;
+      });
 
-      if (isInView) {
-        const availablePartners = partnersWithContributions.filter(p => {
-          if (activeBubbles.has(p) || recentlyHidden.has(p)) return false;
-          const r = p.getBoundingClientRect();
-          return r.left > 50 && r.right < window.innerWidth - 50;
-        });
-
-        if (availablePartners.length > 0) {
-          const randomIndex = Math.floor(Math.random() * availablePartners.length);
-          showBubble(availablePartners[randomIndex]);
-        }
+      if (availablePartners.length > 0) {
+        const randomIndex = Math.floor(Math.random() * availablePartners.length);
+        showBubble(availablePartners[randomIndex]);
       }
     }, BUBBLE_INTERVAL);
   };

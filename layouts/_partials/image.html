@@ -66,21 +66,10 @@ placeholder (bool)     optional — default false
       {{ with $width }}width="{{ . }}"{{ end }}
       {{ with $height }}height="{{ . }}"{{ end }} />
   {{ else if $size }}
-    {{ $webpSpec := cond $webp (printf "%s webp" $size) (string $size) }}
-    {{ $imageFallback := "" }}
-    {{ $imageWebp := "" }}
-    {{ if eq $command "fit" }}
-      {{ $imageFallback = $image.Fit $size }}
-      {{ $imageWebp = cond $webp ($image.Fit $webpSpec) $imageFallback }}
-    {{ else if eq $command "fill" }}
-      {{ $imageFallback = $image.Fill $size }}
-      {{ $imageWebp = cond $webp ($image.Fill $webpSpec) $imageFallback }}
-    {{ else if eq $command "crop" }}
-      {{ $imageFallback = $image.Crop $size }}
-      {{ $imageWebp = cond $webp ($image.Crop $webpSpec) $imageFallback }}
-    {{ else }}
-      {{ $imageFallback = $image.Resize $size }}
-      {{ $imageWebp = cond $webp ($image.Resize $webpSpec) $imageFallback }}
+    {{ $imageFallback := (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $size)).processed }}
+    {{ $imageWebp := $imageFallback }}
+    {{ if $webp }}
+      {{ $imageWebp = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" (printf "%s webp" $size))).processed }}
     {{ end }}
 
     {{ $placeholderImage := "" }}
@@ -101,19 +90,14 @@ placeholder (bool)     optional — default false
       height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
       {{ if $webp }}onerror="this.onerror=null;this.src='{{ $imageFallback.RelPermalink }}';"{{ end }} />
   {{ else if or (lt ($image.Width) 500) (not $resize) }}
-    {{ $naturalSize := printf "%dx%d" $image.Width $image.Height }}
-    {{ $webpSpec := cond $webp (printf "%s webp" $naturalSize) $naturalSize }}
-    {{ $imageWebp := "" }}
-    {{ if not $webp }}
-      {{ $imageWebp = $image }}
-    {{ else if eq $command "fit" }}
-      {{ $imageWebp = $image.Fit $webpSpec }}
-    {{ else if eq $command "fill" }}
-      {{ $imageWebp = $image.Fill $webpSpec }}
-    {{ else if eq $command "crop" }}
-      {{ $imageWebp = $image.Crop $webpSpec }}
-    {{ else }}
-      {{ $imageWebp = $image.Resize $webpSpec }}
+    {{ $imageWebp := $image }}
+    {{ if $webp }}
+      {{ if eq $command "resize" }}
+        {{ $imageWebp = $image.Process "webp" }}
+      {{ else }}
+        {{ $naturalSpec := printf "%dx%d webp" $image.Width $image.Height }}
+        {{ $imageWebp = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $naturalSpec)).processed }}
+      {{ end }}
     {{ end }}
 
     {{ $placeholderImage := "" }}
@@ -149,7 +133,7 @@ placeholder (bool)     optional — default false
       <source
         {{ if $placeholder }}
           src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
-          data-srcset="{{ $imageFallback.RelPermalink }}"
+          data-srcset="{{ $imageSM.RelPermalink }}"
         {{ else }}
           srcset="{{ $imageSM.RelPermalink }}"
         {{ end }}
@@ -157,7 +141,7 @@ placeholder (bool)     optional — default false
       <source
         {{ if $placeholder }}
           src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
-          data-srcset="{{ $imageFallback.RelPermalink }}"
+          data-srcset="{{ $imageMD.RelPermalink }}"
         {{ else }}
           srcset="{{ $imageMD.RelPermalink }}"
         {{ end }}
@@ -165,7 +149,7 @@ placeholder (bool)     optional — default false
       <source
         {{ if $placeholder }}
           src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
-          data-srcset="{{ $imageFallback.RelPermalink }}"
+          data-srcset="{{ $imageLG.RelPermalink }}"
         {{ else }}
           srcset="{{ $imageLG.RelPermalink }}"
         {{ end }}
@@ -173,7 +157,7 @@ placeholder (bool)     optional — default false
       <source
         {{ if $placeholder }}
           src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
-          data-srcset="{{ $imageFallback.RelPermalink }}"
+          data-srcset="{{ $imageXL.RelPermalink }}"
         {{ else }}
           srcset="{{ $imageXL.RelPermalink }}"
         {{ end }} />

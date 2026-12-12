@@ -10,6 +10,10 @@
       if (codeElement && button) {
         button.addEventListener('click', () => {
           const textToCopy = codeElement.innerText;
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+            console.error('Clipboard API unavailable.');
+            return;
+          }
           navigator.clipboard.writeText(textToCopy).then(() => {
             button.classList.add('copied');
             button.querySelector('.copy-text').classList.add('hidden');
@@ -22,7 +26,6 @@
             }, 2000);
           }).catch(err => {
             console.error('Failed to copy text: ', err);
-            alert('Failed to copy code to clipboard.');
           });
         });
       }

@@ -52,44 +52,25 @@
         <div class="mt-16">
           <h2 class="text-3xl font-bold mb-8 text-center">How to Participate</h2>
           <div class="space-y-4 my-8">
-            {{ with site.GetPage "neuromorphic-computing/research/guide/submitter-guide" }}
-            <a href="{{ .RelPermalink }}" class="group no-style block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h3 class="text-xl font-semibold text-dark dark:text-darkmode-dark styled-link">{{ .Title }}</h3>
-                  <p class="text-text dark:text-darkmode-text mt-1">{{ .Params.description | default "Learn how to prepare and submit your work for community review." }}</p>
-                </div>
-                <span class="text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4 no-underline">
+            {{ $guides := slice
+              (dict "path" "neuromorphic-computing/research/guide/submitter-guide" "fallback" "Learn how to prepare and submit your work for community review.")
+              (dict "path" "neuromorphic-computing/research/guide/reviewer-guide" "fallback" "Understand the workflow and principles for providing constructive feedback.")
+              (dict "path" "neuromorphic-computing/research/guide/review-criteria" "fallback" "The evaluation rubric used to assess all ONR submissions.")
+            }}
+            {{ range $g := $guides }}
+              {{ with site.GetPage $g.path }}
+              <a href="{{ .RelPermalink }}" class="group no-style block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <h3 class="text-xl font-semibold text-dark dark:text-darkmode-dark styled-link">{{ .Title }}</h3>
+                    <p class="text-text dark:text-darkmode-text mt-1">{{ .Params.description | default $g.fallback }}</p>
+                  </div>
+                  <span class="text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4 no-underline">
                     {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
                   </span>
-              </div>
-            </a>
-            {{ end }}
-            {{ with site.GetPage "neuromorphic-computing/research/guide/reviewer-guide" }}
-            <a href="{{ .RelPermalink }}" class="group no-style block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h3 class="text-xl font-semibold text-dark dark:text-darkmode-dark styled-link">{{ .Title }}</h3>
-                  <p class="text-text dark:text-darkmode-text mt-1">{{ .Params.description | default "Understand the workflow and principles for providing constructive feedback." }}</p>
                 </div>
-                <span class="text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4 no-underline">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
-                  </span>
-              </div>
-            </a>
-            {{ end }}
-            {{ with site.GetPage "neuromorphic-computing/research/guide/review-criteria" }}
-            <a href="{{ .RelPermalink }}" class="group no-style block p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h3 class="text-xl font-semibold text-dark dark:text-darkmode-dark styled-link">{{ .Title }}</h3>
-                  <p class="text-text dark:text-darkmode-text mt-1">{{ .Params.description | default "The evaluation rubric used to assess all ONR submissions." }}</p>
-                </div>
-                <span class="text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4 no-underline">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
-                  </span>
-              </div>
-            </a>
+              </a>
+              {{ end }}
             {{ end }}
           </div>
         </div>

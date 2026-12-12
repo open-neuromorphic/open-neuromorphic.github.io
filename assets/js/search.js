@@ -149,7 +149,7 @@
 
         const results = fuse.search(query, { limit: 20 });
         renderResults(results, query);
-      }, 500);
+      }, 150);
     });
   }
 

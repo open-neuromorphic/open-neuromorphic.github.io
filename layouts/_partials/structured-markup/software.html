@@ -15,15 +15,15 @@ OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
     "price" "0"
     "priceCurrency" "USD"
   )
-  "aggregateRating" (dict
-    "@type" "AggregateRating"
-    "ratingValue" "5"
-    "ratingCount" "1"
-  )
 }}
 
 {{ with $page_context.Params.license }}
-  {{ $softwareLD = merge $softwareLD (dict "license" (printf "https://spdx.org/licenses/%s.html" .)) }}
+  {{ $licenseStr := string . }}
+  {{ if findRE "^[A-Za-z0-9.-]+$" $licenseStr }}
+    {{ $softwareLD = merge $softwareLD (dict "license" (printf "https://spdx.org/licenses/%s.html" $licenseStr)) }}
+  {{ else }}
+    {{ $softwareLD = merge $softwareLD (dict "license" $licenseStr) }}
+  {{ end }}
 {{ end }}
 {{ with $page_context.Params.source_code }}
   {{ $softwareLD = merge $softwareLD (dict "codeRepository" .) }}
@@ -36,8 +36,9 @@ OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
 {{ end }}
 
 {{ with $page_context.Params.logo }}
-  {{ with $page_context.Resources.GetMatch . }}
-    {{ $softwareLD = merge $softwareLD (dict "logo" (dict "@type" "ImageObject" "url" .Permalink)) }}
+  {{ $resolvedLogo := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+  {{ if $resolvedLogo.found }}
+    {{ $softwareLD = merge $softwareLD (dict "logo" (dict "@type" "ImageObject" "url" $resolvedLogo.permalink)) }}
   {{ end }}
 {{ end }}
 

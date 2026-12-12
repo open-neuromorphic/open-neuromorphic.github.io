@@ -3,9 +3,11 @@
 
   const renderCharts = (containers) => {
     containers.forEach((el) => {
+      if (el.dataset.chartRendered === 'true') return;
       const chartId = el.dataset.chartId;
       const chartSrc = el.dataset.chartSrc;
       if (!chartId || !chartSrc) return;
+      el.dataset.chartRendered = 'true';
       fetch(chartSrc)
         .then((response) => response.json())
         .then((chartData) => {
@@ -15,6 +17,7 @@
           });
         })
         .catch((err) => {
+          el.dataset.chartRendered = 'false';
           console.error('Failed to render chart:', err);
         });
     });
@@ -29,17 +32,11 @@
       return;
     }
 
-    let attempts = 0;
-    const maxAttempts = 100;
-    const timer = setInterval(() => {
-      attempts += 1;
+    window.addEventListener('load', () => {
       if (typeof window.Plotly !== 'undefined') {
-        clearInterval(timer);
         renderCharts(containers);
-      } else if (attempts >= maxAttempts) {
-        clearInterval(timer);
       }
-    }, 100);
+    }, { once: true });
   };
 
   if (document.readyState === 'loading') {

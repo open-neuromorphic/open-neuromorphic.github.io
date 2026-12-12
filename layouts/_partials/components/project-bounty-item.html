@@ -28,28 +28,26 @@ software_pages (dict) required — map of software slug -> Page from logic/get-t
     {{ $slug := $project.slug }}
     {{ if and $slug $software_page }}
       {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
-      {{ $workshop_count := $counts.workshops }}
-      {{ $hacking_hour_count := $counts.hacking_hours }}
-      {{ $blog_count := $counts.blog }}
+      {{ $resource_defs := slice
+        (dict "key" "workshops" "label" "Workshops")
+        (dict "key" "hacking_hours" "label" "Hacking Hours")
+        (dict "key" "student_talks" "label" "Student Talks")
+        (dict "key" "blog" "label" "Blogs")
+      }}
+      {{ $resource_parts := slice }}
+      {{ range $resource_defs }}
+        {{ $c := index $counts .key | default 0 }}
+        {{ if gt $c 0 }}
+          {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">%s: %d</a>` $software_page.RelPermalink .label $c) }}
+        {{ end }}
+      {{ end }}
 
-      {{ $has_resources := or (gt $workshop_count 0) (or (gt $hacking_hour_count 0) (gt $blog_count 0)) }}
-
-      {{ if $has_resources }}
+      {{ if gt (len $resource_parts) 0 }}
         <div class="flex items-start gap-x-3 text-sm text-gray-700 dark:text-gray-300 mb-3">
           {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
           <div class="leading-relaxed">
             <span class="font-medium">Related educational resources:</span>
             <span class="inline">
-              {{ $resource_parts := slice }}
-              {{ if gt $workshop_count 0 }}
-                {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">Workshops: %d</a>` $software_page.RelPermalink $workshop_count) }}
-              {{ end }}
-              {{ if gt $hacking_hour_count 0 }}
-                {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">Hacking Hours: %d</a>` $software_page.RelPermalink $hacking_hour_count) }}
-              {{ end }}
-              {{ if gt $blog_count 0 }}
-                {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">Blogs: %d</a>` $software_page.RelPermalink $blog_count) }}
-              {{ end }}
               {{ delimit $resource_parts ", " | safeHTML }}.
             </span>
           </div>

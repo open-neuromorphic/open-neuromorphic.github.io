@@ -1,7 +1,7 @@
 {{/* INPUT CONTRACT
 . (Page) required — Hugo Page rendered with TableOfContents and optional next-hardware card
 */}}
-{{ if partial "helpers/has-toc.html" . }}
+{{ if and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
 <aside class="lg:col-4 hidden lg:block">
   <div class="mb-6">
     {{ partial "components/og-preview.html" . }}

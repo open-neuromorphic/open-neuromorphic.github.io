@@ -4,6 +4,7 @@ OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardwar
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
+{{- $emptyCounts := dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0 -}}
 
 {{- range $page := site.RegularPages -}}
   {{- if eq $page.Type "neuromorphic-software" -}}
@@ -20,7 +21,7 @@ OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardwar
 
   {{- $bucket := "" -}}
   {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
-    {{- $bucket = .counts_key | default (replace .id "-" "_") -}}
+    {{- $bucket = .counts_key -}}
   {{- else -}}
     {{- if eq $page.Section "blog" -}}
       {{- $bucket = "blog" -}}
@@ -34,7 +35,7 @@ OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardwar
     {{- $s.SetInMap "bySoftwareTag" $tag ($list | append $page) -}}
     {{- if ne $bucket "" -}}
       {{- $countsMap := $s.Get "softwareCounts" | default dict -}}
-      {{- $cur := index $countsMap $tag | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) -}}
+      {{- $cur := index $countsMap $tag | default $emptyCounts -}}
       {{- $next := merge $cur (dict $bucket (add (index $cur $bucket | default 0) 1)) -}}
       {{- $s.SetInMap "softwareCounts" $tag $next -}}
     {{- end -}}

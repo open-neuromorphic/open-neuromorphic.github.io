@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer');
-const { join, base } = require('path');
-const { readFile, writeFile, unlink, stat } = require('fs/promises');
+const { join } = require('path');
+const { readFile, writeFile, unlink } = require('fs/promises');
 const { pathExists } = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
@@ -84,6 +84,15 @@ async function generateImages() {
   }
 
   await browser.close();
+
+  for (const stalePath of Object.keys(oldCache)) {
+    if (!(stalePath in newCache) && (await pathExists(stalePath))) {
+      try {
+        await unlink(stalePath);
+      } catch (e) {}
+    }
+  }
+
   await writeFile(CACHE_MANIFEST_PATH, JSON.stringify(newCache, null, 2));
   console.log(`✨ Generated: ${successCount}, Skipped: ${skippedCount}.`);
 }

@@ -6,6 +6,12 @@
 {{- if $supporters -}}
   {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
   {{- $supportersPage := site.GetPage "supporters" -}}
+  {{- $countDefs := slice
+    (dict "key" "workshops" "label" "Workshops")
+    (dict "key" "hacking_hours" "label" "Hacking Hours")
+    (dict "key" "student_talks" "label" "Student Talks")
+    (dict "key" "blog" "label" "Blogs")
+  -}}
 
   <div class="community-partners-section bg-gray-50 dark:bg-darkmode-theme-dark pt-16 pb-10 relative">
     <div class="container mx-auto px-6">
@@ -31,9 +37,13 @@
 
                   {{- $contribution_strings := slice -}}
                   {{- with index $tagIndex.software_counts $slug -}}
-                    {{- if gt .workshops 0 -}}{{- $contribution_strings = $contribution_strings | append (printf "Workshops: %d" .workshops) -}}{{- end -}}
-                    {{- if gt .hacking_hours 0 -}}{{- $contribution_strings = $contribution_strings | append (printf "Hacking Hours: %d" .hacking_hours) -}}{{- end -}}
-                    {{- if gt .blog 0 -}}{{- $contribution_strings = $contribution_strings | append (printf "Blogs: %d" .blog) -}}{{- end -}}
+                    {{- $counts := . -}}
+                    {{- range $countDefs -}}
+                      {{- $c := index $counts .key | default 0 -}}
+                      {{- if gt $c 0 -}}
+                        {{- $contribution_strings = $contribution_strings | append (printf "%s: %d" .label $c) -}}
+                      {{- end -}}
+                    {{- end -}}
                   {{- end -}}
                   {{- $data_attr := printf `data-contributions="%s"` (delimit $contribution_strings "<br>") | safeHTMLAttr -}}
 

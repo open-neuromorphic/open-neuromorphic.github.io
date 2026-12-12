@@ -28,14 +28,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice of summary di
 {{- range $year_str := $activity.years_desc -}}
   {{- $contributorsInThisYear := slice -}}
   {{- range $slug, $profile := $contribIndex.by_slug -}}
-    {{- $allContributions := index $activity.by_slug $slug -}}
-    {{- if $allContributions -}}
-      {{- $myContributionsThisYear := slice -}}
-      {{- range $c := $allContributions -}}
-        {{- if eq $c.Year $year_str -}}
-          {{- $myContributionsThisYear = $myContributionsThisYear | append $c -}}
-        {{- end -}}
-      {{- end -}}
+    {{- $slugYears := index $activity.by_slug_year $slug -}}
+    {{- if $slugYears -}}
+      {{- $myContributionsThisYear := index $slugYears $year_str | default slice -}}
 
       {{- if gt (len $myContributionsThisYear) 0 -}}
         {{- $badges := dict -}}

@@ -15,6 +15,15 @@
 {{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
 {{ $description := .Params.description | default site.Params.metadata.description }}
 
+{{ $ogType := "website" }}
+{{ if .IsPage }}
+  {{ if eq .Section "blog" }}
+    {{ $ogType = "article" }}
+  {{ else if eq .Type "contributors" }}
+    {{ $ogType = "profile" }}
+  {{ end }}
+{{ end }}
+
 <title>{{ $title }}</title>
 
 {{ if .Params.noindex }}
@@ -42,14 +51,14 @@
   <meta name="author" content="{{ . }}" />
 {{ end }}
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content="{{ $ogType }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:title" content="{{ $ogTitle }}" />
 <meta property="og:description" content="{{ $description }}" />
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta property="twitter:domain" content="{{ (urls.Parse site.BaseURL).Host }}" />
-<meta property="twitter:url" content="{{ .Permalink }}" />
+<meta name="twitter:domain" content="{{ (urls.Parse site.BaseURL).Host }}" />
+<meta name="twitter:url" content="{{ .Permalink }}" />
 <meta name="twitter:title" content="{{ $ogTitle }}" />
 <meta name="twitter:description" content="{{ $description }}" />
 
@@ -63,7 +72,9 @@
     <meta property="og:image:width" content="{{ $og.res16x9.Width }}">
     <meta property="og:image:height" content="{{ $og.res16x9.Height }}">
   {{ else if eq $ogImageURL $og.url16x9 }}
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    {{ $eventsIndex := partialCached "logic/get-events.html" . }}
+    {{ $isEvent := isset $eventsIndex.by_permalink .RelPermalink }}
+    <meta property="og:image:width" content="{{ cond $isEvent 1280 1200 }}">
+    <meta property="og:image:height" content="{{ cond $isEvent 720 630 }}">
   {{ end }}
 {{ end }}

@@ -1,11 +1,12 @@
-{{ $id := delimit (shuffle (seq 1 9)) "" }}
+{{ $id := printf "%d" .Ordinal }}
 <div id="chart-{{ $id }}" data-chart-id="chart-{{ $id }}" data-chart-src="{{ .Get "data" }}.json" class="chart hidden lg:block"></div>
 {{ if .Get "mobile" }}
   {{ $mobileImage := .Get "mobile" }}
+  {{ $alt := .Get "alt" | default "Chart visualization" }}
   {{ $page := .Page }}
   {{ with $mobileImage }}
   <div class="block lg:hidden">
-    {{ partial "image" (dict "src" $mobileImage "ctx" $page "alt" "Comparison of time taken for forward and backward passes in different frameworks, for 512 neurons." "class" "glightbox") }}
+    {{ partial "image" (dict "src" $mobileImage "ctx" $page "alt" $alt "class" "glightbox") }}
   </div>
   {{ end }}
 {{ end }}
