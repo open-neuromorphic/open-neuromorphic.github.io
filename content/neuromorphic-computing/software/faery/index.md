@@ -15,8 +15,8 @@ supports_hardware: false
 supports_NIR: false
 language: 'Python, Rust'
 maintainer:
-  - Alexandre Marcireau
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "jens-e-pedersen"
 draft: false
 category: data-tool
 url: /neuromorphic-computing/software/data-tools/faery/

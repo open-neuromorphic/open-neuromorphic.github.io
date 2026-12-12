@@ -25,4 +25,6 @@ glossary:
   definition: A sensor that captures and transmits information in an event-driven manner, aligning with the principles of neuromorphic hardware for efficient and low-latency data processing.
 - term: SpiNNaker (Spiking Neural Network Architecture)
   definition: A neuromorphic computing platform designed for simulating large-scale spiking neural networks, with a focus on real-time processing and parallel communication.
+cascade:
+  type: "neuromorphic-hardware"
 ---

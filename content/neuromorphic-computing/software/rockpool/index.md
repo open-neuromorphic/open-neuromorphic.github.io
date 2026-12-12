@@ -14,7 +14,7 @@ license: AGPL-3.0
 supports_hardware: true
 supports_NIR: true
 language: Python
-maintainer: Dylan Muir
+maintainer: "dylan-muir"
 draft: false
 stars: 10
 category: snn-framework

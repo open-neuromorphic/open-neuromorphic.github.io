@@ -1,0 +1,16 @@
+{{/* INPUT CONTRACT
+. (any) — renders site-wide cookie consent banner configured in params.cookies
+*/}}
+{{ with site.Params.cookies }}
+  {{ if .enable }}
+    <div id="cookie-box" class="cookie-box cookie-box-hide">
+      {{ .content | markdownify }}
+      <button
+        id="cookie-button"
+        class="cookie-box-button btn btn-sm btn-outline-primary"
+        data-cookie-expire="{{ .expire_days }}">
+        {{ .button }}
+      </button>
+    </div>
+  {{ end }}
+{{ end }}

@@ -1,10 +1,9 @@
 ---
 title: "Embodied Representation: Robotics without a Ruler"
 author:
-  - "Levi Burner"
+  - "levi-burner"
 date: 2025-10-07
 description: "Learn how robots can use Embodied Visuomotor Representation to clear obstacles and jump gaps using action-implied units instead of metric calibration."
-upcoming: false
 video: "08v-Kyn96SU"
 type: "student-talks"
 experience_tags:

@@ -1,0 +1,178 @@
+{{/* INPUT CONTRACT
+src         (string)   optional — bundle filename, assets/ path, static/ path, or http(s) URL
+resource    (Resource) optional — pre-resolved Hugo Resource (bypasses lookup when supplied)
+ctx         (Page)     optional — Page context for bundle lookup
+alt         (string)   required — image alt text
+class       (string)   optional — CSS classes
+size        (string)   optional — Hugo imaging spec e.g. "1280x720"
+command     (string)   optional — "resize" | "fit" | "fill" | "crop", default "resize"
+loading     (string)   optional — loading attribute, default "lazy"
+resize      (bool)     optional — default true
+webp        (bool)     optional — default true
+placeholder (bool)     optional — default false
+*/}}
+{{ $imagePath := .src | default "" }}
+{{ $resInput := .resource | default "" }}
+{{ $context := .ctx | default nil }}
+{{ $class := .class | default "" }}
+{{ $size := .size | default "" }}
+{{ $alt := .alt | default "" }}
+{{ $loading := .loading | default "lazy" }}
+{{ $command := lower (.command | default "resize") }}
+
+{{ $resize := true }}
+{{ if and (isset . "resize") (ne .resize nil) (ne .resize "") }}
+  {{ $resize = ne (printf "%v" .resize) "false" }}
+{{ end }}
+
+{{ $webp := true }}
+{{ if and (isset . "webp") (ne .webp nil) (ne .webp "") }}
+  {{ $webp = ne (printf "%v" .webp) "false" }}
+{{ end }}
+
+{{ $placeholder := false }}
+{{ if and (isset . "placeholder") (ne .placeholder nil) (ne .placeholder "") }}
+  {{ $placeholder = eq (printf "%v" .placeholder) "true" }}
+{{ end }}
+
+{{ $sizeValue := index (split $size ` `) 0 }}
+{{ $sizeParts := split $sizeValue "x" }}
+{{ $width := index $sizeParts 0 }}
+{{ $height := "" }}{{ if gt (len $sizeParts) 1 }}{{ $height = index $sizeParts 1 }}{{ end }}
+{{ $placeholderQuality := "40x q20" }}
+
+{{ $resolved := partial "helpers/resolve-image.html" (dict "src" $imagePath "resource" $resInput "ctx" $context) }}
+
+{{ if and $resolved.found (not $resolved.resource) }}
+  <img
+    loading="{{ $loading }}"
+    decoding="async"
+    src="{{ $resolved.url }}"
+    alt="{{ $alt }}"
+    class="{{ $class }} img"
+    {{ with $height }}height="{{ . }}"{{ end }}
+    {{ with $width }}width="{{ . }}"{{ end }} />
+{{ else if $resolved.resource }}
+  {{ $image := $resolved.resource }}
+  {{ $imageExt := lower (path.Ext $image.Name) }}
+
+  {{ if or (eq $imageExt `.gif`) (eq $imageExt `.svg`) }}
+    <img
+      src="{{ $image.RelPermalink }}"
+      loading="{{ $loading }}"
+      decoding="async"
+      alt="{{ $alt }}"
+      class="{{ $class }} img"
+      {{ with $width }}width="{{ . }}"{{ end }}
+      {{ with $height }}height="{{ . }}"{{ end }} />
+  {{ else if $size }}
+    {{ $imageFallback := (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $size)).processed }}
+    {{ $imageWebp := $imageFallback }}
+    {{ if $webp }}
+      {{ $imageWebp = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" (printf "%s webp" $size))).processed }}
+    {{ end }}
+
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
+
+    <img
+      {{ if $placeholder }}
+        src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+        data-src="{{ $imageWebp.RelPermalink }}"
+      {{ else }}
+        src="{{ $imageWebp.RelPermalink }}" loading="{{ $loading }}" decoding="async"
+      {{ end }}
+      alt="{{ $alt }}"
+      class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
+      width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
+      height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
+      {{ if $webp }}onerror="this.onerror=null;this.src='{{ $imageFallback.RelPermalink }}';"{{ end }} />
+  {{ else if or (lt ($image.Width) 500) (not $resize) }}
+    {{ $imageWebp := $image }}
+    {{ if $webp }}
+      {{ if eq $command "resize" }}
+        {{ $imageWebp = $image.Process "webp" }}
+      {{ else }}
+        {{ $naturalSpec := printf "%dx%d webp" $image.Width $image.Height }}
+        {{ $imageWebp = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $naturalSpec)).processed }}
+      {{ end }}
+    {{ end }}
+
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageWebp.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
+
+    <img
+      {{ if $placeholder }}
+        src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+        data-src="{{ $imageWebp.RelPermalink }}"
+      {{ else }}
+        src="{{ $imageWebp.RelPermalink }}" loading="{{ $loading }}" decoding="async"
+      {{ end }}
+      alt="{{ $alt }}"
+      class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
+      width="{{- with $width -}}{{- . -}}{{- else -}}{{- $imageWebp.Width -}}{{- end -}}"
+      height="{{- with $height -}}{{- . -}}{{- else -}}{{- $imageWebp.Height -}}{{- end -}}"
+      {{ if $webp }}onerror="this.onerror=null;this.src='{{ $image.RelPermalink }}';"{{ end }} />
+  {{ else }}
+    {{ $imageFallback := $image.Resize "1110x" }}
+    {{ $imageXL := cond $webp ($image.Resize "1110x webp") $imageFallback }}
+    {{ $imageLG := $image.Resize (cond $webp "700x webp" "700x") }}
+    {{ $imageMD := $image.Resize (cond $webp "600x webp" "600x") }}
+    {{ $imageSM := $image.Resize (cond $webp "545x webp" "545x") }}
+
+    {{ $placeholderImage := "" }}
+    {{ if $placeholder }}
+      {{ $placeholderImage = ($imageFallback.Resize $placeholderQuality) | images.Filter (images.GaussianBlur 5) }}
+    {{ end }}
+
+    <picture>
+      <source
+        {{ if $placeholder }}
+          src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+          data-srcset="{{ $imageSM.RelPermalink }}"
+        {{ else }}
+          srcset="{{ $imageSM.RelPermalink }}"
+        {{ end }}
+        media="(max-width: 575px)" />
+      <source
+        {{ if $placeholder }}
+          src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+          data-srcset="{{ $imageMD.RelPermalink }}"
+        {{ else }}
+          srcset="{{ $imageMD.RelPermalink }}"
+        {{ end }}
+        media="(max-width: 767px)" />
+      <source
+        {{ if $placeholder }}
+          src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+          data-srcset="{{ $imageLG.RelPermalink }}"
+        {{ else }}
+          srcset="{{ $imageLG.RelPermalink }}"
+        {{ end }}
+        media="(max-width: 991px)" />
+      <source
+        {{ if $placeholder }}
+          src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+          data-srcset="{{ $imageXL.RelPermalink }}"
+        {{ else }}
+          srcset="{{ $imageXL.RelPermalink }}"
+        {{ end }} />
+      <img
+        {{ if $placeholder }}
+          src="data:image/jpeg;base64,{{ $placeholderImage.Content | base64Encode }}"
+          data-src="{{ $imageFallback.RelPermalink }}"
+        {{ else }}
+          loading="{{ $loading }}" decoding="async"
+          src="{{ $imageFallback.RelPermalink }}"
+        {{ end }}
+        class="{{ if $placeholder }}lazy{{ end }} {{ $class }} img"
+        alt="{{ $alt }}"
+        width="{{ $image.Width }}"
+        height="{{ $image.Height }}" />
+    </picture>
+  {{ end }}
+{{ end }}

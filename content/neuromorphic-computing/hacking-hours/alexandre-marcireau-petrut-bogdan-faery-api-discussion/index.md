@@ -1,12 +1,11 @@
 ---
 title: 'Alexandre Marcireau and Petruț Bogdan: Faery API Discussion'
 author:
-  - Alexandre Marcireau
-  - Petruț Bogdan
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "petrut-bogdan"
+  - "jens-e-pedersen"
 date: 2024-10-22T00:00:00.000Z
 description: "The Faery library's CLI design uses UNIX-style piping to simplify event camera data conversions and complex, real-time filtering pipelines."
-upcoming: false
 video: GVJb6oFJhpA
 image: faery-api-discussion-marcireau-bogdan.jpg
 type: hacking-hours

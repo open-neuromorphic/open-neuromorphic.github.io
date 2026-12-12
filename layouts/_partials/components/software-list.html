@@ -1,0 +1,55 @@
+{{/* INPUT CONTRACT
+. (Page) required — main software directory or category landing Page
+*/}}
+{{ $sw := partialCached "logic/get-software-index.html" . }}
+{{ $isMainSoftwarePage := and $sw.main_page (eq .RelPermalink $sw.main_page.RelPermalink) }}
+{{ $items := cond $isMainSoftwarePage $sw.all (index $sw.by_category (.Params.category_id | default "") | default slice) }}
+
+<div class="mb-4">
+  <ul class="list-none p-0">
+    {{ range $items }}
+      {{ $page := .page }}
+      <li class="mb-6 content-panel p-6 shadow-lg rounded-lg">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
+          <h3 class="text-xl font-bold">
+            <a href="{{ $page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $page.Title }}</a>
+          </h3>
+          <div class="flex items-center space-x-2 flex-shrink-0">
+            {{ partial "software/stars-badge.html" (dict "is_github" .is_github "is_gitlab" .is_gitlab "repo_path" .repo_path) }}
+          </div>
+        </div>
+
+        <p class="mb-4 text-text dark:text-darkmode-text">{{ $page.Params.description }}</p>
+
+        {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" false) }}
+
+        <div class="border-t border-border dark:border-darkmode-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            {{ with $page.Params.maintainer }}
+              {{ partial "components/avatar-stack.html" (dict
+                "people" .
+                "fill" "40x40 Lanczos"
+                "avatar_class" "w-10 h-10 border-2 border-white dark:border-gray-800"
+                "icon_class" "text-lg text-gray-400"
+              ) }}
+              <div>
+                <p class="text-xs text-text dark:text-darkmode-text">Maintained by</p>
+                <p class="font-semibold text-primary dark:text-darkmode-primary">
+                  {{ partial "components/person-links.html" (dict "people" .) }}
+                </p>
+              </div>
+            {{ end }}
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex flex-wrap gap-2">
+              {{ if $page.Params.supports_NIR }}<span class="support-badge">NIR Support</span>{{ end }}
+              {{ if $page.Params.supports_hardware }}<span class="support-badge">Hardware Support</span>{{ end }}
+            </div>
+            <a href="{{ $page.RelPermalink }}" class="btn btn-new-outline btn-sm !py-2 !px-4 flex-shrink-0">View Details</a>
+          </div>
+        </div>
+      </li>
+    {{ end }}
+  </ul>
+</div>

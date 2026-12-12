@@ -16,7 +16,7 @@ supports_NIR: false
 language: Python
 maintainer:
   - Romain Brette
-  - Marcel Stimberg
+  - "marcel-stimberg"
   - Dan Goodman
 draft: false
 category: snn-framework

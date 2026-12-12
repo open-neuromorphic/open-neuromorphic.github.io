@@ -1,0 +1,37 @@
+{{/*
+INPUT CONTRACT
+ctx (Page) required — the Hugo page being rendered
+OUTPUT: string — absolute URL of the OG image
+*/}}
+{{- $ctx := . -}}
+{{- $og := partialCached "logic/get-og-assets.html" $ctx $ctx.RelPermalink -}}
+{{- $ogImageURL := $og.url16x9 -}}
+
+{{- if not $ogImageURL -}}
+  {{- with $ctx.Params.image -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ctx) -}}
+    {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $ogImageURL -}}
+  {{- with site.Params.metadata.image -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" .) -}}
+    {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $ogImageURL -}}
+  {{- with site.Params.logo -}}
+    {{- if or (strings.HasSuffix . ".png") (strings.HasSuffix . ".jpg") (strings.HasSuffix . ".jpeg") -}}
+      {{- $resolved := partial "helpers/resolve-image.html" (dict "src" .) -}}
+      {{- if $resolved.found -}}{{- $ogImageURL = $resolved.permalink -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $ogImageURL -}}
+  {{- $ogImageURL = site.Params.defaultOgImage | absURL -}}
+{{- end -}}
+
+{{- return $ogImageURL -}}

@@ -17,6 +17,16 @@ custom_script = ""
 homepageTitle = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware. "
 defaultOgImage = "images/og-image.png"
 
+[links]
+github_repo = "https://github.com/open-neuromorphic/open-neuromorphic.github.io"
+github_dev_content = "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content"
+github_edit_content = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content"
+github_issues = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues"
+github_new_issue = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose"
+discord_invite = "https://discord.gg/hUygPUdD8E"
+youtube_channel = "https://www.youtube.com/@openneuromorphic"
+contact_email = "openneuromorphic+contact@gmail.com"
+
 [navigation_button]
 enable = true
 label = "Join Discord"
@@ -25,7 +35,21 @@ link = "https://discord.gg/hUygPUdD8E"
 
 [search]
 enable = true
-include_sections = ["blog", "workshops", "neuromorphic-computing/hardware", "neuromorphic-computing/software", "contributors", "getting-involved", "neuromorphic-computing/initiatives", "volunteer-opportunities"]
+include_sections = [
+  "about",
+  "blog",
+  "contributors",
+  "getting-involved",
+  "neuromorphic-computing/community-resources",
+  "neuromorphic-computing/hacking-hours",
+  "neuromorphic-computing/hardware",
+  "neuromorphic-computing/initiatives",
+  "neuromorphic-computing/research",
+  "neuromorphic-computing/software",
+  "neuromorphic-computing/student-talks",
+  "volunteer-opportunities",
+  "workshops",
+]
 show_image = false
 show_description = true
 show_tags = true

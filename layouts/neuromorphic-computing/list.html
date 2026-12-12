@@ -34,26 +34,25 @@
     </div>
 
     <div class="my-16">
-      {{ partial "custom/onr-promo-card.html" . }}
+      {{ partial "onr/promo-card.html" . }}
     </div>
 
-    {{ $workshops_all := where site.RegularPages "Section" "workshops" }}
-    {{ $workshops_sorted := partial "logic/get-past-events.html" $workshops_all }}
-    {{ partial "custom/modern-recent-events-section.html" (dict "section_title" "Workshops" "section_subtitle" "Catch up on our latest expert-led sessions and community discussions." "events_list" $workshops_sorted "view_all_link" "/workshops/" "view_all_text" "View All Workshops" "page_context" .) }}
+    {{ $eventsByType := (partialCached "logic/get-events.html" .).by_type }}
 
-    {{ $hacking_hours_all := where site.RegularPages "Type" "hacking-hours" }}
-    {{ $hacking_hours_sorted := partial "logic/get-past-events.html" $hacking_hours_all }}
-    {{ partial "custom/modern-recent-events-section.html" (dict "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/software/hacking-hours/" "view_all_text" "View All Hacking Hours" "page_context" .) }}
+    {{ $workshops_sorted := partial "logic/get-past-events.html" (index $eventsByType "workshops") }}
+    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Workshops" "section_subtitle" "Catch up on our latest expert-led sessions and community discussions." "events_list" $workshops_sorted "view_all_link" "/workshops/" "view_all_text" "View All Workshops") }}
 
-    {{ $student_talks_all := where site.RegularPages "Type" "student-talks" }}
-    {{ $student_talks_sorted := partial "logic/get-past-events.html" $student_talks_all }}
-    {{ partial "custom/modern-recent-events-section.html" (dict "section_title" "Student Talks" "section_subtitle" "Insights from students and early-career researchers in neuromorphic computing." "events_list" $student_talks_sorted "view_all_link" "/neuromorphic-computing/student-talks/" "view_all_text" "View All Student Talks" "page_context" .) }}
+    {{ $hacking_hours_sorted := partial "logic/get-past-events.html" (index $eventsByType "hacking-hours") }}
+    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/hacking-hours/" "view_all_text" "View All Hacking Hours") }}
+
+    {{ $student_talks_sorted := partial "logic/get-past-events.html" (index $eventsByType "student-talks") }}
+    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Student Talks" "section_subtitle" "Insights from students and early-career researchers in neuromorphic computing." "events_list" $student_talks_sorted "view_all_link" "/neuromorphic-computing/student-talks/" "view_all_text" "View All Student Talks") }}
 
     <div class="mb-0">
       <h3 class="section-title text-3xl font-semibold mb-3">Blog</h3>
       <p class="section-subtitle text-lg text-gray-600 dark:text-gray-400 mb-8 mx-auto">Stay informed with our latest articles, tutorials, and community updates.</p>
       <div class="row">
-        {{ $blog_posts := where .Site.RegularPages "Section" "blog" }}
+        {{ $blog_posts := where site.RegularPages "Section" "blog" }}
         {{ $sorted_blog_posts := sort $blog_posts "Date" "desc" }}
         {{ range first 3 $sorted_blog_posts }}
         <div class="md:col-6 lg:col-4 mb-14">
@@ -61,9 +60,11 @@
         </div>
         {{ end }}
       </div>
+      {{ with site.GetPage "blog" }}
       <div class="text-center mt-8">
-        {{ $p := site.GetPage "blog" }}<a href="{{ $p.RelPermalink }}" class="btn btn-new-primary">View All Posts</a>
+        <a href="{{ .RelPermalink }}" class="btn btn-new-primary">View All Posts</a>
       </div>
+      {{ end }}
     </div>
   </div>
 </section>

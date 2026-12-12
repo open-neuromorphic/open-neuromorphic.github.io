@@ -1,0 +1,103 @@
+{{/* INPUT CONTRACT
+. (Page) required — neuromorphic-software Page
+*/}}
+{{ $page := . }}
+{{ with $page.Params }}
+<div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+  {{ with .logo }}
+    {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "200x200") }}
+    {{ if $img.found }}
+      <div class="p-2 bg-white dark:bg-gray-800 rounded-lg mb-4 flex justify-center">
+        <img src="{{ $img.url }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
+      </div>
+    {{ end }}
+  {{ end }}
+
+  <h2 class="text-2xl font-bold text-center mb-4">{{ $page.Title }}</h2>
+
+  {{ if or .website .source_code }}
+  <div class="grid {{ if and .website .source_code }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
+    {{ with .website }}
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+      Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
+    </a>
+    {{ end }}
+    {{ with .source_code }}
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+      Source Code {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
+    </a>
+    {{ end }}
+  </div>
+  {{ end }}
+
+  {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" true) }}
+
+  <div class="flex justify-center items-center space-x-2 mb-4">
+    {{ $repo := partial "logic/get-repo-info.html" $page }}
+    {{ partial "software/stars-badge.html" (dict "is_github" $repo.is_github "is_gitlab" $repo.is_gitlab "repo_path" $repo.repo_path "class" "inline-block h-5") }}
+  </div>
+
+  <div class="border-t border-border dark:border-darkmode-border pt-4">
+    <dl class="text-sm text-text dark:text-darkmode-text space-y-2">
+      {{ with .maintainer }}
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold pt-2 shrink-0 pr-2">Maintainer(s):</dt>
+        <dd>
+          {{ $maintainerList := partial "helpers/to-slice.html" . }}
+          <div class="flex items-center justify-end">
+            {{ partial "components/avatar-stack.html" (dict
+              "people" $maintainerList
+              "fill" "32x32 Lanczos"
+              "avatar_class" "w-8 h-8 border-2 border-white dark:border-darkmode-theme-light"
+              "icon_class" "text-base text-gray-400"
+            ) }}
+            <div class="ml-2 text-left">
+              {{ range $maintainerList }}
+                {{ $contrib := partial "helpers/resolve-contributor.html" . }}
+                <span class="block">
+                  {{ if $contrib.page }}
+                    <a href="{{ $contrib.page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ $contrib.name }}</a>
+                  {{ else }}
+                    {{ $contrib.name }}
+                  {{ end }}
+                </span>
+              {{ end }}
+            </div>
+          </div>
+        </dd>
+      </div>
+      {{ end }}
+
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Language:</dt>
+        <dd class="text-right">{{ .language | default "N/A" }}</dd>
+      </div>
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">License:</dt>
+        <dd class="text-right">{{ .license | default "N/A" }}</dd>
+      </div>
+      {{ with .pypi_id }}
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
+        <dd class="text-right">
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="text-primary dark:text-darkmode-primary hover:underline">{{ . }}</a>
+        </dd>
+      </div>
+      {{ end }}
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Application:</dt>
+        <dd class="text-right">{{ .field_of_application | default "N/A" }}</dd>
+      </div>
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Dependencies:</dt>
+        <dd class="text-right">{{ .dependencies | default "N/A" }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="border-t border-border dark:border-darkmode-border pt-4 mt-4 flex flex-wrap gap-2 justify-center">
+    {{ if .supports_NIR }}<span class="support-badge">NIR Support</span>{{ end }}
+    {{ if .supports_hardware }}<span class="support-badge">Hardware Support</span>{{ end }}
+  </div>
+</div>
+{{ end }}

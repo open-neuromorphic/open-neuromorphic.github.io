@@ -1,0 +1,18 @@
+{{/* INPUT CONTRACT
+. (Page) required — volunteer-opportunities Page
+*/}}
+{{ $role := . }}
+<a href="{{ $role.RelPermalink }}" class="resource-card-link no-style group block h-full p-6 card-surface-interactive">
+  <div class="flex flex-col h-full">
+    <h3 class="text-xl font-bold mb-2 text-dark dark:text-darkmode-dark transition-colors group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ $role.Title }}</h3>
+    <div class="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
+      <span>{{ $role.Params.role_type }}</span>
+      <span class="mx-2">|</span>
+      <span>{{ $role.Params.time_commitment }}</span>
+    </div>
+    <p class="text-text dark:text-darkmode-text text-sm mb-4 flex-grow">{{ $role.Description }}</p>
+    <span class="font-semibold text-primary dark:text-darkmode-primary mt-auto">
+      View Details →
+    </span>
+  </div>
+</a>

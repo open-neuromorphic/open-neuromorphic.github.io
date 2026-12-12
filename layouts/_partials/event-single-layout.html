@@ -1,0 +1,75 @@
+{{/* INPUT CONTRACT
+ctx             (Page)   required — event Page
+related_section (string) required — event type slug for related items
+sidebar         (string) required — sidebar partial path
+*/}}
+{{ $page_context := .ctx }}
+{{ $related_section_name := .related_section }}
+{{ $sidebar_content_partial := .sidebar }}
+
+{{ partial "page-header" $page_context }}
+<section class="section pt-6">
+  <div class="container">
+    <article class="row justify-center">
+      <div class="lg:col-8 mb-7">
+        <div class="mb-4">
+          {{ $thumb := partial "helpers/resolve-thumbnail.html" $page_context }}
+
+          {{ if $page_context.Params.video }}
+          {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
+          {{ else }}
+          {{ partial "image" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded") }}
+          {{ end }}
+        </div>
+
+        {{ partial "components/metadata-bar.html" (dict "ctx" $page_context "type" "event") }}
+
+        <div class="content">
+          {{ $page_context.Content }}
+        </div>
+
+        {{ $title := "About the Speaker" }}
+        {{ with $page_context.Params.author }}{{ if gt (len (partial "helpers/to-slice.html" .)) 1 }}{{ $title = "About the Speakers" }}{{ end }}{{ end }}
+        {{ partial "components/author-bios.html" (dict "ctx" $page_context "title" $title) }}
+        {{ partial "components/production-credits.html" $page_context }}
+
+      </div>
+
+      <div class="lg:col-4 mb-14">
+        {{ partial $sidebar_content_partial $page_context }}
+      </div>
+
+      <div class="lg:col-12 mt-16">
+        {{ partial "components/content-contribute-cta.html" (dict
+        "ctx" $page_context
+        "icon" "solid chalkboard-user"
+        "title" "Inspired? <span class=\"gradient-text\">Share your work.</span>"
+        "description" "Share your expertise with the community by speaking at a workshop, student talk, or hacking hour. It's a great way to get feedback and help others learn."
+        "link" "/getting-involved/share-your-work/"
+        "link_text" "Learn How to Host"
+        ) }}
+      </div>
+    </article>
+
+    {{ $eventsIndex := partialCached "logic/get-events.html" $page_context }}
+    {{ $related := slice }}
+    {{ range (index $eventsIndex.by_type $related_section_name | default slice) }}
+      {{ if ne .Permalink $page_context.Permalink }}
+        {{ $related = $related | append . }}
+      {{ end }}
+    {{ end }}
+    {{ $filteredRelated := partial "logic/get-past-events.html" $related | shuffle | first 3 }}
+    {{ with $filteredRelated }}
+    <div class="section pb-0">
+      <h2 class="h3 mb-4">Related {{ $related_section_name | humanize }}</h2>
+      <div class="row">
+        {{ range . }}
+        <div class="lg:col-4">
+          {{ partial "components/event-card.html" (dict "ctx" . "variant" "grid") }}
+        </div>
+        {{ end }}
+      </div>
+    </div>
+    {{ end }}
+  </div>
+</section>

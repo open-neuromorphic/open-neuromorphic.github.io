@@ -1,0 +1,63 @@
+{{- /* INPUT CONTRACT
+. (dict) required — recurring event entry from data/recurring_events.toml
+OUTPUT: dict — start (Time), end (Time), zone_string (string)
+*/ -}}
+{{- $event := . -}}
+{{- $tz := $event.time_zone | default "UTC" -}}
+{{- $tzMap := dict
+  "UTC" "UTC"
+  "GMT" "Europe/London"
+  "BST" "Europe/London"
+  "CET" "Europe/Berlin"
+  "CEST" "Europe/Berlin"
+  "EST" "America/New_York"
+  "EDT" "America/New_York"
+  "CST" "America/Chicago"
+  "CDT" "America/Chicago"
+  "MST" "America/Denver"
+  "MDT" "America/Denver"
+  "PST" "America/Los_Angeles"
+  "PDT" "America/Los_Angeles"
+-}}
+{{- $loc := index $tzMap $tz | default "" -}}
+{{- if eq $loc "" -}}
+  {{- warnf "get-next-occurrence-date: unrecognized time_zone %q, falling back to UTC" $tz -}}
+  {{- $loc = "UTC" -}}
+{{- end -}}
+
+{{- $nowInLoc := time.In $loc now -}}
+{{- $localHour := $nowInLoc.Hour -}}
+{{- $localMinute := $nowInLoc.Minute -}}
+{{- $localWeekdayStr := $nowInLoc.Format "Monday" -}}
+
+{{- $daysMap := dict "Sunday" 0 "Monday" 1 "Tuesday" 2 "Wednesday" 3 "Thursday" 4 "Friday" 5 "Saturday" 6 -}}
+{{- $targetDayKey := $event.day_of_week | default "Monday" -}}
+{{- $targetDayIndex := cond (isset $daysMap $targetDayKey) (index $daysMap $targetDayKey) 1 -}}
+{{- $currentDayIndex := cond (isset $daysMap $localWeekdayStr) (index $daysMap $localWeekdayStr) 1 -}}
+
+{{- $daysToAdd := sub $targetDayIndex $currentDayIndex -}}
+{{- if lt $daysToAdd 0 -}}{{- $daysToAdd = add $daysToAdd 7 -}}{{- end -}}
+
+{{- $startParts := split ($event.start_time | default "00:00") ":" -}}
+{{- $eventStartHour := int ((index $startParts 0 | strings.TrimLeft "0") | default "0") -}}
+{{- $eventStartMinute := int ((index $startParts 1 | default "0" | strings.TrimLeft "0") | default "0") -}}
+
+{{- $endParts := split ($event.end_time | default $event.start_time | default "00:00") ":" -}}
+{{- $eventEndHour := int ((index $endParts 0 | strings.TrimLeft "0") | default "0") -}}
+{{- $eventEndMinute := int ((index $endParts 1 | default "0" | strings.TrimLeft "0") | default "0") -}}
+
+{{- if eq $daysToAdd 0 -}}
+  {{- if or (gt $localHour $eventStartHour) (and (eq $localHour $eventStartHour) (ge $localMinute $eventStartMinute)) -}}
+    {{- $daysToAdd = 7 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $next_local_time := $nowInLoc.AddDate 0 0 (int $daysToAdd) -}}
+{{- $dateStr := $next_local_time.Format "2006-01-02" -}}
+
+{{- $startClock := printf "%02d:%02d:00" $eventStartHour $eventStartMinute -}}
+{{- $endClock := printf "%02d:%02d:00" $eventEndHour $eventEndMinute -}}
+{{- $full_start := time.AsTime (printf "%sT%s" $dateStr $startClock) $loc -}}
+{{- $full_end := time.AsTime (printf "%sT%s" $dateStr $endClock) $loc -}}
+
+{{- return (dict "start" $full_start "end" $full_end "zone_string" $tz) -}}

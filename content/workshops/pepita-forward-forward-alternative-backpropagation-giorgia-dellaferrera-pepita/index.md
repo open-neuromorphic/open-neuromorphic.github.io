@@ -1,8 +1,8 @@
 ---
 title: "PEPITA - A Forward-Forward Alternative to Backpropagation"
 author:
-  - "Giorgia Dellaferrera"
-  - Jason Eshraghian
+  - "giorgia-dellaferrera"
+  - "jason-eshraghian"
 date: 2023-02-14
 description: "PEPITA is a biologically plausible learning algorithm that replaces backpropagation with a dual forward-pass mechanism utilizing error-modulated network inputs."
 video: RKgdUrCun5w

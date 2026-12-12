@@ -1,0 +1,68 @@
+{{/* INPUT CONTRACT
+. (any) — site-wide cached footer layout
+*/}}
+<footer class="footer bg-gray-800 dark:bg-black text-gray-300 pt-16 pb-8 relative overflow-hidden">
+  {{ with resources.Get "images/ONM.png" }}
+    {{ $watermark_webp := .Process "webp" }}
+    <div
+      class="absolute bottom-0 right-0 w-[1500px] h-[1500px] bg-no-repeat bg-contain bg-right-bottom opacity-[0.06] dark:opacity-[0.2] z-0 pointer-events-none"
+      style="background-image: url('{{ $watermark_webp.RelPermalink }}'); transform: translate(5%, 5%) rotate(-10deg);">
+    </div>
+  {{ end }}
+  <div class="container relative z-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+
+      <div class="lg:col-span-1 text-center md:text-left">
+        <a class="inline-block mb-4" href="{{ site.Home.RelPermalink }}">
+          {{ partial "logo" (dict "force_dark_logo" true) }}
+        </a>
+        <p class="text-sm text-gray-400 mb-6">
+          A global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.
+        </p>
+        <ul class="social-icons flex justify-center md:justify-start space-x-3">
+          {{ range hugo.Data.social.main }}
+            <li>
+              <a target="_blank" aria-label="{{ .name }}" rel="nofollow noopener" href="{{ .link | safeURL }}" class="bg-gray-700 hover:bg-primary dark:hover:bg-darkmode-primary text-white">
+                {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
+                {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}
+              </a>
+            </li>
+          {{ end }}
+        </ul>
+      </div>
+
+      {{ $columns := slice
+        (dict "heading" "Explore" "aria_label" "Explore our resources" "menu" site.Menus.footer_explore_new)
+        (dict "heading" "Community" "aria_label" "Community links" "menu" site.Menus.footer_community)
+        (dict "heading" "About & Legal" "aria_label" "About and legal information" "menu" site.Menus.footer_legal_new)
+      }}
+      {{ range $columns }}
+        <div class="text-center md:text-left">
+          <h4 class="footer-heading">{{ .heading }}</h4>
+          <nav aria-label="{{ .aria_label }}">
+            <ul class="footer-link-list">
+              {{ range .menu.ByWeight }}
+                {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+                <li>
+                  <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
+                    {{- .Name -}}
+                    {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
+                  </a>
+                </li>
+              {{ end }}
+            </ul>
+          </nav>
+        </div>
+      {{ end }}
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p>
+        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic | Site Built By: <a href="https://visioninit.dev">VisionInit</a>
+      </p>
+      <p class="mt-2">
+        Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY-SA 4.0</a> unless otherwise noted.
+      </p>
+    </div>
+  </div>
+</footer>

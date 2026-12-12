@@ -1,0 +1,48 @@
+{{/* INPUT CONTRACT
+. (Page) required — blog post Page
+OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
+*/}}
+{{ $page_context := . }}
+{{ $og := partialCached "logic/get-og-assets.html" $page_context $page_context.RelPermalink }}
+{{ $imageUrls := $og.urls }}
+
+{{ if not $imageUrls }}
+  {{ with .Params.image }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = $imageUrls | append (. | absURL) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ if not $imageUrls }}
+  {{ with site.Params.metadata.image }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = $imageUrls | append (strings.TrimPrefix "/" . | absURL) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $blogLD := dict
+  "@context" "https://schema.org"
+  "@type" "BlogPosting"
+  "headline" $page_context.Title
+  "image" $imageUrls
+}}
+{{ if and $page_context.Date (not $page_context.Date.IsZero) }}
+  {{ $blogLD = merge $blogLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
+{{ end }}
+{{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
+  {{ $blogLD = merge $blogLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
+{{ end }}
+{{ with $page_context.Params.author }}
+  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
+  {{ if gt (len $authorsLD) 0 }}{{ $blogLD = merge $blogLD (dict "author" $authorsLD) }}{{ end }}
+{{ end }}
+
+{{ return $blogLD }}

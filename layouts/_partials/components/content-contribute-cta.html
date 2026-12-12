@@ -1,0 +1,52 @@
+{{/* INPUT CONTRACT
+ctx         (Page)   optional — current Hugo Page for GitHub dev edit link
+icon        (string) optional — Font Awesome class
+title       (string) optional
+description (string) optional
+link        (string) optional
+link_text   (string) optional
+*/}}
+{{ $ctx := .ctx }}
+{{ $icon := .icon | default "solid pen-to-square" }}
+{{ $title := .title | default "Have an idea? <span class=\"gradient-text\">Share your voice.</span>" }}
+{{ $description := .description | default "Open Neuromorphic is a community-driven platform. We invite you to share your research, tutorials, or insights with a global audience of neuromorphic enthusiasts." }}
+{{ $link := .link | default "/getting-involved/" }}
+{{ $link_text := .link_text | default "Learn How to Contribute" }}
+{{ $resolved := partial "helpers/resolve-link.html" (dict "url" $link "ctx" $ctx) }}
+
+<div class="p-8 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+  <div class="flex flex-col md:flex-row items-center text-center md:text-left gap-8">
+    <div class="flex-shrink-0">
+      {{ $icon_data := partial "helpers/parse-fa-class.html" $icon }}
+      {{ partial "icon.html" (dict "style" $icon_data.style "name" $icon_data.name "class" "text-6xl text-primary dark:text-darkmode-primary") }}
+    </div>
+    <div class="flex-grow">
+      <h2 class="text-3xl font-bold mb-2">
+        {{ $title | safeHTML }}
+      </h2>
+      <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
+        {{ $description | markdownify }}
+      </p>
+      <div class="mt-4 flex flex-wrap gap-4 items-center justify-center md:justify-start">
+        <a href="{{ $resolved.url }}"
+           class="btn btn-new-primary"
+           {{ if $resolved.is_external }}target="_blank" rel="noopener"{{ end }}>
+          {{ $link_text }}
+        </a>
+
+        {{ with $ctx }}
+          {{ if and .IsPage .File }}
+            {{ with .File.Path }}
+              {{ $base := partial "helpers/site-link.html" "github_dev_content" }}
+              {{ $dev_url := printf "%s/%s" (strings.TrimSuffix "/" $base) . }}
+              <a href="{{ $dev_url }}" target="_blank" rel="noopener" class="btn btn-new-outline">
+                Edit this page
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3.5 w-3.5") }}
+              </a>
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      </div>
+    </div>
+  </div>
+</div>

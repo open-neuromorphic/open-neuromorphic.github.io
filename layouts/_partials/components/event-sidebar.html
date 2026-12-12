@@ -1,0 +1,78 @@
+{{/* INPUT CONTRACT
+ctx         (Page)   required — current Page context
+title       (string) required — sidebar heading
+type        (string) required — event type key ("workshops" | "student-talks" | "hacking-hours")
+limit       (int)    optional — max upcoming events to display, default 0
+empty_msg_1 (string) required — primary empty-state message
+empty_msg_2 (string) optional — secondary empty-state message
+cta_link    (string) required — CTA link URL
+cta_text    (string) required — CTA button text
+*/}}
+{{ $context := .ctx }}
+{{ $title := .title }}
+{{ $type := .type }}
+{{ $limit := .limit | default 0 }}
+{{ $empty_msg_1 := .empty_msg_1 }}
+{{ $empty_msg_2 := .empty_msg_2 | default "" }}
+{{ $cta_link := .cta_link }}
+{{ $cta_text := .cta_text }}
+
+<div class="pb-4">
+  {{ partial "components/og-preview.html" $context }}
+</div>
+<div class="px-7 pt-7 content-panel">
+  <h3 class="pb-5 pt-5 text-xl">{{ $title }}</h3>
+
+  {{ $upcoming_events := slice }}
+  {{ $eventsIndex := partialCached "logic/get-events.html" $context }}
+  {{ $pages_to_check := index $eventsIndex.by_type $type | default slice }}
+
+  {{ range $pages_to_check }}
+    {{ $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) }}
+    {{ if $times.is_upcoming }}
+      {{ $upcoming_events = $upcoming_events | append (dict "page" . "times" $times) }}
+    {{ end }}
+  {{ end }}
+
+  {{ $sorted_events := sort $upcoming_events ".times.start" }}
+  {{ if gt $limit 0 }}
+    {{ $sorted_events = first $limit $sorted_events }}
+  {{ end }}
+
+  {{ if gt (len $sorted_events) 0 }}
+    {{ range $sorted_events }}
+      {{ $displayDate := .times.start | default .page.Date }}
+      <div class="mb-4">
+        <a href="{{ .page.RelPermalink }}" class="block font-semibold hover:text-primary dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
+        <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          {{ if .page.Params.author }}
+            <div class="flex items-center">
+              {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}
+              <span>{{ partial "components/author-links.html" .page }}</span>
+            </div>
+          {{ end }}
+          {{ if and $displayDate (not $displayDate.IsZero) }}
+            <div class="flex items-center mt-1">
+              {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
+              <span>{{ $displayDate.Format "January 2, 2006" }}</span>
+            </div>
+          {{ end }}
+          <div class="flex items-center mt-1">
+            {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
+            {{ partial "components/event-time.html" (dict "start" .times.start "end" .times.end "time_zone" .times.zone_string) }}
+          </div>
+        </div>
+      </div>
+    {{ end }}
+  {{ else }}
+    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ $empty_msg_1 }}</p>
+    {{ if $empty_msg_2 }}
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ $empty_msg_2 }}</p>
+    {{ end }}
+  {{ end }}
+
+  {{ $resolved_cta := partial "helpers/resolve-link.html" (dict "url" $cta_link "ctx" $context) }}
+  <div class="text-right pb-5 pt-5">
+    <a href="{{ $resolved_cta.url }}" class="btn btn-new-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
+  </div>
+</div>

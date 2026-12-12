@@ -10,9 +10,9 @@ draft: false
 date: 2025-06-11
 showTableOfContents: true
 author:
-  - Jens E. Pedersen
-  - Danny Rosen
-  - Justin Riddiough
+  - "jens-e-pedersen"
+  - "danny-rosen"
+  - "justin-riddiough"
 ---
 
 **TL;DR** We are reorganizing the Open Neuromorphic community around our vision for an **open and accessible neuromorphic ecosystem**.

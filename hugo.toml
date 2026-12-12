@@ -96,6 +96,7 @@ priority = 0
 [Taxonomies]
 category = "categories"
 author = "authors"
+tag = "tags"
 
 [services]
 [services.rss]

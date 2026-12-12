@@ -1,0 +1,18 @@
+{{- /* INPUT CONTRACT
+. (Pages) required — collection of candidate event Pages
+OUTPUT: Pages — non-upcoming dated Pages sorted descending by Date
+*/ -}}
+{{- $pages_to_filter := . -}}
+{{- $valid_past_events := slice -}}
+
+{{- range $pages_to_filter -}}
+  {{- if and .Date (not .Date.IsZero) -}}
+    {{- $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) -}}
+    {{- if not $times.is_upcoming -}}
+      {{- $valid_past_events = $valid_past_events | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sorted_past_events := sort $valid_past_events "Date" "desc" -}}
+{{- return $sorted_past_events -}}

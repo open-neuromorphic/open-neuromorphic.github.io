@@ -1,0 +1,70 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page (invoke with partialCached ... .RelPermalink)
+OUTPUT: dict — slug, res16x9, url16x9, urls, standard_modal, portrait_modal
+*/ -}}
+{{- $page := . -}}
+{{- $slug := partial "helpers/page-slug.html" $page -}}
+{{- if $page.IsHome -}}
+  {{- $slug = "og-image" -}}
+{{- end -}}
+
+{{- $specs := slice
+  (dict "key" "16x9" "label" "16:9 Aspect Ratio")
+  (dict "key" "4x3" "label" "4:3 Aspect Ratio")
+  (dict "key" "1x1" "label" "1:1 Square")
+  (dict "key" "portrait" "label" "Event Announcement (Portrait)")
+-}}
+
+{{- $urls := slice -}}
+{{- $standardModal := slice -}}
+{{- $portraitModal := "" -}}
+{{- $url16x9 := "" -}}
+{{- $res16x9 := "" -}}
+
+{{- range $specs -}}
+  {{- $key := .key -}}
+  {{- $filename := cond $page.IsHome (printf "og-image-%s.jpg" $key) (printf "%s-og-%s.jpg" $slug $key) -}}
+  {{- $res := "" -}}
+  {{- $url := "" -}}
+
+  {{- if and (not $page.IsHome) $page.File -}}
+    {{- with $page.Resources.GetMatch $filename -}}
+      {{- $res = . -}}
+      {{- $url = .Permalink -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $url -}}
+    {{- $assetPath := printf "images/%s" $filename -}}
+    {{- with resources.Get $assetPath -}}
+      {{- $res = . -}}
+      {{- $url = .Permalink -}}
+    {{- else -}}
+      {{- if fileExists (printf "static/%s" $assetPath) -}}
+        {{- $url = $assetPath | absURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if $url -}}
+    {{- if eq $key "portrait" -}}
+      {{- $portraitModal = dict "url" $url "label" .label "filename" $filename -}}
+    {{- else -}}
+      {{- $urls = $urls | append $url -}}
+      {{- $standardModal = $standardModal | append (dict "url" $url "label" .label "filename" $filename) -}}
+      {{- if eq $key "16x9" -}}
+        {{- $url16x9 = $url -}}
+        {{- $res16x9 = $res -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "slug" $slug
+  "res16x9" $res16x9
+  "url16x9" $url16x9
+  "urls" $urls
+  "standard_modal" $standardModal
+  "portrait_modal" $portraitModal
+) -}}

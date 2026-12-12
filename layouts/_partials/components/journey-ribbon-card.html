@@ -1,0 +1,56 @@
+{{/* INPUT CONTRACT
+. (dict) required — journey_ribbons entry from data/homepage.toml
+*/}}
+{{ $ribbon := . }}
+{{ $defaultImg := partial "helpers/resolve-image.html" (dict "src" $ribbon.default_image_path) }}
+{{ $image_to_display_src := cond $defaultImg.found $defaultImg.url (strings.TrimPrefix "/" $ribbon.default_image_path | relURL) }}
+{{ $alt_text_for_image := $ribbon.alt_text }}
+{{ $contributor_page_resource := "" }}
+
+{{ if $ribbon.primary_contributor_name }}
+  {{ $contrib := partial "helpers/resolve-contributor.html" $ribbon.primary_contributor_name }}
+  {{ $contributor_page_resource = $contrib.page }}
+  {{ if and $contrib.page $contrib.page.Params.image }}
+    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 Lanczos") }}
+    {{ if $avatarImg.found }}
+      {{ $image_to_display_src = $avatarImg.url }}
+      {{ $alt_text_for_image = printf "Profile image of %s" $contributor_page_resource.Title }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<div class="journey-ribbon-card {{ $ribbon.layout_class }}">
+  <div class="journey-ribbon-image-container">
+    <img src="{{ $image_to_display_src }}" alt="{{ $alt_text_for_image }}" class="journey-ribbon-image">
+  </div>
+  <div class="journey-ribbon-content">
+    <p class="journey-ribbon-contributor">
+      {{ $ribbon.contributor_text_prefix -}}
+      {{- if $contributor_page_resource -}}
+        <a href="{{ $contributor_page_resource.RelPermalink }}">{{ $ribbon.primary_contributor_name }}</a>
+      {{- else -}}
+        {{- $ribbon.primary_contributor_name -}}
+      {{- end -}}
+      {{- $ribbon.contributor_text_suffix | safeHTML -}}
+    </p>
+    <h3 class="journey-ribbon-title">{{ $ribbon.title }}</h3>
+    <p class="journey-ribbon-description">
+      {{ $ribbon.description }}
+    </p>
+    {{ if and $ribbon.cta_text $ribbon.cta_link }}
+      {{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $ribbon.cta_link) }}
+      <div class="journey-ribbon-cta">
+        <a href="{{ $ctaResolved.url }}" class="btn btn-new-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
+      </div>
+    {{ end }}
+    {{ if $ribbon.explore_links }}
+      <h4 class="journey-ribbon-links-title">Explore Further:</h4>
+      <ul class="journey-ribbon-links">
+        {{ range $ribbon.explore_links }}
+          {{ $exploreResolved := partial "helpers/resolve-link.html" (dict "url" .url) }}
+          <li><a href="{{ $exploreResolved.url }}"{{ if $exploreResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+</div>

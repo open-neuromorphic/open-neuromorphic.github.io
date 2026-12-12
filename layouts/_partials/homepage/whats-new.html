@@ -1,0 +1,46 @@
+{{/* INPUT CONTRACT
+. (any) — renders homepage upcoming events, most recent past event, and recent blog insights
+*/}}
+{{ $sortedAllUpcomingEvents := partialCached "logic/get-sorted-upcoming-events.html" . }}
+{{ $all_events := (partialCached "logic/get-events.html" .).all }}
+{{ $sorted_past_events := partial "logic/get-past-events.html" $all_events }}
+{{ $most_recent_past_event := cond (gt (len $sorted_past_events) 0) (index $sorted_past_events 0) "" }}
+
+<section class="mt-8 mb-14">
+  <div class="container mx-auto px-6">
+    <h2 class="section-title">What's New at ONM</h2>
+    <p class="section-subtitle">Stay up-to-date with the latest events, articles, and community highlights.</p>
+
+    {{ if $sortedAllUpcomingEvents }}
+      <div class="upcoming-events-section mb-16">
+        <h3 class="text-2xl font-bold mb-8 text-center text-text dark:text-darkmode-text">Upcoming Events</h3>
+        <div class="row justify-center">
+          {{ $numUpcoming := len $sortedAllUpcomingEvents }}
+          {{ if eq $numUpcoming 1 }}
+            {{ partial "components/upcoming-event-card.html" (dict "event" (index $sortedAllUpcomingEvents 0) "variant" "wide") }}
+          {{ else }}
+            {{ range first 3 $sortedAllUpcomingEvents }}
+              {{ partial "components/upcoming-event-card.html" (dict "event" . "variant" "grid") }}
+            {{ end }}
+          {{ end }}
+        </div>
+
+        {{ $workshopsPage := site.GetPage "workshops" }}
+        {{ if and $workshopsPage (gt (len $sortedAllUpcomingEvents) 3) }}
+          <div class="text-center mt-0">
+            <a href="{{ $workshopsPage.RelPermalink }}" class="btn btn-new-outline">View All Events</a>
+          </div>
+        {{ end }}
+      </div>
+    {{ end }}
+
+    <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-1">
+        {{ partial "homepage/whats-new/recent-event.html" $most_recent_past_event }}
+      </div>
+      <div class="lg:col-span-2">
+        {{ partial "homepage/whats-new/recent-insights.html" . }}
+      </div>
+    </div>
+  </div>
+</section>

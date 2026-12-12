@@ -1,0 +1,82 @@
+{{/* INPUT CONTRACT
+src             (string) optional — light logo path
+dark_src        (string) optional — dark logo path
+logo_text       (string) optional — alt/fallback text
+force_dark_logo (bool)   optional — render only dark logo, default false
+*/}}
+{{ $logoPath := .src | default site.Params.logo }}
+{{ $logoDarkPath := .dark_src | default site.Params.logo_darkmode }}
+{{ $logoText := .logo_text | default site.Params.logo_text }}
+{{ $logoWebp := site.Params.logo_webp | default true }}
+{{ $logoWidth := site.Params.logo_width | replaceRE "px|x" "" }}
+{{ $logoHeight := site.Params.logo_height | replaceRE "px|x" "" }}
+{{ $force_dark_logo := .force_dark_logo | default false }}
+
+{{ $lightResolved := dict "found" false }}
+{{ if $logoPath }}
+  {{ $lightResolved = partial "helpers/resolve-image.html" (dict "src" $logoPath) }}
+{{ end }}
+
+{{ $darkResolved := dict "found" false }}
+{{ if $logoDarkPath }}
+  {{ $darkResolved = partial "helpers/resolve-image.html" (dict "src" $logoDarkPath) }}
+  {{ if not $darkResolved.found }}
+    {{ warnf "%q not found" $logoDarkPath }}
+  {{ end }}
+{{ end }}
+
+{{ if $lightResolved.found }}
+  {{ $variants := slice }}
+  {{ if $force_dark_logo }}
+    {{ if $darkResolved.found }}
+      {{ $variants = slice (dict "resolved" $darkResolved "class" "img") }}
+    {{ else }}
+      {{ warnf "force_dark_logo is true, but site.Params.logo_darkmode is not defined. Falling back to default logo." }}
+      {{ $variants = slice (dict "resolved" $lightResolved "class" "img") }}
+    {{ end }}
+  {{ else if $darkResolved.found }}
+    {{ $variants = slice
+      (dict "resolved" $lightResolved "class" "img logo-light")
+      (dict "resolved" $darkResolved "class" "img logo-dark")
+    }}
+  {{ else }}
+    {{ $variants = slice (dict "resolved" $lightResolved "class" "img") }}
+  {{ end }}
+
+  {{ range $v := $variants }}
+    {{ $r := $v.resolved }}
+    {{ $src := $r.url }}
+    {{ $fallback := "" }}
+    {{ $w := $logoWidth | default "auto" }}
+    {{ $h := $logoHeight | default "auto" }}
+
+    {{ with $r.resource }}
+      {{ $ext := lower (path.Ext .Name) }}
+      {{ if ne $ext ".svg" }}
+        {{ if not $logoWidth }}{{ $w = string .Width }}{{ end }}
+        {{ if not $logoHeight }}{{ $h = string .Height }}{{ end }}
+      {{ end }}
+      {{ if not (or (eq $ext ".gif") (eq $ext ".svg")) }}
+        {{ $targetW := int ($logoWidth | default .Width) }}
+        {{ $w2x := printf "%dx" (mul $targetW 2) }}
+        {{ $opts := printf "%s%s" $w2x (cond $logoWebp " webp" "") }}
+        {{ $src = (.Resize $opts).RelPermalink }}
+        {{ $fallback = (.Resize $w2x).RelPermalink }}
+      {{ end }}
+    {{ end }}
+
+    <img
+      fetchpriority="high"
+      decoding="async"
+      class="{{ $v.class }}"
+      width="{{ $w }}"
+      height="{{ $h }}"
+      src="{{ $src }}"
+      alt="{{ $logoText }}"
+      {{ with $fallback }}onerror="this.onerror=null;this.src='{{ . }}';"{{ end }} />
+  {{ end }}
+{{ else if $logoText }}
+  {{ $logoText }}
+{{ else }}
+  {{ site.Title }}
+{{ end }}

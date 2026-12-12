@@ -18,6 +18,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -58,6 +59,9 @@ jobs:
             echo "Warning: Hardcoded relLangURL found. Prefer site.GetPage ... .RelPermalink."
           fi
 
+      - name: Validate Content & Taxonomy
+        run: npm run validate
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -89,13 +93,19 @@ jobs:
       - name: Determine Base URL
         id: base_url
         run: |
-          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" && "${{ github.ref_name }}" == "main" ]]; then
+          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" ]]; then
+            if [[ "${{ github.ref_name }}" != "main" ]]; then
+              echo "ERROR: Refusing to build/deploy non-main branch '${{ github.ref_name }}' on primary repository."
+              exit 1
+            fi
             BASE_URL="https://open-neuromorphic.org/"
-          elif [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" && "${{ github.ref_name }}" == "staging" ]]; then
-            BASE_URL="https://open-neuromorphic.github.io/staging-preview/"
           else
             REPO_NAME=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
-            BASE_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/"
+            if [[ "${REPO_NAME}" == "${{ github.repository_owner }}.github.io" ]]; then
+              BASE_URL="https://${{ github.repository_owner }}.github.io/"
+            else
+              BASE_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/"
+            fi
           fi
           echo "BASE_URL=${BASE_URL}" >> $GITHUB_ENV
           echo "Determined baseURL: ${BASE_URL}"
@@ -129,23 +139,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     needs: build
+    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # --- Automated PR Screenshot Job ---
   screenshot_pr:
     name: Generate PR Screenshot
     runs-on: ubuntu-24.04
     needs: deploy
-    if: startsWith(github.ref_name, 'bot/')
+    if: startsWith(github.ref_name, 'bot/') && github.repository != 'open-neuromorphic/open-neuromorphic.github.io'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false # PREVENTS THE GITHUB-ACTIONS[BOT] 403 ERROR
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -161,26 +171,27 @@ jobs:
           REPO_OWNER: open-neuromorphic
           REPO_NAME: open-neuromorphic.github.io
         run: |
-          # --- SAFETY CHECK ---
           if [ -z "$GH_TOKEN" ]; then
             echo "❌ ERROR: GH_TOKEN is empty! The secret is missing or spelled incorrectly."
             exit 1
           fi
 
-          # 1. Identify which Markdown file the bot changed
           CHANGED_FILE=$(git diff --name-only HEAD~1 HEAD | grep '^content/.*\.md$' | head -n 1)
           if [ -z "$CHANGED_FILE" ]; then
             echo "No content file changed. Skipping screenshot."
             exit 0
           fi
 
-          # 2. Format the Hugo URL path
-          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/index\.md$//' | sed 's/\.md$/\//')
-          FULL_URL="https://${{ github.repository_owner }}.github.io/$(echo "${{ github.repository }}" | cut -d '/' -f 2)/${URL_PATH}"
+          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/_*index\.md$//' | sed 's/\.md$/\//')
+          REPO_NAME=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
+          if [[ "${REPO_NAME}" == "${{ github.repository_owner }}.github.io" ]]; then
+            FULL_URL="https://${{ github.repository_owner }}.github.io/${URL_PATH}"
+          else
+            FULL_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/${URL_PATH}"
+          fi
 
           echo "Taking screenshot of: $FULL_URL"
 
-          # 3. Create and run a temporary Puppeteer script
           cat << 'EOF' > screenshot.js
           const puppeteer = require('puppeteer');
           (async () => {
@@ -196,7 +207,6 @@ jobs:
           sleep 10
           node screenshot.js "$FULL_URL"
 
-          # 4. Commit the screenshot to an orphaned storage branch
           git config --global user.name "ONM Bot"
           git config --global user.email "bot@open-neuromorphic.org"
 
@@ -204,7 +214,6 @@ jobs:
           git reset --hard HEAD
           git clean -fd
 
-          # Embed the Classic PAT directly into the remote URL to bypass 403 issues
           git remote set-url origin "https://${GH_TOKEN}@github.com/${{ github.repository }}.git"
 
           if git ls-remote --exit-code --heads origin pr-screenshots >/dev/null 2>&1; then
@@ -224,13 +233,10 @@ jobs:
 
           git push origin HEAD:refs/heads/pr-screenshots
 
-          # 5. Formulate the Raw Image URL
-          IMG_URL="https://raw.githubusercontent.com/${{ github.repository }}/pr-screenshots/main/assets/$IMG_NAME"
+          IMG_URL="https://raw.githubusercontent.com/${{ github.repository }}/pr-screenshots/assets/$IMG_NAME"
 
-          # 6. Find the open Pull Request on the main repository and post the comment
           echo "Debug: Looking for PR on head ${{ github.repository_owner }}:${GITHUB_REF_NAME}"
-          
-          # We use // empty in jq so it returns a blank string instead of "null" if nothing is found
+
           PR_URL=$(gh pr list --repo "$REPO_OWNER/$REPO_NAME" --head "${{ github.repository_owner }}:${GITHUB_REF_NAME}" --json url --jq '.[0].url // empty')
 
           if [ -z "$PR_URL" ]; then

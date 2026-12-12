@@ -1,0 +1,13 @@
+{{- /* INPUT CONTRACT
+start     (Time)   required — event start Time
+end       (Time)   required — event end Time
+time_zone (string) optional — display timezone string
+*/ -}}
+{{- $start := .start -}}
+{{- $end := .end | default $start -}}
+{{- $tz := .time_zone | default "" -}}
+{{- $startStr := $start.Format "3:04 PM" -}}
+{{- $endStr := $end.Format "3:04 PM" -}}
+<time class="event-local-time" data-start="{{ $start.Format "2006-01-02T15:04:05Z07:00" }}" data-end="{{ $end.Format "2006-01-02T15:04:05Z07:00" }}">
+  {{- $startStr }}{{ if ne $startStr $endStr }} - {{ $endStr }}{{ end }}{{ with $tz }} {{ . }}{{ end -}}
+</time>

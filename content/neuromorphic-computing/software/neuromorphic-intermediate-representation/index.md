@@ -16,10 +16,10 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer:
-  - Jens E. Pedersen
-  - Felix Bauer
-  - Jason Eshraghian
-  - Bernhard Vogginger
+  - "jens-e-pedersen"
+  - "felix-bauer"
+  - "jason-eshraghian"
+  - "bernhard-vogginger"
 draft: false
 software_tags:
   - lava

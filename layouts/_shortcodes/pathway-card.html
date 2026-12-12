@@ -1,0 +1,58 @@
+{{ $title := .Get "title" }}
+{{ $description := .Get "description" }}
+{{ $cta_text := .Get "cta_text" }}
+{{ $cta_link_path := .Get "cta_link" }}
+{{ $image_path := .Get "image" }}
+{{ $alt_text := .Get "alt_text" | default $title }}
+{{ $layout_class := .Get "layout_class" | default "" }}
+{{ $explore_links_str := .Get "explore_links" }}
+
+{{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $cta_link_path "ctx" .Page) }}
+
+{{ $explore_links := slice }}
+{{ if $explore_links_str }}
+  {{ $links_list := split $explore_links_str ";" }}
+  {{ range $link_pair_str := $links_list }}
+    {{ $pair := split $link_pair_str "|" }}
+    {{ if eq (len $pair) 2 }}
+      {{ $link_title := index $pair 0 }}
+      {{ $link_path := index $pair 1 }}
+      {{ $resolvedLink := partial "helpers/resolve-link.html" (dict "url" $link_path "ctx" $.Page) }}
+      {{ $explore_links = $explore_links | append (dict "title" $link_title "url" $resolvedLink.url "is_external" $resolvedLink.is_external) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<div class="journey-ribbon-card {{ $layout_class }} my-12">
+  <div class="journey-ribbon-image-container">
+    {{ if $image_path }}
+      {{ $img := partial "helpers/resolve-image.html" (dict "src" $image_path "ctx" .Page "command" "Fill" "size" "250x250 Lanczos") }}
+      {{ if $img.found }}
+        <img src="{{ $img.url }}" alt="{{ $alt_text }}" class="journey-ribbon-image"{{ if not $img.resource }} style="width: 250px; height: 250px; object-fit: cover;"{{ end }}>
+      {{ else }}
+        <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-500" style="width: 250px; height: 250px;">Image '{{ $image_path }}' not found</div>
+      {{ end }}
+    {{ else }}
+      <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-500" style="width: 250px; height: 250px;">No Image Provided</div>
+    {{ end }}
+  </div>
+  <div class="journey-ribbon-content">
+    <h3 class="journey-ribbon-title">{{ $title }}</h3>
+    <p class="journey-ribbon-description">
+      {{ $description | markdownify }}
+    </p>
+    {{ if and $cta_text $cta_link_path }}
+      <div class="journey-ribbon-cta">
+        <a href="{{ $ctaResolved.url }}" class="btn btn-new-primary" {{ if $ctaResolved.is_external }}target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
+      </div>
+    {{ end }}
+    {{ if $explore_links }}
+      <h4 class="journey-ribbon-links-title">Explore Further:</h4>
+      <ul class="journey-ribbon-links">
+        {{ range $explore_links }}
+          <li><a href="{{ .url }}" {{ if .is_external }}target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+</div>

@@ -1,8 +1,8 @@
 ---
 title: "Hands-on with Xylo and Rockpool"
 author:
-  - "Dylan Muir"
-  - Jason Eshraghian
+  - "dylan-muir"
+  - "jason-eshraghian"
 date: 2023-04-26
 description: "The SynSense Xylo hardware and Rockpool toolchain enable the efficient training and direct deployment of spiking neural networks for audio classification."
 video: WsAqVuQ3B-I

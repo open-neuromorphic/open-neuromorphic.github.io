@@ -1,11 +1,10 @@
 ---
 title: 'Kade Heckel: Optimizing GPU/TPU code with JAX and Pallas'
 author:
-  - Kade Heckel
-  - Jens E. Pedersen
+  - "kade-heckel"
+  - "jens-e-pedersen"
 date: 2024-10-15T00:00:00.000Z
 description: "Discover how optimizing recurrent SNN loops with JAX's scan operation yields a 5x speedup over unrolled functions without needing low-level Pallas code."
-upcoming: false
 video: pRqRYcjufjA
 image: kade-heckel-jax-pallas-optimization.jpg
 type: hacking-hours

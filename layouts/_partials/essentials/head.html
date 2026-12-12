@@ -1,0 +1,90 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for document metadata, RSS links, theme init, and CSS vars
+*/}}
+<meta charset="utf-8" />
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, maximum-scale=5" />
+
+{{- $feed := "" -}}
+{{- $feedTitle := "" -}}
+{{- $feedProviderPage := "" -}}
+
+{{- if .IsPage -}}
+  {{- $feedProviderPage = .Parent -}}
+{{- else if .IsSection -}}
+  {{- $feedProviderPage = . -}}
+{{- else if .IsHome -}}
+  {{- $feedProviderPage = . -}}
+{{- end -}}
+
+{{- if and $feedProviderPage ($feedProviderPage.OutputFormats.Get "rss") -}}
+  {{- with site.Home.OutputFormats.Get "rss" -}}
+    {{- $homeFeedPermalink := .Permalink -}}
+    {{- $specificFeed := $feedProviderPage.OutputFormats.Get "rss" -}}
+    {{- if or (ne $specificFeed.Permalink $homeFeedPermalink) $.IsHome -}}
+      {{- $feed = $specificFeed -}}
+      {{- $feedTitle = printf "%s | %s" $feedProviderPage.Title site.Title -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $feed -}}
+  {{- with site.Home.OutputFormats.Get "rss" -}}
+    {{- $feed = . -}}
+    {{- $feedTitle = printf "%s | RSS Feed" site.Title -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $feed -}}
+  <link rel="alternate" type="application/rss+xml" title="{{ $feedTitle }}" href="{{ .Permalink }}">
+{{- end -}}
+
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
+
+{{ partial "components/base-seo.html" . }}
+
+{{ if site.Params.theme_switcher }}
+  <script>
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (e) {}
+      if ((stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+{{ end }}
+
+{{ if hugo.IsProduction }}
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WLX91Y92H4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-WLX91Y92H4');
+  </script>
+{{ end }}
+
+{{ if .Params.math }}
+  {{ partial "helpers/katex.html" . }}
+{{ end }}
+
+<style>
+  :root {
+    --color-primary: {{ hugo.Data.theme.colors.default.theme_color.primary }};
+    --color-secondary: {{ hugo.Data.theme.colors.default.theme_color.secondary }};
+    --color-accent: {{ hugo.Data.theme.colors.default.theme_color.accent }};
+  }
+  .dark {
+    --color-primary: {{ hugo.Data.theme.colors.darkmode.theme_color.primary }};
+    --color-secondary: {{ hugo.Data.theme.colors.darkmode.theme_color.secondary }};
+    --color-accent: {{ hugo.Data.theme.colors.darkmode.theme_color.accent }};
+  }
+</style>

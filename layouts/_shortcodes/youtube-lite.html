@@ -1,0 +1,7 @@
+{{ partial "youtube-lite.html" (dict
+  "id" (.Get "id" | default (.Get 0))
+  "class" (.Get "class" | default "")
+  "style" (.Get "style" | default "")
+  "width" (.Get "width" | default "")
+  "attr" (.Get "attr" | default "")
+) }}

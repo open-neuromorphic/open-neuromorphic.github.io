@@ -3,9 +3,9 @@ title: "Founders"
 description: "Founders of Open Neuromorphic"
 legacy: true
 author: 
-- Fabrizio Ottati
-- Jason Eshraghian
-- Gregor Lenz
+- "fabrizio-ottati"
+- "jason-eshraghian"
+- "gregor-lenz"
 date: 2023-01-01
 draft: false
 type: initiatives

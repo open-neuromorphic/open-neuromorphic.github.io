@@ -1,12 +1,12 @@
 <a href="{{ .RelPermalink }}" class="resource-card-link no-style group block h-full p-6 card-surface-interactive">
   <div class="flex flex-col h-full">
     {{ with .Params.image }}
-    {{ $img := . }}
-    {{ with $.Resources.GetMatch $img }}
-    <div class="mb-4 h-48 flex items-center justify-center bg-gray-100 dark:bg-darkmode-theme-dark rounded-md overflow-hidden">
-      <img src="{{ (.Fit "400x192 Lanczos").RelPermalink }}" alt="{{ $.Title }} logo" class="w-auto h-auto max-w-full max-h-full object-contain">
-    </div>
-    {{ end }}
+      {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ "command" "Fit" "size" "400x192 Lanczos") }}
+      {{ if $img.found }}
+        <div class="mb-4 h-48 flex items-center justify-center bg-gray-100 dark:bg-darkmode-theme-dark rounded-md overflow-hidden">
+          <img src="{{ $img.url }}" alt="{{ $.Title }} logo" class="w-auto h-auto max-w-full max-h-full object-contain">
+        </div>
+      {{ end }}
     {{ end }}
     <h3 class="text-xl font-bold mb-2 text-dark dark:text-darkmode-dark transition-colors group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ .Title }}</h3>
     <div class="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">

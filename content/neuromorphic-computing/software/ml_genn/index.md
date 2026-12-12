@@ -13,7 +13,7 @@ license: LGPL-2.1
 supports_hardware: false
 supports_NIR: false
 language: Python
-maintainer: James Knight
+maintainer: "james-knight"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/ml_genn/

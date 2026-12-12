@@ -1,0 +1,17 @@
+{{ $width := replace (replace (.Get "width") "px" "") "x" "" }}
+{{ $height := replace (replace (.Get "height") "px" "") "x" "" }}
+{{ $size := "" }}
+{{ if or $width $height }}
+  {{ $size = printf "%sx%s" $width $height }}
+{{ end }}
+{{ $zoomableClass := "" }}{{ if eq (.Get "zoomable") "true" }}{{ $zoomableClass = "glightbox" }}{{ end }}
+{{ $class := printf "%s %s" (.Get "class" | default "") $zoomableClass }}
+{{ partial "image" (dict
+  "src"     (.Get "src")
+  "alt"     (.Get "alt")
+  "ctx"     .Page
+  "command" (.Get "command" | default "resize" | lower)
+  "size"    $size
+  "class"   $class
+  "webp"    (.Get "webp")
+  ) }}

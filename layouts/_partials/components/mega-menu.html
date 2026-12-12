@@ -1,0 +1,27 @@
+{{/* INPUT CONTRACT
+. (MenuEntry) required — parent menu entry with .Children
+*/}}
+<div class="mega-menu invisible opacity-0 pointer-events-none">
+  <div class="container mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
+      {{ range .Children.ByWeight }}
+        {{ $resolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+        <a href="{{ $resolved.url }}" class="mega-menu-item"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }}>
+          <div class="flex items-start">
+            {{ with .Params.icon }}
+              {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-2xl text-primary dark:text-darkmode-primary mr-4 mt-1 flex-shrink-0") }}
+            {{ end }}
+            <div>
+              <span class="font-semibold text-lg text-dark dark:text-darkmode-dark leading-tight">{{ .Name }}</span>
+              {{ with .Params.description }}
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  {{ . }}
+                </p>
+              {{ end }}
+            </div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</div>

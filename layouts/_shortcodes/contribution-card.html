@@ -1,0 +1,7 @@
+{{ partial "components/involvement-card.html" (dict
+  "icon" (.Get "icon" | default "")
+  "title" (.Get "title" | default "")
+  "description" .Inner
+  "link" (.Get "link" | default "#")
+  "cta_text" "Learn How"
+) }}

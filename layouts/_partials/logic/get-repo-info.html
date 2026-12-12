@@ -1,0 +1,48 @@
+{{- /* INPUT CONTRACT
+. (Page) required — neuromorphic-software Page
+OUTPUT: dict — repo_path (string), is_github (bool), is_gitlab (bool), stars (int)
+*/ -}}
+{{- $page := . -}}
+{{- $repo_path := "" -}}
+{{- $is_github := false -}}
+{{- $is_gitlab := false -}}
+
+{{- with $page.Params.source_code -}}
+  {{- $parsed := urls.Parse . -}}
+  {{- $host := lower $parsed.Host -}}
+  {{- $path := $parsed.Path | strings.TrimPrefix "/" | strings.TrimSuffix "/" | strings.TrimSuffix ".git" -}}
+  {{- if or (eq $host "github.com") (eq $host "www.github.com") -}}
+    {{- $is_github = true -}}
+    {{- $repo_path = $path -}}
+  {{- else if or (eq $host "gitlab.com") (eq $host "www.gitlab.com") -}}
+    {{- $is_gitlab = true -}}
+    {{- $repo_path = $path -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $stars := 0 -}}
+{{- $foundLive := false -}}
+{{- if and $is_github (ne $repo_path "") hugo.Data.github_stars -}}
+  {{- if isset hugo.Data.github_stars $repo_path -}}
+    {{- $stars = int (index hugo.Data.github_stars $repo_path) -}}
+    {{- $foundLive = true -}}
+  {{- else -}}
+    {{- $targetLower := lower $repo_path -}}
+    {{- range $k, $v := hugo.Data.github_stars -}}
+      {{- if eq (lower $k) $targetLower -}}
+        {{- $stars = int $v -}}
+        {{- $foundLive = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $foundLive) (isset $page.Params "stars") -}}
+  {{- $stars = int $page.Params.stars -}}
+{{- end -}}
+
+{{- return (dict
+  "repo_path" $repo_path
+  "is_github" $is_github
+  "is_gitlab" $is_gitlab
+  "stars" $stars
+) -}}

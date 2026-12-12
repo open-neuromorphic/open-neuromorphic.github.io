@@ -5,7 +5,6 @@
     const filterTags = document.querySelectorAll('.filter-tag');
     const clearButton = document.getElementById('clear-filter-btn');
     const projectContainers = document.querySelectorAll('.project-container');
-    const pastContributionsSection = document.getElementById('past-contributions-section');
     const projectLinks = document.querySelectorAll('.project-filter-link');
     const stickyFilterPanel = document.querySelector('.filter-panel-glow');
     const toc = document.getElementById('TableOfContents');
@@ -14,22 +13,26 @@
     let activeTag = null;
 
     function scrollToElementWithOffset(element) {
-      if (!element || !stickyFilterPanel) return;
-      const stickyHeaderBottom = stickyFilterPanel.getBoundingClientRect().bottom;
+      if (!element) return;
+      let stickyHeaderBottom = 96;
+      if (stickyFilterPanel) {
+        const stickyTop = parseFloat(getComputedStyle(stickyFilterPanel).top) || 96;
+        stickyHeaderBottom = stickyTop + stickyFilterPanel.offsetHeight;
+      }
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.scrollY - stickyHeaderBottom - 20;
 
       window.scrollTo({
-        top: offsetPosition,
+        top: Math.max(0, offsetPosition),
         behavior: 'smooth'
       });
     }
 
-    function handleAnchorClick(e) {
-      const link = e.currentTarget;
+    function handleAnchorClick(e, link) {
       const targetId = link.getAttribute('href');
       if (targetId && targetId.startsWith('#')) {
         e.preventDefault();
+        if (activeTag) clearFilter();
         const targetElement = document.querySelector(targetId);
         if (targetElement) {
           scrollToElementWithOffset(targetElement);
@@ -39,28 +42,26 @@
     }
 
     projectLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
-        if (activeTag) clearFilter();
-        handleAnchorClick(e);
-      });
+      link.addEventListener('click', (e) => handleAnchorClick(e, link));
     });
 
     if (toc) {
       toc.addEventListener('click', (e) => {
         const link = e.target.closest('a');
-        if (link) handleAnchorClick({ currentTarget: link, preventDefault: () => e.preventDefault() });
+        if (link) handleAnchorClick(e, link);
       });
     }
 
     function applyFilter(selectedTag) {
       let firstVisibleProject = null;
-      if (pastContributionsSection) pastContributionsSection.style.display = 'none';
 
       projectContainers.forEach(project => {
         const issues = project.querySelectorAll('.issue-item');
         let projectHasVisibleIssue = false;
         issues.forEach(issue => {
-          const hasTag = issue.querySelector(`[data-issue-tag="${selectedTag}"]`);
+          const hasTag = Array.from(issue.querySelectorAll('[data-issue-tag]')).some(
+            tagEl => tagEl.dataset.issueTag === selectedTag
+          );
           issue.style.display = hasTag ? 'flex' : 'none';
           if (hasTag) {
             projectHasVisibleIssue = true;
@@ -80,8 +81,7 @@
     function clearFilter() {
       activeTag = null;
       updateTagStyles(null);
-      if(clearButton) clearButton.classList.add('hidden');
-      if (pastContributionsSection) pastContributionsSection.style.display = 'block';
+      if (clearButton) clearButton.classList.add('hidden');
       projectContainers.forEach(project => {
         project.style.display = 'block';
         project.querySelectorAll('.issue-item').forEach(issue => {
@@ -105,7 +105,7 @@
         }
         activeTag = selectedTag;
         updateTagStyles(selectedTag);
-        if(clearButton) clearButton.classList.remove('hidden');
+        if (clearButton) clearButton.classList.remove('hidden');
         const firstVisibleElement = applyFilter(selectedTag);
         if (firstVisibleElement) {
           scrollToElementWithOffset(firstVisibleElement);
@@ -113,7 +113,7 @@
       });
     });
 
-    if(clearButton) {
+    if (clearButton) {
       clearButton.addEventListener('click', clearFilter);
     }
 

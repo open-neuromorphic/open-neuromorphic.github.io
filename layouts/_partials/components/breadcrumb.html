@@ -1,0 +1,31 @@
+{{/* INPUT CONTRACT
+ctx   (Page)   required — current Hugo Page
+class (string) optional — extra CSS classes
+*/}}
+{{ $ctx := .ctx }}
+{{ $class := .class | default "" }}
+{{ $ancestors := partial "logic/get-breadcrumbs.html" $ctx }}
+
+<nav aria-label="Breadcrumb" class="{{ $class }} hidden md:inline-flex">
+  <ol class="flex flex-wrap items-center capitalize text-sm space-x-2">
+    <li>
+      <a href="{{ site.Home.RelPermalink }}" aria-label="Home" title="Home" class="text-gray-600 dark:text-gray-300 flex items-center justify-center w-7 h-7 bg-gray-100 dark:bg-darkmode-theme-dark rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+        {{ partial "icon.html" (dict "style" "solid" "name" "house" "class" "h-4 w-4") }}
+      </a>
+    </li>
+
+    {{ range $ancestors }}
+      <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>
+      <li>
+        <a class="breadcrumb-link-parent text-indigo-600 dark:text-indigo-400" href="{{ .RelPermalink }}">
+          <span class="breadcrumb-link-text">{{ .Title }}</span>
+        </a>
+      </li>
+    {{ end }}
+
+    <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>
+    <li>
+      <span class="text-text dark:text-darkmode-text font-semibold">{{ $ctx.Title }}</span>
+    </li>
+  </ol>
+</nav>

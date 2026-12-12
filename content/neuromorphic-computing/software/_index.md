@@ -4,4 +4,6 @@ description: "Explore our curated collection of open source neuromorphic softwar
 type: "neuromorphic-software"
 maintainers:
   - "shashank-sharma"
+cascade:
+  type: "neuromorphic-software"
 ---

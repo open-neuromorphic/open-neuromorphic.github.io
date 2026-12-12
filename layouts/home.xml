@@ -1,0 +1,35 @@
+{{- $candidatePages := slice -}}
+{{- range where site.RegularPages "Section" "blog" -}}
+  {{- $candidatePages = $candidatePages | append . -}}
+{{- end -}}
+{{- range (partialCached "logic/get-events.html" .).all -}}
+  {{- $candidatePages = $candidatePages | append . -}}
+{{- end -}}
+
+{{- $pages := partial "logic/get-past-events.html" $candidatePages -}}
+{{- $limit := site.Config.Services.RSS.Limit | default 20 -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ if eq .Title site.Title }}{{ site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>Recent content {{ if ne .Title site.Title }}{{ with .Title }}in {{ . }} {{ end }}{{ end }}on {{ site.Title }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Locale | default "en-us" }}</language>
+    {{ if and site.Lastmod (not site.Lastmod.IsZero) -}}
+      <lastBuildDate>{{ site.Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end -}}
+    {{- with .OutputFormats.Get "RSS" -}}
+      {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end -}}
+    {{- range first $limit $pages -}}
+      <item>
+        <title>{{ .Title }}</title>
+        <link>{{ .Permalink }}</link>
+        {{ if and .Date (not .Date.IsZero) }}<pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>{{ end }}
+        <guid>{{ .Permalink }}</guid>
+        <description><![CDATA[{{ .Description | plainify }}]]></description>
+      </item>
+    {{- end -}}
+  </channel>
+</rss>

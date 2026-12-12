@@ -20,8 +20,10 @@ async function fetchStars() {
   for (const file of allSoftwareFiles) {
     try {
       const parsed = matter(await fs.readFile(file, 'utf8'));
-      if (parsed.data.source_code && new URL(parsed.data.source_code).hostname === 'github.com') {
-        const repoPath = new URL(parsed.data.source_code).pathname.substring(1).replace(/\.git$/, '');
+      if (!parsed.data.source_code) continue;
+      const parsedUrl = new URL(parsed.data.source_code);
+      if (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'www.github.com') {
+        const repoPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
         if (repoPath.split('/').length === 2) {
           const data = await fetchGithubAPI(`https://api.github.com/repos/${repoPath}`, token);
           if (data && data.stargazers_count !== undefined) {
@@ -30,7 +32,9 @@ async function fetchStars() {
           }
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn(`Warning: failed fetching stars for ${file}: ${e.message}`);
+    }
   }
 
   let existingData = {};
@@ -39,4 +43,7 @@ async function fetchStars() {
   console.log(`Saved to ${DATA_FILE}`);
 }
 
-fetchStars().catch(err => process.exit(0));
+fetchStars().catch(err => {
+  console.error('Error fetching GitHub stars:', err);
+  process.exit(1);
+});

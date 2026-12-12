@@ -3,25 +3,25 @@ title: "Executive Committee"
 description: "The elected Executive Committee of Open Neuromorphic, responsible for guiding the community and its initiatives."
 legacy: false
 author:
-  - Justin Riddiough
-  - Alexandre Marcireau
-  - Effiong Blessing
+  - "justin-riddiough"
+  - "alexandre-marcireau"
+  - "effiong-blessing"
 active_contributors:
   - year: 2026
     roles:
-      - name: "Justin Riddiough"
+      - name: "justin-riddiough"
         role: "Chair"
-      - name: "Alexandre Marcireau"
+      - name: "alexandre-marcireau"
         role: "Vice-Chair"
-      - name: "Effiong Blessing"
+      - name: "effiong-blessing"
         role: "Secretary"
   - year: 2025
     roles:
-      - name: "Jens E. Pedersen"
+      - name: "jens-e-pedersen"
         role: "Chair (May 18, 2025 - Feb 8, 2026)"
-      - name: "Justin Riddiough"
+      - name: "justin-riddiough"
         role: "Vice-Chair (May 18, 2025 - Feb 8, 2026)"
-      - name: "Danny Rosen"
+      - name: "danny-rosen"
         role: "Secretary (May 18, 2025 - Feb 8, 2026)"
 date: 2026-02-14
 draft: false

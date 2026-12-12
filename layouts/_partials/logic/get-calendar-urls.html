@@ -1,0 +1,49 @@
+{{- /* INPUT CONTRACT
+title         (string) required
+description   (string) required
+permalink     (string) required
+start         (Time)   required
+end           (Time)   required
+location      (string) optional
+official_gcal (string) optional
+OUTPUT: dict — google, outlook, ics URLs
+*/ -}}
+{{- $rawTitle := .title -}}
+{{- $rawDesc := .description -}}
+{{- $rawPermalink := .permalink -}}
+{{- $start := .start -}}
+{{- $end := .end -}}
+{{- $location := .location | default "" -}}
+{{- $official_gcal := .official_gcal | default "" -}}
+
+{{- $start_utc_compact := $start.UTC.Format "20060102T150405Z" -}}
+{{- $end_utc_compact := $end.UTC.Format "20060102T150405Z" -}}
+{{- $start_utc_iso := $start.UTC.Format "2006-01-02T15:04:05Z" -}}
+{{- $end_utc_iso := $end.UTC.Format "2006-01-02T15:04:05Z" -}}
+
+{{- $title := $rawTitle | urlquery -}}
+{{- $descriptionText := printf "%s\n\nMore info: %s" $rawDesc $rawPermalink -}}
+{{- if $location -}}
+  {{- $descriptionText = printf "%s\n\nEvent Link: %s" $descriptionText $location -}}
+{{- end -}}
+{{- $descriptionEncoded := $descriptionText | urlquery -}}
+{{- $locationEncoded := $location | urlquery -}}
+
+{{- $googleUrl := printf "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%s&dates=%s/%s&details=%s&location=%s" $title $start_utc_compact $end_utc_compact $descriptionEncoded $locationEncoded -}}
+{{- if $official_gcal -}}
+  {{- $googleUrl = $official_gcal -}}
+{{- end -}}
+
+{{- $outlookUrl := printf "https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=%s&startdt=%s&enddt=%s&body=%s&location=%s" $title $start_utc_iso $end_utc_iso $descriptionEncoded $locationEncoded -}}
+
+{{- $icsSummary := $rawTitle | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- $icsLocation := $location | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- $safeDesc := $rawDesc | plainify | replaceRE "([,;\\\\])" "\\$1" | replaceRE "\r?\n" " " -}}
+{{- if $icsLocation -}}
+  {{- $safeDesc = printf "%s\\n\\nEvent Link: %s" $safeDesc $icsLocation -}}
+{{- end -}}
+{{- $uid := printf "%s-%s" ($rawTitle | urlize) $start_utc_compact -}}
+{{- $icsStr := printf "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Open Neuromorphic//Event//EN\r\nBEGIN:VEVENT\r\nUID:%s@open-neuromorphic.org\r\nDTSTAMP:%s\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nLOCATION:%s\r\nDESCRIPTION:%s\\n\\nMore info: %s\r\nURL:%s\r\nEND:VEVENT\r\nEND:VCALENDAR" $uid $start_utc_compact $start_utc_compact $end_utc_compact $icsSummary $icsLocation $safeDesc $rawPermalink $rawPermalink -}}
+{{- $icsDataUri := printf "data:text/calendar;charset=utf-8;base64,%s" ($icsStr | base64Encode) -}}
+
+{{- return dict "google" $googleUrl "outlook" $outlookUrl "ics" $icsDataUri -}}

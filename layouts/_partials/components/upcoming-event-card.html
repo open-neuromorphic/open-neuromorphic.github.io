@@ -1,0 +1,110 @@
+{{/* INPUT CONTRACT
+event   (dict)   required — event map from logic/get-sorted-upcoming-events.html
+variant (string) optional — "wide" | "grid", default "grid"
+*/}}
+{{ $event := .event }}
+{{ $variant := .variant | default "grid" }}
+{{ $isWide := eq $variant "wide" }}
+
+<div class="{{ if $isWide }}lg:col-8 md:col-10 mb-8 flex w-full{{ else }}md:col-6 lg:col-4 mb-8 flex{{ end }}">
+  <div class="event-card-simple bg-white dark:bg-darkmode-theme-light rounded-xl {{ if $isWide }}p-6 pb-4 md:p-8 md:pb-5{{ else }}p-5 pb-4{{ end }} shadow-md hover:shadow-lg transition-all duration-300 ease-in-out h-full flex flex-col w-full border border-border dark:border-darkmode-border">
+
+    <div class="{{ if $isWide }}flex flex-col md:flex-row gap-6 md:gap-8 flex-grow{{ else }}flex flex-col flex-grow{{ end }}">
+      <div class="{{ if $isWide }}flex-grow flex flex-col justify-center md:w-2/3{{ else }}flex flex-col flex-grow{{ end }}">
+        <div class="flex items-center justify-between {{ if $isWide }}mb-4{{ else }}mb-3{{ end }} w-full">
+          <span class="date-badge {{ if $isWide }}text-sm{{ else }}text-xs{{ end }}">{{ $event.date.Format "Jan 2, 2006" }}</span>
+          {{ with $event.event_type }}
+            {{ $typePage := "" }}
+            {{ with $event.event_type_section }}{{ $typePage = site.GetPage . }}{{ end }}
+            {{ if $typePage }}
+              <a href="{{ $typePage.RelPermalink }}" class="event-type-tag-link{{ if $isWide }} !text-sm{{ end }}">{{ . }}</a>
+            {{ else }}
+              <span class="event-type-tag-link{{ if $isWide }} !text-sm{{ end }} cursor-default">{{ . }}</span>
+            {{ end }}
+          {{ end }}
+        </div>
+
+        <h4 class="{{ if $isWide }}text-2xl md:text-3xl font-bold mb-3{{ else }}text-lg font-bold mb-2{{ end }} leading-tight">
+          <a href="{{ $event.permalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $event.title }}</a>
+        </h4>
+
+        <p class="{{ if $isWide }}text-base mb-6 flex-grow{{ else }}text-sm mb-5 flex-grow line-clamp-3{{ end }} text-gray-600 dark:text-gray-400">
+          {{ $event.description }}
+        </p>
+
+        {{ if not $isWide }}
+          {{ if $event.is_recurring }}
+            <div class="flex items-center gap-3 mb-4 mt-auto">
+              <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-500 flex-shrink-0 shadow-sm">
+                {{ partial "icon.html" (dict "style" "solid" "name" "users" "class" "text-lg") }}
+              </div>
+              <div class="text-sm font-bold text-dark dark:text-darkmode-dark leading-tight line-clamp-2">
+                {{ $event.host }}
+              </div>
+            </div>
+          {{ else if $event.authors }}
+            <div class="flex items-center gap-3 mb-4 mt-auto">
+              {{ partial "components/avatar-stack.html" (dict
+                "people" $event.authors
+                "fill" "40x40 Lanczos"
+                "avatar_class" "w-10 h-10 border-2 border-white dark:border-darkmode-theme-light shadow-sm"
+                "icon_class" "text-sm text-gray-500"
+              ) }}
+              <div class="text-sm font-bold text-dark dark:text-darkmode-dark leading-tight line-clamp-2">
+                {{ partial "components/person-links.html" (dict "people" $event.authors "class" "hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline") }}
+              </div>
+            </div>
+          {{ end }}
+        {{ end }}
+
+        <div class="{{ if $isWide }}text-sm font-medium space-y-2 mt-auto{{ else }}text-xs space-y-1.5{{ end }} text-gray-600 dark:text-gray-400 mb-2">
+          <div class="flex items-center">
+            {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" (cond $isWide "mr-2 w-4 h-4 flex-shrink-0" "mr-2 w-3.5 h-3.5 flex-shrink-0")) }}
+            {{ partial "components/event-time.html" (dict "start" $event.raw_start "end" $event.raw_end "time_zone" $event.time_zone) }}
+          </div>
+          {{ if $event.is_recurring }}
+            <div class="flex items-center">
+              {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" (cond $isWide "mr-2 w-4 h-4 flex-shrink-0" "mr-2 w-3.5 h-3.5 flex-shrink-0")) }}
+              <a href="{{ $event.location_url }}" target="_blank" rel="noopener" class="hover:underline text-gray-600 dark:text-gray-400">{{ $event.location_name }}</a> <span class="ml-1 italic opacity-75">(Recurring)</span>
+            </div>
+          {{ end }}
+        </div>
+      </div>
+
+      {{ if $isWide }}
+        <div class="flex-shrink-0 flex flex-col items-center justify-center md:w-1/3 md:border-l border-border dark:border-darkmode-border md:pl-8 pt-6 md:pt-0 border-t md:border-t-0 mt-2 md:mt-0">
+          {{ if $event.is_recurring }}
+            <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border-4 border-white dark:border-darkmode-theme-light flex items-center justify-center text-gray-500 shadow-md mb-4">
+              {{ partial "icon.html" (dict "style" "solid" "name" "users" "class" "text-4xl") }}
+            </div>
+            <div class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark leading-tight text-center">
+              {{ $event.host }}
+            </div>
+          {{ else if $event.authors }}
+            <div class="flex flex-wrap justify-center gap-6">
+              {{ range $event.authors }}
+                {{ $contrib := partial "helpers/resolve-contributor.html" . }}
+                <div class="flex flex-col items-center text-center max-w-[140px]">
+                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "128x128 Lanczos" "class" "w-24 h-24 md:w-32 md:h-32 border-4 border-white dark:border-darkmode-theme-light shadow-md mb-4" "icon_class" "text-4xl text-gray-500") }}
+                  <div class="text-xl font-bold text-dark dark:text-darkmode-dark leading-tight">
+                    {{ if $contrib.page }}<a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary transition-colors no-underline">{{ $contrib.name }}</a>{{ else }}{{ $contrib.name }}{{ end }}
+                  </div>
+                </div>
+              {{ end }}
+            </div>
+          {{ end }}
+        </div>
+      {{ end }}
+    </div>
+
+    <div class="{{ if $isWide }}mt-6 md:mt-8 pt-4 md:pt-5{{ else }}mt-4 pt-3{{ end }} border-t border-border dark:border-darkmode-border flex justify-between items-center w-full">
+      <a href="{{ $event.permalink }}" class="{{ if $isWide }}font-bold text-sm md:text-base{{ else }}font-semibold text-xs{{ end }} text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+        View Details {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" (cond $isWide "ml-1.5" "ml-1")) }}
+      </a>
+
+      {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $event.title "description" $event.description "permalink" ($event.abs_permalink | default $event.permalink) "start" $event.raw_start "end" $event.raw_end "location" $event.location_url "official_gcal" $event.official_gcal) }}
+      {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" (printf "%s.ics" ($event.title | urlize)) "text_class" (cond $isWide "text-sm md:text-base font-bold" "text-xs font-semibold")) }}
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,42 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: slice of dicts — Title, RelPermalink, AbsURL
+*/ -}}
+{{- $ctx := . -}}
+{{- $ancestors := slice -}}
+
+{{- if or (eq $ctx.Section "workshops") (eq $ctx.Section "contributors") -}}
+  {{- with site.GetPage "neuromorphic-computing" -}}
+    {{- $ancestors = $ancestors | append (dict
+      "Title" (.Title | default "Neuromorphic Computing")
+      "RelPermalink" .RelPermalink
+      "AbsURL" .Permalink
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $ctx.Ancestors.Reverse -}}
+  {{- if and (not .IsHome) (ne .Title "Pages") (ne .Title "") -}}
+    {{- $ancestors = $ancestors | append (dict
+      "Title" .Title
+      "RelPermalink" .RelPermalink
+      "AbsURL" .Permalink
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if and $ctx.IsPage (eq $ctx.Type "neuromorphic-software") $ctx.Params.category -}}
+  {{- $categories := index hugo.Data.taxonomies "software-categories" -}}
+  {{- $catMeta := index $categories $ctx.Params.category -}}
+  {{- if $catMeta -}}
+    {{- with site.GetPage (printf "neuromorphic-computing/software/%s" $catMeta.landing_path) -}}
+      {{- $ancestors = $ancestors | append (dict
+        "Title" .Title
+        "RelPermalink" .RelPermalink
+        "AbsURL" .Permalink
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $ancestors -}}

@@ -1,0 +1,53 @@
+{{/* INPUT CONTRACT
+. (Page) required — neuromorphic-software Page
+OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
+*/}}
+{{ $page_context := . }}
+{{ $softwareLD := dict
+  "@context" "https://schema.org"
+  "@type" "SoftwareApplication"
+  "name" $page_context.Title
+  "description" $page_context.Description
+  "applicationCategory" (slice "DeveloperApplication" "ScienceApplication")
+  "operatingSystem" "Linux, macOS, Windows"
+  "offers" (dict
+    "@type" "Offer"
+    "price" "0"
+    "priceCurrency" "USD"
+  )
+}}
+
+{{ with $page_context.Params.license }}
+  {{ $licenseStr := string . }}
+  {{ if findRE "^[A-Za-z0-9.-]+$" $licenseStr }}
+    {{ $softwareLD = merge $softwareLD (dict "license" (printf "https://spdx.org/licenses/%s.html" $licenseStr)) }}
+  {{ else }}
+    {{ $softwareLD = merge $softwareLD (dict "license" $licenseStr) }}
+  {{ end }}
+{{ end }}
+{{ with $page_context.Params.source_code }}
+  {{ $softwareLD = merge $softwareLD (dict "codeRepository" .) }}
+{{ end }}
+{{ with $page_context.Params.website }}
+  {{ $softwareLD = merge $softwareLD (dict "softwareHelp" .) }}
+{{ end }}
+{{ with $page_context.Params.language }}
+  {{ $softwareLD = merge $softwareLD (dict "programmingLanguage" .) }}
+{{ end }}
+
+{{ with $page_context.Params.logo }}
+  {{ $resolvedLogo := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+  {{ if $resolvedLogo.found }}
+    {{ $softwareLD = merge $softwareLD (dict "logo" (dict "@type" "ImageObject" "url" $resolvedLogo.permalink)) }}
+  {{ end }}
+{{ end }}
+
+{{ with $page_context.Params.maintainer }}
+  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
+  {{ if gt (len $authorsLD) 0 }}
+    {{ $authorValue := cond (eq (len $authorsLD) 1) (index $authorsLD 0) $authorsLD }}
+    {{ $softwareLD = merge $softwareLD (dict "author" $authorValue) }}
+  {{ end }}
+{{ end }}
+
+{{ return $softwareLD }}

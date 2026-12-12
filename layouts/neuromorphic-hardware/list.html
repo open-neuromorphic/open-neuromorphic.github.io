@@ -1,16 +1,20 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
+{{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
 
 <section class="section pt-8">
   <div class="container">
     <div class="row gx-5">
-      <!-- Hardware List Column -->
       <div class="lg:col-8">
         <div class="prose dark:prose-invert max-w-none mb-12 text-center mx-auto">
-          <p class="text-lg">
-            Welcome to the Open Neuromorphic Hardware Guide. This directory provides a comprehensive overview of neuromorphic hardware, from pioneering past projects to the latest commercial and research chips. Each entry includes key specifications, architectural details, and links to relevant publications.
-            For definitions of common terms, please see the <a href="#glossary">glossary</a> below.
-          </p>
+          {{ if .Content }}
+            {{ .Content }}
+          {{ else }}
+            <p class="text-lg">
+              Welcome to the Open Neuromorphic Hardware Guide. This directory provides a comprehensive overview of neuromorphic hardware, from pioneering past projects to the latest commercial and research chips. Each entry includes key specifications, architectural details, and links to relevant publications.
+              For definitions of common terms, please see the <a href="#glossary">glossary</a> below.
+            </p>
+          {{ end }}
         </div>
 
         {{ partial "components/hardware-list.html" . }}
@@ -20,13 +24,12 @@
           "icon" "solid microchip"
           "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
           "description" "Our hardware guide is community-maintained. If you know of a chip we should add, see an error, or have updated information, please let us know by opening an issue on our GitHub repository."
-          "link" "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose"
+          "link" $newIssueUrl
           "link_text" "Suggest an Edit on GitHub"
           ) }}
         </div>
       </div>
 
-      <!-- Sidebar Column -->
       <aside class="lg:col-4">
         <div class="sticky top-24 space-y-6">
           {{ partial "components/og-preview.html" . }}
@@ -35,7 +38,6 @@
       </aside>
     </div>
 
-    <!-- Glossary -->
     <div id="glossary" class="pt-12 max-w-4xl mx-auto">
       <h2 class="text-3xl font-bold text-center mb-8">Glossary of Terms</h2>
       <details class="bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md p-6 cursor-pointer group">

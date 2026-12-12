@@ -5,9 +5,9 @@ description: "Submit your open-source neuromorphic projects for transparent comm
 image: "onr_thumbnail.png"
 draft: false
 author:
-  - "Jens E. Pedersen"
-  - "Justin Riddiough"
-  - "Danny Rosen"
+  - "jens-e-pedersen"
+  - "justin-riddiough"
+  - "danny-rosen"
 tags: ["onr"]
 showTableOfContents: true
 image_attribution:

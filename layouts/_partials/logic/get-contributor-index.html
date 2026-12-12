@@ -1,0 +1,20 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached contributor directory index
+OUTPUT: dict — by_slug (slug -> Page), by_title (lowercase title -> Page)
+*/ -}}
+{{- $s := newScratch -}}
+
+{{- range where site.RegularPages "Type" "contributors" -}}
+  {{- $slug := partial "helpers/page-slug.html" . -}}
+  {{- if $slug -}}
+    {{- $s.SetInMap "bySlug" $slug . -}}
+  {{- end -}}
+  {{- if .Title -}}
+    {{- $s.SetInMap "byTitle" (lower .Title) . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "by_title" ($s.Get "byTitle" | default dict)
+) -}}

@@ -1,11 +1,10 @@
 ---
 title: 'Alexandre Marcireau: Contributing to Faery'
 author:
-  - Alexandre Marcireau
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "jens-e-pedersen"
 date: 2025-10-14T00:00:00.000Z
 description: "Implementing ROSBag format support in Faery demonstrates how compiling Rust modules into a Python API ensures high-performance event data decoding."
-upcoming: false
 video: Wt8JPTs-fA8
 image: logo.png
 type: hacking-hours

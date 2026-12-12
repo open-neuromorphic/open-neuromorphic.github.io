@@ -8,10 +8,14 @@
     const navCloseBtn = document.getElementById("mobile-nav-close");
 
     const toggleNav = () => {
-      body.classList.toggle("is-mobile-nav-open");
+      const isOpen = body.classList.toggle("is-mobile-nav-open");
+      if (navToggler) {
+        navToggler.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
     };
 
     if (navToggler) {
+      navToggler.setAttribute("aria-expanded", "false");
       navToggler.addEventListener("click", toggleNav);
     }
     if (navOverlay) {

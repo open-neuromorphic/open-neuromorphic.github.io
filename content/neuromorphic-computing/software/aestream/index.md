@@ -14,7 +14,7 @@ license: MIT
 supports_hardware: false
 supports_NIR: false
 language: Python
-maintainer: Jens E. Pedersen
+maintainer: "jens-e-pedersen"
 draft: false
 category: data-tool
 url: /neuromorphic-computing/software/data-tools/aestream/

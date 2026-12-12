@@ -1,0 +1,4 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page with optional Params.author (slice or string)
+*/}}
+{{- partial "components/person-links.html" (dict "people" .Params.author "fallback" "Anonymous") -}}

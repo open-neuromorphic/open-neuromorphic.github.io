@@ -1,0 +1,97 @@
+{{ define "main" }}
+  {{ partial "page-header" . }}
+
+  {{ $board := partialCached "logic/get-mission-board.html" . }}
+  {{ $projectsWithIssues := $board.with_issues }}
+  {{ $sortedTags := $board.sorted_tags }}
+  {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
+  {{ $softwarePagesBySlug := $tagIndex.software_by_slug }}
+  {{ $discordUrl := partial "helpers/site-link.html" "discord_invite" }}
+
+  <section class="section pt-6">
+    <div class="container">
+      <div class="row lg:items-stretch">
+        <article class="lg:col-8">
+          <div class="content mb-12">
+            {{ .Content }}
+          </div>
+
+          <div class="community-projects-list-view">
+            {{ if $projectsWithIssues }}
+              <div class="filter-panel-glow sticky top-24 z-20 mb-12 p-4 bg-theme-light dark:bg-darkmode-theme-light rounded-lg border border-border dark:border-darkmode-border space-y-3">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Projects:</h4>
+                  {{ range $projectsWithIssues }}
+                    <a href="#{{ .name | anchorize }}" class="project-filter-link text-sm font-medium px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors no-underline">
+                      {{ .name }}
+                    </a>
+                  {{ end }}
+                </div>
+                {{ if $sortedTags }}
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Filters:</h4>
+                    {{ range $sortedTags }}
+                      <span data-tag="{{ .tag }}" class="filter-tag cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
+                        {{ .tag | title }}: <span class="font-bold">{{ .count }}</span>
+                      </span>
+                    {{ end }}
+                    <button id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
+                  </div>
+                {{ end }}
+              </div>
+
+              <h2 id="outstanding-issues" class="text-3xl font-bold mb-8 border-b border-border dark:border-darkmode-border pb-4">Outstanding Issues</h2>
+              <div class="space-y-12">
+                {{ range $projectsWithIssues }}
+                  <div id="{{ .name | anchorize }}" class="project-container">
+                    {{ partial "components/project-item.html" (dict "ctx" $ "project" . "software_pages" $softwarePagesBySlug) }}
+                  </div>
+                {{ end }}
+              </div>
+            {{ else }}
+              <p class="text-gray-600 dark:text-gray-400">No outstanding issues are currently listed. Check back soon or join our Discord to find active projects.</p>
+            {{ end }}
+          </div>
+
+          <div class="mt-16">
+            {{ partial "components/content-contribute-cta.html" (dict
+              "icon" "brands discord"
+              "title" "Ready to <span class=\"gradient-text\">Get Involved?</span>"
+              "description" "The best way to start is to pick an issue and start a conversation. Join our Discord to connect with project maintainers and the wider community."
+              "link" $discordUrl
+              "link_text" "Join the Discussion on Discord"
+              ) }}
+          </div>
+        </article>
+
+        <aside class="lg:col-4 hidden lg:block">
+          <div class="mb-6">
+            {{ partial "components/og-preview.html" . }}
+          </div>
+          <div class="sticky top-24 space-y-6">
+            {{ if $projectsWithIssues }}
+              <div class="px-3 pt-5 pb-5 content-panel">
+                <strong class="text-xl">ONM Mission Board</strong>
+                <nav id="TableOfContents" class="mt-4">
+                  <ul>
+                    <li>
+                      <a href="#outstanding-issues">Outstanding Issues</a>
+                      <ul>
+                        {{ range $projectsWithIssues }}
+                          <li><a href="#{{ .name | anchorize }}">{{ .name }}</a></li>
+                        {{ end }}
+                      </ul>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            {{ end }}
+
+            {{ partial "components/page-maintainers.html" . }}
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+{{ end }}

@@ -1,0 +1,169 @@
+{{/* INPUT CONTRACT
+. (Page) required — current Hugo Page for active menu highlighting and navigation drawer
+*/}}
+<header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
+  <nav class="navbar container">
+    <div class="order-0">
+      <a class="navbar-brand block text-2xl font-bold gradient-text" href="{{ site.Home.RelPermalink }}">
+        {{ site.Params.logo_text | default site.Title }}
+      </a>
+    </div>
+
+    <button id="nav-toggler" class="lg:hidden order-3 cursor-pointer flex items-center text-dark dark:text-white" aria-label="Open Mobile Menu">
+      <svg class="h-6 fill-current" viewBox="0 0 20 20">
+        <title>Menu Open</title>
+        <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"></path>
+      </svg>
+    </button>
+
+    <ul id="nav-menu" class="navbar-nav hidden lg:flex order-1 w-auto lg:space-x-2 xl:space-x-8">
+      {{ $currentPage := . }}
+      {{ $pageURL := $currentPage.RelPermalink }}
+      {{ range site.Menus.main }}
+      {{ if .HasChildren }}
+      {{ $isMega := eq .Identifier "explore-resources" }}
+      {{ $childEntries := slice }}
+      {{ $hasActiveChild := false }}
+      {{ range .Children.ByWeight }}
+        {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+        {{ $href := $cr.url }}
+        {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+          {{ $href = printf "%s%s" site.Home.RelPermalink .URL }}
+        {{ end }}
+        {{ $isActive := eq $cr.url $pageURL }}
+        {{ if $isActive }}{{ $hasActiveChild = true }}{{ end }}
+        {{ $childEntries = $childEntries | append (dict "name" .Name "href" $href "is_external" $cr.is_external "is_active" $isActive) }}
+      {{ end }}
+      <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
+      <span class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
+              {{ .Name }}
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+            </span>
+      {{ if $isMega }}
+      {{ partialCached "components/mega-menu.html" . .Identifier }}
+      {{ else }}
+      <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100">
+        {{ range $childEntries }}
+        <li class="nav-dropdown-item">
+          <a class="nav-dropdown-link {{ if .is_active }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+             {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
+             href="{{ .href }}">
+            {{ .name }}
+          </a>
+        </li>
+        {{ end }}
+      </ul>
+      {{ end }}
+      </li>
+      {{ else }}
+      {{ $itemResolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+      {{ $itemHref := $itemResolved.url }}
+      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
+      {{ end }}
+      {{ $active := eq $itemResolved.url $pageURL }}
+      <li class="nav-item">
+        <a class="nav-link {{ if $active }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
+           {{ if $itemResolved.is_external }}target="_blank" rel="noopener"{{ end }}
+           href="{{ $itemHref }}">
+          {{ .Name }}
+        </a>
+      </li>
+      {{ end }}
+      {{ end }}
+    </ul>
+
+    <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
+      {{ with site.Params.search }}{{ if .enable }}
+      <button aria-label="search" class="search-btn mr-5" data-target="search-modal">
+        {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-5 w-5") }}
+      </button>
+      {{ end }}{{ end }}
+      {{ partial "components/theme-switcher" (dict "class" "mr-5") }}
+
+      {{ with site.Params.navigation_button }}
+      {{ if .enable }}
+      {{ $navBtn := partial "helpers/resolve-link.html" (dict "url" .link) }}
+      <a href="{{ $navBtn.url }}" class="btn btn-new-primary btn-sm !py-1 !px-3 hidden lg:inline-flex items-center" {{ if $navBtn.is_external }}target="_blank" rel="noopener"{{ end }}>
+        <div class="text-center">
+          <span class="block text-sm font-semibold leading-tight">{{ .label }}</span>
+          {{ with .label_sub }}
+          <span class="block text-[10px] font-normal leading-tight opacity-80 -mt-px">{{ . }}</span>
+          {{ end }}
+        </div>
+        {{- if $navBtn.is_external -}}
+        {{- partial "icon.html" (dict "style" "brands" "name" "discord" "class" "ml-2") -}}
+        {{- end -}}
+      </a>
+      {{ end }}
+      {{ end }}
+    </div>
+  </nav>
+</header>
+
+<div id="mobile-nav-overlay" class="mobile-nav-overlay lg:hidden"></div>
+<div id="mobile-nav-panel" class="mobile-nav-panel lg:hidden">
+  <div class="nav-header">
+    <a class="nav-brand-mobile" href="{{ site.Home.RelPermalink }}">
+      {{ site.Params.logo_text | default site.Title }}
+    </a>
+    <button id="mobile-nav-close" class="close-btn" aria-label="Close Mobile Menu">
+      ×
+    </button>
+  </div>
+  <div class="nav-body">
+    <ul class="mobile-nav-list">
+      {{ $currentPage := . }}
+      {{ range site.Menus.main }}
+      {{ if .HasChildren }}
+      {{ $parent := . }}
+      <li class="mobile-nav-parent-item">
+        <span>{{ .Name }}</span>
+        <ul class="mobile-nav-child-list">
+          {{ $children := .Children.ByWeight }}
+          {{ range $index, $child := $children }}
+          {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+          {{ $childHref := $cr.url }}
+          {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+            {{ $childHref = printf "%s%s" site.Home.RelPermalink .URL }}
+          {{ end }}
+          <li>
+            <a href="{{ $childHref }}" class="{{ if eq $cr.url $currentPage.RelPermalink }}active{{ end }}"{{ if $cr.is_external }} target="_blank" rel="noopener"{{ end }}>
+              {{ .Name }}
+            </a>
+          </li>
+          {{ if and (eq $parent.Identifier "explore-resources") (eq $index 0) (gt (len $children) 1) }}
+          <li class="px-4"><div class="h-px bg-border dark:bg-darkmode-border my-1"></div></li>
+          {{ end }}
+          {{ end }}
+        </ul>
+      </li>
+      {{ else }}
+      {{ $ir := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+      {{ $itemHref := $ir.url }}
+      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
+        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
+      {{ end }}
+      <li>
+        <a href="{{ $itemHref }}" class="{{ if eq $ir.url $currentPage.RelPermalink }}active{{ end }}"{{ if $ir.is_external }} target="_blank" rel="noopener"{{ end }}>
+          {{ .Name }}
+        </a>
+      </li>
+      {{ end }}
+      {{ end }}
+    </ul>
+    {{ if site.Params.navigation_button.enable }}
+    {{ $mobileNavBtn := partial "helpers/resolve-link.html" (dict "url" site.Params.navigation_button.link) }}
+    <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
+      <a href="{{ $mobileNavBtn.url }}" class="btn btn-new-primary w-full text-center"{{ if $mobileNavBtn.is_external }} target="_blank" rel="noopener"{{ end }}>
+        <div class="text-center">
+          <span class="block text-sm font-semibold leading-tight">{{ site.Params.navigation_button.label }}</span>
+          {{ with site.Params.navigation_button.label_sub }}
+          <span class="block text-[10px] font-normal leading-tight opacity-80 -mt-px">{{ . }}</span>
+          {{ end }}
+        </div>
+      </a>
+    </div>
+    {{ end }}
+  </div>
+</div>

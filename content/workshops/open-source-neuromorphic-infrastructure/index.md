@@ -1,18 +1,17 @@
 ---
 title: "Open-Source Neuromorphic Research Infrastructure: A Community Panel"
 author:
-  - Jens E. Pedersen
-  - Giulia D'Angelo
-  - Hananel Hazan
-  - James Knight
-  - Alexandre Marcireau
-  - Gregor Lenz
-  - Dylan Muir
-  - Terry Stewart
-  - Marcel Stimberg
+  - "jens-e-pedersen"
+  - "giulia-dangelo"
+  - "hananel-hazan"
+  - "james-knight"
+  - "alexandre-marcireau"
+  - "gregor-lenz"
+  - "dylan-muir"
+  - "terry-stewart"
+  - "marcel-stimberg"
 date: 2025-07-30
 description: "Nine neuromorphic tool maintainers navigate open-source funding, standardize edge deployments, and successfully balance commercial scale with biological realism."
-upcoming: false
 video: "kZqVe3547r8"
 image: "tools.png"
 software_tags: ["neuromorphic-intermediate-representation", "bindsnet", "snntorch", "brian", "genn", "jaxsnn", "nengo", "norse", "rockpool", "tonic", "nest"]

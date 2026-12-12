@@ -14,7 +14,7 @@ license: AGPL-3.0
 supports_hardware: false
 supports_NIR: false
 language: Python
-maintainer: Hananel Hazan
+maintainer: "hananel-hazan"
 draft: false
 category: snn-framework
 url: /neuromorphic-computing/software/snn-frameworks/bindsnet/
