@@ -4,8 +4,8 @@
 <div class="bg-body dark:bg-darkmode-body">
   {{ $image := .Params.image }}
   {{ if $image }}
-    <a href="{{ .RelPermalink }}">
-      {{ partial "image" (dict "src" $image "alt" .Title "class" "mb-6 w-full rounded" "ctx" .Page "size" "504x280" "command" "Fill") }}
+    <a href="{{ .RelPermalink }}" class="block mb-6 overflow-hidden rounded">
+      {{ partial "image" (dict "src" $image "alt" .Title "class" "w-full aspect-video object-cover rounded" "ctx" .Page "size" "800x450" "command" "Fill") }}
     </a>
   {{ end }}
   <h4 class="mb-3">

@@ -39,9 +39,9 @@ nav.sidebar-nav {
     border-left-color: var(--color-primary);
   }
 
-  ul ul, ol ol {
-    @apply pl-4 mt-1 mb-1;
-    border-left: 1px solid theme('colors.border');
+  ul ul, ul ol, ol ul, ol ol {
+    @apply ml-4 pl-2 mt-1 mb-1;
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
   }
 }
 
@@ -50,7 +50,7 @@ nav.sidebar-nav {
   nav.sidebar-nav {
     a:hover {
       background-color: rgba(255, 255, 255, 0.05);
-      border-left-color: theme('colors.darkmode.border');
+      border-left-color: rgba(255, 255, 255, 0.25);
     }
 
     li.active > a {
@@ -58,8 +58,8 @@ nav.sidebar-nav {
       font-weight: 600 !important;
     }
 
-    ul ul, ol ol {
-      border-left-color: theme('colors.darkmode.border');
+    ul ul, ul ol, ol ul, ol ol {
+      border-left-color: rgba(255, 255, 255, 0.14);
     }
   }
 

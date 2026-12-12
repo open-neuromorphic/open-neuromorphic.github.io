@@ -42,6 +42,7 @@ section = ["HTML", "RSS"]
 [imaging]
 quality = 90
 resampleFilter = "Lanczos"
+anchor = "Center"
 
 [caches]
 [caches.images]

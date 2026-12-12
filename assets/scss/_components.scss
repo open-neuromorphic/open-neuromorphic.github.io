@@ -95,15 +95,31 @@ main {
   @apply prose-a:underline hover:prose-a:text-primary hover:prose-a:dark:text-darkmode-primary;
 
   blockquote {
-    @apply card-surface p-6 not-italic font-primary font-normal text-base;
+    @apply relative my-8 px-6 py-5 not-italic font-primary font-normal text-base rounded-none;
     color: var(--tw-prose-body);
-    border-left: 4px solid var(--color-accent);
-    border-top: none;
-    border-right: none;
-    border-bottom: none;
+    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    border: none;
+    border-inline-start: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    padding-inline-start: 1.5rem;
 
-    &::before, &::after {
+    &::before {
       content: "" !important;
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 4rem;
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    }
+
+    &::after {
+      content: "" !important;
+    }
+
+    > p + p {
+      @apply mt-3 #{!important};
     }
   }
 
@@ -247,6 +263,12 @@ main {
   --tw-prose-captions: #b4afb6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  blockquote {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
 }
 
 .gslider img {
