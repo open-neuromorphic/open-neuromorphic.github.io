@@ -5,27 +5,64 @@
 {{ $currentRel := "" }}
 {{ with .RelPermalink }}{{ $currentRel = . }}{{ end }}
 
-<div class="content-panel p-6">
-  <ul class="space-y-4">
+<div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+  <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3 px-2">Categories</h3>
+  <ul class="list-none p-0 space-y-1">
     {{ with $sw.main_page }}
       {{ $isAllActive := eq $currentRel .RelPermalink }}
-      <li class="pb-3 border-b border-gray-200 dark:border-white/10">
-        <a class="no-underline flex justify-between items-center {{ if $isAllActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
-           href="{{ .RelPermalink }}"
-           style="min-width: 150px;">
-          <span class="text-xl font-semibold">All Software</span>
-          <span class="dark:bg-gray-500 dark:text-white bg-gray-300 font-bold text-black px-2 py-1 rounded-lg">{{ len $sw.all }}</span>
+      {{ $rowClass := cond $isAllActive
+        "bg-indigo-50 text-indigo-700 font-semibold dark:bg-darkmode-primary/15 dark:text-darkmode-primary"
+        "text-gray-700 hover:bg-gray-100/80 hover:text-indigo-700 font-medium dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-darkmode-primary"
+      }}
+      {{ $iconClass := cond $isAllActive
+        "text-indigo-600 dark:text-darkmode-primary"
+        "text-gray-400 dark:text-gray-500 group-hover:text-indigo-600 dark:group-hover:text-darkmode-primary"
+      }}
+      {{ $countClass := cond $isAllActive
+        "bg-indigo-600 text-white dark:bg-darkmode-primary dark:text-gray-950"
+        "bg-gray-100 text-gray-600 border border-gray-200/80 dark:bg-white/[0.08] dark:text-gray-300 dark:border-white/10 group-hover:bg-indigo-100/80 group-hover:text-indigo-700 group-hover:border-indigo-200 dark:group-hover:bg-darkmode-primary/15 dark:group-hover:text-darkmode-primary dark:group-hover:border-darkmode-primary/30"
+      }}
+      <li class="pb-2 mb-1 border-b border-gray-200 dark:border-white/10">
+        <a class="group !no-underline flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-sm transition-colors {{ $rowClass }}"
+           href="{{ .RelPermalink }}">
+          <span class="flex items-center gap-2.5 min-w-0">
+            {{ partial "icon.html" (dict "style" "regular" "name" "folder" "class" (printf "flex-shrink-0 transition-colors %s" $iconClass)) }}
+            <span class="truncate">All Software</span>
+          </span>
+          <span class="inline-flex items-center justify-center min-w-[1.75rem] px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums leading-tight flex-shrink-0 transition-colors {{ $countClass }}">
+            {{ len $sw.all }}
+          </span>
         </a>
       </li>
     {{ end }}
+
     {{ range $sw.categories }}
       {{ $isActive := and .landing_page (eq $currentRel .landing_page.RelPermalink) }}
+      {{ $rowClass := cond $isActive
+        "bg-indigo-50 text-indigo-700 font-semibold dark:bg-darkmode-primary/15 dark:text-darkmode-primary"
+        "text-gray-700 hover:bg-gray-100/80 hover:text-indigo-700 font-medium dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-darkmode-primary"
+      }}
+      {{ $iconClass := cond $isActive
+        "text-indigo-600 dark:text-darkmode-primary"
+        "text-gray-400 dark:text-gray-500 group-hover:text-indigo-600 dark:group-hover:text-darkmode-primary"
+      }}
+      {{ $countClass := cond $isActive
+        "bg-indigo-600 text-white dark:bg-darkmode-primary dark:text-gray-950"
+        "bg-gray-100 text-gray-600 border border-gray-200/80 dark:bg-white/[0.08] dark:text-gray-300 dark:border-white/10 group-hover:bg-indigo-100/80 group-hover:text-indigo-700 group-hover:border-indigo-200 dark:group-hover:bg-darkmode-primary/15 dark:group-hover:text-darkmode-primary dark:group-hover:border-darkmode-primary/30"
+      }}
       <li>
-        <a class="no-underline flex justify-between items-center {{ if $isActive }}text-primary dark:text-darkmode-primary{{ else }}hover:text-primary dark:hover:text-darkmode-primary{{ end }}"
-           href="{{ if .landing_page }}{{ .landing_page.RelPermalink }}{{ else }}#{{ end }}"
-           style="min-width: 150px;">
-          <span class="text-xl font-semibold">{{ .link_title }}</span>
-          <span class="dark:bg-gray-500 dark:text-white bg-gray-300 font-bold text-black px-2 py-1 rounded-lg">{{ .count }}</span>
+        <a class="group !no-underline flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-sm transition-colors {{ $rowClass }}"
+           href="{{ if .landing_page }}{{ .landing_page.RelPermalink }}{{ else }}#{{ end }}">
+          <span class="flex items-center gap-2.5 min-w-0">
+            {{ with .icon }}
+              {{ $iconData := partial "helpers/parse-fa-class.html" . }}
+              {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" (printf "flex-shrink-0 transition-colors %s" $iconClass)) }}
+            {{ end }}
+            <span class="truncate">{{ .link_title }}</span>
+          </span>
+          <span class="inline-flex items-center justify-center min-w-[1.75rem] px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums leading-tight flex-shrink-0 transition-colors {{ $countClass }}">
+            {{ .count }}
+          </span>
         </a>
       </li>
     {{ end }}

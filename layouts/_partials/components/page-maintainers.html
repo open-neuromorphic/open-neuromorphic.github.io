@@ -3,93 +3,89 @@
 */}}
 {{ $maintainer_slugs := partial "helpers/to-slice.html" .Params.maintainers }}
 {{ if $maintainer_slugs }}
-  {{ $maintainers := slice }}
-  {{ range $maintainer_slugs }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
-    {{ if $contrib.page }}
-      {{ $maintainers = $maintainers | append $contrib }}
-    {{ end }}
-  {{ end }}
+{{ $maintainers := slice }}
+{{ range $maintainer_slugs }}
+{{ $contrib := partial "helpers/resolve-contributor.html" . }}
+{{ if $contrib.page }}
+{{ $maintainers = $maintainers | append $contrib }}
+{{ end }}
+{{ end }}
 
-  {{ $title := "Guide Curator" }}
-  {{ $ctaText := "Open a GitHub Issue" }}
-  {{ $issuesUrl := partial "helpers/site-link.html" "github_issues" }}
-  {{ $ctaUrl := $issuesUrl }}
-  {{ $prompt := "Have a request or found an error?" }}
-  {{ $isSubmissionForm := false }}
+{{ if $maintainers }}
+{{ $isPlural := gt (len $maintainers) 1 }}
+{{ $title := cond $isPlural "Guide Curators" "Guide Curator" }}
+{{ $ctaText := "Open a GitHub Issue" }}
+{{ $issuesUrl := partial "helpers/site-link.html" "github_issues" }}
+{{ $ctaUrl := $issuesUrl }}
+{{ $prompt := "Have a request or found an error?" }}
+{{ $isSubmissionForm := false }}
 
-  {{ if eq .Type "neuromorphic-hardware" }}
-    {{ $title = "Hardware Curator" }}
-    {{ $ctaText = "Submit Hardware" }}
-    {{ $ctaUrl = partial "helpers/site-link.html" "github_new_hardware" }}
-    {{ $prompt = "Know a chip to add, or spotted an error?" }}
-    {{ $isSubmissionForm = true }}
-  {{ else if eq .Type "neuromorphic-software" }}
-    {{ $title = "Software Curator" }}
-    {{ $ctaText = "Submit Software" }}
-    {{ $ctaUrl = partial "helpers/site-link.html" "github_new_software" }}
-    {{ $prompt = "Know a tool to add, or spotted an error?" }}
-    {{ $isSubmissionForm = true }}
-  {{ else if eq .Layout "community-projects" }}
-    {{ $title = "Mission Board Operations" }}
-  {{ end }}
+{{ if eq .Type "neuromorphic-hardware" }}
+{{ $title = cond $isPlural "Hardware Curators" "Hardware Curator" }}
+{{ $ctaText = "Submit Hardware" }}
+{{ $ctaUrl = partial "helpers/site-link.html" "github_new_hardware" }}
+{{ $prompt = "Know a chip to add, or spotted an error?" }}
+{{ $isSubmissionForm = true }}
+{{ else if eq .Type "neuromorphic-software" }}
+{{ $title = cond $isPlural "Software Curators" "Software Curator" }}
+{{ $ctaText = "Submit Software" }}
+{{ $ctaUrl = partial "helpers/site-link.html" "github_new_software" }}
+{{ $prompt = "Know a tool to add, or spotted an error?" }}
+{{ $isSubmissionForm = true }}
+{{ else if eq .Layout "community-projects" }}
+{{ $title = "Mission Board Operations" }}
+{{ end }}
 
-  {{ if $maintainers }}
-    <div class="space-y-6">
-      <div class="px-4 pt-5 pb-5 content-panel">
-        <strong class="text-xl">{{ $title }}</strong>
-        <div class="mt-4 space-y-3">
-          {{ range $contrib := $maintainers }}
-            <div class="flex items-center gap-4 text-left p-2">
-              <div class="flex-shrink-0">
-                <a href="{{ $contrib.page.RelPermalink }}">
-                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "64x64" "class" "w-16 h-16" "icon_class" "text-2xl text-gray-400") }}
-                </a>
-              </div>
-              <div>
-                <h5 class="font-bold text-dark dark:text-darkmode-dark">
-                  <a href="{{ $contrib.page.RelPermalink }}" class="no-underline hover:underline hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.page.Title }}</a>
-                </h5>
-                <p class="text-xs text-text dark:text-darkmode-text leading-tight">Currently maintaining this directory.</p>
-              </div>
-            </div>
-          {{ end }}
-        </div>
+<div class="space-y-6">
+  <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+    <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3 px-1">{{ $title }}</h3>
 
-        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10">
-          <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
-            {{ $prompt }}
-          </p>
-          <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full inline-flex items-center justify-center gap-2 no-underline">
-            {{ if eq .Type "neuromorphic-hardware" }}
-              {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "h-3.5 w-3.5") }}
-            {{ else if eq .Type "neuromorphic-software" }}
-              {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "h-3.5 w-3.5") }}
-            {{ else }}
-              {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "h-3.5 w-3.5") }}
-            {{ end }}
-            <span>{{ $ctaText }}</span>
-            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "h-3 w-3 opacity-75") }}
-          </a>
-          {{ if $isSubmissionForm }}
-            <div class="mt-2.5 text-center">
-              <a href="{{ $issuesUrl }}" target="_blank" rel="noopener" class="text-xs text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary no-underline hover:underline inline-flex items-center gap-1.5">
-                {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "h-3 w-3") }}
-                <span>Or report an issue on GitHub</span>
-              </a>
-            </div>
-          {{ end }}
-        </div>
-      </div>
-
-      {{ with site.GetPage "volunteer-opportunities/hardware-software-guide-curator" }}
-        <a href="{{ .RelPermalink }}" class="group block no-underline">
-          <div class="p-4 content-panel border-2 border-dashed border-primary/30 hover:border-primary transition-colors text-center">
-            <p class="text-sm font-semibold text-primary dark:text-darkmode-primary mb-1">Passionate about this guide?</p>
-            <p class="text-xs text-text dark:text-darkmode-text group-hover:underline">We're looking for expert curators. Join the team &rarr;</p>
-          </div>
-        </a>
+    <div class="space-y-1">
+      {{ range $contrib := $maintainers }}
+      <a href="{{ $contrib.page.RelPermalink }}" class="group !no-underline flex items-center justify-between gap-3 px-2 py-1.5 rounded-lg transition-colors hover:bg-gray-100/80 dark:hover:bg-white/[0.06]">
+              <span class="flex items-center gap-3 min-w-0">
+                {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "80x80 Lanczos" "class" "w-10 h-10 flex-shrink-0 border border-gray-200/80 dark:border-white/10" "icon_class" "text-base text-gray-400" "title" "") }}
+                <span class="text-sm font-semibold text-gray-800 dark:text-gray-100 group-hover:text-indigo-700 dark:group-hover:text-darkmode-primary transition-colors truncate">{{ $contrib.page.Title }}</span>
+              </span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "chevron-right" "width" "0.75rem" "height" "0.75rem" "class" "flex-shrink-0 text-gray-400 dark:text-gray-500 group-hover:text-indigo-600 dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all") }}
+      </a>
       {{ end }}
     </div>
+
+    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10">
+      <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
+        {{ $prompt }}
+      </p>
+      <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full inline-flex items-center justify-center gap-2 !py-2 !px-3.5 !text-sm !no-underline">
+        {{ if eq .Type "neuromorphic-hardware" }}
+        {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "width" "0.875rem" "height" "0.875rem") }}
+        {{ else if eq .Type "neuromorphic-software" }}
+        {{ partial "icon.html" (dict "style" "solid" "name" "code" "width" "0.875rem" "height" "0.875rem") }}
+        {{ else }}
+        {{ partial "icon.html" (dict "style" "brands" "name" "github" "width" "0.875rem" "height" "0.875rem") }}
+        {{ end }}
+        <span>{{ $ctaText }}</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "width" "0.75rem" "height" "0.75rem" "class" "opacity-75") }}
+      </a>
+      {{ if $isSubmissionForm }}
+      <div class="mt-2.5 text-center">
+        <a href="{{ $issuesUrl }}" target="_blank" rel="noopener" class="text-xs text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary !no-underline hover:!underline inline-flex items-center gap-1.5">
+          {{ partial "icon.html" (dict "style" "brands" "name" "github" "width" "0.75rem" "height" "0.75rem") }}
+          <span>Or report an issue on GitHub</span>
+        </a>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+
+  {{ with site.GetPage "volunteer-opportunities/hardware-software-guide-curator" }}
+  <a href="{{ .RelPermalink }}" class="group block !no-underline">
+    <div class="p-4 content-panel rounded-xl border border-dashed border-primary/40 dark:border-darkmode-primary/40 hover:border-primary dark:hover:border-darkmode-primary transition-colors text-center">
+      <p class="text-sm font-semibold text-primary dark:text-darkmode-primary mb-1 !no-underline">Passionate about this guide?</p>
+      <p class="text-xs text-text dark:text-darkmode-text !no-underline group-hover:!underline">We're looking for expert curators. Join the team &rarr;</p>
+    </div>
+  </a>
   {{ end }}
+</div>
+{{ end }}
 {{ end }}

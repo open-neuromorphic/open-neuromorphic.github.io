@@ -21,7 +21,7 @@ class     (string) optional — extra CSS classes
   {{- $formattedStars := lang.FormatNumber 0 $stars -}}
   {{- $labelText := cond $showStars (printf "%s %s stars" $formattedStars $hostLabel) $hostLabel -}}
   {{- $titleText := cond $isLink (printf "%s — View repository" $labelText) $labelText -}}
-  {{- $baseClass := printf "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium leading-none tabular-nums whitespace-nowrap no-underline bg-gray-100 text-gray-700 border border-gray-200 dark:bg-white/[0.06] dark:text-gray-200 dark:border-white/15 %s" $extraClass -}}
+  {{- $baseClass := printf "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium leading-none tabular-nums whitespace-nowrap !no-underline bg-gray-100 text-gray-700 border border-gray-200 dark:bg-white/[0.06] dark:text-gray-200 dark:border-white/15 %s" $extraClass -}}
   {{- $hoverClass := cond $isLink "hover:bg-gray-200/80 hover:border-primary/40 dark:hover:bg-white/[0.12] dark:hover:border-darkmode-primary/40 transition-colors" "" -}}
   {{- if $isLink -}}
     <a href="{{ $repoUrl | safeURL }}" target="_blank" rel="noopener" title="{{ $titleText }}" aria-label="{{ $titleText }}" class="{{ $baseClass }} {{ $hoverClass }}">
