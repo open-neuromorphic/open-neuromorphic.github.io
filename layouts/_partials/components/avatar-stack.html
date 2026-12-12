@@ -4,16 +4,45 @@ fill         (string) optional — image Fill spec, default "40x40 Lanczos"
 stack_class  (string) optional — wrapper classes, default "flex flex-shrink-0 -space-x-3"
 avatar_class (string) optional — sizing/border classes passed to components/avatar.html
 icon_class   (string) optional — fallback user icon classes
+hide_empty   (bool)   optional — skip contributors without a resolved image, default false
+max          (int)    optional — maximum avatars to render (0 = unlimited), default 0
 */}}
 {{- $people := partial "helpers/to-slice.html" .people -}}
 {{- $fill := .fill | default "40x40 Lanczos" -}}
 {{- $stackClass := .stack_class | default "flex flex-shrink-0 -space-x-3" -}}
 {{- $avatarClass := .avatar_class | default "w-10 h-10 border-2 border-white dark:border-gray-800" -}}
 {{- $iconClass := .icon_class | default "text-base text-gray-400" -}}
-{{- if gt (len $people) 0 -}}
+{{- $hideEmpty := .hide_empty | default false -}}
+{{- $max := int (.max | default 0) -}}
+
+{{- $entries := slice -}}
+{{- range $people -}}
+  {{- $contrib := partial "helpers/resolve-contributor.html" . -}}
+  {{- $include := true -}}
+  {{- if $hideEmpty -}}
+    {{- $include = false -}}
+    {{- if $contrib.image_resource -}}
+      {{- $include = true -}}
+    {{- else if and $contrib.page $contrib.page.Params.image -}}
+      {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page) -}}
+      {{- if $img.found -}}{{- $include = true -}}{{- end -}}
+    {{- else if and $contrib.page $contrib.page.Params.Email -}}
+      {{- $include = true -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $include -}}
+    {{- $entries = $entries | append $contrib -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if gt $max 0 -}}
+  {{- $entries = first $max $entries -}}
+{{- end -}}
+
+{{- if gt (len $entries) 0 -}}
   <div class="{{ $stackClass }}">
-    {{- range $people -}}
-      {{ partial "components/avatar.html" (dict "name" . "fill" $fill "class" $avatarClass "icon_class" $iconClass) }}
+    {{- range $entries -}}
+      {{ partial "components/avatar.html" (dict "contrib" . "name" .name "fill" $fill "class" $avatarClass "icon_class" $iconClass) }}
     {{- end -}}
   </div>
 {{- end -}}

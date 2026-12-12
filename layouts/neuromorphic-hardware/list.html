@@ -1,10 +1,10 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
-{{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
+{{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
 
 <section class="section pt-8">
   <div class="container">
-    <div class="row gx-5">
+    <div class="row gx-5 lg:items-stretch">
       <div class="lg:col-8">
         <div class="prose dark:prose-invert max-w-none mb-12 text-center mx-auto">
           {{ if .Content }}
@@ -23,16 +23,18 @@
           {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid microchip"
           "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
-          "description" "Our hardware guide is community-maintained. If you know of a chip we should add, see an error, or have updated information, please let us know by opening an issue on our GitHub repository."
-          "link" $newIssueUrl
-          "link_text" "Suggest an Edit on GitHub"
+          "description" "Our hardware guide is community-maintained. Know a neuromorphic chip or system we should feature? Submit a new hardware entry directly via our GitHub form."
+          "link" $newHardwareUrl
+          "link_text" "Submit Hardware"
           ) }}
         </div>
       </div>
 
-      <aside class="lg:col-4">
-        <div class="sticky top-24 space-y-6">
+      <aside class="lg:col-4 mt-10 lg:mt-0">
+        <div class="mb-6">
           {{ partial "components/og-preview.html" . }}
+        </div>
+        <div class="sticky top-24 space-y-6">
           {{ partial "components/page-maintainers.html" . }}
         </div>
       </aside>

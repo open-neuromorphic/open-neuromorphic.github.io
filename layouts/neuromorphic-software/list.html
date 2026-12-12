@@ -1,10 +1,10 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
-  {{ $newIssueUrl := partial "helpers/site-link.html" "github_new_issue" }}
+  {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
 
   <section class="section pt-8">
     <div class="container">
-      <div class="row gx-5">
+      <div class="row gx-5 lg:items-stretch">
         <div class="lg:col-8">
           {{ with .Content }}
             <div class="content mb-8">
@@ -14,9 +14,11 @@
           {{ partial "components/software-list.html" . }}
         </div>
 
-        <aside class="lg:col-4">
-          <div class="sticky top-24 space-y-6">
+        <aside class="lg:col-4 mt-10 lg:mt-0">
+          <div class="mb-6">
             {{ partial "components/og-preview.html" . }}
+          </div>
+          <div class="sticky top-24 space-y-6">
             {{ partial "components/software-categories.html" . }}
             {{ partial "components/page-maintainers.html" . }}
           </div>
@@ -27,9 +29,9 @@
         {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid code"
           "title" "Know a Tool <span class=\"gradient-text\">We Missed?</span>"
-          "description" "Help us keep the software guide comprehensive and up-to-date. Suggest new frameworks, data tools, or corrections by opening an issue on our GitHub repository."
-          "link" $newIssueUrl
-          "link_text" "Suggest an Addition on GitHub"
+          "description" "Help us keep the software guide comprehensive and up-to-date. Submit a new framework, simulator, compiler, benchmark, or data tool via our GitHub form."
+          "link" $newSoftwareUrl
+          "link_text" "Submit Software"
           ) }}
       </div>
     </div>

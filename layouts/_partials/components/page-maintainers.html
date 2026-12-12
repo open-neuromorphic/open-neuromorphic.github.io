@@ -12,11 +12,27 @@
   {{ end }}
 
   {{ $title := "Guide Curator" }}
-  {{ if eq .Type "neuromorphic-hardware" }}{{ $title = "Hardware Curator" }}{{ end }}
-  {{ if eq .Type "neuromorphic-software" }}{{ $title = "Software Curator" }}{{ end }}
-  {{ if eq .Layout "community-projects" }}{{ $title = "Mission Board Operations" }}{{ end }}
-
+  {{ $ctaText := "Open a GitHub Issue" }}
   {{ $issuesUrl := partial "helpers/site-link.html" "github_issues" }}
+  {{ $ctaUrl := $issuesUrl }}
+  {{ $prompt := "Have a request or found an error?" }}
+  {{ $isSubmissionForm := false }}
+
+  {{ if eq .Type "neuromorphic-hardware" }}
+    {{ $title = "Hardware Curator" }}
+    {{ $ctaText = "Submit Hardware" }}
+    {{ $ctaUrl = partial "helpers/site-link.html" "github_new_hardware" }}
+    {{ $prompt = "Know a chip to add, or spotted an error?" }}
+    {{ $isSubmissionForm = true }}
+  {{ else if eq .Type "neuromorphic-software" }}
+    {{ $title = "Software Curator" }}
+    {{ $ctaText = "Submit Software" }}
+    {{ $ctaUrl = partial "helpers/site-link.html" "github_new_software" }}
+    {{ $prompt = "Know a tool to add, or spotted an error?" }}
+    {{ $isSubmissionForm = true }}
+  {{ else if eq .Layout "community-projects" }}
+    {{ $title = "Mission Board Operations" }}
+  {{ end }}
 
   {{ if $maintainers }}
     <div class="space-y-6">
@@ -32,7 +48,7 @@
               </div>
               <div>
                 <h5 class="font-bold text-dark dark:text-darkmode-dark">
-                  <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.page.Title }}</a>
+                  <a href="{{ $contrib.page.RelPermalink }}" class="no-underline hover:underline hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.page.Title }}</a>
                 </h5>
                 <p class="text-xs text-text dark:text-darkmode-text leading-tight">Currently maintaining this directory.</p>
               </div>
@@ -40,18 +56,34 @@
           {{ end }}
         </div>
 
-        <div class="mt-4 pt-4 border-t border-border dark:border-darkmode-border">
+        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10">
           <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
-            Have a request or found an error?
+            {{ $prompt }}
           </p>
-          <a href="{{ $issuesUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full text-center">
-            {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "mr-2") }} Open a GitHub Issue
+          <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full inline-flex items-center justify-center gap-2 no-underline">
+            {{ if eq .Type "neuromorphic-hardware" }}
+              {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "h-3.5 w-3.5") }}
+            {{ else if eq .Type "neuromorphic-software" }}
+              {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "h-3.5 w-3.5") }}
+            {{ else }}
+              {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "h-3.5 w-3.5") }}
+            {{ end }}
+            <span>{{ $ctaText }}</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "h-3 w-3 opacity-75") }}
           </a>
+          {{ if $isSubmissionForm }}
+            <div class="mt-2.5 text-center">
+              <a href="{{ $issuesUrl }}" target="_blank" rel="noopener" class="text-xs text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary no-underline hover:underline inline-flex items-center gap-1.5">
+                {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "h-3 w-3") }}
+                <span>Or report an issue on GitHub</span>
+              </a>
+            </div>
+          {{ end }}
         </div>
       </div>
 
       {{ with site.GetPage "volunteer-opportunities/hardware-software-guide-curator" }}
-        <a href="{{ .RelPermalink }}" class="group block">
+        <a href="{{ .RelPermalink }}" class="group block no-underline">
           <div class="p-4 content-panel border-2 border-dashed border-primary/30 hover:border-primary transition-colors text-center">
             <p class="text-sm font-semibold text-primary dark:text-darkmode-primary mb-1">Passionate about this guide?</p>
             <p class="text-xs text-text dark:text-darkmode-text group-hover:underline">We're looking for expert curators. Join the team &rarr;</p>
