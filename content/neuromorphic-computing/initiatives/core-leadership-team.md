@@ -12,9 +12,9 @@ active_contributors:
       - name: "justin-riddiough"
         role: "Governance Chair"
       - name: "alexandre-marcireau"
-        role: "Operations Chair"
+        role: "Technical Chair"
       - name: "effiong-blessing"
-        role: "Secretary Chair"
+        role: "Operations Chair"
   - year: 2025
     roles:
       - name: "jens-e-pedersen"
@@ -33,10 +33,10 @@ core_leadership_team:
     role: "Governance Chair"
     contributor_slug: "justin-riddiough"
   - name: "Alexandre Marcireau"
-    role: "Operations Chair"
+    role: "Technical Chair"
     contributor_slug: "alexandre-marcireau"
   - name: "Effiong Blessing"
-    role: "Secretary Chair"
+    role: "Operations Chair"
     contributor_slug: "effiong-blessing"
 ---
 

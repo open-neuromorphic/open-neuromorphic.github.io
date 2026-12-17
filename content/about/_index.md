@@ -8,10 +8,10 @@ core_leadership_team:
     role: "Governance Chair"
     contributor_slug: "justin-riddiough"
   - name: "Alexandre Marcireau"
-    role: "Operations Chair"
+    role: "Technical Chair"
     contributor_slug: "alexandre-marcireau"
   - name: "Effiong Blessing"
-    role: "Secretary Chair"
+    role: "Operations Chair"
     contributor_slug: "effiong-blessing"
     
 voting_members:
@@ -53,7 +53,7 @@ Our vision is to be the central, community-driven hub for anyone interested in n
 
 ## Our Governance: Core Leadership Team
 
-As Open Neuromorphic has grown, so has the need for a structure to support our community and guide our initiatives. In 2025, we established our first **Core Leadership Team** to provide leadership, coordinate activities, and ensure the sustainable growth of ONM. This step formalizes our commitment to transparency and community empowerment, as outlined in our [Organisational Charter](/about/governance/organisational-charter/).
+As Open Neuromorphic has grown, so has the need for a structure to support our community and guide our initiatives. In 2025, we established our first elected leadership team (now our **Core Leadership Team**) to provide leadership, coordinate activities, and ensure the sustainable growth of ONM. This structure formalizes our commitment to transparency and community empowerment, as outlined in our [Organisational Charter](/about/governance/organisational-charter/).
 
 {{< display-core-leadership-team >}}
 
