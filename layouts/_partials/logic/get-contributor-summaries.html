@@ -18,16 +18,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 {{- $dirCountHost := 0 -}}
 
 {{- $topicLabelMap := dict
-  "snn" "SNN"
-  "iot" "IoT"
-  "ai" "AI"
-  "fpga" "FPGA"
-  "vlsi" "VLSI"
-  "asic" "ASIC"
-  "nir" "NIR"
-  "nlp" "NLP"
-  "rtl" "RTL"
-  "ar-vr" "AR/VR"
+  "snn" "SNN" "iot" "IoT" "ai" "AI" "fpga" "FPGA" "vlsi" "VLSI"
+  "asic" "ASIC" "nir" "NIR" "nlp" "NLP" "rtl" "RTL" "ar-vr" "AR/VR"
   "algorithms-learning" "Algorithms & Learning"
 -}}
 
@@ -49,9 +41,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- $yrInt := int $c.Year -}}
       {{- $curMin := $cs.Get "minYear" | default dict -}}
       {{- $prev := index $curMin $prKey | default 9999 -}}
-      {{- if lt $yrInt $prev -}}
-        {{- $cs.SetInMap "minYear" $prKey $yrInt -}}
-      {{- end -}}
+      {{- if lt $yrInt $prev -}}{{- $cs.SetInMap "minYear" $prKey $yrInt -}}{{- end -}}
     {{- end -}}
   {{- end -}}
 
@@ -71,22 +61,13 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
           {{- if ne ($c.Since | default "") "" -}}
             {{- $sDt := time.AsTime $c.Since -}}
             {{- $tenure = cond (and (eq (int $sDt.Month) 1) (eq $sDt.Day 1)) (printf "Since %d" $sDt.Year) (printf "Since %s" ($sDt.Format "Jan 2006")) -}}
-          {{- else if $c.IsStewardship -}}
-            {{- $tenure = "Ongoing" -}}
-          {{- else if lt $sinceInt (int $c.Year) -}}
-            {{- $tenure = printf "%d – Present" $sinceInt -}}
-          {{- else -}}
-            {{- $tenure = printf "Since %d" $sinceInt -}}
-          {{- end -}}
+          {{- else if $c.IsStewardship -}}{{- $tenure = "Ongoing" -}}
+          {{- else if lt $sinceInt (int $c.Year) -}}{{- $tenure = printf "%d – Present" $sinceInt -}}
+          {{- else -}}{{- $tenure = printf "Since %d" $sinceInt -}}{{- end -}}
           {{- $priority := cond (gt (len ($c.Page.Params.profile_badge | default dict)) 0) 0 (cond $c.IsStewardship 2 1) -}}
           {{- $activeInitiatives = $activeInitiatives | append (dict
-            "Page" $c.Page
-            "Role" $c.Role
-            "Year" $c.Year
-            "Tenure" $tenure
-            "IsStewardship" $c.IsStewardship
-            "Priority" $priority
-            "Title" (lower $c.Page.Title)
+            "Page" $c.Page "Role" $c.Role "Year" $c.Year "Tenure" $tenure
+            "IsStewardship" $c.IsStewardship "Priority" $priority "Title" (lower $c.Page.Title)
           ) -}}
         {{- end -}}
       {{- end -}}
@@ -111,13 +92,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- with index $eventsIndex.by_permalink $c.Page.RelPermalink -}}
           {{- $dirBadgeTitle = .label -}}
         {{- else -}}
-          {{- if eq $c.Page.Section "blog" -}}
-            {{- $dirBadgeTitle = "Blog Posts" -}}
-          {{- else if eq (lower $c.Page.Type) "community-resources" -}}
-            {{- $dirBadgeTitle = "Community Resources" -}}
-          {{- else if eq (lower $c.Page.Type) "research-papers" -}}
-            {{- $dirBadgeTitle = "Research Papers" -}}
-          {{- end -}}
+          {{- if eq $c.Page.Section "blog" -}}{{- $dirBadgeTitle = "Blog Posts" -}}
+          {{- else if eq (lower $c.Page.Type) "community-resources" -}}{{- $dirBadgeTitle = "Community Resources" -}}
+          {{- else if eq (lower $c.Page.Type) "research-papers" -}}{{- $dirBadgeTitle = "Research Papers" -}}{{- end -}}
         {{- end -}}
         {{- if ne $dirBadgeTitle "" -}}
           {{- $curCnt := index $lifetimeBadges $dirBadgeTitle | default 0 -}}
@@ -135,24 +112,14 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
           {{- $groups := $cs.Get "histGroups" | default dict -}}
           {{- if not (isset $groups $prKey) -}}
             {{- $histKeys = $histKeys | append $prKey -}}
-            {{- $cs.SetInMap "histGroups" $prKey (dict
-              "min_year" $yrInt
-              "max_year" $yrInt
-              "years" (slice $yrInt)
-              "rec" $c
-            ) -}}
+            {{- $cs.SetInMap "histGroups" $prKey (dict "min_year" $yrInt "max_year" $yrInt "years" (slice $yrInt) "rec" $c) -}}
           {{- else -}}
             {{- $g := index $groups $prKey -}}
             {{- $newMin := cond (lt $yrInt $g.min_year) $yrInt $g.min_year -}}
             {{- $newMax := cond (gt $yrInt $g.max_year) $yrInt $g.max_year -}}
             {{- $newYears := $g.years | append $yrInt -}}
             {{- $newRec := cond (ge $yrInt (int $g.rec.Year)) $c $g.rec -}}
-            {{- $cs.SetInMap "histGroups" $prKey (dict
-              "min_year" $newMin
-              "max_year" $newMax
-              "years" $newYears
-              "rec" $newRec
-            ) -}}
+            {{- $cs.SetInMap "histGroups" $prKey (dict "min_year" $newMin "max_year" $newMax "years" $newYears "rec" $newRec) -}}
           {{- end -}}
         {{- end -}}
       {{- else -}}
@@ -165,19 +132,11 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- else -}}
           {{- if eq $c.Page.Section "blog" -}}{{- $badgeLabel = "Blog Post" -}}
           {{- else if eq (lower $c.Page.Type) "community-resources" -}}{{- $badgeLabel = "Community Resource" -}}
-          {{- else if eq (lower $c.Page.Type) "research-papers" -}}{{- $badgeLabel = "Approved Research" -}}
-          {{- end -}}
+          {{- else if eq (lower $c.Page.Type) "research-papers" -}}{{- $badgeLabel = "Approved Research" -}}{{- end -}}
         {{- end -}}
         {{- $timeline = $timeline | append (dict
-          "Page" $c.Page
-          "Year" $c.Year
-          "Period" ""
-          "Role" $c.Role
-          "SortDate" $c.SortDate
-          "Title" (lower $c.Page.Title)
-          "BadgeLabel" $badgeLabel
-          "BadgeTone" "standard"
-          "IsHistoricalInitiative" false
+          "Page" $c.Page "Year" $c.Year "Period" "" "Role" $c.Role "SortDate" $c.SortDate
+          "Title" (lower $c.Page.Title) "BadgeLabel" $badgeLabel "BadgeTone" "standard" "IsHistoricalInitiative" false
         ) -}}
       {{- end -}}
     {{- end -}}
@@ -201,10 +160,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- $uFmt := $uDt.Format "Jan 2006" -}}
         {{- $period = cond (eq $sFmt $uFmt) $sFmt (printf "%s – %s" $sFmt $uFmt) -}}
       {{- end -}}
-    {{- else if eq $g.min_year $g.max_year -}}
-      {{- $period = string $g.max_year -}}
-    {{- else if eq (len $uniqYears) $spanLen -}}
-      {{- $period = printf "%d – %d" $g.min_year $g.max_year -}}
+    {{- else if eq $g.min_year $g.max_year -}}{{- $period = string $g.max_year -}}
+    {{- else if eq (len $uniqYears) $spanLen -}}{{- $period = printf "%d – %d" $g.min_year $g.max_year -}}
     {{- else -}}
       {{- $yrStrs := slice -}}
       {{- range $uniqYears -}}{{- $yrStrs = $yrStrs | append (string .) -}}{{- end -}}
@@ -221,24 +178,19 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     {{- end -}}
 
     {{- $timeline = $timeline | append (dict
-      "Page" $rec.Page
-      "Year" (string $g.max_year)
-      "Period" $period
-      "Role" $rec.Role
-      "SortDate" $rec.SortDate
-      "Title" (lower $rec.Page.Title)
-      "BadgeLabel" $badgeLabel
-      "BadgeTone" $badgeTone
-      "IsHistoricalInitiative" true
+      "Page" $rec.Page "Year" (string $g.max_year) "Period" $period "Role" $rec.Role "SortDate" $rec.SortDate
+      "Title" (lower $rec.Page.Title) "BadgeLabel" $badgeLabel "BadgeTone" $badgeTone "IsHistoricalInitiative" true
     ) -}}
   {{- end -}}
 
   {{- $sortedTimeline := sort (sort (sort $timeline "Title" "asc") "SortDate" "desc") "Year" "desc" -}}
 
   {{- $profileBadges := slice -}}
+  {{- $hasCoreLeadership := false -}}
   {{- $hasGovernanceBadge := false -}}
   {{- $hasFoundationalBadge := false -}}
   {{- range $b := $rawBadges -}}
+    {{- if eq $b.tone "primary" -}}{{- $hasCoreLeadership = true -}}{{- end -}}
     {{- if $b.is_governance -}}{{- $hasGovernanceBadge = true -}}{{- end -}}
     {{- if eq $b.tone "foundational" -}}{{- $hasFoundationalBadge = true -}}{{- end -}}
     {{- $seenBadge := $cs.Get "seenBadge" | default dict -}}
@@ -283,12 +235,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   {{- $footprintTopics := slice -}}
   {{- $fpTopicSeen := dict -}}
   {{- $rawTopics := slice -}}
-  {{- range (partial "helpers/to-slice.html" $profile.Params.expertise) -}}
-    {{- $rawTopics = $rawTopics | append (string .) -}}
-  {{- end -}}
-  {{- range (index $activity.topics_by_slug $slug | default slice) -}}
-    {{- $rawTopics = $rawTopics | append (string .) -}}
-  {{- end -}}
+  {{- range (partial "helpers/to-slice.html" $profile.Params.expertise) -}}{{- $rawTopics = $rawTopics | append (string .) -}}{{- end -}}
+  {{- range (index $activity.topics_by_slug $slug | default slice) -}}{{- $rawTopics = $rawTopics | append (string .) -}}{{- end -}}
   {{- range $rt := $rawTopics -}}
     {{- $tClean := strings.TrimSpace $rt -}}
     {{- $tKey := lower $tClean -}}
@@ -316,40 +264,28 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
           {{- with index $eventsIndex.by_permalink $hlPage.RelPermalink -}}
             {{- $hlBadge = .label -}}
             {{- $hlTone = "primary" -}}
-            {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}
-              {{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}
-            {{- end -}}
+            {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}{{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}{{- end -}}
           {{- else -}}
             {{- if eq (lower $hlPage.Type) "neuromorphic-software" -}}
               {{- $hlBadge = "Software" -}}
               {{- with index $sw.by_permalink $hlPage.RelPermalink -}}
                 {{- $subParts := slice -}}
-                {{- if or .has_stars (gt .stars 0) -}}
-                  {{- $subParts = $subParts | append (printf "%s stars" (lang.FormatNumber 0 .stars)) -}}
-                {{- end -}}
+                {{- if or .has_stars (gt .stars 0) -}}{{- $subParts = $subParts | append (printf "%s stars" (lang.FormatNumber 0 .stars)) -}}{{- end -}}
                 {{- with $hlPage.Params.language -}}{{- $subParts = $subParts | append . -}}{{- end -}}
                 {{- $hlSub = delimit $subParts " · " -}}
               {{- end -}}
-            {{- else if eq (lower $hlPage.Type) "initiatives" -}}
-              {{- $hlBadge = "Initiative" -}}
-              {{- $hlTone = "emerald" -}}
+            {{- else if eq (lower $hlPage.Type) "initiatives" -}}{{- $hlBadge = "Initiative" -}}{{- $hlTone = "emerald" -}}
             {{- else if eq (lower $hlPage.Type) "research-papers" -}}
-              {{- $hlBadge = "Approved Research" -}}
-              {{- $hlTone = "emerald" -}}
+              {{- $hlBadge = "Approved Research" -}}{{- $hlTone = "emerald" -}}
               {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}{{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}{{- end -}}
             {{- else if eq $hlPage.Section "blog" -}}
-              {{- $hlBadge = "Blog Post" -}}
-              {{- $hlTone = "amber" -}}
+              {{- $hlBadge = "Blog Post" -}}{{- $hlTone = "amber" -}}
               {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}{{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}{{- end -}}
             {{- end -}}
           {{- end -}}
           {{- $highlights = $highlights | append (dict
-            "title" $hlPage.Title
-            "description" $hlPage.Description
-            "url" $hlPage.RelPermalink
-            "badge" $hlBadge
-            "subtitle" $hlSub
-            "tone" $hlTone
+            "title" $hlPage.Title "description" $hlPage.Description "url" $hlPage.RelPermalink
+            "badge" $hlBadge "subtitle" $hlSub "tone" $hlTone
           ) -}}
         {{- end -}}
       {{- end -}}
@@ -362,12 +298,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- $topAct := index $activeInitiatives 0 -}}
       {{- $hlSeen = merge $hlSeen (dict $topAct.Page.RelPermalink true) -}}
       {{- $highlights = $highlights | append (dict
-        "title" $topAct.Page.Title
-        "description" $topAct.Page.Description
-        "url" $topAct.Page.RelPermalink
-        "badge" "Active Role"
-        "subtitle" (delimit (slice $topAct.Role $topAct.Tenure) " · ")
-        "tone" "emerald"
+        "title" $topAct.Page.Title "description" $topAct.Page.Description "url" $topAct.Page.RelPermalink
+        "badge" "Active Role" "subtitle" (delimit (slice $topAct.Role $topAct.Tenure) " · ") "tone" "emerald"
       ) -}}
     {{- end -}}
     {{- if gt (len $maintainedSoftware) 0 -}}
@@ -375,17 +307,11 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- if not (isset $hlSeen $topSw.page.RelPermalink) -}}
         {{- $hlSeen = merge $hlSeen (dict $topSw.page.RelPermalink true) -}}
         {{- $swSubParts := slice -}}
-        {{- if or $topSw.has_stars (gt $topSw.stars 0) -}}
-          {{- $swSubParts = $swSubParts | append (printf "%s stars" (lang.FormatNumber 0 $topSw.stars)) -}}
-        {{- end -}}
+        {{- if or $topSw.has_stars (gt $topSw.stars 0) -}}{{- $swSubParts = $swSubParts | append (printf "%s stars" (lang.FormatNumber 0 $topSw.stars)) -}}{{- end -}}
         {{- with $topSw.page.Params.language -}}{{- $swSubParts = $swSubParts | append . -}}{{- end -}}
         {{- $highlights = $highlights | append (dict
-          "title" $topSw.page.Title
-          "description" $topSw.page.Description
-          "url" $topSw.page.RelPermalink
-          "badge" "Flagship Software"
-          "subtitle" (delimit $swSubParts " · ")
-          "tone" "indigo"
+          "title" $topSw.page.Title "description" $topSw.page.Description "url" $topSw.page.RelPermalink
+          "badge" "Flagship Software" "subtitle" (delimit $swSubParts " · ") "tone" "indigo"
         ) -}}
       {{- end -}}
     {{- end -}}
@@ -393,12 +319,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- if and (lt (len $highlights) 3) (not $item.IsHistoricalInitiative) (eq $item.Role "Author") (not (isset $hlSeen $item.Page.RelPermalink)) -}}
         {{- $hlSeen = merge $hlSeen (dict $item.Page.RelPermalink true) -}}
         {{- $highlights = $highlights | append (dict
-          "title" $item.Page.Title
-          "description" $item.Page.Description
-          "url" $item.Page.RelPermalink
-          "badge" $item.BadgeLabel
-          "subtitle" ($item.Page.Date.Format "Jan 2, 2006")
-          "tone" "primary"
+          "title" $item.Page.Title "description" $item.Page.Description "url" $item.Page.RelPermalink
+          "badge" $item.BadgeLabel "subtitle" ($item.Page.Date.Format "Jan 2, 2006") "tone" "primary"
         ) -}}
       {{- end -}}
     {{- end -}}
@@ -407,12 +329,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- $hlSeen = merge $hlSeen (dict $item.Page.RelPermalink true) -}}
         {{- $hlSub := cond $item.IsHistoricalInitiative $item.Period ($item.Page.Date.Format "Jan 2, 2006") -}}
         {{- $highlights = $highlights | append (dict
-          "title" $item.Page.Title
-          "description" $item.Page.Description
-          "url" $item.Page.RelPermalink
-          "badge" $item.BadgeLabel
-          "subtitle" $hlSub
-          "tone" "primary"
+          "title" $item.Page.Title "description" $item.Page.Description "url" $item.Page.RelPermalink
+          "badge" $item.BadgeLabel "subtitle" $hlSub "tone" "primary"
         ) -}}
       {{- end -}}
     {{- end -}}
@@ -430,22 +348,14 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 
   {{- if gt (len $maintainedSoftware) 0 -}}
     {{- $softwareMaintainers = $softwareMaintainers | append (dict
-      "profile" $profile
-      "title" (lower $profile.Title)
-      "software_pages" $swPages
-      "count" (len $maintainedSoftware)
+      "profile" $profile "title" (lower $profile.Title) "software_pages" $swPages "count" (len $maintainedSoftware)
     ) -}}
   {{- end -}}
 
   {{- if ne $profile.Params.hide_from_directory true -}}
     {{- $activeInitCards := slice -}}
     {{- range $activeInitiatives -}}
-      {{- $activeInitCards = $activeInitCards | append (dict
-        "page" .Page
-        "role" .Role
-        "is_active" true
-        "is_stewardship" .IsStewardship
-      ) -}}
+      {{- $activeInitCards = $activeInitCards | append (dict "page" .Page "role" .Role "is_active" true "is_stewardship" .IsStewardship) -}}
     {{- end -}}
 
     {{- $authorRoleCount := index $activity.authored_counts_by_slug $slug | default 0 -}}
@@ -456,9 +366,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     {{- range $footprintSw -}}{{- $searchParts = $searchParts | append .Title -}}{{- end -}}
     {{- range $footprintHw -}}{{- $searchParts = $searchParts | append .Title -}}{{- end -}}
     {{- range $profileBadges -}}{{- $searchParts = $searchParts | append .label -}}{{- end -}}
-    {{- range (index $activity.search_extras_by_slug $slug | default slice) -}}
-      {{- $searchParts = $searchParts | append . -}}
-    {{- end -}}
+    {{- range (index $activity.search_extras_by_slug $slug | default slice) -}}{{- $searchParts = $searchParts | append . -}}{{- end -}}
 
     {{- if gt (len $activeInitiatives) 0 -}}
       {{- $contribGroups = $contribGroups | append "active" -}}
@@ -480,41 +388,31 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- $contribGroups = $contribGroups | append "host" -}}
       {{- $dirCountHost = add $dirCountHost 1 -}}
     {{- end -}}
-    {{- if $hasFoundationalBadge -}}
-      {{- $contribGroups = $contribGroups | append "foundational" -}}
-    {{- end -}}
+    {{- if $hasFoundationalBadge -}}{{- $contribGroups = $contribGroups | append "foundational" -}}{{- end -}}
 
     {{- $yearsUnique := $allYears | uniq | sort | collections.Reverse -}}
     {{- $latestYear := cond (gt (len $yearsUnique) 0) (index $yearsUnique 0) "0" -}}
-    {{- $govWeight := cond $hasGovernanceBadge 15 0 -}}
+    {{- $coreWeight := cond $hasCoreLeadership 400 0 -}}
+    {{- $govWeight := cond $hasGovernanceBadge 60 0 -}}
+    {{- $founderWeight := cond $hasFoundationalBadge 30 0 -}}
+    {{- $initWeight := mul (len $activeInitiatives) 100 -}}
+    {{- $swWeight := mul (len $swPages) 30 -}}
+    {{- $delivWeight := add (mul $authorRoleCount 5) (mul $creditRoleCount 2) -}}
     {{- $totalCount := add (add (len $activeInitCards) (len $swPages)) $totalDeliverables -}}
-    {{- $score := add (add (mul (len $activeInitiatives) 100) (mul (len $swPages) 25)) (add $govWeight $totalDeliverables) -}}
+    {{- $score := add (add $coreWeight $govWeight) (add (add $founderWeight $initWeight) (add $swWeight $delivWeight)) -}}
     {{- $searchText := lower (delimit ($searchParts | uniq) " ") -}}
 
     {{- $directory = $directory | append (dict
-      "profile" $profile
-      "slug" $slug
-      "title" (lower $profile.Title)
-      "profile_badges" $profileBadges
-      "active_initiatives" $activeInitCards
-      "maintained_software" $swPages
-      "badges" $lifetimeBadges
-      "total" $totalCount
-      "latest_year" $latestYear
-      "years" $yearsUnique
-      "groups" $contribGroups
-      "search_text" $searchText
-      "score" $score
+      "profile" $profile "slug" $slug "title" (lower $profile.Title)
+      "profile_badges" $profileBadges "active_initiatives" $activeInitCards "maintained_software" $swPages
+      "badges" $lifetimeBadges "total" $totalCount "latest_year" $latestYear
+      "years" $yearsUnique "groups" $contribGroups "search_text" $searchText "score" $score
     ) -}}
 
     {{- with index $activity.latest_authored_by_slug $slug -}}
       {{- $spotlightCandidates = $spotlightCandidates | append (dict
-        "profile" $profile
-        "profile_badges" $profileBadges
-        "title" (lower $profile.Title)
-        "page" .Page
-        "sort_date" .SortDate
-        "badge" .BadgeLabel
+        "profile" $profile "profile_badges" $profileBadges "title" (lower $profile.Title)
+        "page" .Page "sort_date" .SortDate "badge" .BadgeLabel
       ) -}}
     {{- end -}}
   {{- end -}}
@@ -526,22 +424,12 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 
 {{- $votingMembers := slice -}}
 {{- $votingList := slice -}}
-{{- with hugo.Data.governance.voting_members -}}
-  {{- $votingList = . -}}
-{{- else -}}
-  {{- with site.GetPage "about" -}}
-    {{- $votingList = .Params.voting_members | default slice -}}
-  {{- end -}}
-{{- end -}}
+{{- with hugo.Data.governance.voting_members -}}{{- $votingList = . -}}
+{{- else -}}{{- with site.GetPage "about" -}}{{- $votingList = .Params.voting_members | default slice -}}{{- end -}}{{- end -}}
 {{- range $votingList -}}
   {{- $ref := .slug | default .contributor_slug | default .name -}}
   {{- $contrib := partial "helpers/resolve-contributor.html" $ref -}}
-  {{- $votingMembers = $votingMembers | append (dict
-    "contrib" $contrib
-    "ref" $ref
-    "name" (.name | default $contrib.name)
-    "role" (.role | default "Voting Member")
-  ) -}}
+  {{- $votingMembers = $votingMembers | append (dict "contrib" $contrib "ref" $ref "name" (.name | default $contrib.name) "role" (.role | default "Voting Member")) -}}
 {{- end -}}
 
 {{- range $year_str := $activity.years_desc -}}
@@ -554,9 +442,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- $yearSupersededTargets := slice -}}
         {{- range $c := $myContributionsThisYear -}}
           {{- if and $c.StewardshipTarget (ne $c.StewardshipTarget "") -}}
-            {{- with site.GetPage $c.StewardshipTarget -}}
-              {{- $yearSupersededTargets = $yearSupersededTargets | append .RelPermalink -}}
-            {{- end -}}
+            {{- with site.GetPage $c.StewardshipTarget -}}{{- $yearSupersededTargets = $yearSupersededTargets | append .RelPermalink -}}{{- end -}}
           {{- end -}}
         {{- end -}}
         {{- $badges := dict -}}
@@ -567,26 +453,16 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
           {{- if $c.IsInitiative -}}
             {{- $skipGuide := and $c.IsStewardship (in $yearSupersededTargets $page.RelPermalink) -}}
             {{- if and (not $skipGuide) (not (in $seenYearInitiativePermalinks $page.RelPermalink)) -}}
-              {{- $initiativesLed = $initiativesLed | append (dict
-                "page" $page
-                "role" $c.Role
-                "is_active" $c.IsActive
-                "is_stewardship" $c.IsStewardship
-              ) -}}
+              {{- $initiativesLed = $initiativesLed | append (dict "page" $page "role" $c.Role "is_active" $c.IsActive "is_stewardship" $c.IsStewardship) -}}
               {{- $seenYearInitiativePermalinks = $seenYearInitiativePermalinks | append $page.RelPermalink -}}
             {{- end -}}
           {{- else -}}
             {{- $badgeTitle := "" -}}
-            {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
-              {{- $badgeTitle = .label -}}
+            {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}{{- $badgeTitle = .label -}}
             {{- else -}}
-              {{- if eq $page.Section "blog" -}}
-                {{- $badgeTitle = "Blog Posts" -}}
-              {{- else if eq (lower $page.Type) "community-resources" -}}
-                {{- $badgeTitle = "Community Resources" -}}
-              {{- else if eq (lower $page.Type) "research-papers" -}}
-                {{- $badgeTitle = "Research Papers" -}}
-              {{- end -}}
+              {{- if eq $page.Section "blog" -}}{{- $badgeTitle = "Blog Posts" -}}
+              {{- else if eq (lower $page.Type) "community-resources" -}}{{- $badgeTitle = "Community Resources" -}}
+              {{- else if eq (lower $page.Type) "research-papers" -}}{{- $badgeTitle = "Research Papers" -}}{{- end -}}
             {{- end -}}
             {{- if ne $badgeTitle "" -}}
               {{- $currentCount := index $badges $badgeTitle | default 0 -}}
@@ -598,12 +474,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
         {{- range $k, $v := $badges -}}{{- $badgeCount = add $badgeCount $v -}}{{- end -}}
         {{- $total := add (len $initiativesLed) $badgeCount -}}
         {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
-          "profile" $profile
-          "title" (lower $profile.Title)
-          "badges" $badges
-          "initiatives_led" $initiativesLed
-          "has_initiatives" (gt (len $initiativesLed) 0)
-          "total" $total
+          "profile" $profile "title" (lower $profile.Title) "badges" $badges
+          "initiatives_led" $initiativesLed "has_initiatives" (gt (len $initiativesLed) 0) "total" $total
         ) -}}
       {{- end -}}
     {{- end -}}
@@ -618,12 +490,8 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   "by_slug" ($s.Get "bySlug" | default dict)
   "directory" $directory
   "directory_counts" (dict
-    "all" (len $directory)
-    "active" $dirCountActive
-    "governance" $dirCountGovernance
-    "maintainer" $dirCountMaintainer
-    "speaker" $dirCountSpeaker
-    "host" $dirCountHost
+    "all" (len $directory) "active" $dirCountActive "governance" $dirCountGovernance
+    "maintainer" $dirCountMaintainer "speaker" $dirCountSpeaker "host" $dirCountHost
   )
   "recent_spotlights" $recentSpotlights
   "software_maintainers" $softwareMaintainers
