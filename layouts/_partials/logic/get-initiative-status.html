@@ -1,15 +1,19 @@
 {{- /* INPUT CONTRACT
 . (Page) required — initiatives Page
-OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused (bool), is_ended (bool), badge (string), badge_class (string), display_people (slice), display_label (string), latest_year (int), has_active_cohort (bool)
+OUTPUT: dict — state ("active"|"paused"|"completed"|"foundational"|"ended"), is_active (bool), is_paused (bool), is_ended (bool), badge (string), badge_class (string), display_people (slice), display_label (string), latest_year (int), has_active_cohort (bool)
 */ -}}
 {{- $item := . -}}
-{{- $isEnded := eq $item.Params.legacy true -}}
+{{- $explicitStatus := lower ($item.Params.status | default "") -}}
+{{- $isFoundational := eq $explicitStatus "foundational" -}}
+{{- $isEnded := or (eq $explicitStatus "completed") $isFoundational (eq $item.Params.legacy true) -}}
+{{- $isPaused := eq $explicitStatus "paused" -}}
+
 {{- $endDt := "" -}}
 {{- with $item.Params.date_end -}}
   {{- if ne (printf "%v" .) "" -}}
     {{- with time.AsTime . -}}
       {{- $endDt = . -}}
-      {{- if le .Unix now.Unix -}}
+      {{- if and (ne $explicitStatus "active") (le .Unix now.Unix) -}}
         {{- $isEnded = true -}}
       {{- end -}}
     {{- end -}}
@@ -21,7 +25,61 @@ OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused 
 {{- $hasActiveCohort := false -}}
 {{- $latestYear := 0 -}}
 
-{{- if $item.Params.active_contributors -}}
+{{- if $item.Params.contributors -}}
+  {{- $activePeople := slice -}}
+  {{- $allPeople := slice -}}
+  {{- $latestPeople := slice -}}
+  {{- range $entry := $item.Params.contributors -}}
+    {{- $ref := $entry.slug | default $entry.name -}}
+    {{- if $ref -}}
+      {{- $allPeople = $allPeople | append $ref -}}
+      {{- $entryActive := $entry.active | default false -}}
+      {{- $entryYear := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year now.Year -}}
+      {{- with $entry.until -}}
+        {{- $entryYear = (time.AsTime .).Year -}}
+      {{- else -}}
+        {{- if $entryActive -}}
+          {{- $entryYear = now.Year -}}
+        {{- else -}}
+          {{- with $entry.since -}}{{- $entryYear = (time.AsTime .).Year -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if gt $entryYear $latestYear -}}{{- $latestYear = $entryYear -}}{{- end -}}
+      {{- if and (not $isEnded) (not $isPaused) $entryActive -}}
+        {{- $hasActiveCohort = true -}}
+        {{- $activePeople = $activePeople | append $ref -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $entry := $item.Params.contributors -}}
+    {{- $ref := $entry.slug | default $entry.name -}}
+    {{- if $ref -}}
+      {{- $entryYear := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year now.Year -}}
+      {{- with $entry.until -}}
+        {{- $entryYear = (time.AsTime .).Year -}}
+      {{- else -}}
+        {{- if ($entry.active | default false) -}}
+          {{- $entryYear = now.Year -}}
+        {{- else -}}
+          {{- with $entry.since -}}{{- $entryYear = (time.AsTime .).Year -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if eq $entryYear $latestYear -}}
+        {{- $latestPeople = $latestPeople | append $ref -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $hasActiveCohort -}}
+    {{- $displayPeople = $activePeople | uniq -}}
+    {{- $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Current Contributors" "Current Contributor") -}}
+  {{- else if gt (len $latestPeople) 0 -}}
+    {{- $displayPeople = $latestPeople | uniq -}}
+    {{- $displayLabel = cond $isFoundational (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") (printf "%d %s" $latestYear (cond (gt (len $displayPeople) 1) "Contributors" "Contributor")) -}}
+  {{- else -}}
+    {{- $displayPeople = $allPeople | uniq -}}
+    {{- $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") -}}
+  {{- end -}}
+{{- else if $item.Params.active_contributors -}}
   {{- range $yb := $item.Params.active_contributors -}}
     {{- $yi := int $yb.year -}}
     {{- if gt $yi $latestYear -}}{{- $latestYear = $yi -}}{{- end -}}
@@ -70,10 +128,13 @@ OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused 
   {{- $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") -}}
 {{- end -}}
 
-{{- $isPaused := false -}}
 {{- $badge := "Active" -}}
 {{- $badgeClass := "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" -}}
-{{- if $isEnded -}}
+{{- if $isFoundational -}}
+  {{- $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 -}}
+  {{- $badge = cond (gt $startY 0) (printf "Foundational · %d" $startY) "Foundational" -}}
+  {{- $badgeClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" -}}
+{{- else if $isEnded -}}
   {{- $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 -}}
   {{- $endY := $startY -}}
   {{- if $endDt -}}{{- $endY = $endDt.Year -}}{{- end -}}
@@ -83,9 +144,13 @@ OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused 
     {{- $badge = "Past" -}}
   {{- end -}}
   {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
-{{- else if and $item.Params.active_contributors (not $hasActiveCohort) -}}
+{{- else if $isPaused -}}
+  {{- $pausedYear := $item.Params.last_active_year | default $latestYear -}}
+  {{- $badge = cond (gt (int ($pausedYear | default 0)) 0) (printf "Last Active · %v" $pausedYear) "Paused" -}}
+  {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
+{{- else if and (or $item.Params.contributors $item.Params.active_contributors) (not $hasActiveCohort) -}}
   {{- $isPaused = true -}}
-  {{- $badge = printf "Last Active · %d" $latestYear -}}
+  {{- $badge = cond (gt $latestYear 0) (printf "Last Active · %d" $latestYear) "Paused" -}}
   {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
 {{- else if $item.Params.last_active_year -}}
   {{- if lt (int $item.Params.last_active_year) now.Year -}}
@@ -96,7 +161,7 @@ OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused 
 {{- end -}}
 
 {{- $isActive := and (not $isEnded) (not $isPaused) -}}
-{{- $state := cond $isEnded "ended" (cond $isPaused "paused" "active") -}}
+{{- $state := cond $isFoundational "foundational" (cond $isEnded "ended" (cond $isPaused "paused" "active")) -}}
 
 {{- return (dict
   "state" $state

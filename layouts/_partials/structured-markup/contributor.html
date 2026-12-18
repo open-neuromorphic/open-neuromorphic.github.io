@@ -26,12 +26,28 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 {{ end }}
 {{ $postCount := len $authoredPermalinks }}
 
+{{ $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description }}
 {{ $mainEntity := dict
   "@type" "Person"
   "name" $page_context.Title
-  "description" ($page_context.Content | plainify | truncate 250)
+  "description" $desc
   "identifier" $slug
 }}
+
+{{ with $page_context.Params.role }}
+  {{ $mainEntity = merge $mainEntity (dict "jobTitle" .) }}
+{{ end }}
+
+{{ with $page_context.Params.affiliation }}
+  {{ $mainEntity = merge $mainEntity (dict "affiliation" (dict "@type" "Organization" "name" .)) }}
+{{ end }}
+
+{{ with $page_context.Params.expertise }}
+  {{ $expertiseList := partial "helpers/to-slice.html" . }}
+  {{ if gt (len $expertiseList) 0 }}
+    {{ $mainEntity = merge $mainEntity (dict "knowsAbout" $expertiseList) }}
+  {{ end }}
+{{ end }}
 
 {{ with $page_context.Params.image }}
   {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}

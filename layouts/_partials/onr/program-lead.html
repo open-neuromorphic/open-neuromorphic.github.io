@@ -1,35 +1,55 @@
 {{/* INPUT CONTRACT
-. (Page) required — ONR section Page with optional Params.program_lead and Params.active_contributors
+. (Page) required — ONR section Page with contributors, active_contributors, or program_lead
 */}}
-{{ $lead_slug := .Params.program_lead }}
 {{ $leadContrib := dict }}
-{{ if $lead_slug }}
-  {{ $leadContrib = partial "helpers/resolve-contributor.html" $lead_slug }}
-{{ end }}
-
 {{ $supportEntries := slice }}
-{{ with .Params.active_contributors }}
-  {{ $maxYear := 0 }}
-  {{ range . }}
-    {{ $yi := int .year }}
-    {{ if gt $yi $maxYear }}{{ $maxYear = $yi }}{{ end }}
-  {{ end }}
-  {{ range $yb := . }}
-    {{ $yi := int $yb.year }}
-    {{ $ybActive := false }}
-    {{ if isset $yb "active" }}
-      {{ $ybActive = eq $yb.active true }}
-    {{ else }}
-      {{ $ybActive = and (eq $yi $maxYear) (ge $yi now.Year) }}
+
+{{ if .Params.contributors }}
+  {{ range $entry := .Params.contributors }}
+    {{ if ($entry.active | default false) }}
+      {{ $ref := $entry.slug | default $entry.name }}
+      {{ $c := partial "helpers/resolve-contributor.html" $ref }}
+      {{ $role := $entry.role | default "Contributor" }}
+      {{ $sinceLabel := "" }}
+      {{ with $entry.since }}
+        {{ $sinceLabel = printf "Since %s" ((time.AsTime .).Format "Jan 2006") }}
+      {{ end }}
+      {{ if and (not $leadContrib.page) (eq $role "ONR Program Lead") $c.page }}
+        {{ $leadContrib = $c }}
+      {{ else }}
+        {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $role "since" $sinceLabel) }}
+      {{ end }}
     {{ end }}
-    {{ if $ybActive }}
-      {{ range $r := ($yb.roles | default slice) }}
-        {{ $rActive := $ybActive }}
-        {{ if isset $r "active" }}{{ $rActive = eq $r.active true }}{{ end }}
-        {{ if $rActive }}
-          {{ $c := partial "helpers/resolve-contributor.html" $r.name }}
-          {{ if or (not $leadContrib.page) (ne $c.slug $leadContrib.slug) }}
-            {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $r.role) }}
+  {{ end }}
+{{ else }}
+  {{ $lead_slug := .Params.program_lead }}
+  {{ if $lead_slug }}
+    {{ $leadContrib = partial "helpers/resolve-contributor.html" $lead_slug }}
+  {{ end }}
+
+  {{ with .Params.active_contributors }}
+    {{ $maxYear := 0 }}
+    {{ range . }}
+      {{ $yi := int .year }}
+      {{ if gt $yi $maxYear }}{{ $maxYear = $yi }}{{ end }}
+    {{ end }}
+    {{ range $yb := . }}
+      {{ $yi := int $yb.year }}
+      {{ $ybActive := false }}
+      {{ if isset $yb "active" }}
+        {{ $ybActive = eq $yb.active true }}
+      {{ else }}
+        {{ $ybActive = and (eq $yi $maxYear) (ge $yi now.Year) }}
+      {{ end }}
+      {{ if $ybActive }}
+        {{ range $r := ($yb.roles | default slice) }}
+          {{ $rActive := $ybActive }}
+          {{ if isset $r "active" }}{{ $rActive = eq $r.active true }}{{ end }}
+          {{ if $rActive }}
+            {{ $c := partial "helpers/resolve-contributor.html" $r.name }}
+            {{ if or (not $leadContrib.page) (ne $c.slug $leadContrib.slug) }}
+              {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $r.role "since" "") }}
+            {{ end }}
           {{ end }}
         {{ end }}
       {{ end }}
@@ -64,7 +84,7 @@
                 {{ partial "components/avatar.html" (dict "contrib" .contrib "name" .contrib.name "fill" "48x48" "class" "w-10 h-10 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
                 <div class="min-w-0">
                   <div class="font-semibold text-sm text-dark dark:text-darkmode-dark group-hover:text-primary dark:group-hover:text-darkmode-primary truncate">{{ .contrib.page.Title }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}{{ with .since }} · {{ . }}{{ end }}</div>
                 </div>
               </a>
             {{ else }}
@@ -72,7 +92,7 @@
                 {{ partial "components/avatar.html" (dict "contrib" .contrib "name" .contrib.name "fill" "48x48" "class" "w-10 h-10 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
                 <div class="min-w-0">
                   <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">{{ .contrib.name }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}{{ with .since }} · {{ . }}{{ end }}</div>
                 </div>
               </div>
             {{ end }}

@@ -154,6 +154,7 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
     changed = False
     current_key = None
     in_production_credits = False
+    in_contributors = False
     in_active_contributors = False
     in_active_names = False
     has_cascade = any(re.match(r"^cascade\s*:", ln) for ln in lines)
@@ -178,11 +179,13 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                 out.append(line)
                 current_key = None
                 in_production_credits = False
+                in_contributors = False
                 in_active_contributors = False
                 in_active_names = False
                 continue
 
             in_production_credits = key == "production_credits"
+            in_contributors = key == "contributors"
             in_active_contributors = key == "active_contributors"
             in_active_names = False
             current_key = key
@@ -238,6 +241,20 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                 resolved = resolve_person_token(uq, slugs, title_to_slug)
                 if resolved != uq:
                     line = f"{prefix}{quote_yaml(resolved)}{comment_part}"
+                    changed = True
+                out.append(line)
+                continue
+
+        if in_contributors:
+            m_slug = re.match(r"^(\s*(?:-\s+)?(?:slug|name)\s*:\s*)(.+)$", line)
+            if m_slug:
+                prefix, item_rest = m_slug.group(1), m_slug.group(2)
+                val_part, comment_part = split_value_and_comment(item_rest)
+                uq = unquote(val_part)
+                resolved = resolve_person_token(uq, slugs, title_to_slug)
+                if resolved != uq:
+                    new_prefix = re.sub(r"name\s*:\s*$", "slug: ", prefix)
+                    line = f"{new_prefix}{quote_yaml(resolved)}{comment_part}"
                     changed = True
                 out.append(line)
                 continue

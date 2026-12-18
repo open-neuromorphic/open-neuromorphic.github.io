@@ -21,11 +21,25 @@
 {{- $priority := len $pathSegments -}}
 {{- if .IsHome }}{{ $priority = 0 }}{{ end -}}
 {{- $plain := .Plain | replaceRE "\\s+" " " | strings.TrimSpace | truncate 2000 -}}
+{{- $desc := .Params.bio_summary | default .Description -}}
+{{- if or .Params.role .Params.affiliation -}}
+  {{- $metaParts := slice -}}
+  {{- with .Params.role -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- $metaPrefix := delimit $metaParts " · " -}}
+  {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $metaPrefix $desc) $metaPrefix -}}
+{{- end -}}
+{{- $tags := partial "helpers/to-slice.html" .Params.tags -}}
+{{- with .Params.expertise -}}
+  {{- range (partial "helpers/to-slice.html" .) -}}
+    {{- if not (in $tags .) -}}{{- $tags = $tags | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $index = $index | append (dict
 "title" .Title
-"description" .Description
+"description" $desc
 "permalink" .RelPermalink
-"tags" .Params.tags
+"tags" $tags
 "categories" .Params.categories
 "content" $plain
 "priority" $priority

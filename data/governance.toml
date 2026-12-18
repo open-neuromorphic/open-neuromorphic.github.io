@@ -1,0 +1,110 @@
+[[core_leadership_team]]
+slug = "justin-riddiough"
+name = "Justin Riddiough"
+role = "Governance Chair"
+since = "2026-02-08"
+
+[[core_leadership_team]]
+slug = "alexandre-marcireau"
+name = "Alexandre Marcireau"
+role = "Technical Chair"
+since = "2026-02-08"
+
+[[core_leadership_team]]
+slug = "effiong-blessing"
+name = "Effiong Blessing"
+role = "Operations Chair"
+since = "2026-02-08"
+
+[[past_leadership_terms]]
+term = "2025–2026 Term (Inaugural Executive Committee)"
+since = "2025-05-18"
+until = "2026-02-08"
+
+[[past_leadership_terms.officers]]
+slug = "jens-e-pedersen"
+name = "Jens E. Pedersen"
+role = "Chair"
+
+[[past_leadership_terms.officers]]
+slug = "justin-riddiough"
+name = "Justin Riddiough"
+role = "Vice-Chair"
+
+[[past_leadership_terms.officers]]
+slug = "danny-rosen"
+name = "Danny Rosen"
+role = "Secretary"
+
+[[voting_members]]
+slug = "gregor-lenz"
+name = "Gregor Lenz"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "fabrizio-ottati"
+name = "Fabrizio Ottati"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "jason-eshraghian"
+name = "Jason Eshraghian"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "justin-riddiough"
+name = "Justin Riddiough"
+
+[[voting_members]]
+slug = "alexandre-marcireau"
+name = "Alexandre Marcireau"
+
+[[voting_members]]
+slug = "effiong-blessing"
+name = "Effiong Blessing"
+
+[[voting_members]]
+slug = "jens-e-pedersen"
+name = "Jens E. Pedersen"
+
+[[voting_members]]
+slug = "danny-rosen"
+name = "Danny Rosen"
+
+[[voting_members]]
+slug = "giulia-dangelo"
+name = "Giulia D'Angelo"
+
+[[voting_members]]
+name = "Ramashish Gaurav"
+
+[[voting_members]]
+slug = "dylan-muir"
+name = "Dylan Muir"
+
+[[voting_members]]
+slug = "michael-furlong"
+name = "Michael Furlong"
+
+[[voting_members]]
+slug = "james-knight"
+name = "James Knight"
+
+[[voting_members]]
+slug = "alexander-hadjiivanov"
+name = "Alexander Hadjiivanov"
+
+[[founders]]
+slug = "fabrizio-ottati"
+name = "Fabrizio Ottati"
+member_id = 1
+
+[[founders]]
+slug = "gregor-lenz"
+name = "Gregor Lenz"
+member_id = 2
+
+[[founders]]
+slug = "jason-eshraghian"
+name = "Jason Eshraghian"
+member_id = 3
