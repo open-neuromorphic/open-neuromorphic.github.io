@@ -34,6 +34,16 @@
         if (activeSort === "alpha") {
           return (a.dataset.name || "").localeCompare(b.dataset.name || "");
         }
+        if (activeSort === "recent") {
+          const yDiff = (parseInt(b.dataset.latestYear || "0", 10) || 0) - (parseInt(a.dataset.latestYear || "0", 10) || 0);
+          if (yDiff !== 0) return yDiff;
+          return (parseInt(a.dataset.order || "0", 10) || 0) - (parseInt(b.dataset.order || "0", 10) || 0);
+        }
+        if (activeSort === "count") {
+          const cDiff = (parseInt(b.dataset.total || "0", 10) || 0) - (parseInt(a.dataset.total || "0", 10) || 0);
+          if (cDiff !== 0) return cDiff;
+          return (a.dataset.name || "").localeCompare(b.dataset.name || "");
+        }
         return (parseInt(a.dataset.order || "0", 10) || 0) - (parseInt(b.dataset.order || "0", 10) || 0);
       });
       const frag = document.createDocumentFragment();
@@ -43,6 +53,7 @@
 
     const applyFilters = () => {
       const query = searchQuery.trim().toLowerCase();
+      const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
       let visibleCount = 0;
 
       cards.forEach((card) => {
@@ -52,7 +63,7 @@
 
         const matchGroup = activeGroup === "all" || groups.includes(activeGroup);
         const matchYear = activeYear === "all" || years.includes(activeYear);
-        const matchSearch = !query || haystack.includes(query);
+        const matchSearch = tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
 
         const visible = matchGroup && matchYear && matchSearch;
         card.classList.toggle("hidden", !visible);
@@ -94,6 +105,14 @@
       searchInput.addEventListener("input", () => {
         searchQuery = searchInput.value || "";
         applyFilters();
+      });
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && searchInput.value) {
+          e.preventDefault();
+          searchInput.value = "";
+          searchQuery = "";
+          applyFilters();
+        }
       });
     }
 
@@ -156,6 +175,12 @@
         const hasVisible = visibleYears.has(jump.dataset.jumpYear);
         jump.classList.toggle("opacity-40", !hasVisible);
         jump.classList.toggle("pointer-events-none", !hasVisible);
+        jump.setAttribute("aria-disabled", hasVisible ? "false" : "true");
+        if (hasVisible) {
+          jump.removeAttribute("tabindex");
+        } else {
+          jump.setAttribute("tabindex", "-1");
+        }
       });
 
       filterBtns.forEach((btn) => {

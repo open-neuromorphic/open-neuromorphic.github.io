@@ -207,7 +207,7 @@
 }
 
 .contributor-timeline {
-  @apply relative pl-8;
+  @apply relative pl-8 ml-2 sm:ml-3;
   &::before {
     content: '';
     @apply absolute top-0 left-[0.3rem] w-0.5 h-full bg-border dark:bg-darkmode-border;
@@ -217,7 +217,7 @@
 .timeline-year {
   @apply relative h-12;
   span {
-    @apply absolute bg-body dark:bg-darkmode-body px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 rounded-full z-10;
+    @apply absolute bg-body dark:bg-darkmode-body px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 rounded-full z-10 border border-border dark:border-white/15;
     left: calc(0.3rem + (0.125rem / 2));
     top: 50%;
     transform: translate(-50%, -50%);
@@ -245,7 +245,7 @@
 }
 
 .contrib-filter-btn {
-  @apply cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 transition-colors hover:border-primary/50 hover:text-primary dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/50 dark:hover:text-darkmode-primary;
+  @apply cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/50 dark:hover:text-darkmode-primary dark:focus-visible:ring-darkmode-primary;
   &.is-active {
     background-color: #4f46e5;
     border-color: #4f46e5;

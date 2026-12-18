@@ -45,6 +45,9 @@
   &__title--default {
     @apply mb-3;
   }
+  &__title--compact {
+    @apply text-xl font-bold leading-snug;
+  }
   &__role--compact {
     @apply text-sm text-text dark:text-darkmode-text mt-1;
   }
