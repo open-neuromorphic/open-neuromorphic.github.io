@@ -1,15 +1,31 @@
 ---
 title: "Founders"
 description: "Founders of Open Neuromorphic"
-legacy: true
-author_label: "Founder"
-author: 
-- "fabrizio-ottati"
-- "jason-eshraghian"
-- "gregor-lenz"
 date: 2023-01-01
 draft: false
 type: initiatives
+status: "foundational"
+profile_badge:
+  label: "Founder"
+  tone: "foundational"
+  priority: 2
+  governance: false
+contributors:
+  - slug: "fabrizio-ottati"
+    role: "Founder"
+    since: "2023-01-01"
+    until: "2023-12-31"
+    active: false
+  - slug: "jason-eshraghian"
+    role: "Founder"
+    since: "2023-01-01"
+    until: "2023-12-31"
+    active: false
+  - slug: "gregor-lenz"
+    role: "Founder"
+    since: "2023-01-01"
+    until: "2023-12-31"
+    active: false
 ---
 
 This page recognizes the foundational members of Open Neuromorphic. Their vision and initial efforts created the collaborative community that exists today.

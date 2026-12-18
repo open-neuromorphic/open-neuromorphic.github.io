@@ -1,44 +1,39 @@
 ---
 title: "Workshop Hosting"
 description: "Organizing and hosting expert-led live workshops, tutorials, and community panels across neuromorphic hardware, software, and research."
-legacy: false
-author_label: "Host"
-author:
-  - "alexandre-marcireau"
-  - "justin-riddiough"
-active_contributors:
-  - year: 2026
-    active: true
-    roles:
-      - name: "alexandre-marcireau"
-        role: "Host"
-      - name: "justin-riddiough"
-        role: "Event Operations"
-  - year: 2024
-    active: false
-    roles:
-      - name: "fabrizio-ottati"
-        role: "Organizer"
-      - name: "jason-eshraghian"
-        role: "Organizer"
-      - name: "gregor-lenz"
-        role: "Organizer"
-      - name: "justin-riddiough"
-        role: "Organizer"
-  - year: 2023
-    active: false
-    roles:
-      - name: "fabrizio-ottati"
-        role: "Organizer"
-      - name: "jason-eshraghian"
-        role: "Organizer"
-      - name: "gregor-lenz"
-        role: "Organizer"
-      - name: "justin-riddiough"
-        role: "Organizer"
 date: 2023-01-01
 draft: false
 type: initiatives
+status: "active"
+contributors:
+  - slug: "alexandre-marcireau"
+    role: "Host"
+    since: "2026-01-01"
+    active: true
+  - slug: "justin-riddiough"
+    role: "Event Operations"
+    since: "2026-01-01"
+    active: true
+  - slug: "fabrizio-ottati"
+    role: "Organizer"
+    since: "2023-01-01"
+    until: "2024-12-31"
+    active: false
+  - slug: "jason-eshraghian"
+    role: "Organizer"
+    since: "2023-01-01"
+    until: "2024-12-31"
+    active: false
+  - slug: "gregor-lenz"
+    role: "Organizer"
+    since: "2023-01-01"
+    until: "2024-12-31"
+    active: false
+  - slug: "justin-riddiough"
+    role: "Organizer"
+    since: "2023-01-01"
+    until: "2024-12-31"
+    active: false
 ---
 
 The **Workshop Hosting** initiative coordinates expert-led live workshops, hands-on tutorials, and community panels covering neuromorphic hardware, SNN software frameworks, algorithms, and research. All recorded sessions are archived with summaries and slides on our [Workshops](/workshops/) page.

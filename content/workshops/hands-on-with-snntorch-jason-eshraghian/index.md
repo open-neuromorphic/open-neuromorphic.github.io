@@ -2,7 +2,6 @@
 title: Hands-On with snnTorch
 author:
   - "jason-eshraghian"
-  - "fabrizio-ottati"
 date: 2023-03-02
 description: "snnTorch applies surrogate gradients to overcome the non-differentiability of spikes, enabling SNN training and quantization using standard PyTorch pipelines."
 video: aUjWRpisRRg
@@ -19,6 +18,9 @@ summary_points:
   - LIF neurons can be configured natively alongside standard dense and convolutional PyTorch layers.
   - Advanced models, including spiking recurrent layers and LSTM variants, help capture complex temporal dependencies.
   - Weight and state quantization workflows are explored using Brevitas to prepare models for deployment on edge hardware.
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
 ---
 
 Integrating neuromorphic computing into mainstream machine learning workflows requires tools that leverage existing deep learning ecosystems. In this workshop, snnTorch is utilized to bridge the gap between traditional PyTorch environments and the unique temporal dynamics of Spiking Neural Networks (SNNs). By introducing surrogate gradient descent, the framework enables the application of standard backpropagation to non-differentiable spiking units, making it straightforward to train networks that process highly sparse, time-varying data.

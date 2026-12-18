@@ -3,7 +3,6 @@ title: 'Alexandre Marcireau and Petruț Bogdan: Faery API Discussion'
 author:
   - "alexandre-marcireau"
   - "petrut-bogdan"
-  - "jens-e-pedersen"
 date: 2024-10-22T00:00:00.000Z
 description: "The Faery library's CLI design uses UNIX-style piping to simplify event camera data conversions and complex, real-time filtering pipelines."
 video: GVJb6oFJhpA
@@ -24,6 +23,11 @@ summary_points:
   - "Evaluation of Python's `argparse` limitations and strategies for parsing nested, pipeline-style command-line arguments."
 url: >-
   /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-petrut-bogdan-faery-api-discussion/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Developing intuitive tools for event-based data requires balancing simple file conversions with the demands of complex filtering pipelines. This session explores the command-line interface (CLI) design for the Faery library, analyzing how established media tools like FFmpeg and GStreamer inform the creation of a seamless, UNIX-style pipeline for processing asynchronous neuromorphic data.

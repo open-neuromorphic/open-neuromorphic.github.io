@@ -2,7 +2,6 @@
 title: 'Alexandre Marcireau: GitHub Actions for the Event Processing Library Faery'
 author:
   - "alexandre-marcireau"
-  - "jens-e-pedersen"
 date: 2024-09-30T00:00:00.000Z
 description: "Explore how to use GitHub Actions and cibuildwheel to automate cross-platform compilation and deployment of the Rust-backed Faery event processing library."
 video: BGclcb7u4PQ
@@ -24,6 +23,11 @@ summary_points:
   - "Building the Source Distribution (sdist) correctly is critical for edge-case hardware like Raspberry Pi, which must compile the source code natively."
 url: >-
   /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-github-actions/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Delivering high-performance computational speeds in Python often requires writing core components in lower-level languages like C++ or Rust. However, this creates a massive deployment headache, as end-users are frequently forced to navigate compilers and dependency chains just to install the library. In this Hacking Hour, Alexandre Marcireau demonstrates how to establish robust Continuous Integration and Deployment (CI/CD) pipelines using GitHub Actions to automate cross-platform wheel compilation for the Faery library.

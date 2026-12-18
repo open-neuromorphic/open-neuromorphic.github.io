@@ -2,8 +2,6 @@
 title: "Does the Brain do Gradient Descent?"
 author:
   - "konrad-kording"
-  - "jason-eshraghian"
-  - "fabrizio-ottati"
 date: 2023-07-11
 description: "Examining the biological plausibility of gradient descent reveals how node perturbation and feedback alignment successfully bypass the weight transport problem."
 video: E5hATeCZQnU
@@ -17,6 +15,11 @@ summary_points:
   - "Feedback Alignment proves that forward learning can mirror backward weights, negating the need for exact weight symmetry."
   - "Node perturbation estimates gradients locally by comparing network activity when a neuron almost spikes versus when it barely spikes."
   - "Evolutionarily, gradient descent is so computationally efficient that biology likely developed mechanisms to approximate it."
+production_credits:
+  - name: "jason-eshraghian"
+    role: "Host"
+  - name: "fabrizio-ottati"
+    role: "Host"
 ---
 
 Gradient descent via backpropagation is the engine powering modern artificial intelligence, but its mechanics—requiring frozen network states and perfectly symmetric backward weight transport—are fundamentally incompatible with biological brains. In this session, Dr. Konrad Kording explores the theoretical and evolutionary arguments surrounding learning in the brain. He argues that because gradient descent is so exceptionally useful for optimizing complex systems, it is highly probable that biology evolved alternative, localized mechanisms to approximate it.

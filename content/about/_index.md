@@ -3,44 +3,6 @@ title: "About Open Neuromorphic"
 image: ONM.png
 description: "Learn about Open Neuromorphic: our mission, community, governance with our Core Leadership Team, and how our founders sparked this collaborative hub for neuromorphic computing."
 showTableOfContents: true
-core_leadership_team:
-  - name: "Justin Riddiough"
-    role: "Governance Chair"
-    contributor_slug: "justin-riddiough"
-  - name: "Alexandre Marcireau"
-    role: "Technical Chair"
-    contributor_slug: "alexandre-marcireau"
-  - name: "Effiong Blessing"
-    role: "Operations Chair"
-    contributor_slug: "effiong-blessing"
-    
-voting_members:
-  - name: "Gregor Lenz"
-    role: "Founder & Voting Member"
-  - name: "Fabrizio Ottati"
-    role: "Founder & Voting Member"
-  - name: "Jason Eshraghian"
-    role: "Founder & Voting Member"
-  - name: "Justin Riddiough"
-  - name: "Alexandre Marcireau"
-  - name: "Effiong Blessing"
-    contributor_slug: "effiong-blessing"
-  - name: "Jens E. Pedersen"
-  - name: "Danny Rosen"
-  - name: "Giulia D'Angelo"
-    contributor_slug: "giulia-dangelo"
-  - name: "Ramashish Gaurav"
-  - name: "Dylan Muir"
-  - name: "Michael Furlong"
-  - name: "James Knight"
-  - name: "Alexander Hadjiivanov"
-founders:
-  - name: "Fabrizio Ottati"
-    member_id: 1
-  - name: "Jason Eshraghian"
-    member_id: 3
-  - name: "Gregor Lenz"
-    member_id: 2
 ---
 
 ## Our Journey & Vision

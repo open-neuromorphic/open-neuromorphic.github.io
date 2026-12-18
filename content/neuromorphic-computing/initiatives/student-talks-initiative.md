@@ -4,9 +4,9 @@ description: "Hosting regular academic discussions and presentations by students
 date: 2025-06-17
 draft: false
 type: initiatives
-legacy: false
 last_active_year: 2025
 # image: "images/initiatives/student-talks-banner.png" 
+status: "paused"
 ---
 
 > **Current Status:** This initiative has been on hiatus since the last Student Talk in December 2025 ([Spiking Neural Receptive Fields](/neuromorphic-computing/student-talks/spiking-neural-receptive-fields/)). Past recordings remain available on the [Student Talks page](/neuromorphic-computing/student-talks/). If you would like to present a talk or help restart and coordinate future sessions, please reach out in `#student-talks` on [Discord](https://discord.gg/hUygPUdD8E) or see our [Event Host / Co-Host](/volunteer-opportunities/event-host/) volunteer role.

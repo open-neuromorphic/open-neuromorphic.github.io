@@ -3,20 +3,21 @@ title: "Open Neuromorphic Research"
 description: "A community-driven peer review program to validate and highlight reproducible, high-impact research in neuromorphic computing. Discover community-approved papers and learn how to submit your work."
 type: "research"
 layout: "list"
-active_contributors:
-  - year: 2026
+status: "active"
+contributors:
+  - slug: "michael-furlong"
+    role: "ONR Program Lead"
+    since: "2026-10-01"
     active: true
-    roles:
-      - name: "michael-furlong"
-        role: "ONR Program Lead (Since Oct 2026)"
-      - name: "raul-parada"
-        role: "Communications & Outreach (Since Oct 2026)"
-  - year: 2025
+  - slug: "raul-parada"
+    role: "Communications & Outreach"
+    since: "2026-10-01"
+    active: true
+  - slug: "danny-rosen"
+    role: "ONR Program Lead"
+    since: "2025-10-01"
+    until: "2026-02-28"
     active: false
-    roles:
-      - name: "danny-rosen"
-        role: "ONR Program Lead (Oct 2025 - Feb 2026)"
-program_lead: "michael-furlong"
 ---
 
 Welcome to the Open Neuromorphic Research (ONR) hub. This initiative is designed to foster open, reproducible, and high-quality research within the neuromorphic community through a transparent peer-review process.

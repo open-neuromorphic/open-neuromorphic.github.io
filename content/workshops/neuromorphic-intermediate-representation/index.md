@@ -21,6 +21,9 @@ summary_points:
   - "NIR acts as a unified bridge, allowing spiking models trained in PyTorch-based libraries to deploy across diverse hardware backends."
   - "Neuromorphic systems rely on continuous-time dynamical graphs, which NIR captures without forcing discrete time-step approximations."
   - "Live demonstrations prove that a single model exported from Norse can run efficiently on both the Speck chip and SpiNNaker2."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 This workshop introduces the Neuromorphic Intermediate Representation (NIR), a crucial open-source standard designed to decouple neuromorphic algorithm development from specific hardware constraints. The session demonstrates how researchers can use NIR to port dynamic, spiking neural network models effortlessly between disparate software frameworks and neuromorphic edge hardware.

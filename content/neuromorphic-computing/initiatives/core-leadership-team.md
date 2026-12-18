@@ -1,45 +1,45 @@
 ---
 title: "Core Leadership Team"
 description: "The elected Core Leadership Team of Open Neuromorphic, responsible for guiding the community and its initiatives."
-legacy: false
-author:
-  - "justin-riddiough"
-  - "alexandre-marcireau"
-  - "effiong-blessing"
-active_contributors:
-  - year: 2026
-    active: true
-    roles:
-      - name: "justin-riddiough"
-        role: "Governance Chair"
-      - name: "alexandre-marcireau"
-        role: "Technical Chair"
-      - name: "effiong-blessing"
-        role: "Operations Chair"
-  - year: 2025
-    active: false
-    roles:
-      - name: "jens-e-pedersen"
-        role: "Chair (May 18, 2025 - Feb 8, 2026)"
-      - name: "justin-riddiough"
-        role: "Vice-Chair (May 18, 2025 - Feb 8, 2026)"
-      - name: "danny-rosen"
-        role: "Secretary (May 18, 2025 - Feb 8, 2026)"
 date: 2026-02-14
 draft: false
 type: initiatives
 aliases:
   - "/neuromorphic-computing/initiatives/executive-committee/"
-core_leadership_team:
-  - name: "Justin Riddiough"
+status: "active"
+profile_badge:
+  from_role: true
+  tone: "primary"
+  priority: 0
+  governance: true
+contributors:
+  - slug: "justin-riddiough"
     role: "Governance Chair"
-    contributor_slug: "justin-riddiough"
-  - name: "Alexandre Marcireau"
+    since: "2026-02-08"
+    active: true
+  - slug: "alexandre-marcireau"
     role: "Technical Chair"
-    contributor_slug: "alexandre-marcireau"
-  - name: "Effiong Blessing"
+    since: "2026-02-08"
+    active: true
+  - slug: "effiong-blessing"
     role: "Operations Chair"
-    contributor_slug: "effiong-blessing"
+    since: "2026-02-08"
+    active: true
+  - slug: "jens-e-pedersen"
+    role: "Chair"
+    since: "2025-05-18"
+    until: "2026-02-08"
+    active: false
+  - slug: "justin-riddiough"
+    role: "Vice-Chair"
+    since: "2025-05-18"
+    until: "2026-02-08"
+    active: false
+  - slug: "danny-rosen"
+    role: "Secretary"
+    since: "2025-05-18"
+    until: "2026-02-08"
+    active: false
 ---
 
 The individuals below form the current Core Leadership Team for Open Neuromorphic, elected on **February 8th, 2026**. This team is responsible for the operational and strategic guidance of ONM, as outlined in our charter.

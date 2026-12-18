@@ -2,7 +2,6 @@
 title: "Programming Scalable Neuromorphic Algorithms with Fugu"
 author:
   - "brad-aimone"
-  - "gregor-lenz"
 date: 2023-12-19
 video: UDM9Mbd0Vaw
 description: "Discover how the Fugu framework provides a hardware-agnostic intermediate representation for programming scalable, non-deep-learning neuromorphic algorithms."
@@ -23,6 +22,11 @@ summary_points:
   - "The framework uses 'bricks' (reusable functional neural circuits) and 'scaffolds' (programs organizing those circuits into complex data flows)."
   - "It targets scalable, non-deep-learning workloads like Markov chain Monte Carlo, random walks, and streaming binary arithmetic."
   - "Fugu is entirely Python-based, utilizing NetworkX to handle arbitrary directed acyclic graphs before compiling them to specific hardware backends."
+production_credits:
+  - name: "gregor-lenz"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Fugu is a high-level, open-source framework developed by Sandia National Laboratories, specifically designed for developing spiking circuits in terms of computation graphs. With a base leaky-integrate-and-fire (LIF) neuron model at its core, neural circuits are built as "bricks." These foundational computations are then combined and composed as "scaffolds" to construct larger computations. This allows researchers to describe spiking circuits in terms of neural features common to most neuromorphic architectures, rather than platform-specific hardware designs.

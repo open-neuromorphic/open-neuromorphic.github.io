@@ -3,25 +3,23 @@ title: "Community Standards Admin"
 description: "Maintaining a welcoming, safe, and productive Discord community through active moderation, welcoming new users, channel rollouts, and community pipelines."
 aliases:
   - "/neuromorphic-computing/initiatives/discord-moderation-team/"
-author:
-  - "shashank-sharma"
-  - "michael-james-mcculloch"
-  - "Michael Morrison"
-author_label: "Admins"
-active_contributors:
-  - year: 2026
-    active: true
-    roles:
-      - name: "shashank-sharma"
-        role: "Community Standards Admin"
-      - name: "michael-james-mcculloch"
-        role: "Community Standards Admin"
-      - name: "Michael Morrison"
-        role: "Community Standards Admin"
 date: 2026-01-01
 draft: false
-legacy: false
 type: initiatives
+status: "active"
+contributors:
+  - slug: "shashank-sharma"
+    role: "Community Standards Admin"
+    since: "2026-01-01"
+    active: true
+  - slug: "michael-james-mcculloch"
+    role: "Community Standards Admin"
+    since: "2026-01-01"
+    active: true
+  - name: "Michael Morrison"
+    role: "Community Standards Admin"
+    since: "2026-01-01"
+    active: true
 ---
 
 The Open Neuromorphic Discord server is the daily meeting space for more than 3,300 researchers, students, and engineers worldwide. Launched in 2026, the **Community Standards Admin** initiative unifies Discord moderation, welcoming new members, channel architecture, and community workflows to keep discussions constructive, inclusive, and spam-free in alignment with the [ONM Code of Conduct](/code-of-conduct/).

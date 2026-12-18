@@ -2,7 +2,6 @@
 title: 'Alexandre Marcireau: Faery API Hacking'
 author:
   - "alexandre-marcireau"
-  - "jens-e-pedersen"
 date: 2024-10-29T00:00:00.000Z
 description: "See how the Faery API handles event-stream regularization and custom CLI parsers to efficiently render uncalibrated neuromorphic event data into MP4 video."
 video: bkwC0ygMous
@@ -25,6 +24,11 @@ summary_points:
   - "Integrating UDP event protocols like Spinnaker's 'spifferella' requires careful management of variable timestamps and real-time processing constraints."
 url: >-
   /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-api-hacking/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Converting asynchronous, time-continuous event streams into fixed-framerate MP4 videos presents a fundamental data structure clash. In this Hacking Hour, Alexandre Marcireau and host Jens E. Pedersen walk through extending the Faery event processing library to handle robust video rendering and advanced command-line parsing.

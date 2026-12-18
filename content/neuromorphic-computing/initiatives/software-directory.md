@@ -1,22 +1,20 @@
 ---
 title: "Software Directory"
 description: "Curating and maintaining the Open Neuromorphic Software Guide across SNN frameworks, simulators, compilers, benchmarks, FPGA tools, and data utilities."
-legacy: false
-author:
-  - "justin-riddiough"
-  - "shashank-sharma"
-author_label: "Curators"
-active_contributors:
-  - year: 2026
-    active: true
-    roles:
-      - name: "justin-riddiough"
-        role: "Directory Curator"
-      - name: "shashank-sharma"
-        role: "Directory Curator"
 date: 2026-01-01
 draft: false
 type: initiatives
+status: "active"
+stewardship_target: "neuromorphic-computing/software"
+contributors:
+  - slug: "justin-riddiough"
+    role: "Directory Curator"
+    since: "2026-01-01"
+    active: true
+  - slug: "shashank-sharma"
+    role: "Directory Curator"
+    since: "2026-01-01"
+    active: true
 ---
 
 The **Software Directory** initiative focuses on curating, structuring, and keeping up to date the **[Neuromorphic Software Guide](/neuromorphic-computing/software/)**, covering open-source SNN frameworks, simulators, compilers, benchmarks, FPGA implementations, and event-based data tools.
