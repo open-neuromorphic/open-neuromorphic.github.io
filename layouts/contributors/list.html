@@ -2,6 +2,7 @@
 {{ partial "page-header" . }}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
 {{- $counts := $summaries.directory_counts -}}
+{{- $spotlights := $summaries.recent_spotlights | default slice -}}
 {{- $votingMemberRefs := slice -}}
 {{- range $summaries.voting_members -}}
   {{- $votingMemberRefs = $votingMemberRefs | append .ref -}}
@@ -45,6 +46,54 @@
       </div>
     {{- end -}}
 
+    {{- if gt (len $spotlights) 0 -}}
+      <div class="mb-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark">Recent Speakers &amp; Authors</h2>
+          <span class="text-xs text-gray-500 dark:text-gray-400">Contributors behind our newest workshops, talks, and articles</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {{- range $sp := $spotlights -}}
+            <div class="p-4 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ $sp.profile.RelPermalink }}" class="flex-shrink-0 !no-underline">
+                  {{ partial "components/avatar.html" (dict
+                    "contrib" (dict "page" $sp.profile)
+                    "name" $sp.profile.Title
+                    "fill" "96x96 Smart Lanczos"
+                    "class" "w-11 h-11"
+                    "icon_class" "text-sm text-gray-400"
+                    "initials_class" "text-xs font-bold"
+                    "title" ""
+                  ) }}
+                </a>
+                <div class="min-w-0">
+                  <h3 class="!text-sm !font-bold text-dark dark:text-darkmode-dark truncate">
+                    <a href="{{ $sp.profile.RelPermalink }}" class="!no-underline hover:!underline text-dark dark:text-darkmode-dark">{{ $sp.profile.Title }}</a>
+                  </h3>
+                  {{- with ($sp.profile.Params.affiliation | default $sp.profile.Params.role) -}}
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
+                  {{- else -}}
+                    {{- with $sp.profile_badges -}}
+                      <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-medium truncate">{{ (index . 0).label }}</p>
+                    {{- end -}}
+                  {{- end -}}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-border/60 dark:border-white/10">
+                <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-darkmode-primary mb-0.5">
+                  {{ $sp.badge }} · {{ $sp.page.Date.Format "Jan 2, 2006" }}
+                </span>
+                <a href="{{ $sp.page.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary !no-underline hover:!underline line-clamp-2 leading-snug">
+                  {{ $sp.page.Title }}
+                </a>
+              </div>
+            </div>
+          {{- end -}}
+        </div>
+      </div>
+    {{- end -}}
+
     <div id="contributor-directory">
       <div class="content-panel p-4 md:p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm mb-8 space-y-4">
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter contributors by role">
@@ -63,6 +112,11 @@
           <button type="button" class="contrib-filter-btn" data-contrib-tab="speaker" aria-pressed="false">
             Speakers &amp; Authors ({{ $counts.speaker }})
           </button>
+          {{- if gt $counts.host 0 -}}
+            <button type="button" class="contrib-filter-btn" data-contrib-tab="host" aria-pressed="false">
+              Event Hosts &amp; Crew ({{ $counts.host }})
+            </button>
+          {{- end -}}
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
@@ -74,7 +128,7 @@
             <input
               type="search"
               id="contrib-search"
-              placeholder="Search by name, affiliation, initiative, or tool..."
+              placeholder="Search by name, affiliation, initiative, tool, or topic..."
               class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-dark dark:text-darkmode-dark placeholder:text-gray-500 focus:border-primary focus:ring-0"
               autocomplete="off" />
           </div>
@@ -97,13 +151,15 @@
               id="contrib-sort-select"
               class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
               <option value="featured">Sort: Active &amp; Impact</option>
+              <option value="recent">Sort: Most Recent</option>
               <option value="alpha">Sort: Name (A–Z)</option>
+              <option value="count">Sort: Most Contributions</option>
             </select>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
-          <span id="contrib-status-count">Showing {{ $counts.all }} of {{ $counts.all }} contributors</span>
+          <span id="contrib-status-count" aria-live="polite">Showing {{ $counts.all }} of {{ $counts.all }} contributors</span>
           <button type="button" id="contrib-clear-btn" class="hidden font-semibold text-primary dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
             &times; Clear filters
           </button>
@@ -116,6 +172,8 @@
                data-contrib-card
                data-name="{{ $item.title }}"
                data-order="{{ $idx }}"
+               data-latest-year="{{ $item.latest_year }}"
+               data-total="{{ $item.total }}"
                data-groups="{{ delimit $item.groups "," }}"
                data-years="{{ delimit $item.years "," }}"
                data-search="{{ $item.search_text }}">
