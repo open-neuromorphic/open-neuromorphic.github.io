@@ -9,7 +9,7 @@ social:
   - icon: "fas fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=JbedXfUAAAAJ"
     title: "google-scholar"
-  - icon: "fas fa-globe"
+  - icon: "fa-solid fa-house"
     link: "https://furlong.gitlab.io"
     title: "website"
 draft: false

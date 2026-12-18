@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached index of contributor activity, stewardship, software maintainership, and profile badges
-OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_badges_by_slug
+. (any) — site-wide cached index of contributor activity, stewardship, software maintainership, technical footprint, and profile badges
+OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_badges_by_slug, software_tags_by_slug, hardware_tags_by_slug, topics_by_slug, authored_counts_by_slug, credit_counts_by_slug, host_counts_by_slug, latest_authored_by_slug, search_extras_by_slug
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $sw := partialCached "logic/get-software-index.html" . -}}
@@ -20,6 +20,16 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- $curMap := $s.Get "softwareBySlug" | default dict -}}
         {{- $existing := index $curMap $contrib.slug | default slice -}}
         {{- $s.SetInMap "softwareBySlug" $contrib.slug ($existing | append $item) -}}
+        {{- range (partial "helpers/to-slice.html" $swPage.Params.hardware_tags) -}}
+          {{- $hwSlug := string . -}}
+          {{- $hwTagKey := printf "hwt_%s|%s" $contrib.slug $hwSlug -}}
+          {{- if not ($s.Get $hwTagKey) -}}
+            {{- $s.Set $hwTagKey true -}}
+            {{- $hwMap := $s.Get "hardwareTagsBySlug" | default dict -}}
+            {{- $curHw := index $hwMap $contrib.slug | default slice -}}
+            {{- $s.SetInMap "hardwareTagsBySlug" $contrib.slug ($curHw | append $hwSlug) -}}
+          {{- end -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -39,6 +49,15 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
       {{- $initStatus := lower ($page.Params.status | default "") -}}
       {{- $isFoundational := eq $initStatus "foundational" -}}
       {{- $stewardTarget := $page.Params.stewardship_target | default "" -}}
+      {{- $pageSwTags := partial "helpers/to-slice.html" $page.Params.software_tags -}}
+      {{- $pageHwTags := partial "helpers/to-slice.html" $page.Params.hardware_tags -}}
+      {{- $pageTopics := slice -}}
+      {{- range (partial "helpers/to-slice.html" $page.Params.expertise_tags) -}}
+        {{- $pageTopics = $pageTopics | append (string .) -}}
+      {{- end -}}
+      {{- range (partial "helpers/to-slice.html" $page.Params.field_of_application_tags) -}}
+        {{- $pageTopics = $pageTopics | append (string .) -}}
+      {{- end -}}
 
       {{- if $isInitiative -}}
         {{- $initiativeEnded := or (eq $initStatus "completed") $isFoundational (eq $page.Params.legacy true) -}}
@@ -321,6 +340,87 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
           {{- $yearItems := index $slugYears $rec.year | default slice -}}
           {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $rec.year ($yearItems | append $obj))) -}}
 
+          {{- $seKey := printf "se_%s|%s|%s" $slug $page.RelPermalink $rec.role -}}
+          {{- if not ($s.Get $seKey) -}}
+            {{- $s.Set $seKey true -}}
+            {{- $curSe := index ($s.Get "searchExtras" | default dict) $slug | default slice -}}
+            {{- $s.SetInMap "searchExtras" $slug ($curSe | append $page.Title $rec.role) -}}
+          {{- end -}}
+
+          {{- if not $rec.is_initiative -}}
+            {{- if eq $rec.role "Author" -}}
+              {{- $authPageKey := printf "authp_%s|%s" $slug $page.RelPermalink -}}
+              {{- if not ($s.Get $authPageKey) -}}
+                {{- $s.Set $authPageKey true -}}
+                {{- $curAuthCnt := index ($s.Get "authoredCounts" | default dict) $slug | default 0 -}}
+                {{- $s.SetInMap "authoredCounts" $slug (add $curAuthCnt 1) -}}
+                {{- if le $page.Date.Unix now.Unix -}}
+                  {{- $prevLatest := index ($s.Get "latestAuthored" | default dict) $slug -}}
+                  {{- if or (not $prevLatest) (gt $rec.sort_date $prevLatest.SortDate) -}}
+                    {{- $badgeLbl := "Article" -}}
+                    {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
+                      {{- if eq .id "workshops" -}}{{- $badgeLbl = "Workshop" -}}
+                      {{- else if eq .id "student-talks" -}}{{- $badgeLbl = "Student Talk" -}}
+                      {{- else if eq .id "hacking-hours" -}}{{- $badgeLbl = "Hacking Hour" -}}
+                      {{- else -}}{{- $badgeLbl = .label -}}{{- end -}}
+                    {{- else -}}
+                      {{- if eq $page.Section "blog" -}}{{- $badgeLbl = "Blog Post" -}}
+                      {{- else if eq (lower $page.Type) "community-resources" -}}{{- $badgeLbl = "Community Resource" -}}
+                      {{- else if eq (lower $page.Type) "research-papers" -}}{{- $badgeLbl = "Approved Research" -}}{{- end -}}
+                    {{- end -}}
+                    {{- $s.SetInMap "latestAuthored" $slug (dict "Page" $page "SortDate" $rec.sort_date "BadgeLabel" $badgeLbl) -}}
+                  {{- end -}}
+                {{- end -}}
+              {{- end -}}
+            {{- else -}}
+              {{- $credPageKey := printf "credp_%s|%s" $slug $page.RelPermalink -}}
+              {{- if not ($s.Get $credPageKey) -}}
+                {{- $s.Set $credPageKey true -}}
+                {{- $curCredCnt := index ($s.Get "creditCounts" | default dict) $slug | default 0 -}}
+                {{- $s.SetInMap "creditCounts" $slug (add $curCredCnt 1) -}}
+              {{- end -}}
+              {{- if findRE `(?i)\b(co-?)?host\b` $rec.role -}}
+                {{- $hostPageKey := printf "hostp_%s|%s" $slug $page.RelPermalink -}}
+                {{- if not ($s.Get $hostPageKey) -}}
+                  {{- $s.Set $hostPageKey true -}}
+                  {{- $curHostCnt := index ($s.Get "hostCounts" | default dict) $slug | default 0 -}}
+                  {{- $s.SetInMap "hostCounts" $slug (add $curHostCnt 1) -}}
+                {{- end -}}
+              {{- end -}}
+            {{- end -}}
+
+            {{- range $pageSwTags -}}
+              {{- $swSlug := string . -}}
+              {{- $swTagKey := printf "swt_%s|%s" $slug $swSlug -}}
+              {{- if not ($s.Get $swTagKey) -}}
+                {{- $s.Set $swTagKey true -}}
+                {{- $swTagMap := $s.Get "softwareTagsBySlug" | default dict -}}
+                {{- $curSw := index $swTagMap $slug | default slice -}}
+                {{- $s.SetInMap "softwareTagsBySlug" $slug ($curSw | append $swSlug) -}}
+              {{- end -}}
+            {{- end -}}
+            {{- range $pageHwTags -}}
+              {{- $hwSlug := string . -}}
+              {{- $hwTagKey := printf "hwt_%s|%s" $slug $hwSlug -}}
+              {{- if not ($s.Get $hwTagKey) -}}
+                {{- $s.Set $hwTagKey true -}}
+                {{- $hwTagMap := $s.Get "hardwareTagsBySlug" | default dict -}}
+                {{- $curHw := index $hwTagMap $slug | default slice -}}
+                {{- $s.SetInMap "hardwareTagsBySlug" $slug ($curHw | append $hwSlug) -}}
+              {{- end -}}
+            {{- end -}}
+            {{- range $pageTopics -}}
+              {{- $tpSlug := string . -}}
+              {{- $tpKey := printf "tpt_%s|%s" $slug (lower $tpSlug) -}}
+              {{- if not ($s.Get $tpKey) -}}
+                {{- $s.Set $tpKey true -}}
+                {{- $tpMap := $s.Get "topicsBySlug" | default dict -}}
+                {{- $curTp := index $tpMap $slug | default slice -}}
+                {{- $s.SetInMap "topicsBySlug" $slug ($curTp | append $tpSlug) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+
           {{- if and $contrib.page $rec.grant_badge $rec.badge_cfg -}}
             {{- $cfg := $rec.badge_cfg -}}
             {{- $lbl := cond (eq ($cfg.from_role | default false) true) $rec.role ($cfg.label | default $rec.role) -}}
@@ -487,6 +587,13 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- $slugYears := index $yearMap $slug | default dict -}}
         {{- $yearItems := index $slugYears $sRec.year | default slice -}}
         {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $sRec.year ($yearItems | append $obj))) -}}
+
+        {{- $seKey := printf "se_%s|%s|%s" $slug $page.RelPermalink $sRec.role -}}
+        {{- if not ($s.Get $seKey) -}}
+          {{- $s.Set $seKey true -}}
+          {{- $curSe := index ($s.Get "searchExtras" | default dict) $slug | default slice -}}
+          {{- $s.SetInMap "searchExtras" $slug ($curSe | append $page.Title $sRec.role) -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -524,4 +631,12 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
   "years_desc" $yearsDesc
   "software_by_slug" ($s.Get "softwareBySlug" | default dict)
   "profile_badges_by_slug" ($s.Get "profileBadges" | default dict)
+  "software_tags_by_slug" ($s.Get "softwareTagsBySlug" | default dict)
+  "hardware_tags_by_slug" ($s.Get "hardwareTagsBySlug" | default dict)
+  "topics_by_slug" ($s.Get "topicsBySlug" | default dict)
+  "authored_counts_by_slug" ($s.Get "authoredCounts" | default dict)
+  "credit_counts_by_slug" ($s.Get "creditCounts" | default dict)
+  "host_counts_by_slug" ($s.Get "hostCounts" | default dict)
+  "latest_authored_by_slug" ($s.Get "latestAuthored" | default dict)
+  "search_extras_by_slug" ($s.Get "searchExtras" | default dict)
 ) -}}

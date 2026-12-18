@@ -7,7 +7,7 @@ contribution_badges     (dict)   optional
 initiatives_led         (slice)  optional — slice of dicts (page, role, is_active, is_stewardship)
 maintained_software     (slice)  optional — slice of neuromorphic-software Pages
 total_contributions     (int)    optional
-show_bio                (bool)   optional — display 2-line affiliation/bio summary on compact card
+show_bio                (bool)   optional — display role/affiliation and 2-line bio summary on compact card
 hide_contributions_info (bool)   optional
 */}}
 {{ $ctx := .ctx }}
@@ -36,11 +36,12 @@ hide_contributions_info (bool)   optional
       "class" $imgClass
       "placeholder_class" "author-card__image-placeholder"
       "icon_class" "text-3xl text-gray-400 dark:text-gray-500"
+      "initials_class" "text-2xl font-bold"
       "title" ""
     ) }}
   </div>
 
-  <h4 class="author-card__title {{ cond $is_compact "author-card__title--compact" "author-card__title--default" }}">
+  <h4 class="author-card__title {{ if $is_compact }}!text-xl !font-bold author-card__title--compact{{ else }}author-card__title--default{{ end }}">
     <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
   </h4>
 
@@ -69,26 +70,27 @@ hide_contributions_info (bool)   optional
       {{ $roleAffParts := slice }}
       {{ with $ctx.Params.role }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
       {{ with $ctx.Params.affiliation }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
-      {{ $summaryText := "" }}
-      {{ if gt (len $roleAffParts) 0 }}
-        {{ $summaryText = delimit $roleAffParts " · " }}
-      {{ else }}
-        {{ $summaryText = ($ctx.Params.bio_summary | default $ctx.Description) | plainify }}
+      {{ with $roleAffParts }}
+        <p class="text-xs font-medium text-gray-700 dark:text-gray-300 mt-1.5 line-clamp-1">
+          {{ delimit . " · " }}
+        </p>
       {{ end }}
+      {{ $summaryText := ($ctx.Params.bio_summary | default $ctx.Description) | plainify }}
       {{ with $summaryText }}
-        <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 mb-3 line-clamp-2 leading-relaxed">
+        <p class="text-xs text-gray-600 dark:text-gray-400 mt-1.5 mb-3 line-clamp-2 leading-relaxed">
           {{ . }}
         </p>
       {{ end }}
     {{ end }}
 
     {{ if not $hide_contributions_info }}
-      <div class="w-full mt-auto pt-2 space-y-2">
+      <div class="w-full mt-auto pt-3 space-y-2.5 border-t border-border/60 dark:border-white/10">
         {{ if $initiatives_led }}
-          <div class="author-card__initiatives-container">
+          {{ $maxActive := 2 }}
+          <div class="author-card__initiatives-container !my-0">
             <p class="author-card__initiatives-heading">Active Roles:</p>
             <ul class="author-card__initiatives-list">
-              {{ range $initiatives_led }}
+              {{ range (first $maxActive $initiatives_led) }}
                 <li class="author-card__initiative-item">
                   <a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>
                   {{- if and .role (ne .role "Author") (ne .role "Contributor") -}}
@@ -96,28 +98,43 @@ hide_contributions_info (bool)   optional
                   {{- end -}}
                 </li>
               {{ end }}
+              {{ if gt (len $initiatives_led) $maxActive }}
+                <li>
+                  <a href="{{ $ctx.RelPermalink }}" class="text-xs text-gray-500 dark:text-gray-400 !no-underline hover:!underline">
+                    +{{ sub (len $initiatives_led) $maxActive }} more on profile
+                  </a>
+                </li>
+              {{ end }}
             </ul>
           </div>
         {{ end }}
         {{ if $maintained_software }}
-          <div class="author-card__initiatives-container">
+          {{ $maxSw := 3 }}
+          <div class="author-card__initiatives-container !my-0">
             <p class="author-card__initiatives-heading">Maintains:</p>
             <ul class="author-card__initiatives-list">
-              {{ range $maintained_software }}
+              {{ range (first $maxSw $maintained_software) }}
                 <li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+              {{ end }}
+              {{ if gt (len $maintained_software) $maxSw }}
+                <li>
+                  <a href="{{ $ctx.RelPermalink }}" class="text-xs text-gray-500 dark:text-gray-400 !no-underline hover:!underline">
+                    +{{ sub (len $maintained_software) $maxSw }} more on profile
+                  </a>
+                </li>
               {{ end }}
             </ul>
           </div>
         {{ end }}
         {{ if $contribution_badges }}
-          <div class="author-card__badges-container">
+          <div class="author-card__badges-container !my-0">
             {{ range $badge_title, $badge_count := $contribution_badges }}
               <span class="author-card__badge">{{ $badge_title }}: {{ $badge_count }}</span>
             {{ end }}
           </div>
         {{ end }}
         {{ if and (not $initiatives_led) (not $contribution_badges) (not $maintained_software) (not $profile_badges) (eq $total_contributions 0) }}
-          <p class="author-card__no-contributions-message">Community Contributor</p>
+          <p class="author-card__no-contributions-message !mt-0">Community Contributor</p>
         {{ end }}
       </div>
     {{ end }}

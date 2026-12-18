@@ -1,17 +1,35 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached contributor summaries grouped by year, directory, and slug
-OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (slug -> dict), directory (sorted slice), directory_counts (dict), software_maintainers (slice), voting_members (slice)
+. (any) — site-wide cached contributor summaries grouped by year, directory, highlights, footprint, spotlights, and slug
+OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (slug -> dict), directory (sorted slice), directory_counts (dict), recent_spotlights (slice), software_maintainers (slice), voting_members (slice)
 */ -}}
 {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
 {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+{{- $sw := partialCached "logic/get-software-index.html" . -}}
 {{- $s := newScratch -}}
 {{- $softwareMaintainers := slice -}}
 {{- $directory := slice -}}
+{{- $spotlightCandidates := slice -}}
 {{- $dirCountActive := 0 -}}
 {{- $dirCountGovernance := 0 -}}
 {{- $dirCountMaintainer := 0 -}}
 {{- $dirCountSpeaker := 0 -}}
+{{- $dirCountHost := 0 -}}
+
+{{- $topicLabelMap := dict
+  "snn" "SNN"
+  "iot" "IoT"
+  "ai" "AI"
+  "fpga" "FPGA"
+  "vlsi" "VLSI"
+  "asic" "ASIC"
+  "nir" "NIR"
+  "nlp" "NLP"
+  "rtl" "RTL"
+  "ar-vr" "AR/VR"
+  "algorithms-learning" "Algorithms & Learning"
+-}}
 
 {{- range $slug, $profile := $contribIndex.by_slug -}}
   {{- $contributions := index $activity.by_slug $slug | default slice -}}
@@ -219,8 +237,10 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 
   {{- $profileBadges := slice -}}
   {{- $hasGovernanceBadge := false -}}
+  {{- $hasFoundationalBadge := false -}}
   {{- range $b := $rawBadges -}}
     {{- if $b.is_governance -}}{{- $hasGovernanceBadge = true -}}{{- end -}}
+    {{- if eq $b.tone "foundational" -}}{{- $hasFoundationalBadge = true -}}{{- end -}}
     {{- $seenBadge := $cs.Get "seenBadge" | default dict -}}
     {{- if not (isset $seenBadge $b.label) -}}
       {{- $cs.SetInMap "seenBadge" $b.label true -}}
@@ -229,16 +249,185 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   {{- end -}}
   {{- $profileBadges = sort (sort $profileBadges "label" "asc") "priority" "asc" -}}
 
+  {{- $swPages := slice -}}
+  {{- range $maintainedSoftware -}}{{- $swPages = $swPages | append .page -}}{{- end -}}
+
+  {{- $footprintSw := slice -}}
+  {{- $fpSwSeen := dict -}}
+  {{- range $swPages -}}
+    {{- if not (isset $fpSwSeen .RelPermalink) -}}
+      {{- $fpSwSeen = merge $fpSwSeen (dict .RelPermalink true) -}}
+      {{- $footprintSw = $footprintSw | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range (index $activity.software_tags_by_slug $slug | default slice) -}}
+    {{- with index $tagIndex.software_by_slug . -}}
+      {{- if not (isset $fpSwSeen .RelPermalink) -}}
+        {{- $fpSwSeen = merge $fpSwSeen (dict .RelPermalink true) -}}
+        {{- $footprintSw = $footprintSw | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $footprintHw := slice -}}
+  {{- $fpHwSeen := dict -}}
+  {{- range (index $activity.hardware_tags_by_slug $slug | default slice) -}}
+    {{- with index $tagIndex.hardware_by_slug . -}}
+      {{- if not (isset $fpHwSeen .RelPermalink) -}}
+        {{- $fpHwSeen = merge $fpHwSeen (dict .RelPermalink true) -}}
+        {{- $footprintHw = $footprintHw | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $footprintTopics := slice -}}
+  {{- $fpTopicSeen := dict -}}
+  {{- $rawTopics := slice -}}
+  {{- range (partial "helpers/to-slice.html" $profile.Params.expertise) -}}
+    {{- $rawTopics = $rawTopics | append (string .) -}}
+  {{- end -}}
+  {{- range (index $activity.topics_by_slug $slug | default slice) -}}
+    {{- $rawTopics = $rawTopics | append (string .) -}}
+  {{- end -}}
+  {{- range $rt := $rawTopics -}}
+    {{- $tClean := strings.TrimSpace $rt -}}
+    {{- $tKey := lower $tClean -}}
+    {{- if and (ne $tClean "") (not (isset $fpTopicSeen $tKey)) -}}
+      {{- $fpTopicSeen = merge $fpTopicSeen (dict $tKey true) -}}
+      {{- $hasUpper := findRE `[A-Z]` $tClean -}}
+      {{- $tLabel := index $topicLabelMap $tKey | default (cond (and (not $hasUpper) (in $tClean "-")) ($tClean | humanize | title) (cond (not $hasUpper) ($tClean | title) $tClean)) -}}
+      {{- $footprintTopics = $footprintTopics | append $tLabel -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $footprint := dict "software" $footprintSw "hardware" $footprintHw "topics" $footprintTopics -}}
+
+  {{- $highlights := slice -}}
+  {{- $hlSeen := dict -}}
+  {{- range (partial "helpers/to-slice.html" $profile.Params.featured_items) -}}
+    {{- if lt (len $highlights) 4 -}}
+      {{- $cleanPath := strings.TrimPrefix "/" (strings.TrimSuffix "/" (string .)) -}}
+      {{- with site.GetPage $cleanPath -}}
+        {{- $hlPage := . -}}
+        {{- if not (isset $hlSeen $hlPage.RelPermalink) -}}
+          {{- $hlSeen = merge $hlSeen (dict $hlPage.RelPermalink true) -}}
+          {{- $hlBadge := "Featured" -}}
+          {{- $hlTone := "indigo" -}}
+          {{- $hlSub := "" -}}
+          {{- with index $eventsIndex.by_permalink $hlPage.RelPermalink -}}
+            {{- $hlBadge = .label -}}
+            {{- $hlTone = "primary" -}}
+            {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}
+              {{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}
+            {{- end -}}
+          {{- else -}}
+            {{- if eq (lower $hlPage.Type) "neuromorphic-software" -}}
+              {{- $hlBadge = "Software" -}}
+              {{- with index $sw.by_permalink $hlPage.RelPermalink -}}
+                {{- $subParts := slice -}}
+                {{- if or .has_stars (gt .stars 0) -}}
+                  {{- $subParts = $subParts | append (printf "%s stars" (lang.FormatNumber 0 .stars)) -}}
+                {{- end -}}
+                {{- with $hlPage.Params.language -}}{{- $subParts = $subParts | append . -}}{{- end -}}
+                {{- $hlSub = delimit $subParts " · " -}}
+              {{- end -}}
+            {{- else if eq (lower $hlPage.Type) "initiatives" -}}
+              {{- $hlBadge = "Initiative" -}}
+              {{- $hlTone = "emerald" -}}
+            {{- else if eq (lower $hlPage.Type) "research-papers" -}}
+              {{- $hlBadge = "Approved Research" -}}
+              {{- $hlTone = "emerald" -}}
+              {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}{{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}{{- end -}}
+            {{- else if eq $hlPage.Section "blog" -}}
+              {{- $hlBadge = "Blog Post" -}}
+              {{- $hlTone = "amber" -}}
+              {{- if and $hlPage.Date (not $hlPage.Date.IsZero) -}}{{- $hlSub = $hlPage.Date.Format "Jan 2, 2006" -}}{{- end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $highlights = $highlights | append (dict
+            "title" $hlPage.Title
+            "description" $hlPage.Description
+            "url" $hlPage.RelPermalink
+            "badge" $hlBadge
+            "subtitle" $hlSub
+            "tone" $hlTone
+          ) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $breadth := add (add (len $activeInitiatives) (len $maintainedSoftware)) (len $sortedTimeline) -}}
+  {{- if and (eq (len $highlights) 0) (ge $breadth 4) -}}
+    {{- if gt (len $activeInitiatives) 0 -}}
+      {{- $topAct := index $activeInitiatives 0 -}}
+      {{- $hlSeen = merge $hlSeen (dict $topAct.Page.RelPermalink true) -}}
+      {{- $highlights = $highlights | append (dict
+        "title" $topAct.Page.Title
+        "description" $topAct.Page.Description
+        "url" $topAct.Page.RelPermalink
+        "badge" "Active Role"
+        "subtitle" (delimit (slice $topAct.Role $topAct.Tenure) " · ")
+        "tone" "emerald"
+      ) -}}
+    {{- end -}}
+    {{- if gt (len $maintainedSoftware) 0 -}}
+      {{- $topSw := index $maintainedSoftware 0 -}}
+      {{- if not (isset $hlSeen $topSw.page.RelPermalink) -}}
+        {{- $hlSeen = merge $hlSeen (dict $topSw.page.RelPermalink true) -}}
+        {{- $swSubParts := slice -}}
+        {{- if or $topSw.has_stars (gt $topSw.stars 0) -}}
+          {{- $swSubParts = $swSubParts | append (printf "%s stars" (lang.FormatNumber 0 $topSw.stars)) -}}
+        {{- end -}}
+        {{- with $topSw.page.Params.language -}}{{- $swSubParts = $swSubParts | append . -}}{{- end -}}
+        {{- $highlights = $highlights | append (dict
+          "title" $topSw.page.Title
+          "description" $topSw.page.Description
+          "url" $topSw.page.RelPermalink
+          "badge" "Flagship Software"
+          "subtitle" (delimit $swSubParts " · ")
+          "tone" "indigo"
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $item := $sortedTimeline -}}
+      {{- if and (lt (len $highlights) 3) (not $item.IsHistoricalInitiative) (eq $item.Role "Author") (not (isset $hlSeen $item.Page.RelPermalink)) -}}
+        {{- $hlSeen = merge $hlSeen (dict $item.Page.RelPermalink true) -}}
+        {{- $highlights = $highlights | append (dict
+          "title" $item.Page.Title
+          "description" $item.Page.Description
+          "url" $item.Page.RelPermalink
+          "badge" $item.BadgeLabel
+          "subtitle" ($item.Page.Date.Format "Jan 2, 2006")
+          "tone" "primary"
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $item := $sortedTimeline -}}
+      {{- if and (lt (len $highlights) 3) (not (isset $hlSeen $item.Page.RelPermalink)) -}}
+        {{- $hlSeen = merge $hlSeen (dict $item.Page.RelPermalink true) -}}
+        {{- $hlSub := cond $item.IsHistoricalInitiative $item.Period ($item.Page.Date.Format "Jan 2, 2006") -}}
+        {{- $highlights = $highlights | append (dict
+          "title" $item.Page.Title
+          "description" $item.Page.Description
+          "url" $item.Page.RelPermalink
+          "badge" $item.BadgeLabel
+          "subtitle" $hlSub
+          "tone" "primary"
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $s.SetInMap "bySlug" $slug (dict
     "active_initiatives" $activeInitiatives
     "initiatives" $activeInitiatives
     "maintained_software" $maintainedSoftware
     "timeline" $sortedTimeline
     "profile_badges" $profileBadges
+    "footprint" $footprint
+    "highlights" $highlights
   ) -}}
 
-  {{- $swPages := slice -}}
-  {{- range $maintainedSoftware -}}{{- $swPages = $swPages | append .page -}}{{- end -}}
   {{- if gt (len $maintainedSoftware) 0 -}}
     {{- $softwareMaintainers = $softwareMaintainers | append (dict
       "profile" $profile
@@ -248,70 +437,92 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     ) -}}
   {{- end -}}
 
-  {{- $activeInitCards := slice -}}
-  {{- range $activeInitiatives -}}
-    {{- $activeInitCards = $activeInitCards | append (dict
-      "page" .Page
-      "role" .Role
-      "is_active" true
-      "is_stewardship" .IsStewardship
-    ) -}}
-  {{- end -}}
-
-  {{- $contribGroups := slice -}}
-  {{- $searchParts := slice $profile.Title $profile.Description ($profile.Params.role | default "") ($profile.Params.affiliation | default "") ($profile.Params.bio_summary | default "") -}}
-  {{- range ($profile.Params.expertise | default slice) -}}
-    {{- $searchParts = $searchParts | append (string .) -}}
-  {{- end -}}
-  {{- if gt (len $activeInitiatives) 0 -}}
-    {{- $contribGroups = $contribGroups | append "active" -}}
-    {{- $dirCountActive = add $dirCountActive 1 -}}
+  {{- if ne $profile.Params.hide_from_directory true -}}
+    {{- $activeInitCards := slice -}}
     {{- range $activeInitiatives -}}
-      {{- $searchParts = $searchParts | append .Page.Title .Role -}}
+      {{- $activeInitCards = $activeInitCards | append (dict
+        "page" .Page
+        "role" .Role
+        "is_active" true
+        "is_stewardship" .IsStewardship
+      ) -}}
+    {{- end -}}
+
+    {{- $authorRoleCount := index $activity.authored_counts_by_slug $slug | default 0 -}}
+    {{- $creditRoleCount := index $activity.credit_counts_by_slug $slug | default 0 -}}
+    {{- $contribGroups := slice -}}
+    {{- $searchParts := slice $profile.Title $profile.Description ($profile.Params.role | default "") ($profile.Params.affiliation | default "") ($profile.Params.bio_summary | default "") ($profile.Params.location | default "") ($profile.Params.pronouns | default "") -}}
+    {{- range $footprintTopics -}}{{- $searchParts = $searchParts | append . -}}{{- end -}}
+    {{- range $footprintSw -}}{{- $searchParts = $searchParts | append .Title -}}{{- end -}}
+    {{- range $footprintHw -}}{{- $searchParts = $searchParts | append .Title -}}{{- end -}}
+    {{- range $profileBadges -}}{{- $searchParts = $searchParts | append .label -}}{{- end -}}
+    {{- range (index $activity.search_extras_by_slug $slug | default slice) -}}
+      {{- $searchParts = $searchParts | append . -}}
+    {{- end -}}
+
+    {{- if gt (len $activeInitiatives) 0 -}}
+      {{- $contribGroups = $contribGroups | append "active" -}}
+      {{- $dirCountActive = add $dirCountActive 1 -}}
+    {{- end -}}
+    {{- if $hasGovernanceBadge -}}
+      {{- $contribGroups = $contribGroups | append "governance" -}}
+      {{- $dirCountGovernance = add $dirCountGovernance 1 -}}
+    {{- end -}}
+    {{- if gt (len $swPages) 0 -}}
+      {{- $contribGroups = $contribGroups | append "maintainer" -}}
+      {{- $dirCountMaintainer = add $dirCountMaintainer 1 -}}
+    {{- end -}}
+    {{- if gt $authorRoleCount 0 -}}
+      {{- $contribGroups = $contribGroups | append "speaker" -}}
+      {{- $dirCountSpeaker = add $dirCountSpeaker 1 -}}
+    {{- end -}}
+    {{- if gt $creditRoleCount 0 -}}
+      {{- $contribGroups = $contribGroups | append "host" -}}
+      {{- $dirCountHost = add $dirCountHost 1 -}}
+    {{- end -}}
+    {{- if $hasFoundationalBadge -}}
+      {{- $contribGroups = $contribGroups | append "foundational" -}}
+    {{- end -}}
+
+    {{- $yearsUnique := $allYears | uniq | sort | collections.Reverse -}}
+    {{- $latestYear := cond (gt (len $yearsUnique) 0) (index $yearsUnique 0) "0" -}}
+    {{- $govWeight := cond $hasGovernanceBadge 15 0 -}}
+    {{- $totalCount := add (add (len $activeInitCards) (len $swPages)) $totalDeliverables -}}
+    {{- $score := add (add (mul (len $activeInitiatives) 100) (mul (len $swPages) 25)) (add $govWeight $totalDeliverables) -}}
+    {{- $searchText := lower (delimit ($searchParts | uniq) " ") -}}
+
+    {{- $directory = $directory | append (dict
+      "profile" $profile
+      "slug" $slug
+      "title" (lower $profile.Title)
+      "profile_badges" $profileBadges
+      "active_initiatives" $activeInitCards
+      "maintained_software" $swPages
+      "badges" $lifetimeBadges
+      "total" $totalCount
+      "latest_year" $latestYear
+      "years" $yearsUnique
+      "groups" $contribGroups
+      "search_text" $searchText
+      "score" $score
+    ) -}}
+
+    {{- with index $activity.latest_authored_by_slug $slug -}}
+      {{- $spotlightCandidates = $spotlightCandidates | append (dict
+        "profile" $profile
+        "profile_badges" $profileBadges
+        "title" (lower $profile.Title)
+        "page" .Page
+        "sort_date" .SortDate
+        "badge" .BadgeLabel
+      ) -}}
     {{- end -}}
   {{- end -}}
-  {{- if $hasGovernanceBadge -}}
-    {{- $contribGroups = $contribGroups | append "governance" -}}
-    {{- $dirCountGovernance = add $dirCountGovernance 1 -}}
-  {{- end -}}
-  {{- range $profileBadges -}}
-    {{- $searchParts = $searchParts | append .label -}}
-  {{- end -}}
-  {{- if gt (len $swPages) 0 -}}
-    {{- $contribGroups = $contribGroups | append "maintainer" -}}
-    {{- $dirCountMaintainer = add $dirCountMaintainer 1 -}}
-    {{- range $swPages -}}
-      {{- $searchParts = $searchParts | append .Title -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if gt $totalDeliverables 0 -}}
-    {{- $contribGroups = $contribGroups | append "speaker" -}}
-    {{- $dirCountSpeaker = add $dirCountSpeaker 1 -}}
-  {{- end -}}
-
-  {{- $yearsUnique := $allYears | uniq | sort | collections.Reverse -}}
-  {{- $govWeight := cond $hasGovernanceBadge 15 0 -}}
-  {{- $score := add (add (mul (len $activeInitiatives) 100) (mul (len $swPages) 25)) (add $govWeight $totalDeliverables) -}}
-  {{- $searchText := lower (delimit $searchParts " ") -}}
-
-  {{- $directory = $directory | append (dict
-    "profile" $profile
-    "slug" $slug
-    "title" (lower $profile.Title)
-    "profile_badges" $profileBadges
-    "active_initiatives" $activeInitCards
-    "maintained_software" $swPages
-    "badges" $lifetimeBadges
-    "total" (add (add (len $activeInitCards) (len $swPages)) $totalDeliverables)
-    "years" $yearsUnique
-    "groups" $contribGroups
-    "search_text" $searchText
-    "score" $score
-  ) -}}
 {{- end -}}
 
 {{- $softwareMaintainers = sort (sort $softwareMaintainers "title" "asc") "count" "desc" -}}
 {{- $directory = sort (sort $directory "title" "asc") "score" "desc" -}}
+{{- $recentSpotlights := first 4 (sort (sort $spotlightCandidates "title" "asc") "sort_date" "desc") -}}
 
 {{- $votingMembers := slice -}}
 {{- $votingList := slice -}}
@@ -339,7 +550,6 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     {{- $slugYears := index $activity.by_slug_year $slug -}}
     {{- if $slugYears -}}
       {{- $myContributionsThisYear := index $slugYears $year_str | default slice -}}
-
       {{- if gt (len $myContributionsThisYear) 0 -}}
         {{- $yearSupersededTargets := slice -}}
         {{- range $c := $myContributionsThisYear -}}
@@ -349,11 +559,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
             {{- end -}}
           {{- end -}}
         {{- end -}}
-
         {{- $badges := dict -}}
         {{- $initiativesLed := slice -}}
         {{- $seenYearInitiativePermalinks := slice -}}
-
         {{- range $c := $myContributionsThisYear -}}
           {{- $page := $c.Page -}}
           {{- if $c.IsInitiative -}}
@@ -386,11 +594,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
             {{- end -}}
           {{- end -}}
         {{- end -}}
-
         {{- $badgeCount := 0 -}}
         {{- range $k, $v := $badges -}}{{- $badgeCount = add $badgeCount $v -}}{{- end -}}
         {{- $total := add (len $initiativesLed) $badgeCount -}}
-
         {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
           "profile" $profile
           "title" (lower $profile.Title)
@@ -402,7 +608,6 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       {{- end -}}
     {{- end -}}
   {{- end -}}
-
   {{- $sorted := sort (sort (sort $contributorsInThisYear "title" "asc") "total" "desc") "has_initiatives" "desc" -}}
   {{- $s.SetInMap "byYear" $year_str $sorted -}}
 {{- end -}}
@@ -418,7 +623,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     "governance" $dirCountGovernance
     "maintainer" $dirCountMaintainer
     "speaker" $dirCountSpeaker
+    "host" $dirCountHost
   )
+  "recent_spotlights" $recentSpotlights
   "software_maintainers" $softwareMaintainers
   "voting_members" $votingMembers
 ) -}}
