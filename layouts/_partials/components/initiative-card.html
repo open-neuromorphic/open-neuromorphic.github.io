@@ -2,95 +2,22 @@
 . (Page) required — initiatives Page
 */}}
 {{ $item := . }}
-{{ $isEnded := eq $item.Params.legacy true }}
-{{ $endDt := "" }}
-{{ with $item.Params.date_end }}
-  {{ if ne (printf "%v" .) "" }}
-    {{ with time.AsTime . }}
-      {{ $endDt = . }}
-      {{ if le .Unix now.Unix }}
-        {{ $isEnded = true }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{ $status := partial "logic/get-initiative-status.html" $item }}
 
-{{ $displayPeople := slice }}
-{{ $displayLabel := "" }}
-{{ $hasActiveCohort := false }}
-{{ $latestYear := 0 }}
-
-{{ if $item.Params.active_contributors }}
-  {{ range $yb := $item.Params.active_contributors }}
-    {{ $yi := int $yb.year }}
-    {{ if gt $yi $latestYear }}{{ $latestYear = $yi }}{{ end }}
-  {{ end }}
-  {{ $activePeople := slice }}
-  {{ $latestPeople := slice }}
-  {{ range $yb := $item.Params.active_contributors }}
-    {{ $yi := int $yb.year }}
-    {{ $ybActive := false }}
-    {{ if not $isEnded }}
-      {{ if isset $yb "active" }}
-        {{ $ybActive = eq $yb.active true }}
-      {{ else }}
-        {{ $ybActive = and (eq $yi $latestYear) (ge $yi now.Year) }}
-      {{ end }}
-    {{ end }}
-    {{ $ybPeople := slice }}
-    {{ range ($yb.roles | default slice) }}{{ $ybPeople = $ybPeople | append .name }}{{ end }}
-    {{ range ($yb.names | default slice) }}{{ $ybPeople = $ybPeople | append . }}{{ end }}
-    {{ if $ybActive }}
-      {{ $hasActiveCohort = true }}
-      {{ range $ybPeople }}{{ $activePeople = $activePeople | append . }}{{ end }}
-    {{ end }}
-    {{ if eq $yi $latestYear }}
-      {{ range $ybPeople }}{{ $latestPeople = $latestPeople | append . }}{{ end }}
-    {{ end }}
-  {{ end }}
-  {{ if $hasActiveCohort }}
-    {{ $displayPeople = $activePeople | uniq }}
-    {{ $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Current Contributors" "Current Contributor") }}
-  {{ else if gt (len $latestPeople) 0 }}
-    {{ $displayPeople = $latestPeople | uniq }}
-    {{ $displayLabel = printf "%d %s" $latestYear (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") }}
-  {{ end }}
-{{ else }}
-  {{ $displayPeople = partial "helpers/to-slice.html" $item.Params.author }}
-  {{ $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") }}
-{{ end }}
-
-{{ $statusBadge := "Active" }}
-{{ $statusClass := "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" }}
-{{ if $isEnded }}
-  {{ $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 }}
-  {{ $endY := $startY }}
-  {{ if $endDt }}{{ $endY = $endDt.Year }}{{ end }}
-  {{ if gt $startY 0 }}
-    {{ $statusBadge = cond (gt $endY $startY) (printf "Past · %d–%d" $startY $endY) (printf "Past · %d" $startY) }}
-  {{ else }}
-    {{ $statusBadge = "Past" }}
-  {{ end }}
-  {{ $statusClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" }}
-{{ else if and $item.Params.active_contributors (not $hasActiveCohort) }}
-  {{ $statusBadge = printf "Last Active · %d" $latestYear }}
-  {{ $statusClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" }}
-{{ end }}
-
-<div class="p-6 h-full flex flex-col card-surface-interactive {{ if $isEnded }}opacity-80{{ end }}">
+<div class="p-6 h-full flex flex-col card-surface-interactive {{ if $status.is_ended }}opacity-80{{ else if $status.is_paused }}opacity-90{{ end }}">
   <div class="flex items-start justify-between gap-2 mb-2">
     <h3 class="text-2xl font-semibold leading-snug">
       <a href="{{ $item.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
         {{ $item.Title }}
       </a>
     </h3>
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 {{ $statusClass }}">
-      {{ $statusBadge }}
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 {{ $status.badge_class }}">
+      {{ $status.badge }}
     </span>
   </div>
-  {{ if $displayPeople }}
+  {{ if $status.display_people }}
   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-    {{ $displayLabel }}: {{ partial "components/person-links.html" (dict "people" $displayPeople) }}
+    {{ $status.display_label }}: {{ partial "components/person-links.html" (dict "people" $status.display_people) }}
   </p>
   {{ end }}
   <p class="mb-3 text-text dark:text-darkmode-text flex-grow">{{ $item.Description | truncate 150 }}</p>

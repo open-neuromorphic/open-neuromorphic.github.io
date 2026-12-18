@@ -51,6 +51,13 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
             {{- end -}}
           {{- end -}}
         {{- end -}}
+        {{- $lastActiveYear := 0 -}}
+        {{- with $page.Params.last_active_year -}}
+          {{- $lastActiveYear = int . -}}
+          {{- if lt $lastActiveYear $nowYear -}}
+            {{- $initiativeEnded = true -}}
+          {{- end -}}
+        {{- end -}}
 
         {{- if $page.Params.active_contributors -}}
           {{- $maxYear := 0 -}}
@@ -110,7 +117,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
           {{- $startYear := $page.Date.Year -}}
           {{- $endYear := $startYear -}}
           {{- if $initiativeEnded -}}
-            {{- if $endDt -}}{{- $endYear = $endDt.Year -}}{{- end -}}
+            {{- if $endDt -}}{{- $endYear = $endDt.Year -}}{{- else if gt $lastActiveYear 0 -}}{{- $endYear = $lastActiveYear -}}{{- end -}}
             {{- if lt $endYear $startYear -}}{{- $endYear = $startYear -}}{{- end -}}
           {{- else -}}
             {{- $endYear = $nowYear -}}

@@ -18,6 +18,7 @@ date: {{ .Date }}
 #       - name: "contributor-slug"
 #         role: "Chair (May 2025 - Feb 2026)"
 legacy: false
+# last_active_year: 2025 # Optional; marks a paused non-legacy initiative without active_contributors
 # date_end: "YYYY-MM-DD" # Set when an initiative concludes to fold all credits into historical timelines
 draft: true
 type: "initiatives" # Do not change

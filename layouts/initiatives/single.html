@@ -1,5 +1,6 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
+  {{ $status := partial "logic/get-initiative-status.html" . }}
   <section class="section pt-7">
     <div class="container">
       <div class="row justify-center">
@@ -9,20 +10,23 @@
               {{ partial "image" (dict "src" .Params.image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
             </div>
           {{ end }}
+          <div class="mb-4 flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $status.badge_class }}">
+              {{ $status.badge }}
+            </span>
+            {{ if $status.is_paused }}
+              <span class="text-sm text-gray-600 dark:text-gray-400">
+                Currently inactive — interested in helping restart it? <a href="{{ with site.GetPage "getting-involved/join-an-initiative" }}{{ .RelPermalink }}{{ end }}" class="styled-link">Get involved</a>.
+              </span>
+            {{ end }}
+          </div>
           {{ partial "components/metadata-bar.html" (dict "ctx" . "type" "general") }}
           <div class="content">
             {{ .Content }}
           </div>
 
           {{ with .Params.active_contributors }}
-            {{ $isEnded := eq $.Params.legacy true }}
-            {{ with $.Params.date_end }}
-              {{ if ne (printf "%v" .) "" }}
-                {{ with time.AsTime . }}
-                  {{ if le .Unix now.Unix }}{{ $isEnded = true }}{{ end }}
-                {{ end }}
-              {{ end }}
-            {{ end }}
+            {{ $isEnded := $status.is_ended }}
             {{ $maxYear := 0 }}
             {{ range . }}
               {{ $yi := int .year }}

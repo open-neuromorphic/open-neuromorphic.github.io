@@ -487,6 +487,13 @@ async function main() {
       }
     }
 
+    if ('last_active_year' in fm && fm.last_active_year != null) {
+      const layNum = Number(fm.last_active_year);
+      if (!Number.isInteger(layNum) || layNum < 2000 || layNum > 2100) {
+        taxonomyErrors.push([rel, `invalid last_active_year ${JSON.stringify(fm.last_active_year)}`]);
+      }
+    }
+
     if ('active_contributors' in fm && fm.active_contributors != null) {
       if (!Array.isArray(fm.active_contributors)) {
         taxonomyErrors.push([rel, 'active_contributors must be an array']);

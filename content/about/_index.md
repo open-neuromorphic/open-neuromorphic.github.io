@@ -57,9 +57,11 @@ As Open Neuromorphic has grown, so has the need for a structure to support our c
 
 {{< display-core-leadership-team >}}
 
+Interested in serving on the Core Leadership Team or nominating an active member? Submit a nomination via the [Core Leadership Team Nomination Form](https://docs.google.com/forms/d/e/1FAIpQLSeYbNLwq36lwDv7msuk3hAmlqWvmjylxRnFNiB1BY2di3bO8g/viewform?usp=dialog).
+
 ## Voting Members
 
-The Open Neuromorphic community is steered by our dedicated voting members. These individuals have demonstrated a sustained commitment to open science and actively participate in our governance, peer review, and community initiatives.
+The Open Neuromorphic community is steered by our dedicated voting members. Membership is open to individuals who support ONM's mission and values; while we encourage active community participation, any member may nominate themselves or others through our [Voting Member Nomination Form](https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog) in accordance with our [Organisational Charter](/about/governance/organisational-charter/).
 
 {{< display-voting-members >}}
 
