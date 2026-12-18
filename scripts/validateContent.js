@@ -37,6 +37,15 @@ const FA_MODIFIERS = new Set([
   'fa-spin', 'fa-pulse', 'fa-beat', 'fa-bounce', 'fa-fade', 'fa-shake',
   'fa-inverse', 'fa-border', 'fa-pull-left', 'fa-pull-right',
 ]);
+const CONTRIBUTOR_STRING_FIELDS = [
+  'role',
+  'affiliation',
+  'bio_summary',
+  'location',
+  'pronouns',
+  'highlight_quote',
+];
+const CONTRIBUTOR_BOOL_FIELDS = ['hide_avatar', 'hide_from_directory'];
 
 function toPosixRel(targetPath) {
   return path.relative(ROOT, targetPath).split(path.sep).join('/');
@@ -226,13 +235,13 @@ async function auditThemeConfig() {
 async function auditIcons(layoutFiles) {
   const errors = [];
   const usedIconsPath = path.join(ROOT, 'data/used_icons.yml');
+  const declared = new Set();
   if (!(await pathExists(usedIconsPath))) {
-    return [['data/used_icons.yml', 'missing file']];
+    return { errors: [['data/used_icons.yml', 'missing file']], declared };
   }
   const rawYml = await fs.readFile(usedIconsPath, 'utf8');
   const parsedYml = matter(`---\n${rawYml}\n---`).data || {};
   const svgs = Array.isArray(parsedYml.fontawesome_svgs) ? parsedYml.fontawesome_svgs : [];
-  const declared = new Set();
   const svgBase = path.join(ROOT, 'static/plugins/font-awesome/svgs');
   const hasSvgAssets = await pathExists(svgBase);
 
@@ -301,7 +310,7 @@ async function auditIcons(layoutFiles) {
     }
   }
 
-  return errors;
+  return { errors, declared };
 }
 
 async function auditLayouts(layoutFiles) {
@@ -473,6 +482,8 @@ async function main() {
   const indexCache = new Map();
   const validPaths = new Set(['']);
   const stewardshipTargets = [];
+  const featuredItemChecks = [];
+  const contributorSocialIcons = [];
 
   const malformedFrontmatter = [];
   const legacyEvents = [];
@@ -554,6 +565,9 @@ async function main() {
           if (!String(socialItem.title || '').trim()) {
             taxonomyErrors.push([rel, `social[${idx}] is missing required 'title' for accessible aria-label/tooltip`]);
           }
+          if (socialItem.icon != null && String(socialItem.icon).trim() !== '') {
+            contributorSocialIcons.push([rel, String(socialItem.icon)]);
+          }
         }
       }
       if ('lastmod' in fm && fm.lastmod != null && String(fm.lastmod).trim() !== '') {
@@ -563,6 +577,29 @@ async function main() {
       }
       if ('expertise' in fm && fm.expertise != null && !Array.isArray(fm.expertise)) {
         taxonomyErrors.push([rel, 'expertise must be an array']);
+      }
+      if ('featured_items' in fm && fm.featured_items != null) {
+        if (!Array.isArray(fm.featured_items)) {
+          taxonomyErrors.push([rel, 'featured_items must be an array']);
+        } else {
+          for (const [idx, item] of fm.featured_items.entries()) {
+            if (typeof item !== 'string' || !item.trim()) {
+              taxonomyErrors.push([rel, `featured_items[${idx}] must be a non-empty path string`]);
+            } else {
+              featuredItemChecks.push([rel, item.trim()]);
+            }
+          }
+        }
+      }
+      for (const field of CONTRIBUTOR_STRING_FIELDS) {
+        if (field in fm && fm[field] != null && typeof fm[field] !== 'string') {
+          taxonomyErrors.push([rel, `${field} must be a string`]);
+        }
+      }
+      for (const field of CONTRIBUTOR_BOOL_FIELDS) {
+        if (field in fm && fm[field] != null && typeof fm[field] !== 'boolean') {
+          taxonomyErrors.push([rel, `${field} must be a boolean`]);
+        }
       }
     }
 
@@ -820,6 +857,13 @@ async function main() {
     }
   }
 
+  for (const [rel, target] of featuredItemChecks) {
+    const cleanTarget = target.replace(/^\/+|\/+$/g, '');
+    if (!validPaths.has(cleanTarget)) {
+      taxonomyErrors.push([rel, `featured_items target ${JSON.stringify(target)} does not match any content path`]);
+    }
+  }
+
   const govErrors = await auditGovernanceData(recordPersonRef);
   taxonomyErrors.push(...govErrors);
   await auditTownHallsData(recordPersonRef);
@@ -827,7 +871,13 @@ async function main() {
   const brokenDataLinks = await auditConfigAndDataLinks(validPaths);
   const missingSiteLinks = await auditParamsLinks();
   const themeErrors = await auditThemeConfig();
-  const iconErrors = await auditIcons(layoutFiles);
+  const { errors: iconErrors, declared: declaredIcons } = await auditIcons(layoutFiles);
+  for (const [srcRel, rawIcon] of contributorSocialIcons) {
+    const { style, name } = parseIconSpec(rawIcon);
+    if (name && !declaredIcons.has(`${style}:${name}`)) {
+      iconErrors.push([srcRel, `social icon ${JSON.stringify(rawIcon)} (${style}:${name}) is not registered in data/used_icons.yml`]);
+    }
+  }
   const templateErrors = await auditLayouts(layoutFiles);
   const assetErrors = await auditAssets();
 
