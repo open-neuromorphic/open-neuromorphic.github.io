@@ -5,10 +5,10 @@ author:
   - "Florence Lee"
   - "jason-eshraghian"
   - "dylan-muir"
-  - "Jamie Knight"
+  - "james-knight"
   - "William Zeng"
-  - "Petrut Bogdan"
-  - "Blessing Effiong"
+  - "petrut-bogdan"
+  - "effiong-blessing"
 date: 2025-01-28
 video: vZ0mlHpSeD0
 speaker_slides: https://drive.google.com/drive/folders/1RHIv9JaBvOLeo0MveBvnEAkqKe2Vc9_I?usp=drive_link

@@ -463,6 +463,21 @@ async function main() {
       deprecatedParams.push([rel, 'layout: community_projects (use community-projects)']);
     }
 
+    if (rel.startsWith('content/contributors/') && fileName === 'index.md' && Array.isArray(fm.social)) {
+      for (const [idx, socialItem] of fm.social.entries()) {
+        if (!socialItem || typeof socialItem !== 'object') {
+          taxonomyErrors.push([rel, `social[${idx}] must be an object`]);
+          continue;
+        }
+        if (!String(socialItem.link || '').trim()) {
+          taxonomyErrors.push([rel, `social[${idx}] is missing required 'link'`]);
+        }
+        if (!String(socialItem.title || '').trim()) {
+          taxonomyErrors.push([rel, `social[${idx}] is missing required 'title' for accessible aria-label/tooltip`]);
+        }
+      }
+    }
+
     let expectedEventType = null;
     if (rel.startsWith('content/workshops/') && fileName !== '_index.md') {
       expectedEventType = 'workshops';
@@ -614,6 +629,19 @@ async function main() {
       }
     }
 
+    if (rel === 'content/about/_index.md') {
+      for (const field of ['core_leadership_team', 'voting_members', 'founders']) {
+        const list = fm[field];
+        if (!Array.isArray(list)) continue;
+        for (const entry of list) {
+          if (entry && typeof entry === 'object') {
+            const ref = entry.contributor_slug || entry.name;
+            if (ref) recordPersonRef(field, String(ref));
+          }
+        }
+      }
+    }
+
     if (Array.isArray(fm.production_credits)) {
       for (const entry of fm.production_credits) {
         if (entry && typeof entry === 'object' && entry.name) {
@@ -683,6 +711,9 @@ async function main() {
   console.log(`Taxonomy & hierarchy errors: ${taxonomyErrors.length}`);
   for (const [rel, msg] of taxonomyErrors.slice(0, 20)) console.log(`  - ${rel}: ${msg}`);
   console.log(`Person refs using display name instead of slug: ${nameRefs.length}`);
+  for (const [rel, field, name, slug] of nameRefs.slice(0, 20)) {
+    console.log(`  - ${rel} [${field}]: ${JSON.stringify(name)} -> ${slug}`);
+  }
   console.log(`Person refs not matching any contributor: ${unknownPeople.length}`);
   console.log(`Broken cross-reference tags: ${brokenTags.length}`);
   for (const [rel, field, tag] of brokenTags) console.log(`  - ${rel} [${field}]: ${JSON.stringify(tag)}`);

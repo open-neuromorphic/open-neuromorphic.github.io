@@ -63,6 +63,25 @@ main {
   color: #000 !important;
 }
 
+.contributor-socials {
+  @apply flex flex-wrap gap-2.5;
+  li {
+    @apply inline-block;
+    a {
+      @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-body text-text transition-all duration-200 dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light;
+      text-decoration: none !important;
+      &:hover {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        @apply text-white dark:text-gray-950;
+      }
+      svg {
+        @apply h-4 w-4;
+      }
+    }
+  }
+}
+
 .content {
   @apply prose max-w-none;
   --tw-prose-body: #23272f;

@@ -17,7 +17,7 @@ title (string) optional — override title, default "About the Author(s)"
     {{ $avatarSize := cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}
     {{ $avatarFill := cond $isFirstAuthor "128x128" "96x96" }}
 
-    <div class="author-bio-item mb-8 flex flex-col md:flex-row items-start gap-6">
+    <div class="author-bio-item mb-8 flex flex-col md:flex-row {{ if $contrib.page }}items-start{{ else }}items-center{{ end }} gap-6">
       <div class="flex-shrink-0 text-center mx-auto md:mx-0">
         {{ if $contrib.page }}
           <a href="{{ $contrib.page.RelPermalink }}">
@@ -28,7 +28,7 @@ title (string) optional — override title, default "About the Author(s)"
         {{ end }}
       </div>
       <div class="flex-grow text-center md:text-left">
-        <h3 class="text-2xl font-semibold mb-1">
+        <h3 class="text-2xl font-semibold {{ if $contrib.page }}mb-1{{ else }}mb-0{{ end }}">
           {{ if $contrib.page }}
             <a href="{{ $contrib.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
           {{ else }}
@@ -38,14 +38,14 @@ title (string) optional — override title, default "About the Author(s)"
         {{ if $contrib.page }}
           <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.page.Description | plainify }}</div>
           {{ with $contrib.page.Params.social }}
-            <ul class="contributor-socials flex justify-center md:justify-start space-x-3 mt-4">
+            <ul class="contributor-socials flex justify-center md:justify-start mt-4">
               {{ range . }}
-                <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .title }}" title="{{ .title }}" class="text-xl">{{ $iconData := partial "helpers/parse-fa-class.html" .icon }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
+                {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
+                {{ $socialLabel := .title | default $iconData.name }}
+                <li><a href="{{ .link | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $socialLabel }}" title="{{ $socialLabel | humanize | title }}">{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}</a></li>
               {{ end }}
             </ul>
           {{ end }}
-        {{ else }}
-          <p class="text-sm text-gray-500 italic">Contributor profile not found.</p>
         {{ end }}
       </div>
     </div>
