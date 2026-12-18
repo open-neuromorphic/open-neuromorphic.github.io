@@ -17,6 +17,8 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 {{ $slug := partial "helpers/page-slug.html" $page_context }}
 
 {{ $activity := partialCached "logic/get-contributor-activity.html" . }}
+{{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
+{{ $entry := index $summaries.by_slug $slug }}
 {{ $contributions := index $activity.by_slug $slug | default slice }}
 {{ $authoredPermalinks := slice }}
 {{ range $contributions }}
@@ -42,15 +44,20 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
   {{ $mainEntity = merge $mainEntity (dict "affiliation" (dict "@type" "Organization" "name" .)) }}
 {{ end }}
 
-{{ with $page_context.Params.expertise }}
-  {{ $expertiseList := partial "helpers/to-slice.html" . }}
-  {{ if gt (len $expertiseList) 0 }}
-    {{ $mainEntity = merge $mainEntity (dict "knowsAbout" $expertiseList) }}
-  {{ end }}
+{{ with $page_context.Params.location }}
+  {{ $mainEntity = merge $mainEntity (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
 {{ end }}
 
-{{ with $page_context.Params.image }}
-  {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+{{ $knowsAbout := partial "helpers/to-slice.html" $page_context.Params.expertise }}
+{{ if and (eq (len $knowsAbout) 0) $entry $entry.footprint $entry.footprint.topics }}
+  {{ $knowsAbout = $entry.footprint.topics }}
+{{ end }}
+{{ if gt (len $knowsAbout) 0 }}
+  {{ $mainEntity = merge $mainEntity (dict "knowsAbout" $knowsAbout) }}
+{{ end }}
+
+{{ if and $page_context.Params.image (ne $page_context.Params.hide_avatar true) }}
+  {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" $page_context.Params.image "ctx" $page_context) }}
   {{ if $resolvedImg.found }}
     {{ $mainEntity = merge $mainEntity (dict "image" $resolvedImg.permalink) }}
   {{ end }}
