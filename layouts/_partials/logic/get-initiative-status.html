@@ -1,0 +1,112 @@
+{{- /* INPUT CONTRACT
+. (Page) required — initiatives Page
+OUTPUT: dict — state ("active"|"paused"|"ended"), is_active (bool), is_paused (bool), is_ended (bool), badge (string), badge_class (string), display_people (slice), display_label (string), latest_year (int), has_active_cohort (bool)
+*/ -}}
+{{- $item := . -}}
+{{- $isEnded := eq $item.Params.legacy true -}}
+{{- $endDt := "" -}}
+{{- with $item.Params.date_end -}}
+  {{- if ne (printf "%v" .) "" -}}
+    {{- with time.AsTime . -}}
+      {{- $endDt = . -}}
+      {{- if le .Unix now.Unix -}}
+        {{- $isEnded = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $displayPeople := slice -}}
+{{- $displayLabel := "" -}}
+{{- $hasActiveCohort := false -}}
+{{- $latestYear := 0 -}}
+
+{{- if $item.Params.active_contributors -}}
+  {{- range $yb := $item.Params.active_contributors -}}
+    {{- $yi := int $yb.year -}}
+    {{- if gt $yi $latestYear -}}{{- $latestYear = $yi -}}{{- end -}}
+  {{- end -}}
+  {{- $activePeople := slice -}}
+  {{- $latestPeople := slice -}}
+  {{- range $yb := $item.Params.active_contributors -}}
+    {{- $yi := int $yb.year -}}
+    {{- $ybActive := false -}}
+    {{- if not $isEnded -}}
+      {{- if isset $yb "active" -}}
+        {{- $ybActive = eq $yb.active true -}}
+      {{- else -}}
+        {{- $ybActive = and (eq $yi $latestYear) (ge $yi now.Year) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $ybActivePeople := slice -}}
+    {{- $ybAllPeople := slice -}}
+    {{- range ($yb.roles | default slice) -}}
+      {{- $ybAllPeople = $ybAllPeople | append .name -}}
+      {{- if or (not (isset . "active")) (eq .active true) -}}
+        {{- $ybActivePeople = $ybActivePeople | append .name -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range ($yb.names | default slice) -}}
+      {{- $ybAllPeople = $ybAllPeople | append . -}}
+      {{- $ybActivePeople = $ybActivePeople | append . -}}
+    {{- end -}}
+    {{- if $ybActive -}}
+      {{- $hasActiveCohort = true -}}
+      {{- range $ybActivePeople -}}{{- $activePeople = $activePeople | append . -}}{{- end -}}
+    {{- end -}}
+    {{- if eq $yi $latestYear -}}
+      {{- range $ybAllPeople -}}{{- $latestPeople = $latestPeople | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $hasActiveCohort -}}
+    {{- $displayPeople = $activePeople | uniq -}}
+    {{- $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Current Contributors" "Current Contributor") -}}
+  {{- else if gt (len $latestPeople) 0 -}}
+    {{- $displayPeople = $latestPeople | uniq -}}
+    {{- $displayLabel = printf "%d %s" $latestYear (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") -}}
+  {{- end -}}
+{{- else -}}
+  {{- $displayPeople = partial "helpers/to-slice.html" $item.Params.author -}}
+  {{- $displayLabel = $item.Params.author_label | default (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") -}}
+{{- end -}}
+
+{{- $isPaused := false -}}
+{{- $badge := "Active" -}}
+{{- $badgeClass := "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" -}}
+{{- if $isEnded -}}
+  {{- $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 -}}
+  {{- $endY := $startY -}}
+  {{- if $endDt -}}{{- $endY = $endDt.Year -}}{{- end -}}
+  {{- if gt $startY 0 -}}
+    {{- $badge = cond (gt $endY $startY) (printf "Past · %d–%d" $startY $endY) (printf "Past · %d" $startY) -}}
+  {{- else -}}
+    {{- $badge = "Past" -}}
+  {{- end -}}
+  {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
+{{- else if and $item.Params.active_contributors (not $hasActiveCohort) -}}
+  {{- $isPaused = true -}}
+  {{- $badge = printf "Last Active · %d" $latestYear -}}
+  {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
+{{- else if $item.Params.last_active_year -}}
+  {{- if lt (int $item.Params.last_active_year) now.Year -}}
+    {{- $isPaused = true -}}
+    {{- $badge = printf "Last Active · %v" $item.Params.last_active_year -}}
+    {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $isActive := and (not $isEnded) (not $isPaused) -}}
+{{- $state := cond $isEnded "ended" (cond $isPaused "paused" "active") -}}
+
+{{- return (dict
+  "state" $state
+  "is_active" $isActive
+  "is_paused" $isPaused
+  "is_ended" $isEnded
+  "badge" $badge
+  "badge_class" $badgeClass
+  "display_people" $displayPeople
+  "display_label" $displayLabel
+  "latest_year" $latestYear
+  "has_active_cohort" $hasActiveCohort
+) -}}
