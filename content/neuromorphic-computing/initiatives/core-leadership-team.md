@@ -8,6 +8,7 @@ author:
   - "effiong-blessing"
 active_contributors:
   - year: 2026
+    active: true
     roles:
       - name: "justin-riddiough"
         role: "Governance Chair"
@@ -16,6 +17,7 @@ active_contributors:
       - name: "effiong-blessing"
         role: "Operations Chair"
   - year: 2025
+    active: false
     roles:
       - name: "jens-e-pedersen"
         role: "Chair (May 18, 2025 - Feb 8, 2026)"

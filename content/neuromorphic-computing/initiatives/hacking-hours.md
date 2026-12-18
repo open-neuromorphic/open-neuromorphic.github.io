@@ -7,6 +7,18 @@ date: 2024-01-01
 draft: false
 type: initiatives
 legacy: false
+author_label: "Host & Organizer"
+active_contributors:
+  - year: 2025
+    active: false
+    roles:
+      - name: "jens-e-pedersen"
+        role: "Host & Organizer"
+  - year: 2024
+    active: false
+    roles:
+      - name: "jens-e-pedersen"
+        role: "Host & Organizer"
 # Add an image if you want one specific to this initiative's card/page
 # image: "images/hacking-hours-logo.png" 
 ---

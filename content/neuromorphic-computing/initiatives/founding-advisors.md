@@ -2,6 +2,7 @@
 title: "Founding Advisors"
 description: "Supported the initial conception of Open Neuromorphic"
 legacy: true
+author_label: "Founding Advisor"
 author: 
 - "jens-e-pedersen"
 - "henning-wessels"

@@ -5,7 +5,15 @@ author:
 - "danny-rosen"
 date: 2025-01-05
 draft: false
-legacy: false
+legacy: true
+date_end: "2026-02-08"
+author_label: "Lead"
+active_contributors:
+  - year: 2025
+    active: false
+    roles:
+      - name: "danny-rosen"
+        role: "Lead (Jan 2025 - Feb 2026)"
 type: initiatives
 # image: "images/initiatives/internal-tools-banner.png" # Optional
 ---

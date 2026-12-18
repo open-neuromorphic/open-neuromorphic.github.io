@@ -475,6 +475,54 @@ async function main() {
     const rawType = fm.type ? String(fm.type).trim() : null;
     const effectiveType = rawType || (await getCascadedType(mdPath, CONTENT, indexCache));
 
+    if ('date_end' in fm && fm.date_end != null && String(fm.date_end).trim() !== '') {
+      const endDt = new Date(fm.date_end);
+      if (Number.isNaN(endDt.getTime())) {
+        invalidEventDates.push([rel, `invalid date_end ${JSON.stringify(fm.date_end)}`]);
+      } else if (fm.date) {
+        const startDt = new Date(fm.date);
+        if (!Number.isNaN(startDt.getTime()) && endDt.getTime() < startDt.getTime()) {
+          invalidEventDates.push([rel, 'date_end is earlier than date']);
+        }
+      }
+    }
+
+    if ('active_contributors' in fm && fm.active_contributors != null) {
+      if (!Array.isArray(fm.active_contributors)) {
+        taxonomyErrors.push([rel, 'active_contributors must be an array']);
+      } else {
+        for (const block of fm.active_contributors) {
+          if (!block || typeof block !== 'object') {
+            taxonomyErrors.push([rel, 'active_contributors entries must be objects']);
+            continue;
+          }
+          const yrNum = Number(block.year);
+          if (!Number.isInteger(yrNum) || yrNum < 2000 || yrNum > 2100) {
+            taxonomyErrors.push([rel, `invalid active_contributors year ${JSON.stringify(block.year)}`]);
+          }
+          if ('active' in block && typeof block.active !== 'boolean') {
+            taxonomyErrors.push([rel, `active_contributors.active must be a boolean for year ${block.year}`]);
+          }
+          if ('names' in block && block.names != null && !Array.isArray(block.names)) {
+            taxonomyErrors.push([rel, `active_contributors.names must be an array for year ${block.year}`]);
+          }
+          if ('roles' in block && block.roles != null) {
+            if (!Array.isArray(block.roles)) {
+              taxonomyErrors.push([rel, `active_contributors.roles must be an array for year ${block.year}`]);
+            } else {
+              for (const roleEntry of block.roles) {
+                if (!roleEntry || typeof roleEntry !== 'object' || !roleEntry.name || !roleEntry.role) {
+                  taxonomyErrors.push([rel, `active_contributors.roles entry must have name and role for year ${block.year}`]);
+                } else if ('active' in roleEntry && typeof roleEntry.active !== 'boolean') {
+                  taxonomyErrors.push([rel, `active_contributors.roles.active must be a boolean for year ${block.year}`]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
     if (expectedEventType !== null) {
       if ('start_time' in fm && !('start_datetime' in fm)) {
         legacyEvents.push(rel);

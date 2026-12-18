@@ -2,6 +2,7 @@
 title: "Founders"
 description: "Founders of Open Neuromorphic"
 legacy: true
+author_label: "Founder"
 author: 
 - "fabrizio-ottati"
 - "jason-eshraghian"

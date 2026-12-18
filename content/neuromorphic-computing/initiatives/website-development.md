@@ -6,6 +6,7 @@ author:
 date: 2023-01-02
 draft: false
 legacy: false
+author_label: "Lead"
 type: initiatives
 # image: "images/initiatives/website-dev-banner.png" # Optional
 ---

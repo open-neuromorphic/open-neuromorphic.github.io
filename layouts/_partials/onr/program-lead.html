@@ -1,23 +1,84 @@
 {{/* INPUT CONTRACT
-. (Page) required — ONR section Page with optional Params.program_lead contributor slug
+. (Page) required — ONR section Page with optional Params.program_lead and Params.active_contributors
 */}}
 {{ $lead_slug := .Params.program_lead }}
+{{ $leadContrib := dict }}
 {{ if $lead_slug }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" $lead_slug }}
-  {{ if $contrib.page }}
-    <div class="px-4 pt-5 pb-5 content-panel mb-6">
+  {{ $leadContrib = partial "helpers/resolve-contributor.html" $lead_slug }}
+{{ end }}
+
+{{ $supportEntries := slice }}
+{{ with .Params.active_contributors }}
+  {{ $maxYear := 0 }}
+  {{ range . }}
+    {{ $yi := int .year }}
+    {{ if gt $yi $maxYear }}{{ $maxYear = $yi }}{{ end }}
+  {{ end }}
+  {{ range $yb := . }}
+    {{ $yi := int $yb.year }}
+    {{ $ybActive := false }}
+    {{ if isset $yb "active" }}
+      {{ $ybActive = eq $yb.active true }}
+    {{ else }}
+      {{ $ybActive = and (eq $yi $maxYear) (ge $yi now.Year) }}
+    {{ end }}
+    {{ if $ybActive }}
+      {{ range $r := ($yb.roles | default slice) }}
+        {{ $rActive := $ybActive }}
+        {{ if isset $r "active" }}{{ $rActive = eq $r.active true }}{{ end }}
+        {{ if $rActive }}
+          {{ $c := partial "helpers/resolve-contributor.html" $r.name }}
+          {{ if or (not $leadContrib.page) (ne $c.slug $leadContrib.slug) }}
+            {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $r.role) }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ if or $leadContrib.page (gt (len $supportEntries) 0) }}
+  <div class="px-4 pt-5 pb-5 content-panel mb-6">
+    {{ if and $leadContrib $leadContrib.page }}
       <strong class="text-xl">ONR Program Lead</strong>
       <div class="mt-4 space-y-3">
-        <a href="{{ $contrib.page.RelPermalink }}" class="group flex items-center gap-4 text-left p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark transition-colors">
+        <a href="{{ $leadContrib.page.RelPermalink }}" class="group flex items-center gap-4 text-left p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark transition-colors">
           <div class="flex-shrink-0">
-            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "64x64" "class" "w-16 h-16" "icon_class" "text-2xl text-gray-400") }}
+            {{ partial "components/avatar.html" (dict "contrib" $leadContrib "name" $leadContrib.name "fill" "64x64" "class" "w-16 h-16" "icon_class" "text-2xl text-gray-400") }}
           </div>
           <div>
-            <h5 class="font-bold text-dark dark:text-darkmode-dark group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ $contrib.page.Title }}</h5>
+            <h5 class="font-bold text-dark dark:text-darkmode-dark group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ $leadContrib.page.Title }}</h5>
             <p class="text-xs text-text dark:text-darkmode-text">Contact for questions or suggestions regarding the ONR program.</p>
           </div>
         </a>
       </div>
-    </div>
-  {{ end }}
+    {{ end }}
+
+    {{ if gt (len $supportEntries) 0 }}
+      <div class="{{ if and $leadContrib $leadContrib.page }}mt-5 pt-4 border-t border-border dark:border-darkmode-border{{ end }}">
+        <strong class="text-sm uppercase tracking-wider text-gray-500 dark:text-gray-400">Outreach &amp; Support</strong>
+        <div class="mt-3 space-y-2">
+          {{ range $supportEntries }}
+            {{ if .contrib.page }}
+              <a href="{{ .contrib.page.RelPermalink }}" class="group flex items-center gap-3 text-left p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-darkmode-theme-dark transition-colors">
+                {{ partial "components/avatar.html" (dict "contrib" .contrib "name" .contrib.name "fill" "48x48" "class" "w-10 h-10 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-dark dark:text-darkmode-dark group-hover:text-primary dark:group-hover:text-darkmode-primary truncate">{{ .contrib.page.Title }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}</div>
+                </div>
+              </a>
+            {{ else }}
+              <div class="flex items-center gap-3 text-left p-2">
+                {{ partial "components/avatar.html" (dict "contrib" .contrib "name" .contrib.name "fill" "48x48" "class" "w-10 h-10 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">{{ .contrib.name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}</div>
+                </div>
+              </div>
+            {{ end }}
+          {{ end }}
+        </div>
+      </div>
+    {{ end }}
+  </div>
 {{ end }}

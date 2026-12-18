@@ -3,7 +3,8 @@ ctx                     (Page)   required — the contributor Hugo page
 variant                 (string) optional — "compact" | "default"
 role_override           (string) optional
 contribution_badges     (dict)   optional
-initiatives_led         (slice)  optional
+initiatives_led         (slice)  optional — slice of dicts (page, role, is_active, is_stewardship)
+maintained_software     (slice)  optional — slice of neuromorphic-software Pages
 total_contributions     (int)    optional
 hide_contributions_info (bool)   optional
 */}}
@@ -12,6 +13,7 @@ hide_contributions_info (bool)   optional
 {{ $role_override := .role_override | default "" }}
 {{ $contribution_badges := .contribution_badges | default dict }}
 {{ $initiatives_led := .initiatives_led | default slice }}
+{{ $maintained_software := .maintained_software | default slice }}
 {{ $total_contributions := .total_contributions | default 0 }}
 {{ $hide_contributions_info := .hide_contributions_info | default false }}
 
@@ -45,9 +47,24 @@ hide_contributions_info (bool)   optional
     {{ if not $hide_contributions_info }}
       {{ if $initiatives_led }}
         <div class="author-card__initiatives-container">
-          <p class="author-card__initiatives-heading">Initiatives:</p>
+          <p class="author-card__initiatives-heading">Initiatives &amp; Roles:</p>
           <ul class="author-card__initiatives-list">
             {{ range $initiatives_led }}
+              <li class="author-card__initiative-item">
+                <a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>
+                {{- if and .role (ne .role "Author") (ne .role "Contributor") -}}
+                  <span class="block text-xs text-gray-500 dark:text-gray-400 font-normal mt-0.5">{{ .role }}</span>
+                {{- end -}}
+              </li>
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+      {{ if $maintained_software }}
+        <div class="author-card__initiatives-container">
+          <p class="author-card__initiatives-heading">Maintains:</p>
+          <ul class="author-card__initiatives-list">
+            {{ range $maintained_software }}
               <li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
             {{ end }}
           </ul>
@@ -60,7 +77,7 @@ hide_contributions_info (bool)   optional
           {{ end }}
         </div>
       {{ end }}
-      {{ if and (not $initiatives_led) (not $contribution_badges) (eq $total_contributions 0) }}
+      {{ if and (not $initiatives_led) (not $contribution_badges) (not $maintained_software) (eq $total_contributions 0) }}
         <p class="author-card__no-contributions-message">No categorized contributions found.</p>
       {{ end }}
     {{ end }}

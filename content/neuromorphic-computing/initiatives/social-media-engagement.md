@@ -7,6 +7,24 @@ author:
 date: 2023-01-03
 type: initiatives
 legacy: false
+active_contributors:
+  - year: 2025
+    active: false
+    roles:
+      - name: "giulia-dangelo"
+        role: "Social Media Coordinator"
+      - name: "marcos-ordonez"
+        role: "Social Media Helper"
+  - year: 2024
+    active: false
+    roles:
+      - name: "giulia-dangelo"
+        role: "Social Media Coordinator"
+  - year: 2023
+    active: false
+    roles:
+      - name: "giulia-dangelo"
+        role: "Social Media Coordinator"
 draft: false
 # image: "images/initiatives/social-media-banner.png" # Optional
 ---

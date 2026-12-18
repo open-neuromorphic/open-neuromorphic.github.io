@@ -1,6 +1,14 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
 
+  {{ $slug := partial "helpers/page-slug.html" . }}
+  {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
+  {{ $entry := index $summaries.by_slug $slug | default (dict "active_initiatives" slice "maintained_software" slice "timeline" slice "profile_badges" slice) }}
+  {{ $activeInitiatives := $entry.active_initiatives | default slice }}
+  {{ $maintainedSoftware := $entry.maintained_software | default slice }}
+  {{ $sortedTimelineItems := $entry.timeline | default slice }}
+  {{ $profileBadges := $entry.profile_badges | default slice }}
+
   <section class="section pt-6">
     <div class="container">
       <div class="row justify-center">
@@ -11,6 +19,23 @@
                 {{ partial "image" (dict "src" .Params.image "ctx" . "alt" .Title "class" "mx-auto mb-6 rounded-full" "size" "150x150 Smart" "command" "Fill") }}
               {{ end }}
               <h2 class="text-3xl font-bold text-center mb-3">{{ .Title }}</h2>
+
+              {{ if $profileBadges }}
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
+                  {{ range $b := $profileBadges }}
+                    {{ $pillClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
+                    {{ if eq $b.tone "primary" }}
+                      {{ $pillClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
+                    {{ else if eq $b.tone "foundational" }}
+                      {{ $pillClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
+                    {{ end }}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $pillClass }}">
+                      {{ $b.label }}
+                    </span>
+                  {{ end }}
+                </div>
+              {{ end }}
+
               {{ if .Params.social }}
                 <ul class="contributor-socials flex justify-center space-x-3 mb-6">
                   {{ range .Params.social }}
@@ -33,19 +58,68 @@
         <div class="lg:col-8">
           <h2 class="text-3xl font-semibold mb-8 text-center lg:text-left">Contributions</h2>
 
-          {{ $slug := partial "helpers/page-slug.html" . }}
-          {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
-          {{ $entry := index $summaries.by_slug $slug | default (dict "initiatives" slice "timeline" slice) }}
-          {{ $initiativeContributions := $entry.initiatives }}
-          {{ $sortedTimelineItems := $entry.timeline }}
-
-          {{ if $initiativeContributions }}
+          {{ if $activeInitiatives }}
             <div class="mb-12">
-              <h3 class="text-2xl font-semibold mb-5 border-b-2 border-primary dark:border-darkmode-primary pb-2">Initiatives</h3>
+              <h3 class="text-2xl font-semibold mb-5 border-b-2 border-primary dark:border-darkmode-primary pb-2">Active Initiatives &amp; Roles</h3>
               <div class="grid md:grid-cols-2 gap-6">
-                {{ range $initiativeContributions }}
-                  <div>
-                    {{ partial "components/initiative-card.html" .Page }}
+                {{ range $act := $activeInitiatives }}
+                  <div class="p-6 h-full flex flex-col card-surface-interactive">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <h4 class="text-xl font-semibold leading-snug">
+                        <a href="{{ $act.Page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
+                          {{ $act.Page.Title }}
+                        </a>
+                      </h4>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 whitespace-nowrap flex-shrink-0">
+                        Active
+                      </span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      {{ if and $act.Role (ne $act.Role "Author") }}
+                        {{ $act.Role }}
+                        <span class="text-gray-400 dark:text-gray-500 mx-1">·</span>
+                      {{ end }}
+                      <span class="text-gray-500 dark:text-gray-400">{{ $act.Tenure }}</span>
+                    </p>
+                    {{ with $act.Page.Description }}
+                      <p class="mb-3 text-sm text-text dark:text-darkmode-text flex-grow">{{ . | truncate 140 }}</p>
+                    {{ end }}
+                    <a href="{{ $act.Page.RelPermalink }}" class="text-sm font-semibold text-primary dark:text-darkmode-primary hover:underline mt-auto inline-flex items-center gap-1">
+                      <span>View Details</span>
+                      {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+                    </a>
+                  </div>
+                {{ end }}
+              </div>
+            </div>
+          {{ end }}
+
+          {{ if $maintainedSoftware }}
+            <div class="mb-12">
+              <h3 class="text-2xl font-semibold mb-5 border-b-2 border-border dark:border-darkmode-border pb-2">Open-Source Software Maintained</h3>
+              <div class="grid sm:grid-cols-2 gap-4">
+                {{ range $maintainedSoftware }}
+                  <div class="p-5 flex flex-col card-surface-interactive">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                      <h4 class="text-lg font-semibold leading-snug">
+                        <a href="{{ .page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">
+                          {{ .page.Title }}
+                        </a>
+                      </h4>
+                      <div class="flex-shrink-0">
+                        {{ partial "software/stars-badge.html" (dict
+                          "is_github" .is_github
+                          "is_gitlab" .is_gitlab
+                          "repo_path" .repo_path
+                          "stars" .stars
+                          "has_stars" .has_stars
+                          "repo_url" .repo_url
+                        ) }}
+                      </div>
+                    </div>
+                    {{ with .page.Description }}
+                      <p class="text-sm text-gray-600 dark:text-gray-400 flex-grow">{{ . | truncate 120 }}</p>
+                    {{ end }}
                   </div>
                 {{ end }}
               </div>
@@ -54,7 +128,7 @@
 
           {{ if $sortedTimelineItems }}
             <div class="mb-10">
-              <h3 class="text-2xl font-semibold mb-6 {{ if $initiativeContributions }}border-t-2 border-border dark:border-darkmode-border pt-8{{ end }}">Activity Timeline</h3>
+              <h3 class="text-2xl font-semibold mb-6 {{ if or $activeInitiatives $maintainedSoftware }}border-t-2 border-border dark:border-darkmode-border pt-8{{ end }}">Contributions Feed</h3>
               <div class="contributor-timeline">
                 {{ $currentYear := "" }}
                 {{ range $item := $sortedTimelineItems }}
@@ -74,19 +148,25 @@
                           </h4>
 
                           <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ if eq $item.Role "Contributor" }}
-                              Active in {{ $item.Year }}
+                            {{ if $item.IsHistoricalInitiative }}
+                              {{ $item.Period }}
                             {{ else }}
                               {{ $item.Page.Date.Format "January 2" }}
                             {{ end }}
                           </p>
 
-                          {{ if and (ne $item.Role "Author") (ne $item.Role "Contributor") }}
+                          {{ if and $item.Role (ne $item.Role "Author") (or (ne $item.Role "Contributor") $item.IsHistoricalInitiative) }}
                             <p class="text-xs text-primary dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.Role }}</p>
                           {{ end }}
                         </div>
-                        <span class="timeline-item-badge flex-shrink-0">
-                          {{ $item.Page.Type | default $item.Page.Section | humanize | title }}
+                        {{ $badgeClasses := "timeline-item-badge flex-shrink-0" }}
+                        {{ if eq $item.BadgeTone "foundational" }}
+                          {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-amber-100 !text-amber-800 dark:!bg-amber-900/50 dark:!text-amber-200" }}
+                        {{ else if eq $item.BadgeTone "historical" }}
+                          {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-slate-200 !text-slate-700 dark:!bg-slate-700 dark:!text-slate-200" }}
+                        {{ end }}
+                        <span class="{{ $badgeClasses }}">
+                          {{ $item.BadgeLabel }}
                         </span>
                       </div>
                       {{ if $item.Page.Description }}
@@ -99,7 +179,7 @@
             </div>
           {{ end }}
 
-          {{ if not (or $initiativeContributions $sortedTimelineItems) }}
+          {{ if not (or $activeInitiatives $maintainedSoftware $sortedTimelineItems) }}
             <div class="p-6 rounded bg-theme-light dark:bg-darkmode-theme-light shadow text-center">
               <p class="text-lg text-gray-600 dark:text-gray-400">No specific contributions found for this individual.</p>
             </div>

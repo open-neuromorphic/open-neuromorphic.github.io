@@ -2,6 +2,7 @@
 title: "Workshop Hosting"
 description: "Facilitating Workshops"
 legacy: true
+author_label: "Organizer"
 author: 
 - "fabrizio-ottati"
 - "jason-eshraghian"

@@ -4,12 +4,29 @@
   <section class="section pt-6">
     <div class="container">
       <div class="content mb-8">
-        {{ .Content }} {{/* Content from _index.md */}}
+        {{ .Content }}
       </div>
 
       {{ $all_initiatives := .RegularPages.ByTitle }}
-      {{ $active_initiatives := where $all_initiatives "Params.legacy" "ne" true }}
-      {{ $legacy_initiatives := where $all_initiatives "Params.legacy" true }}
+      {{ $active_initiatives := slice }}
+      {{ $legacy_initiatives := slice }}
+      {{ range $all_initiatives }}
+        {{ $ended := eq .Params.legacy true }}
+        {{ with .Params.date_end }}
+          {{ if ne (printf "%v" .) "" }}
+            {{ with time.AsTime . }}
+              {{ if le .Unix now.Unix }}
+                {{ $ended = true }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+        {{ if $ended }}
+          {{ $legacy_initiatives = $legacy_initiatives | append . }}
+        {{ else }}
+          {{ $active_initiatives = $active_initiatives | append . }}
+        {{ end }}
+      {{ end }}
 
       {{ if $active_initiatives }}
         <h2 class="text-3xl font-semibold mb-6">Current Initiatives</h2>
