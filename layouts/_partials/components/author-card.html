@@ -2,19 +2,23 @@
 ctx                     (Page)   required — the contributor Hugo page
 variant                 (string) optional — "compact" | "default"
 role_override           (string) optional
+profile_badges          (slice)  optional — governance/foundational badges (label, tone)
 contribution_badges     (dict)   optional
 initiatives_led         (slice)  optional — slice of dicts (page, role, is_active, is_stewardship)
 maintained_software     (slice)  optional — slice of neuromorphic-software Pages
 total_contributions     (int)    optional
+show_bio                (bool)   optional — display 2-line affiliation/bio summary on compact card
 hide_contributions_info (bool)   optional
 */}}
 {{ $ctx := .ctx }}
 {{ $variant := .variant | default "" }}
 {{ $role_override := .role_override | default "" }}
+{{ $profile_badges := .profile_badges | default slice }}
 {{ $contribution_badges := .contribution_badges | default dict }}
 {{ $initiatives_led := .initiatives_led | default slice }}
 {{ $maintained_software := .maintained_software | default slice }}
 {{ $total_contributions := .total_contributions | default 0 }}
+{{ $show_bio := .show_bio | default false }}
 {{ $hide_contributions_info := .hide_contributions_info | default false }}
 
 {{ $is_compact := eq $variant "compact" }}
@@ -44,42 +48,78 @@ hide_contributions_info (bool)   optional
     {{ if $role_override }}
       <p class="author-card__role author-card__role--compact">{{ $role_override }}</p>
     {{ end }}
-    {{ if not $hide_contributions_info }}
-      {{ if $initiatives_led }}
-        <div class="author-card__initiatives-container">
-          <p class="author-card__initiatives-heading">Initiatives &amp; Roles:</p>
-          <ul class="author-card__initiatives-list">
-            {{ range $initiatives_led }}
-              <li class="author-card__initiative-item">
-                <a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>
-                {{- if and .role (ne .role "Author") (ne .role "Contributor") -}}
-                  <span class="block text-xs text-gray-500 dark:text-gray-400 font-normal mt-0.5">{{ .role }}</span>
-                {{- end -}}
-              </li>
-            {{ end }}
-          </ul>
-        </div>
-      {{ end }}
-      {{ if $maintained_software }}
-        <div class="author-card__initiatives-container">
-          <p class="author-card__initiatives-heading">Maintains:</p>
-          <ul class="author-card__initiatives-list">
-            {{ range $maintained_software }}
-              <li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-            {{ end }}
-          </ul>
-        </div>
-      {{ end }}
-      {{ if $contribution_badges }}
-        <div class="author-card__badges-container">
-          {{ range $badge_title, $badge_count := $contribution_badges }}
-            <span class="author-card__badge">{{ $badge_title }}: {{ $badge_count }}</span>
+
+    {{ if and (not $hide_contributions_info) $profile_badges }}
+      <div class="flex flex-wrap justify-center gap-1.5 mt-2">
+        {{ range $b := $profile_badges }}
+          {{ $pillClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
+          {{ if eq $b.tone "primary" }}
+            {{ $pillClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
+          {{ else if eq $b.tone "foundational" }}
+            {{ $pillClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
           {{ end }}
-        </div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $pillClass }}">
+            {{ $b.label }}
+          </span>
+        {{ end }}
+      </div>
+    {{ end }}
+
+    {{ if $show_bio }}
+      {{ $roleAffParts := slice }}
+      {{ with $ctx.Params.role }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
+      {{ with $ctx.Params.affiliation }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
+      {{ $summaryText := "" }}
+      {{ if gt (len $roleAffParts) 0 }}
+        {{ $summaryText = delimit $roleAffParts " · " }}
+      {{ else }}
+        {{ $summaryText = ($ctx.Params.bio_summary | default $ctx.Description) | plainify }}
       {{ end }}
-      {{ if and (not $initiatives_led) (not $contribution_badges) (not $maintained_software) (eq $total_contributions 0) }}
-        <p class="author-card__no-contributions-message">No categorized contributions found.</p>
+      {{ with $summaryText }}
+        <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 mb-3 line-clamp-2 leading-relaxed">
+          {{ . }}
+        </p>
       {{ end }}
+    {{ end }}
+
+    {{ if not $hide_contributions_info }}
+      <div class="w-full mt-auto pt-2 space-y-2">
+        {{ if $initiatives_led }}
+          <div class="author-card__initiatives-container">
+            <p class="author-card__initiatives-heading">Active Roles:</p>
+            <ul class="author-card__initiatives-list">
+              {{ range $initiatives_led }}
+                <li class="author-card__initiative-item">
+                  <a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>
+                  {{- if and .role (ne .role "Author") (ne .role "Contributor") -}}
+                    <span class="block text-xs text-gray-500 dark:text-gray-400 font-normal mt-0.5">{{ .role }}</span>
+                  {{- end -}}
+                </li>
+              {{ end }}
+            </ul>
+          </div>
+        {{ end }}
+        {{ if $maintained_software }}
+          <div class="author-card__initiatives-container">
+            <p class="author-card__initiatives-heading">Maintains:</p>
+            <ul class="author-card__initiatives-list">
+              {{ range $maintained_software }}
+                <li class="author-card__initiative-item"><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+              {{ end }}
+            </ul>
+          </div>
+        {{ end }}
+        {{ if $contribution_badges }}
+          <div class="author-card__badges-container">
+            {{ range $badge_title, $badge_count := $contribution_badges }}
+              <span class="author-card__badge">{{ $badge_title }}: {{ $badge_count }}</span>
+            {{ end }}
+          </div>
+        {{ end }}
+        {{ if and (not $initiatives_led) (not $contribution_badges) (not $maintained_software) (not $profile_badges) (eq $total_contributions 0) }}
+          <p class="author-card__no-contributions-message">Community Contributor</p>
+        {{ end }}
+      </div>
     {{ end }}
   {{ else }}
     <div class="author-card__description prose prose-sm dark:prose-invert max-w-none">{{ $ctx.Content | plainify | truncate 150 }}</div>

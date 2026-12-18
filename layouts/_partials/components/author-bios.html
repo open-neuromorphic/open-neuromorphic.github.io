@@ -11,20 +11,17 @@ title (string) optional — override title, default "About the Author(s)"
   <h2 class="text-3xl font-bold mb-8">
     {{ if $title_override }}{{ $title_override }}{{ else }}About the Author{{ if gt (len $authors) 1 }}s{{ end }}{{ end }}
   </h2>
-  {{ range $index, $authorRef := $authors }}
-    {{ $isFirstAuthor := eq $index 0 }}
-    {{ $contrib := partial "helpers/resolve-contributor.html" $authorRef }}
-    {{ $avatarSize := cond $isFirstAuthor "w-32 h-32" "w-24 h-24" }}
-    {{ $avatarFill := cond $isFirstAuthor "128x128" "96x96" }}
+  {{ range $authors }}
+    {{ $contrib := partial "helpers/resolve-contributor.html" . }}
 
     <div class="author-bio-item mb-8 flex flex-col md:flex-row {{ if $contrib.page }}items-start{{ else }}items-center{{ end }} gap-6">
       <div class="flex-shrink-0 text-center mx-auto md:mx-0">
         {{ if $contrib.page }}
           <a href="{{ $contrib.page.RelPermalink }}">
-            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
+            {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "192x192 Smart Lanczos" "class" "w-24 h-24 shadow-md mx-auto" "icon_class" "text-3xl text-gray-400") }}
           </a>
         {{ else }}
-          {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" $avatarFill "class" (printf "%s shadow-md mx-auto" $avatarSize) "icon_class" "text-4xl text-gray-400") }}
+          {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "192x192 Smart Lanczos" "class" "w-24 h-24 shadow-md mx-auto" "icon_class" "text-3xl text-gray-400") }}
         {{ end }}
       </div>
       <div class="flex-grow text-center md:text-left">
@@ -36,7 +33,10 @@ title (string) optional — override title, default "About the Author(s)"
           {{ end }}
         </h3>
         {{ if $contrib.page }}
-          <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ $contrib.page.Description | plainify }}</div>
+          {{ $bioText := ($contrib.page.Params.bio_summary | default $contrib.page.Description) | plainify }}
+          {{ with $bioText }}
+            <div class="prose prose-sm dark:prose-invert max-w-none text-text dark:text-darkmode-text">{{ . }}</div>
+          {{ end }}
           {{ with $contrib.page.Params.social }}
             <ul class="contributor-socials flex justify-center md:justify-start mt-4">
               {{ range . }}

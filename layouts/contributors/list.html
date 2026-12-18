@@ -1,25 +1,16 @@
 {{ define "main" }}
 {{ partial "page-header" . }}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $counts := $summaries.directory_counts -}}
+{{- $votingMemberRefs := slice -}}
+{{- range $summaries.voting_members -}}
+  {{- $votingMemberRefs = $votingMemberRefs | append .ref -}}
+{{- end -}}
+
 <section class="section pt-6 contributors-list-section">
   <div class="container">
-    <div class="mt-6 mb-8">
-      {{ partial "components/content-contribute-cta.html" (dict
-        "icon" "solid user-group"
-        "title" "Ready to <span class=\"gradient-text\">Join Us?</span>"
-        "description" "Become part of our growing community of researchers, developers, and enthusiasts. Explore the many ways you can contribute to the future of open-source neuromorphic computing."
-        "link" "/getting-involved/"
-        "link_text" "See How to Get Involved"
-      ) }}
-    </div>
-
-    {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
-    {{- $votingMemberRefs := slice -}}
-    {{- range $summaries.voting_members -}}
-      {{- $votingMemberRefs = $votingMemberRefs | append .ref -}}
-    {{- end -}}
-
     {{- with site.GetPage "about" -}}
-      <div class="mb-12 px-5 py-3.5 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="mb-8 px-5 py-3.5 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 min-w-0">
           {{ if gt (len $votingMemberRefs) 0 }}
             {{ partial "components/avatar-stack.html" (dict
@@ -54,52 +45,109 @@
       </div>
     {{- end -}}
 
-    {{- range $year_str := $summaries.years_desc -}}
-      <div class="year-section mb-6">
-        <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
+    <div id="contributor-directory">
+      <div class="content-panel p-4 md:p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm mb-8 space-y-4">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter contributors by role">
+          <button type="button" class="contrib-filter-btn is-active" data-contrib-tab="all" aria-pressed="true">
+            All Contributors ({{ $counts.all }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="active" aria-pressed="false">
+            Active Roles ({{ $counts.active }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="governance" aria-pressed="false">
+            Governance ({{ $counts.governance }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="maintainer" aria-pressed="false">
+            Software Maintainers ({{ $counts.maintainer }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="speaker" aria-pressed="false">
+            Speakers &amp; Authors ({{ $counts.speaker }})
+          </button>
+        </div>
 
-        {{- $sortedContributors := index $summaries.by_year $year_str | default slice -}}
-
-        {{- if $sortedContributors -}}
-          <div class="row">
-            {{- range $data := $sortedContributors -}}
-              <div class="md:col-6 lg:col-4 mb-8 flex flex-col">
-                {{- partial "components/author-card.html" (dict
-                  "ctx" $data.profile
-                  "variant" "compact"
-                  "contribution_badges" $data.badges
-                  "initiatives_led" $data.initiatives_led
-                  "total_contributions" $data.total
-                ) -}}
-              </div>
-            {{- end -}}
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-6 relative">
+            <label for="contrib-search" class="sr-only">Search contributors</label>
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
+              {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
+            </span>
+            <input
+              type="search"
+              id="contrib-search"
+              placeholder="Search by name, affiliation, initiative, or tool..."
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-dark dark:text-darkmode-dark placeholder:text-gray-500 focus:border-primary focus:ring-0"
+              autocomplete="off" />
           </div>
-        {{- else -}}
-          <p class="italic text-gray-600 dark:text-darkmode-light/80 text-center">No contributors found for {{ $year_str }}.</p>
-        {{- end -}}
-      </div>
-    {{- end -}}
 
-    {{- with $summaries.software_maintainers -}}
-      <div class="year-section mt-10 pt-8 border-t border-border dark:border-darkmode-border">
-        <h2 class="text-3xl text-center font-bold mb-4">Open-Source Software Maintainers</h2>
-        <p class="text-center text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
-          Contributors maintaining open-source tools indexed in the Neuromorphic Software Guide.
-        </p>
-        <div class="row">
-          {{- range $data := . -}}
-            <div class="md:col-6 lg:col-4 mb-8 flex flex-col">
-              {{- partial "components/author-card.html" (dict
-                "ctx" $data.profile
-                "variant" "compact"
-                "maintained_software" $data.software_pages
-                "total_contributions" $data.count
-              ) -}}
-            </div>
-          {{- end -}}
+          <div class="md:col-span-3">
+            <label for="contrib-year-select" class="sr-only">Filter by active year</label>
+            <select
+              id="contrib-year-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="all">All Years</option>
+              {{- range $yr := $summaries.years_desc -}}
+                <option value="{{ $yr }}">Active in {{ $yr }}</option>
+              {{- end -}}
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="contrib-sort-select" class="sr-only">Sort contributors</label>
+            <select
+              id="contrib-sort-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="featured">Sort: Active &amp; Impact</option>
+              <option value="alpha">Sort: Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
+          <span id="contrib-status-count">Showing {{ $counts.all }} of {{ $counts.all }} contributors</span>
+          <button type="button" id="contrib-clear-btn" class="hidden font-semibold text-primary dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
+            &times; Clear filters
+          </button>
         </div>
       </div>
-    {{- end -}}
+
+      <div id="contrib-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {{- range $idx, $item := $summaries.directory -}}
+          <div class="contrib-card-item flex flex-col"
+               data-contrib-card
+               data-name="{{ $item.title }}"
+               data-order="{{ $idx }}"
+               data-groups="{{ delimit $item.groups "," }}"
+               data-years="{{ delimit $item.years "," }}"
+               data-search="{{ $item.search_text }}">
+            {{- partial "components/author-card.html" (dict
+              "ctx" $item.profile
+              "variant" "compact"
+              "profile_badges" $item.profile_badges
+              "initiatives_led" $item.active_initiatives
+              "maintained_software" $item.maintained_software
+              "contribution_badges" $item.badges
+              "total_contributions" $item.total
+              "show_bio" true
+            ) -}}
+          </div>
+        {{- end -}}
+      </div>
+
+      <div id="contrib-empty-state" class="hidden mt-6 p-10 text-center content-panel rounded-xl border border-border dark:border-white/10">
+        <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No contributors matched your current search or filter criteria.</p>
+        <button type="button" id="contrib-empty-reset" class="btn btn-sm btn-new-outline">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="mt-16">
+      {{ partial "components/content-contribute-cta.html" (dict
+        "icon" "solid user-group"
+        "title" "Ready to <span class=\"gradient-text\">Join Us?</span>"
+        "description" "Become part of our growing community of researchers, developers, and enthusiasts. Explore the many ways you can contribute to the future of open-source neuromorphic computing."
+        "link" "/getting-involved/"
+        "link_text" "See How to Get Involved"
+      ) }}
+    </div>
   </div>
 </section>
 {{ end }}

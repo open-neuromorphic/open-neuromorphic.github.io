@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached contributor summaries grouped by year and by slug
-OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (slug -> dict of active_initiatives, initiatives, maintained_software, timeline, profile_badges), software_maintainers (slice), voting_members (slice)
+. (any) — site-wide cached contributor summaries grouped by year, directory, and slug
+OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (slug -> dict), directory (sorted slice), directory_counts (dict), software_maintainers (slice), voting_members (slice)
 */ -}}
 {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
 {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
@@ -11,6 +11,11 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 {{- $swDirPage := site.GetPage "neuromorphic-computing/initiatives/software-directory" -}}
 {{- $s := newScratch -}}
 {{- $softwareMaintainers := slice -}}
+{{- $directory := slice -}}
+{{- $dirCountActive := 0 -}}
+{{- $dirCountGovernance := 0 -}}
+{{- $dirCountMaintainer := 0 -}}
+{{- $dirCountSpeaker := 0 -}}
 
 {{- range $slug, $profile := $contribIndex.by_slug -}}
   {{- $contributions := index $activity.by_slug $slug | default slice -}}
@@ -78,7 +83,36 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   {{- $timeline := slice -}}
   {{- $histKeys := slice -}}
   {{- $activeSameRole := $cs.Get "activeSameRole" | default dict -}}
+  {{- $lifetimeBadges := dict -}}
+  {{- $totalDeliverables := 0 -}}
+  {{- $allYears := slice -}}
+
   {{- range $c := $contributions -}}
+    {{- $allYears = $allYears | append $c.Year -}}
+    {{- if not $c.IsInitiative -}}
+      {{- $seenDeliv := $cs.Get "seenDeliv" | default dict -}}
+      {{- if not (isset $seenDeliv $c.Page.RelPermalink) -}}
+        {{- $cs.SetInMap "seenDeliv" $c.Page.RelPermalink true -}}
+        {{- $dirBadgeTitle := "" -}}
+        {{- with index $eventsIndex.by_permalink $c.Page.RelPermalink -}}
+          {{- $dirBadgeTitle = .label -}}
+        {{- else -}}
+          {{- if eq $c.Page.Section "blog" -}}
+            {{- $dirBadgeTitle = "Blog Posts" -}}
+          {{- else if eq (lower $c.Page.Type) "community-resources" -}}
+            {{- $dirBadgeTitle = "Community Resources" -}}
+          {{- else if eq (lower $c.Page.Type) "research-papers" -}}
+            {{- $dirBadgeTitle = "Research Papers" -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if ne $dirBadgeTitle "" -}}
+          {{- $curCnt := index $lifetimeBadges $dirBadgeTitle | default 0 -}}
+          {{- $lifetimeBadges = merge $lifetimeBadges (dict $dirBadgeTitle (add $curCnt 1)) -}}
+          {{- $totalDeliverables = add $totalDeliverables 1 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
     {{- if not $c.IsActive -}}
       {{- if $c.IsInitiative -}}
         {{- $prKey := printf "%s|%s" $c.Page.RelPermalink $c.Role -}}
@@ -195,9 +229,9 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     "profile_badges" $profileBadges
   ) -}}
 
+  {{- $swPages := slice -}}
+  {{- range $maintainedSoftware -}}{{- $swPages = $swPages | append .page -}}{{- end -}}
   {{- if gt (len $maintainedSoftware) 0 -}}
-    {{- $swPages := slice -}}
-    {{- range $maintainedSoftware -}}{{- $swPages = $swPages | append .page -}}{{- end -}}
     {{- $softwareMaintainers = $softwareMaintainers | append (dict
       "profile" $profile
       "title" (lower $profile.Title)
@@ -205,9 +239,67 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
       "count" (len $swPages)
     ) -}}
   {{- end -}}
+
+  {{- $activeInitCards := slice -}}
+  {{- range $activeInitiatives -}}
+    {{- $activeInitCards = $activeInitCards | append (dict
+      "page" .Page
+      "role" .Role
+      "is_active" true
+      "is_stewardship" .IsStewardship
+    ) -}}
+  {{- end -}}
+
+  {{- $contribGroups := slice -}}
+  {{- $searchParts := slice $profile.Title $profile.Description ($profile.Params.role | default "") ($profile.Params.affiliation | default "") ($profile.Params.bio_summary | default "") -}}
+  {{- if gt (len $activeInitiatives) 0 -}}
+    {{- $contribGroups = $contribGroups | append "active" -}}
+    {{- $dirCountActive = add $dirCountActive 1 -}}
+    {{- range $activeInitiatives -}}
+      {{- $searchParts = $searchParts | append .Page.Title .Role -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $profileBadges) 0 -}}
+    {{- $contribGroups = $contribGroups | append "governance" -}}
+    {{- $dirCountGovernance = add $dirCountGovernance 1 -}}
+    {{- range $profileBadges -}}
+      {{- $searchParts = $searchParts | append .label -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $swPages) 0 -}}
+    {{- $contribGroups = $contribGroups | append "maintainer" -}}
+    {{- $dirCountMaintainer = add $dirCountMaintainer 1 -}}
+    {{- range $swPages -}}
+      {{- $searchParts = $searchParts | append .Title -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt $totalDeliverables 0 -}}
+    {{- $contribGroups = $contribGroups | append "speaker" -}}
+    {{- $dirCountSpeaker = add $dirCountSpeaker 1 -}}
+  {{- end -}}
+
+  {{- $yearsUnique := $allYears | uniq | sort | collections.Reverse -}}
+  {{- $score := add (add (mul (len $activeInitiatives) 100) (mul (len $swPages) 25)) (add (mul (len $profileBadges) 15) $totalDeliverables) -}}
+  {{- $searchText := lower (delimit $searchParts " ") -}}
+
+  {{- $directory = $directory | append (dict
+    "profile" $profile
+    "slug" $slug
+    "title" (lower $profile.Title)
+    "profile_badges" $profileBadges
+    "active_initiatives" $activeInitCards
+    "maintained_software" $swPages
+    "badges" $lifetimeBadges
+    "total" (add (add (len $activeInitCards) (len $swPages)) $totalDeliverables)
+    "years" $yearsUnique
+    "groups" $contribGroups
+    "search_text" $searchText
+    "score" $score
+  ) -}}
 {{- end -}}
 
 {{- $softwareMaintainers = sort (sort $softwareMaintainers "title" "asc") "count" "desc" -}}
+{{- $directory = sort (sort $directory "title" "asc") "score" "desc" -}}
 
 {{- $votingMembers := slice -}}
 {{- with site.GetPage "about" -}}
@@ -299,6 +391,14 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   "years_desc" $activity.years_desc
   "by_year" ($s.Get "byYear" | default dict)
   "by_slug" ($s.Get "bySlug" | default dict)
+  "directory" $directory
+  "directory_counts" (dict
+    "all" (len $directory)
+    "active" $dirCountActive
+    "governance" $dirCountGovernance
+    "maintainer" $dirCountMaintainer
+    "speaker" $dirCountSpeaker
+  )
   "software_maintainers" $softwareMaintainers
   "voting_members" $votingMembers
 ) -}}
