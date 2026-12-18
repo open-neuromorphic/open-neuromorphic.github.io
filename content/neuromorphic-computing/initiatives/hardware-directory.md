@@ -11,10 +11,6 @@ contributors:
     role: "Directory Curator"
     since: "2024-01-01"
     active: true
-  - slug: "shashank-sharma"
-    role: "Directory Curator"
-    since: "2026-01-01"
-    active: true
   - slug: "jose-antonio"
     role: "Contributor"
     since: "2025-01-01"

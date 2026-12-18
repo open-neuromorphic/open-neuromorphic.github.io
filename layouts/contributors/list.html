@@ -54,6 +54,10 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {{- range $sp := $spotlights -}}
+            {{- $topBadge := "" -}}
+            {{- if gt (len ($sp.profile_badges | default slice)) 0 -}}
+              {{- $topBadge = index $sp.profile_badges 0 -}}
+            {{- end -}}
             <div class="p-4 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
               <div class="flex items-center gap-3 min-w-0">
                 <a href="{{ $sp.profile.RelPermalink }}" class="flex-shrink-0 !no-underline">
@@ -71,11 +75,15 @@
                   <h3 class="!text-sm !font-bold text-dark dark:text-darkmode-dark truncate">
                     <a href="{{ $sp.profile.RelPermalink }}" class="!no-underline hover:!underline text-dark dark:text-darkmode-dark">{{ $sp.profile.Title }}</a>
                   </h3>
-                  {{- with ($sp.profile.Params.affiliation | default $sp.profile.Params.role) -}}
-                    <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
+                  {{- if and $topBadge (eq $topBadge.tone "primary") -}}
+                    <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
                   {{- else -}}
-                    {{- with $sp.profile_badges -}}
-                      <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-medium truncate">{{ (index . 0).label }}</p>
+                    {{- with ($sp.profile.Params.affiliation | default $sp.profile.Params.role) -}}
+                      <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
+                    {{- else -}}
+                      {{- with $topBadge -}}
+                        <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-medium truncate">{{ .label }}</p>
+                      {{- end -}}
                     {{- end -}}
                   {{- end -}}
                 </div>
