@@ -32,9 +32,6 @@ Welcome to the governance hub for Open Neuromorphic. As a community-driven organ
   Nominate yourself or an existing community member to become an ONM Voting Member with a brief expression of interest.
   {{< /link-card >}}
 
-  {{< link-card title="Core Leadership Team Nomination Form" href="https://docs.google.com/forms/d/e/1FAIpQLSeYbNLwq36lwDv7msuk3hAmlqWvmjylxRnFNiB1BY2di3bO8g/viewform?usp=dialog" >}}
-  Nominate yourself or another active member for Governance Chair, Technical Chair, or Operations Chair in our annual Core Leadership Team elections.
-  {{< /link-card >}}
 </div>
 
 <h2 class="h3 mt-12 mb-6">Core Governance Documents</h2>
