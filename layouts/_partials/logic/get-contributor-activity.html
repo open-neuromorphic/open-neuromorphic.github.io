@@ -1,0 +1,76 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of contributor activity across content types
+OUTPUT: dict — by_slug (slug -> slice of (Page, Year, Role)), by_slug_year (slug -> year -> slice), years_desc (slice of year strings)
+*/ -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $s := newScratch -}}
+{{- $allYears := slice -}}
+
+{{- range $page := site.RegularPages -}}
+  {{- $isTracked := or (isset $eventsIndex.by_permalink $page.RelPermalink) (eq $page.Section "blog") (eq (lower $page.Type) "initiatives") -}}
+  {{- if and $isTracked $page.Date (not $page.Date.IsZero) -}}
+    {{- $records := slice -}}
+    {{- if $page.Params.active_contributors -}}
+      {{- range $yearBlock := $page.Params.active_contributors -}}
+        {{- $year := string $yearBlock.year -}}
+        {{- range ($yearBlock.names | default slice) -}}
+          {{- $records = $records | append (dict "ref" . "year" $year "role" "Contributor") -}}
+        {{- end -}}
+        {{- range ($yearBlock.roles | default slice) -}}
+          {{- $records = $records | append (dict "ref" .name "year" $year "role" .role) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $yearsToCredit := slice ($page.Date.Format "2006") -}}
+      {{- if and (eq (lower $page.Type) "initiatives") $page.Params.legacy -}}
+        {{- with $page.Params.date_end -}}
+          {{- with time.AsTime . -}}
+            {{- $startYear := $page.Date.Format "2006" | int -}}
+            {{- $endYear := .Year -}}
+            {{- if gt $endYear $startYear -}}
+              {{- range seq (add $startYear 1) $endYear -}}
+                {{- $yearsToCredit = $yearsToCredit | append (string .) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $authors := partial "helpers/to-slice.html" $page.Params.author -}}
+      {{- range $year := $yearsToCredit -}}
+        {{- range $authors -}}
+          {{- $records = $records | append (dict "ref" . "year" $year "role" "Author") -}}
+        {{- end -}}
+        {{- range ($page.Params.production_credits | default slice) -}}
+          {{- $records = $records | append (dict "ref" .name "year" $year "role" .role) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- range $rec := $records -}}
+      {{- $allYears = $allYears | append $rec.year -}}
+      {{- $contrib := partial "helpers/resolve-contributor.html" $rec.ref -}}
+      {{- $slug := $contrib.slug -}}
+      {{- $seenKey := printf "seen_%s|%s|%s|%s" $slug $page.RelPermalink $rec.year $rec.role -}}
+      {{- if not ($s.Get $seenKey) -}}
+        {{- $s.Set $seenKey true -}}
+        {{- $obj := dict "Page" $page "Year" $rec.year "Role" $rec.role -}}
+        {{- $curMap := $s.Get "bySlug" | default dict -}}
+        {{- $existing := index $curMap $slug | default slice -}}
+        {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
+
+        {{- $yearMap := $s.Get "bySlugYear" | default dict -}}
+        {{- $slugYears := index $yearMap $slug | default dict -}}
+        {{- $yearItems := index $slugYears $rec.year | default slice -}}
+        {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $rec.year ($yearItems | append $obj))) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $yearsDesc := $allYears | uniq | sort | collections.Reverse -}}
+
+{{- return (dict
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "by_slug_year" ($s.Get "bySlugYear" | default dict)
+  "years_desc" $yearsDesc
+) -}}

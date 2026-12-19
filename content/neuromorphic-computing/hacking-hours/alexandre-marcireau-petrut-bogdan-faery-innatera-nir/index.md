@@ -1,12 +1,11 @@
 ---
 title: 'Alexandre Marcireau and Petruț Bogdan: Faery and Innatera/NIR'
 author:
-  - Alexandre Marcireau
-  - Petruț Bogdan
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "petrut-bogdan"
+  - "jens-e-pedersen"
 date: 2024-10-08T00:00:00.000Z
 description: "Faery's stream-based API and the Neuromorphic Intermediate Representation (NIR) enable deploying models to Innatera's mixed-signal edge chips."
-upcoming: false
 video: 1Jz3cj2y1k0
 image: faery-innatera-nir-hacking.jpg
 type: hacking-hours

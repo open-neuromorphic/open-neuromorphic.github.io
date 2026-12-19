@@ -36,7 +36,6 @@ summary: >-
   optimized for ultra-low power edge deployment of trained SNNs, with a flexible
   architecture to map various network topologies.
 title: Xylo - SynSense
-category: uncategorized
 ---
 
 Xylo is a digital spiking neural network (SNN) inference processor developed by SynSense AG. It is designed to efficiently simulate leaky integrate-and-fire (LIF) neurons to implement deep spiking neural networks for edge processing applications.

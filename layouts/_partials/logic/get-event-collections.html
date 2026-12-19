@@ -1,0 +1,38 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of event pages partitioned into past and upcoming collections
+OUTPUT: dict — past_all (Pages, Date desc), past_by_type (id -> Pages, Date desc), upcoming_all (slice of (page, times), start asc), upcoming_by_type (id -> slice of (page, times), start asc)
+*/ -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $pastAll := slice -}}
+{{- $upcomingAll := slice -}}
+{{- $s := newScratch -}}
+
+{{- range $typeId, $_ := $eventsIndex.types_by_id -}}
+  {{- $s.SetInMap "pastByType" $typeId slice -}}
+  {{- $s.SetInMap "upcomingByType" $typeId slice -}}
+{{- end -}}
+
+{{- range $typeId, $pages := $eventsIndex.by_type -}}
+  {{- $pastList := slice -}}
+  {{- $upcomingList := slice -}}
+  {{- range $pages -}}
+    {{- $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) -}}
+    {{- if $times.is_upcoming -}}
+      {{- $entry := dict "page" . "times" $times -}}
+      {{- $upcomingList = $upcomingList | append $entry -}}
+      {{- $upcomingAll = $upcomingAll | append $entry -}}
+    {{- else if and .Date (not .Date.IsZero) -}}
+      {{- $pastList = $pastList | append . -}}
+      {{- $pastAll = $pastAll | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $s.SetInMap "pastByType" $typeId (sort $pastList "Date" "desc") -}}
+  {{- $s.SetInMap "upcomingByType" $typeId (sort $upcomingList "times.start" "asc") -}}
+{{- end -}}
+
+{{- return (dict
+  "past_all" (sort $pastAll "Date" "desc")
+  "past_by_type" ($s.Get "pastByType" | default dict)
+  "upcoming_all" (sort $upcomingAll "times.start" "asc")
+  "upcoming_by_type" ($s.Get "upcomingByType" | default dict)
+) -}}

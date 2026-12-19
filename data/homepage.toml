@@ -1,10 +1,8 @@
-# data/homepage.toml
-
-# --- "Start Your Journey" Section Content ---
+# "Start Your Journey" Section Content
 [[journey_ribbons]]
   title = "Understanding SNN Frameworks"
   description = "Dive into our comprehensive benchmarks of Spiking Neural Network libraries. Essential reading for choosing the right tools for your research and optimizing your SNN models."
-  cta_link = "/blog/spiking-neural-network-framework-benchmarking/" # Use Hugo-friendly paths
+  cta_link = "/blog/spiking-neural-network-framework-benchmarking/"
   cta_text = "Read Benchmark Post"
   contributor_text_prefix = "Insight by "
   primary_contributor_name = "Gregor Lenz"
@@ -49,8 +47,7 @@
     { title = "About Open Neuromorphic & Our Mission", url = "/about/" }
   ]
 
-
-# --- "Ways to Get Involved" Section Content ---
+# "Ways to Get Involved" Section Content
 [[involvement_pathways]]
   title = "Learn & Discuss"
   description = "Join our community discussions, attend expert workshops, and explore our learning resources to deepen your understanding of neuromorphic computing."

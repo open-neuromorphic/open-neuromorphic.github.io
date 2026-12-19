@@ -1,0 +1,48 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached mission board data combining data/community_projects.toml and data/fetched_issues
+OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
+*/ -}}
+{{- $projects := slice -}}
+{{- $withIssues := slice -}}
+{{- $s := newScratch -}}
+
+{{- range hugo.Data.community_projects.projects -}}
+  {{- $allIssues := slice -}}
+  {{- if and .repo hugo.Data.fetched_issues -}}
+    {{- $allIssues = index hugo.Data.fetched_issues .repo | default slice -}}
+  {{- end -}}
+
+  {{- range $allIssues -}}
+    {{- with .tags -}}
+      {{- range . -}}
+        {{- $tag := string . -}}
+        {{- $tagCounts := $s.Get "tagCounts" | default dict -}}
+        {{- $currentCount := index $tagCounts $tag | default 0 -}}
+        {{- $s.SetInMap "tagCounts" $tag (add $currentCount 1) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $enriched := merge . (dict "all_issues" $allIssues) -}}
+  {{- $projects = $projects | append $enriched -}}
+  {{- if .slug -}}
+    {{- $s.SetInMap "bySlug" (string .slug) $enriched -}}
+  {{- end -}}
+
+  {{- if gt (len $allIssues) 0 -}}
+    {{- $withIssues = $withIssues | append $enriched -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sortedTags := slice -}}
+{{- range $tag, $count := ($s.Get "tagCounts" | default dict) -}}
+  {{- $sortedTags = $sortedTags | append (dict "tag" $tag "count" $count) -}}
+{{- end -}}
+{{- $sortedTags = sort $sortedTags "tag" "asc" -}}
+
+{{- return (dict
+  "projects" $projects
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "with_issues" $withIssues
+  "sorted_tags" $sortedTags
+) -}}

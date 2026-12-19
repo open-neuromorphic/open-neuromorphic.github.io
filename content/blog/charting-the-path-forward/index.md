@@ -6,9 +6,9 @@ tags: ["community", "onr", "benchmarking", "education", "taxonomy"]
 image: "banner.png"
 draft: false
 author:
-  - "Justin Riddiough"
-  - "Alexandre Marcireau"
-  - "Effiong Blessing"
+  - "justin-riddiough"
+  - "alexandre-marcireau"
+  - "effiong-blessing"
 showTableOfContents: true
 ---
 

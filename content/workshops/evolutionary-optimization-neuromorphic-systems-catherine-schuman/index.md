@@ -1,10 +1,10 @@
 ---
 title: "Evolutionary Optimization for Neuromorphic Systems"
 author:
-  - "Catherine Schuman"
-  - Gregor Lenz
-  - Fabrizio Ottati
-  - Jason Eshraghian
+  - "catherine-schuman"
+  - "gregor-lenz"
+  - "fabrizio-ottati"
+  - "jason-eshraghian"
 date: 2023-03-21
 description: "The EONS framework applies evolutionary algorithms to co-design spiking neural network topologies and parameters for diverse neuromorphic hardware."
 video: -g5XZDJPoO8

@@ -1,9 +1,9 @@
 ---
 title: "Does the Brain do Gradient Descent?"
 author:
-  - "Konrad Kording"
-  - "Jason Eshraghian"
-  - "Fabrizio Ottati"
+  - "konrad-kording"
+  - "jason-eshraghian"
+  - "fabrizio-ottati"
 date: 2023-07-11
 description: "Examining the biological plausibility of gradient descent reveals how node perturbation and feedback alignment successfully bypass the weight transport problem."
 video: E5hATeCZQnU

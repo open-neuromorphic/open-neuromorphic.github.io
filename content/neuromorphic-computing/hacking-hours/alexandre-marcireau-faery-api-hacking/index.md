@@ -1,11 +1,10 @@
 ---
 title: 'Alexandre Marcireau: Faery API Hacking'
 author:
-  - Alexandre Marcireau
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "jens-e-pedersen"
 date: 2024-10-29T00:00:00.000Z
 description: "See how the Faery API handles event-stream regularization and custom CLI parsers to efficiently render uncalibrated neuromorphic event data into MP4 video."
-upcoming: false
 video: bkwC0ygMous
 image: alexandre-marcireau-faery-api-hacking.jpg
 type: hacking-hours

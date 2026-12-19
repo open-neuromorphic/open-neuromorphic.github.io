@@ -28,8 +28,10 @@ fontawesome_svgs:
   - { style: solid, name: download }
   - { style: solid, name: server }
   - { style: solid, name: database }
+  - { style: solid, name: star }
   - { style: brands, name: discord }
   - { style: brands, name: github }
+  - { style: brands, name: gitlab }
   - { style: brands, name: twitter }
   - { style: brands, name: linkedin }
   - { style: brands, name: youtube }

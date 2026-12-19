@@ -1,0 +1,77 @@
+{{/* INPUT CONTRACT
+. (Page) required — event Page (workshops, student-talks, or hacking-hours)
+OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
+*/}}
+{{ $page_context := . }}
+{{ $schemaToReturn := dict }}
+{{ $og := partialCached "logic/get-og-assets.html" $page_context $page_context.RelPermalink }}
+{{ $imageUrls := $og.urls }}
+
+{{ if not $imageUrls }}
+  {{ with $page_context.Params.image }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = slice $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = slice (. | absURL) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ if not $imageUrls }}
+  {{ with site.Params.metadata.image }}
+    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
+    {{ if $resolved.found }}
+      {{ $imageUrls = slice $resolved.permalink }}
+    {{ else }}
+      {{ $imageUrls = slice (strings.TrimPrefix "/" . | absURL) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $logoResolved := partial "helpers/resolve-image.html" (dict "src" "images/ONM-logo.png") }}
+{{ if not $logoResolved.found }}
+  {{ $logoResolved = partial "helpers/resolve-image.html" (dict "src" (site.Params.logo | default "images/logo.png")) }}
+{{ end }}
+{{ $logoUrl := cond $logoResolved.found $logoResolved.permalink ("images/logo.png" | absURL) }}
+{{ $publisher := dict "@type" "Organization" "name" "Open Neuromorphic" "logo" (dict "@type" "ImageObject" "url" $logoUrl) }}
+
+{{ $authorsLD := slice }}
+{{ with $page_context.Params.author }}
+  {{ $authorsLD = partial "structured-markup/person-list.html" . }}
+{{ end }}
+
+{{ if .Params.video }}
+  {{ $videoLD := dict
+    "@context" "https://schema.org"
+    "@type" "VideoObject"
+    "name" $page_context.Title
+    "description" $page_context.Description
+    "thumbnailUrl" $imageUrls
+    "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
+    "publisher" $publisher
+  }}
+  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
+    {{ $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
+  {{ if gt (len $authorsLD) 0 }}{{ $videoLD = merge $videoLD (dict "author" $authorsLD) }}{{ end }}
+  {{ $schemaToReturn = $videoLD }}
+{{ else }}
+  {{ $articleLD := dict
+    "@context" "https://schema.org"
+    "@type" "Article"
+    "headline" $page_context.Title
+    "image" $imageUrls
+    "description" $page_context.Description
+    "publisher" $publisher
+  }}
+  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
+    {{ $articleLD = merge $articleLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
+  {{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
+    {{ $articleLD = merge $articleLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
+  {{ end }}
+  {{ if gt (len $authorsLD) 0 }}{{ $articleLD = merge $articleLD (dict "author" $authorsLD) }}{{ end }}
+  {{ $schemaToReturn = $articleLD }}
+{{ end }}
+
+{{ return $schemaToReturn }}

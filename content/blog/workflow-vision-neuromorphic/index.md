@@ -8,7 +8,10 @@ image_attribution:
   author: "Glenn Carstens-Peters"
   url: "https://unsplash.com/photos/macbook-beside-typewriter-machine-6rkJD0Uxois"
 draft: false
-author: ["Jens E. Pedersen", "Danny Rosen", "Justin Riddiough"]
+author: 
+  - jens-e-pedersen
+  - danny-rosen
+  - justin-riddiough
 showTableOfContents: true
 tags: ["strategic-vision", "workflow", "infrastructure", "community"]
 ---

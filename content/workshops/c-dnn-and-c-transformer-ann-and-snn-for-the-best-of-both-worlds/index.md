@@ -1,11 +1,10 @@
 ---
 title: "C-DNN and C-Transformer: mixing ANNs and SNNs for the best of both worlds"
 author:
-  - "Sangyeob Kim"
-  - Fabrizio Ottati
+  - "sangyeob-kim"
+  - "fabrizio-ottati"
 date: 2024-05-04
 description: "The C-Transformer architecture dynamically routes language model workloads between ANN and SNN cores based on spike sparsity, reducing LLM energy by up to 72%."
-upcoming: false
 video: lEl9DPgBqvA
 image: c-dnnandc-transformer.png
 type: workshops

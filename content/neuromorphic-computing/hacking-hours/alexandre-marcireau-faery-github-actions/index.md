@@ -1,11 +1,10 @@
 ---
 title: 'Alexandre Marcireau: GitHub Actions for the Event Processing Library Faery'
 author:
-  - Alexandre Marcireau
-  - Jens E. Pedersen
+  - "alexandre-marcireau"
+  - "jens-e-pedersen"
 date: 2024-09-30T00:00:00.000Z
 description: "Explore how to use GitHub Actions and cibuildwheel to automate cross-platform compilation and deployment of the Rust-backed Faery event processing library."
-upcoming: false
 video: BGclcb7u4PQ
 image: alexandre-marcireau-faery-github-actions.jpg
 type: hacking-hours

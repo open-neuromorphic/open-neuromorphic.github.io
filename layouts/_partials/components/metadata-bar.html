@@ -1,0 +1,123 @@
+{{/* INPUT CONTRACT
+ctx  (Page)   required — current Hugo page
+type (string) optional — "general" | "blog" | "event", default "general"
+*/}}
+{{ $ctx := .ctx }}
+{{ $type := .type | default "general" }}
+
+{{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
+{{ $is_event := isset $eventsIndex.by_permalink $ctx.RelPermalink }}
+{{ $times := dict }}
+{{ $is_upcoming := false }}
+{{ if $is_event }}
+  {{ $times = partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
+  {{ $is_upcoming = $times.is_upcoming }}
+{{ end }}
+
+{{ $displayDate := cond $is_upcoming $times.start $ctx.Date }}
+{{ $hasDate := and $displayDate (not $displayDate.IsZero) }}
+{{ $hasInfo := or $ctx.Params.author $hasDate }}
+{{ $hasButtons := false }}
+{{ if eq $type "event" }}
+  {{ $hasButtons = or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper $ctx.Params.video $is_upcoming }}
+{{ end }}
+
+{{ if or $hasInfo $hasButtons }}
+  <div class="metadata-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-6 py-0">
+    <div class="info-items flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
+      {{ with $ctx.Params.author }}
+        <div class="author-item flex items-center">
+          {{ partial "components/avatar-stack.html" (dict
+            "people" .
+            "fill" "64x64"
+            "stack_class" "flex flex-shrink-0 -space-x-2 mr-3"
+            "avatar_class" "h-8 w-8 border-2 border-white dark:border-darkmode-body"
+            "icon_class" "text-base text-gray-400"
+          ) }}
+          <span>By {{ partial "components/author-links.html" $ctx }}</span>
+        </div>
+      {{ end }}
+
+      {{ if $hasDate }}
+        <div class="date-item flex items-center">
+          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}
+          <span>
+            {{ $displayDate.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}
+
+            {{ if $is_upcoming }}
+              <span class="mx-1 text-gray-400">·</span>
+              {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
+            {{ end }}
+
+            {{ if and (ne $type "event") (not $ctx.Lastmod.IsZero) (gt $ctx.Lastmod.Unix $ctx.Date.Unix) (ne ($ctx.Lastmod.Format "2006-01-02") ($ctx.Date.Format "2006-01-02")) }}
+              <span class="italic text-gray-500 ml-2">(Updated {{ $ctx.Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }})</span>
+            {{ end }}
+          </span>
+        </div>
+      {{ end }}
+    </div>
+
+    {{ if $hasButtons }}
+      {{ $hasResources := or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper }}
+      {{ $resourceDefs := slice
+        (dict "val" $ctx.Params.speaker_slides "label" "Slides" "style" "regular" "icon" "images" "license" "")
+        (dict "val" $ctx.Params.speaker_notebook "label" "Notebook" "style" "regular" "icon" "folder" "license" "")
+        (dict "val" $ctx.Params.speaker_code "label" "Code" "style" "brands" "icon" "github" "license" "")
+        (dict "val" $ctx.Params.speaker_paper "label" "Paper" "style" "regular" "icon" "file-lines" "license" ($ctx.Params.paper_license | default ""))
+      }}
+
+      <div class="action-buttons flex flex-wrap gap-x-4 gap-y-2 items-center ml-auto justify-end">
+        {{ if $hasResources }}
+          <div class="flex flex-wrap gap-2">
+            {{ range $def := $resourceDefs }}
+              {{ with $def.val }}
+                {{ $href := . }}
+                {{ if not (or (hasPrefix . "http://") (hasPrefix . "https://")) }}
+                  {{ $cleanRef := strings.TrimPrefix "./" . }}
+                  {{ with $ctx.Resources.GetMatch $cleanRef }}
+                    {{ $href = .RelPermalink }}
+                  {{ else }}
+                    {{ $resolvedRes := partial "helpers/resolve-link.html" (dict "url" . "ctx" $ctx) }}
+                    {{ $href = $resolvedRes.url }}
+                    {{ if not $resolvedRes.page }}
+                      {{ warnf "metadata-bar: local resource %q not found in bundle %q" . (cond (ne $ctx.File nil) $ctx.File.Path $ctx.Title) }}
+                    {{ end }}
+                  {{ end }}
+                {{ end }}
+                <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
+                  {{ partial "icon.html" (dict "style" $def.style "name" $def.icon "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}{{ $def.label }}
+                  {{ with $def.license }}<span class="ml-1.5 text-xs opacity-75">({{ . }})</span>{{ end }}
+                </a>
+              {{ end }}
+            {{ end }}
+          </div>
+        {{ end }}
+
+        {{ if $is_upcoming }}
+          {{ $event_url := $ctx.Params.upcoming_url | default "" }}
+          {{ if and (not $event_url) $ctx.Params.video }}
+            {{ $event_url = printf "https://www.youtube.com/watch?v=%s" $ctx.Params.video }}
+          {{ end }}
+          {{ if not $event_url }}{{ $event_url = partial "helpers/site-link.html" "youtube_channel" }}{{ end }}
+
+          {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.start "end" $times.end "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
+          {{ $icsFilename := "event.ics" }}
+          {{ with $ctx.File }}{{ $icsFilename = printf "%s.ics" .TranslationBaseName }}{{ end }}
+
+          <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
+            <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+              Event Link {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1.5") }}
+            </a>
+            {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" $icsFilename "text_class" "text-sm") }}
+          </div>
+        {{ else if $ctx.Params.video }}
+          <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
+            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+              {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }} Watch on YouTube
+            </a>
+          </div>
+        {{ end }}
+      </div>
+    {{ end }}
+  </div>
+{{ end }}

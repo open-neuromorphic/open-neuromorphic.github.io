@@ -39,7 +39,6 @@ summary: >-
   prototyping of biologically inspired spiking neural networks for ultra-low
   power edge processing.
 title: DYNAP-SE2 - Institute of Neuroinformatics
-category: uncategorized
 ---
 
 The DYNAP-SE2 is a mixed-signal neuromorphic processor chip manufactured using 180nm CMOS technology. It occupies a 98mm² silicon area and contains 1024 leaky integrate-and-fire spiking neuron circuits, along with 64k reconfigurable synapses. The chip's architecture supports real-time emulation of neural and synaptic dynamics for processing event-based sensory data.

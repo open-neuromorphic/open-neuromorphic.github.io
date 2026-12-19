@@ -2,13 +2,15 @@
 title: "Announcing the 2026 Open Neuromorphic Executive Committee"
 date: 2026-02-22T09:00:00-05:00
 author:
-  - Justin Riddiough
-  - Alexandre Marcireau
-  - Effiong Blessing
+  - "justin-riddiough"
+  - "alexandre-marcireau"
+  - "effiong-blessing"
 image: onm-exec-committee-2026.webp
 tags: ["Community", "Announcements", "Governance"]
 description: "Meet the new leadership team elected with a mandate to evolve ONM's structure and drive key initiatives in education and open science."
 ---
+
+> **Charter Update (October 2026):** Fulfilling the governance mandate described below, Open Neuromorphic's updated [Organisational Charter](/about/governance/organisational-charter/) transitioned the Executive Committee into the **Core Leadership Team** with three officer roles: **Governance Chair** (Justin Riddiough), **Technical Chair** (Alexandre Marcireau), and **Operations Chair** (Effiong Blessing). See the current [Core Leadership Team](/neuromorphic-computing/initiatives/core-leadership-team/) page for details.
 
 As Open Neuromorphic continues to grow as a central hub for researchers, students, and engineers, we are excited to announce the ratification of the **2026 Executive Committee**.
 

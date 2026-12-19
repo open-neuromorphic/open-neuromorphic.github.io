@@ -1,0 +1,14 @@
+{{/* INPUT CONTRACT
+. (Page) required — current ONR guide or research-papers Page context
+*/}}
+{{ partial "components/sidebar-nav-guide.html" (dict "ctx" . "title" "ONR Program Guide" "items" hugo.Data.nav_sidebars.onr) }}
+
+{{ if .IsSection }}
+  {{ with site.GetPage "neuromorphic-computing/research" }}
+    {{ partial "onr/program-lead.html" . }}
+  {{ end }}
+{{ end }}
+
+{{ if .IsPage }}
+  {{ partial "components/sidebar-on-this-page.html" . }}
+{{ end }}

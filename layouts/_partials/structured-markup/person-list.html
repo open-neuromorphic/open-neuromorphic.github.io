@@ -1,0 +1,15 @@
+{{- /* INPUT CONTRACT
+. (any) required — slice or string of contributor slugs/names
+OUTPUT: slice of Schema.org Person dicts
+*/ -}}
+{{- $people := partial "helpers/to-slice.html" . -}}
+{{- $res := slice -}}
+{{- range $people -}}
+  {{- $contrib := partial "helpers/resolve-contributor.html" . -}}
+  {{- $personDict := dict "@type" "Person" "name" $contrib.name -}}
+  {{- if $contrib.page -}}
+    {{- $personDict = merge $personDict (dict "url" $contrib.page.Permalink) -}}
+  {{- end -}}
+  {{- $res = $res | append $personDict -}}
+{{- end -}}
+{{- return $res -}}

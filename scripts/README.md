@@ -1,15 +1,15 @@
-# OG Image Generation Scripts
+# Automation Scripts
 
-This directory contains scripts to automatically generate Open Graph (OG) images for social media sharing.
+Build, validation, and content tooling for Open Neuromorphic.
 
-## Workflow
+## Validation & Normalization
 
-1.  **`collectOgData.js`**: This script crawls the `content/` directory, extracts front matter (`title`, `description`), and creates a manifest file at `tmp/ogImageData.json`. This manifest includes data for all pages that should have an OG image generated.
-2.  **`generateOgImages.js`**: This script reads the manifest, uses Puppeteer (a headless browser) to render an HTML template (`assets/og-template/template.html`) with the page's data, and saves screenshots as JPGs in the appropriate content or static directories. It uses a cache manifest (`tmp/og-cache-manifest.json`) to avoid regenerating unchanged images.
+- **`validateContent.js`**: Audits content front matter, software/hardware directory hierarchy, contributor slugs, cross-reference tags, TOML/menu links, `data/theme.json` tokens, `data/used_icons.yml` registrations, partial `INPUT CONTRACT` headers, and SCSS partial collisions (`npm run validate` / `node scripts/validateContent.js --strict`).
+- **`normalize_content.py`**: Deterministic front-matter normalizer (dry-run by default; pass `--apply` to write contributor slug migrations, `date_end` keys, and section cascades).
 
-## Running the Scripts
+## Data & Asset Pipelines
 
-Run both scripts as part of the build process:
-
-```bash
-npm run og-images
+- **`collectOgData.js`** + **`generateOgImages.js`**: Crawls `content/` and uses Puppeteer to render cached Open Graph (`16x9`, `4x3`, `1x1`, and event `portrait`) JPG assets (`npm run og-images`).
+- **`fetchGithubStars.js`**: Updates `data/github_stars.json` from software `source_code` URLs (`npm run fetch-stars`).
+- **`updateMissionBoard.js`**: Fetches open issues for projects in `data/community_projects.toml` into `data/fetched_issues.json` (`npm run update-mission-board`).
+- **`lib/utils.js`**: Shared filesystem, GitHub API, front-matter, section-cascade, and contributor-index helpers.

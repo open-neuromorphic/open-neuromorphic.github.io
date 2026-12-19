@@ -2,7 +2,7 @@
 title: "Hacking Hours"
 description: "Live coding sessions exploring neuromorphic software, tackling challenges, and discussing the latest in neuromorphic development. Often features guest developers for deep dives into specific topics."
 author: 
-- Jens E. Pedersen
+- "jens-e-pedersen"
 date: 2024-01-01
 draft: false
 type: initiatives

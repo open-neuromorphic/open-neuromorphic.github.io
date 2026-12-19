@@ -41,7 +41,6 @@ summary: >-
   edge AI applications, delivering automatic speech recognition recognition at
   <35mW, supporting state-space network processing for real-time time-series
   inference.
-category: uncategorized
 ---
 
 

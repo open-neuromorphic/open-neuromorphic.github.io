@@ -1,21 +1,27 @@
-# config/_default/params.toml — Site parameters. Build configuration lives in hugo.toml.
-favicon = "images/favicon.png"
 logo = "images/logo.png"
 logo_darkmode = "images/logo-darkmode.png"
 logo_width = "350px"
 logo_height = "54px"
 logo_webp = true
 logo_text = "Open Neuromorphic"
-navbar_fixed = true
 theme_switcher = true
 theme_default = "system"
-mainSections = ["blog","workshops"]
-contact_form_action = "#"
-google_tag_manager = ""
-google_adsense = ""
-custom_script = ""
-homepageTitle = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware. "
+dateFormatSingle = "January 2, 2006"
+google_analytics = "G-WLX91Y92H4"
+homepageTitle = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware."
 defaultOgImage = "images/og-image.png"
+
+[links]
+github_repo = "https://github.com/open-neuromorphic/open-neuromorphic.github.io"
+github_dev_content = "https://github.dev/open-neuromorphic/open-neuromorphic.github.io/blob/main/content"
+github_edit_content = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/edit/main/content"
+github_issues = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues"
+github_new_issue = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new/choose"
+github_new_hardware = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new?template=new-hardware.yml"
+github_new_software = "https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/new?template=new-software.yml"
+discord_invite = "https://discord.gg/hUygPUdD8E"
+youtube_channel = "https://www.youtube.com/@openneuromorphic"
+contact_email = "openneuromorphic+contact@gmail.com"
 
 [navigation_button]
 enable = true
@@ -25,24 +31,27 @@ link = "https://discord.gg/hUygPUdD8E"
 
 [search]
 enable = true
-include_sections = ["blog", "workshops", "neuromorphic-computing/hardware", "neuromorphic-computing/software", "contributors", "getting-involved", "neuromorphic-computing/initiatives", "volunteer-opportunities"]
-show_image = false
-show_description = true
-show_tags = true
-show_categories = true
+include_sections = [
+  "about",
+  "blog",
+  "contributors",
+  "getting-involved",
+  "neuromorphic-computing/community-resources",
+  "neuromorphic-computing/hacking-hours",
+  "neuromorphic-computing/hardware",
+  "neuromorphic-computing/initiatives",
+  "neuromorphic-computing/research",
+  "neuromorphic-computing/software",
+  "neuromorphic-computing/student-talks",
+  "volunteer-opportunities",
+  "workshops",
+]
 
 [metadata]
 keywords = ["neuromorphic computing", "artificial intelligence", "open source"]
 description = "Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation"
 author = "Open Neuromorphic"
 image = "images/og-image.png"
-
-[site_verification]
-google = ""
-bing = ""
-baidu = ""
-facebook = ""
-mastodon = ""
 
 [cookies]
 enable = true
@@ -55,9 +64,3 @@ link = "plugins/lazy-loader.js"
 
 [[plugins.js]]
 link = "plugins/youtube-lite.js"
-
-[widgets]
-sidebar = []
-
-[subscription]
-enable = false

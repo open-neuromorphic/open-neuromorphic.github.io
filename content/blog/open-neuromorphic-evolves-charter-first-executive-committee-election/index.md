@@ -5,7 +5,7 @@ description: "Open Neuromorphic is introducing an organizational charter and hol
 image: onm-charter-election.png 
 draft: false
 author: 
-- Gregor Lenz
+- "gregor-lenz"
 tags: ["community", "governance", "election", "charter", "AGM", "open source"]
 ---
 

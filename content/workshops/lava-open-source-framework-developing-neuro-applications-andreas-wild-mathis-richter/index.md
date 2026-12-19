@@ -1,8 +1,8 @@
 ---
 title: "Lava: An Open-Source Software Framework for Developing Neuro-Inspired Applications"
 author:
-  - "Andreas Wild"
-  - "Mathis Richter"
+  - "andreas-wild"
+  - "mathis-richter"
 date: 2023-05-31
 video: vXZukQ6A79k
 image: lava-open-source-framework.png

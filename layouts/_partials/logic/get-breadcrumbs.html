@@ -1,0 +1,28 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: slice of dicts — Title, RelPermalink, AbsURL
+*/ -}}
+{{- $ctx := . -}}
+{{- $ancestors := slice -}}
+
+{{- if or (eq $ctx.Section "workshops") (eq $ctx.Section "contributors") -}}
+  {{- with site.GetPage "neuromorphic-computing" -}}
+    {{- $ancestors = $ancestors | append (dict
+      "Title" (.LinkTitle | default "Neuromorphic Computing")
+      "RelPermalink" .RelPermalink
+      "AbsURL" .Permalink
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $ctx.Ancestors.Reverse -}}
+  {{- if and (not .IsHome) (ne .Title "Pages") (ne .Title "") -}}
+    {{- $ancestors = $ancestors | append (dict
+      "Title" .LinkTitle
+      "RelPermalink" .RelPermalink
+      "AbsURL" .Permalink
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $ancestors -}}

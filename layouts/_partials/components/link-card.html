@@ -1,0 +1,34 @@
+{{/* INPUT CONTRACT
+ctx         (Page)   optional — current Page context for relative link resolution
+page        (Page)   optional — pre-resolved target Page (bypasses resolve-link)
+url         (string) optional — target URL when page is not supplied
+title       (string) required — card heading
+description (any)    required — card description text or rendered HTML
+warn        (bool)   optional — emit warnf when internal link fails to resolve
+*/}}
+{{- $href := "#" -}}
+{{- $isExternal := false -}}
+{{- if .page -}}
+  {{- $href = .page.RelPermalink -}}
+{{- else -}}
+  {{- $resolved := partial "helpers/resolve-link.html" (dict "url" (.url | default "#") "ctx" .ctx "warn" (.warn | default false)) -}}
+  {{- $href = $resolved.url -}}
+  {{- $isExternal = $resolved.is_external -}}
+{{- end -}}
+{{- $title := .title | default "Missing Title" -}}
+
+<div class="link-card group relative">
+  <div class="flex justify-between items-center">
+    <div>
+      <h3 class="link-card__title">{{ $title }}</h3>
+      <p class="link-card__description">{{ .description }}</p>
+    </div>
+    <span class="link-card__arrow">
+      {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}
+    </span>
+  </div>
+
+  <a href="{{ $href }}"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }} class="absolute inset-0 z-10" aria-label="Read more about {{ $title }}">
+    <span class="sr-only">Read more about {{ $title }}</span>
+  </a>
+</div>

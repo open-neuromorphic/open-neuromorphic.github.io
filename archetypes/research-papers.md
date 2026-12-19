@@ -5,19 +5,18 @@ description: "A brief, compelling summary of this research paper and its key fin
 draft: true
 type: "research-papers"
 
-# --- Resource Details ---
+# Resource Details:
 # The primary link to the resource (e.g., arXiv, journal, GitHub repo)
 resource_link: "https://example.com/link-to-resource"
-# List of authors. Match with contributor profiles if they exist.
+# List of authors. Use contributor folder slug (e.g. "gregor-lenz") if they have a profile, or full name.
 author:
-  - "Author One"
-  - "Author Two"
+  - "contributor-slug"
 
 # Publication details (optional)
 publication_venue: "Journal or Conference Name, Year"
 doi: "10.xxxx/journal.xxxx.xxxx"
 
-# --- Community Review Details ---
+# Community Review Details:
 review_date: "{{ .Date }}"
 onr_badge: true # Signifies it has passed the ONR review
 ---

@@ -45,7 +45,6 @@ summary: >-
   this leads to a task-agnostic learning chip that is demonstrated on vision,
   audition and navigation tasks.
 title: ReckOn - Charlotte Frenkel
-category: uncategorized
 ---
 
 ## Overview

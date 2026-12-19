@@ -19,25 +19,27 @@
       try {
         const startDate = new Date(startStr);
         const endDate = new Date(endStr);
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return;
 
-        el.setAttribute('title', `Original host time: ${el.textContent.trim()}`);
+        const originalText = el.textContent.trim();
+        let localizedText;
 
         if (startDate.getTime() === endDate.getTime()) {
-          el.textContent = formatter.format(startDate);
+          localizedText = formatter.format(startDate);
         } else {
           try {
-            el.textContent = formatter.formatRange(startDate, endDate);
+            localizedText = formatter.formatRange(startDate, endDate);
           } catch (rangeErr) {
-            // Fallback for older browsers lacking formatRange support
             const s = formatter.format(startDate);
             const e = formatter.format(endDate);
-            // Deduplicate the timezone name if it appears in both
             const tzMatch = s.match(/[A-Z]{3,4}$/i);
             const tz = tzMatch ? tzMatch[0] : '';
-            el.textContent = `${s.replace(tz, '').trim()} - ${e}`;
+            localizedText = `${s.replace(tz, '').trim()} - ${e}`;
           }
         }
 
+        el.setAttribute('title', `Original host time: ${originalText}`);
+        el.textContent = localizedText;
         el.classList.add('localized');
       } catch (e) {
         console.warn("Failed to localize event time:", e);

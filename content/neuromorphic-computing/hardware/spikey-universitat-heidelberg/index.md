@@ -36,7 +36,6 @@ summary: >-
   enables fast emulation of complex neural dynamics and exploration of STDP-type
   synaptic plasticity.
 title: Spikey — Heidelberg University
-category: uncategorized
 ---
 
 The Spikey accelerated neuromorphic system is an integrated circuit architecture for emulating biologically-inspired spiking neural networks.

@@ -1,0 +1,40 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of all event RegularPages and event-type metadata
+OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink -> type meta), types_by_id (id -> type meta)
+*/ -}}
+{{- $typesById := dict -}}
+{{- $byType := dict -}}
+{{- with (index hugo.Data "event-types") -}}
+  {{- range .event_types -}}
+    {{- $typesById = merge $typesById (dict .id .) -}}
+    {{- $byType = merge $byType (dict .id slice) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $all := slice -}}
+{{- $s := newScratch -}}
+{{- $s.Set "byType" $byType -}}
+
+{{- range site.RegularPages -}}
+  {{- $kind := "" -}}
+  {{- if isset $typesById .Type -}}
+    {{- $kind = .Type -}}
+  {{- else if isset $typesById .Section -}}
+    {{- $kind = .Section -}}
+  {{- end -}}
+  {{- if ne $kind "" -}}
+    {{- $all = $all | append . -}}
+    {{- $curMap := $s.Get "byType" | default dict -}}
+    {{- $existing := index $curMap $kind | default slice -}}
+    {{- $s.SetInMap "byType" $kind ($existing | append .) -}}
+    {{- $meta := index $typesById $kind -}}
+    {{- $s.SetInMap "byPermalink" .RelPermalink $meta -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "all" $all
+  "by_type" ($s.Get "byType" | default dict)
+  "by_permalink" ($s.Get "byPermalink" | default dict)
+  "types_by_id" $typesById
+) -}}

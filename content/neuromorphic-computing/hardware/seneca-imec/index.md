@@ -39,7 +39,6 @@ summary: >-
   and fault-tolerance architecture, interconnect of neuron cluster cores with
   RISC-V-based instruction set.
 title: SENeCA by imec
-category: uncategorized
 ---
 
 ## Overview

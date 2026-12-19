@@ -1,8 +1,8 @@
 ---
 title: Hands-On with snnTorch
 author:
-  - Jason Eshraghian
-  - Fabrizio Ottati
+  - "jason-eshraghian"
+  - "fabrizio-ottati"
 date: 2023-03-02
 description: "snnTorch applies surrogate gradients to overcome the non-differentiability of spikes, enabling SNN training and quantization using standard PyTorch pipelines."
 video: aUjWRpisRRg

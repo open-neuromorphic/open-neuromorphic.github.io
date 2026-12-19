@@ -1,0 +1,37 @@
+{{- /* INPUT CONTRACT
+. (string) required — contributor folder slug or display name
+OUTPUT: dict — page (Page|nil), name (string), slug (string), image_resource (Resource|nil)
+*/ -}}
+{{- $input := . | default "" -}}
+{{- $idx := partialCached "logic/get-contributor-index.html" . -}}
+{{- $page := "" -}}
+
+{{- with index $idx.by_slug $input -}}
+  {{- $page = . -}}
+{{- end -}}
+{{- if not $page -}}
+  {{- with index $idx.by_title (lower $input) -}}
+    {{- $page = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $page -}}
+  {{- with index $idx.by_slug ($input | urlize) -}}
+    {{- $page = . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $slug := "" -}}
+{{- $name := $input -}}
+{{- if $page -}}
+  {{- $slug = partial "helpers/page-slug.html" $page -}}
+  {{- $name = $page.Title -}}
+{{- else -}}
+  {{- $slug = $input | urlize -}}
+{{- end -}}
+
+{{- $image := "" -}}
+{{- if and $page $page.Params.image -}}
+  {{- with $page.Resources.GetMatch $page.Params.image -}}{{- $image = . -}}{{- end -}}
+{{- end -}}
+
+{{- return (dict "page" $page "name" $name "slug" $slug "image_resource" $image) -}}

@@ -1,20 +1,19 @@
 ---
 title: "Vector Symbolic Algebras and Neural Computation"
 author:
-  - "Michael Furlong"
+  - "michael-furlong"
 date: 2026-07-09
 time_zone: "CEST"
 description: "Discover how Vector Symbolic Algebras enable Bayesian optimization that matches state-of-the-art robotics results without cubic scaling in sample count."
 image: "vsa-workshop-banner.png"
 type: "workshops"
 production_credits:
-  - name: "Alexandre Marcireau"
+  - name: "alexandre-marcireau"
     role: "Host"
-  - name: "Justin Riddiough"
+  - name: "justin-riddiough"
     role: "Event Operations"
 start_datetime: "2026-07-09T18:00:00+02:00"
 end_datetime: "2026-07-09T19:00:00+02:00"
-upcoming: false
 video: "tcXCnWeyoq0"
 official_gcal: "https://calendar.app.google/zMBePU46dhMsmSki9"
 discord_event_url: "https://discord.com/events/1044548629622439977/1524720594820661312"

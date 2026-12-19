@@ -1,0 +1,29 @@
+{{- $id := printf "%d" .Ordinal -}}
+{{- $rawData := .Get "data" | default "" -}}
+{{- $dataName := printf "%s.json" (strings.TrimSuffix ".json" $rawData) -}}
+{{- $chartSrc := "" -}}
+{{- with .Page.Resources.GetMatch $dataName -}}
+  {{- $chartSrc = .RelPermalink -}}
+{{- else -}}
+  {{- $trimmed := strings.TrimPrefix "/" $dataName -}}
+  {{- with resources.Get $trimmed -}}
+    {{- $chartSrc = .RelPermalink -}}
+  {{- else -}}
+    {{- if hasPrefix $dataName "/" -}}
+      {{- $chartSrc = $trimmed | relURL -}}
+    {{- else -}}
+      {{- $chartSrc = $dataName -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<div id="chart-{{ $id }}" data-chart-id="chart-{{ $id }}" data-chart-src="{{ $chartSrc }}" class="chart hidden lg:block"></div>
+{{ if .Get "mobile" }}
+  {{ $mobileImage := .Get "mobile" }}
+  {{ $alt := .Get "alt" | default "Chart visualization" }}
+  {{ $page := .Page }}
+  {{ with $mobileImage }}
+  <div class="block lg:hidden">
+    {{ partial "image" (dict "src" $mobileImage "ctx" $page "alt" $alt "class" "glightbox") }}
+  </div>
+  {{ end }}
+{{ end }}

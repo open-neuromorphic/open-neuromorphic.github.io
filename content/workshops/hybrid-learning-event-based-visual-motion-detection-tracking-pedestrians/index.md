@@ -1,8 +1,8 @@
 ---
 title: "Hybrid Learning for Event-based Visual Motion Detection and Tracking of Pedestrians"
 author:
-  - "Cristian Axenie"
-  - "Jens E. Pedersen"
+  - "cristian-axenie"
+  - "jens-e-pedersen"
 date: 2024-01-15
 description: "A hybrid Spiking Neural Network and event-based Expectation Maximization pipeline deployed on the BrainChip Akida tracks pedestrians with a ~6W power footprint."
 image: visual-motion-tracking.png

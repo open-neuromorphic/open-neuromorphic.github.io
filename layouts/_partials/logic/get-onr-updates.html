@@ -1,0 +1,31 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of ONR research papers and ONR-tagged blog posts sorted descending by Date
+OUTPUT: dict — updates (Pages), papers (Pages), blog_posts (Pages)
+*/ -}}
+{{- $s := newScratch -}}
+{{- $s.Set "papers" slice -}}
+{{- $s.Set "blogPosts" slice -}}
+{{- $s.Set "combined" slice -}}
+
+{{- range $page := site.RegularPages -}}
+  {{- if and $page.Date (not $page.Date.IsZero) -}}
+    {{- if eq $page.Type "research-papers" -}}
+      {{- $s.Add "papers" (slice $page) -}}
+      {{- $s.Add "combined" (slice $page) -}}
+    {{- else if eq $page.Section "blog" -}}
+      {{- with $page.Params.tags -}}
+        {{- $tags := cond (reflect.IsSlice .) . (slice .) -}}
+        {{- if gt (len (intersect $tags (slice "onr" "ONR"))) 0 -}}
+          {{- $s.Add "blogPosts" (slice $page) -}}
+          {{- $s.Add "combined" (slice $page) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "updates" (sort ($s.Get "combined") "Date" "desc")
+  "papers" (sort ($s.Get "papers") "Date" "desc")
+  "blog_posts" (sort ($s.Get "blogPosts") "Date" "desc")
+) -}}

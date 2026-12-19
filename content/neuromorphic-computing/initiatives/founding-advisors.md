@@ -3,14 +3,14 @@ title: "Founding Advisors"
 description: "Supported the initial conception of Open Neuromorphic"
 legacy: true
 author: 
-- Jens E. Pedersen
-- Henning Wessels
-- Melika Payvand
-- Catherine Schuman
-- Charlotte Frenkel
-- Alexander Hadjiivanov
-- Alexander Henkes
-- Steven Abreu
+- "jens-e-pedersen"
+- "henning-wessels"
+- "melika-payvand"
+- "catherine-schuman"
+- "charlotte-frenkel"
+- "alexander-hadjiivanov"
+- "alexander-henkes"
+- "steven-abreu"
 date: 2023-01-01
 draft: false
 type: initiatives

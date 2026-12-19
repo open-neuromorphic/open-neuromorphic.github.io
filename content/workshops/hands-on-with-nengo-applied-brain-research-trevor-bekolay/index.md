@@ -1,8 +1,8 @@
 ---
 title: "Hands-On with Nengo Applied Brain Research"
 author:
-  - "Trevor Bekolay"
-  - Gregor Lenz
+  - "trevor-bekolay"
+  - "gregor-lenz"
 description: "The Neural Engineering Framework and Nengo's core Python objects accurately translate high-level algorithmic intentions into functional spiking neural network models."
 date: 2023-01-26
 video: sgu9l_bqAHM

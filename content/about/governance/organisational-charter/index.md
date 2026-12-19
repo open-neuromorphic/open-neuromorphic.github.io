@@ -21,7 +21,7 @@ ONM exists to:
 
 ONM operates as a non-profit organization and surplus cannot be distributed to members, officers, or external parties. Any surplus revenue shall be reserved for future operations or reinvested in activities aligned with the purpose of ONM.
 
-Core ONM resources, including software, documentation, datasets, and educational materials, shall remain freely accessible under [open-source licenses](https://github.com/open-neuromorphic/communications/blob/main/docs/policies/open-definition.md). Community infrastructure managed by ONM (websites, communication platforms, repositories, etc.) shall be available to all participants and initiatives aligned with the purpose of ONM without access fees. Resource allocation decisions shall be based on mission alignment, community benefit, and operational capacity, not on commercial funding or ability to pay.
+Core ONM resources, including software, documentation, datasets, and educational materials, shall remain freely accessible under [open-source licenses](/about/governance/open-definition/). Community infrastructure managed by ONM (websites, communication platforms, repositories, etc.) shall be available to all participants and initiatives aligned with the purpose of ONM without access fees. Resource allocation decisions shall be based on mission alignment, community benefit, and operational capacity, not on commercial funding or ability to pay.
 
 ## Governance Structure
 ONM is led by a **Core Leadership Team** composed of three officers:
@@ -31,7 +31,7 @@ ONM is led by a **Core Leadership Team** composed of three officers:
 
 Each officer serves a **1-year term**, with new elections taking place at the conclusion of each term. Officers may be re-elected.
 
-The three office positions (and any subsequent ones) in the Core Leadership Team will be **unpaid** in perpetuity, with **no remunerations, gifts, hospitality, or other benefits** permitted for serving on the Executive Committee. These positions are purely voluntary and honorary, and the office holders will be rewarded solely with the recognition of their service.
+The three office positions (and any subsequent ones) in the Core Leadership Team will be **unpaid** in perpetuity, with **no remunerations, gifts, hospitality, or other benefits** permitted for serving on the Core Leadership Team. These positions are purely voluntary and honorary, and the office holders will be rewarded solely with the recognition of their service.
 
 ## Membership
 Membership in Open Neuromorphic (ONM) is open to all individuals who support its mission and values.

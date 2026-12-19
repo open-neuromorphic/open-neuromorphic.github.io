@@ -4,7 +4,7 @@ description: "A step-by-step guide for proposing a new community initiative to O
 showTableOfContents: true
 ---
 
-Proposing a new initiative is a highly encouraged path toward becoming an ONM Voting Member. Follow these simple steps to submit your proposal.
+Proposing a new initiative is a highly encouraged path toward becoming an ONM Voting Member (see our [Organisational Charter](/about/governance/organisational-charter/) for full membership admission and standing guidelines). Follow these simple steps to submit your proposal.
 
 ## 1. Draft Your Proposal
 Use the [Initiative Proposal Template](../initiative-template/) to structure your idea. This ensures all necessary details about the objective, problem statement, and scope are clearly defined.
@@ -17,8 +17,8 @@ All initiative proposals are managed in our public [communications repository](h
 - **Paste your drafted proposal** into the new file and open a pull request.
 
 ## 3. Collaborate and Refine
-The Executive Committee and community members will review your proposal in the pull request. This is a collaborative process where you can receive feedback to refine your plan.
+The Core Leadership Team and community members will review your proposal in the pull request. This is a collaborative process where you can receive feedback to refine your plan.
 
 Once your proposal is approved, it will be merged and officially listed on our [ONM Initiatives](/neuromorphic-computing/initiatives/) page.
 
-> If you need with GitHub or the submission process, please ask in our [Discord server](https://discord.gg/openneuromorphic)!
+> If you need help with GitHub or the submission process, please ask in our [Discord server](https://discord.gg/hUygPUdD8E)!

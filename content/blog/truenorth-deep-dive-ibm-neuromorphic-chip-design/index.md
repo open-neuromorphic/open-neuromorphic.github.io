@@ -5,7 +5,7 @@ image: banner.png
 draft: false
 date: 2023-03-27
 author:
-  - Fabrizio Ottati
+  - "fabrizio-ottati"
 tags: ["research", "hardware", "digital", "neuromorphic"]
 showTableOfContents: true
 math: true

@@ -1,0 +1,58 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of software/hardware pages and tag relationships
+OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardware_tag, software_counts
+*/ -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" . -}}
+{{- $s := newScratch -}}
+{{- $emptyCounts := dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0 -}}
+
+{{- range $page := site.RegularPages -}}
+  {{- if eq $page.Type "neuromorphic-software" -}}
+    {{- $slug := partial "helpers/page-slug.html" $page -}}
+    {{- if $slug -}}
+      {{- $s.SetInMap "softwareBySlug" $slug $page -}}
+    {{- end -}}
+  {{- else if eq $page.Type "neuromorphic-hardware" -}}
+    {{- $slug := partial "helpers/page-slug.html" $page -}}
+    {{- if $slug -}}
+      {{- $s.SetInMap "hardwareBySlug" $slug $page -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $bucket := "" -}}
+  {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
+    {{- $bucket = .counts_key -}}
+  {{- else -}}
+    {{- if eq $page.Section "blog" -}}
+      {{- $bucket = "blog" -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- range ((partial "helpers/to-slice.html" $page.Params.software_tags) | uniq) -}}
+    {{- $tag := string . -}}
+    {{- $curMap := $s.Get "bySoftwareTag" | default dict -}}
+    {{- $list := index $curMap $tag | default slice -}}
+    {{- $s.SetInMap "bySoftwareTag" $tag ($list | append $page) -}}
+    {{- if ne $bucket "" -}}
+      {{- $countsMap := $s.Get "softwareCounts" | default dict -}}
+      {{- $cur := index $countsMap $tag | default $emptyCounts -}}
+      {{- $next := merge $cur (dict $bucket (add (index $cur $bucket | default 0) 1)) -}}
+      {{- $s.SetInMap "softwareCounts" $tag $next -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- range ((partial "helpers/to-slice.html" $page.Params.hardware_tags) | uniq) -}}
+    {{- $tag := string . -}}
+    {{- $curMap := $s.Get "byHardwareTag" | default dict -}}
+    {{- $list := index $curMap $tag | default slice -}}
+    {{- $s.SetInMap "byHardwareTag" $tag ($list | append $page) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "software_by_slug" ($s.Get "softwareBySlug" | default dict)
+  "hardware_by_slug" ($s.Get "hardwareBySlug" | default dict)
+  "by_software_tag" ($s.Get "bySoftwareTag" | default dict)
+  "by_hardware_tag" ($s.Get "byHardwareTag" | default dict)
+  "software_counts" ($s.Get "softwareCounts" | default dict)
+) -}}

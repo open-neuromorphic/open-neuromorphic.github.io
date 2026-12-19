@@ -1,8 +1,8 @@
 ---
 title: "Programming Scalable Neuromorphic Algorithms with Fugu"
 author:
-  - "Brad Aimone"
-  - Gregor Lenz
+  - "brad-aimone"
+  - "gregor-lenz"
 date: 2023-12-19
 video: UDM9Mbd0Vaw
 description: "Discover how the Fugu framework provides a hardware-agnostic intermediate representation for programming scalable, non-deep-learning neuromorphic algorithms."

@@ -1,9 +1,9 @@
 ---
 title: "Hands-On with Sinabs and Speck"
 author:
-  - "Gregor Lenz"
-  - Fabrizio Ottati
-  - Jason Eshraghian
+  - "gregor-lenz"
+  - "fabrizio-ottati"
+  - "jason-eshraghian"
 date: 2023-04-04
 description: "See a complete workflow for training spiking neural networks in PyTorch with Sinabs and deploying them directly to the event-driven Speck neuromorphic chip."
 video: kOiyRtvPO2Q

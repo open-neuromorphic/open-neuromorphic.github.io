@@ -1,0 +1,50 @@
+{{- /* INPUT CONTRACT
+slug      (string) optional — software/supporter slug
+page_path (string) optional — content path to target page
+website   (string) optional — fallback external URL
+name      (string) optional — supporter display name for warnings
+warn      (bool)   optional — emit warnf when page_path fails to resolve
+OUTPUT: dict — page (Page|nil), url (string), is_external (bool)
+*/ -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+{{- $slug := .slug | default "" -}}
+{{- $pagePath := .page_path | default "" -}}
+{{- $website := .website | default "" -}}
+{{- $name := .name | default "" -}}
+{{- $warn := .warn | default false -}}
+
+{{- $page := "" -}}
+{{- $url := "#" -}}
+{{- $isExternal := false -}}
+
+{{- if $slug -}}
+  {{- with index $tagIndex.software_by_slug $slug -}}
+    {{- $page = . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if and (not $page) $pagePath -}}
+  {{- with site.GetPage $pagePath -}}
+    {{- $page = . -}}
+  {{- else -}}
+    {{- $fallbackSlug := path.Base (strings.TrimSuffix "/" $pagePath) -}}
+    {{- with index $tagIndex.software_by_slug $fallbackSlug -}}
+      {{- $page = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $page -}}
+  {{- $url = $page.RelPermalink -}}
+{{- else -}}
+  {{- if and $warn $pagePath -}}
+    {{- warnf "supporter-card: could not resolve page_path %q for supporter %q" $pagePath $name -}}
+  {{- end -}}
+  {{- if $website -}}
+    {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $website) -}}
+    {{- $url = $resolved.url -}}
+    {{- $isExternal = $resolved.is_external -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "page" $page "url" $url "is_external" $isExternal) -}}

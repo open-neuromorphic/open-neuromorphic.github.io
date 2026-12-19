@@ -6,8 +6,9 @@
   "author": "VisionInit.dev",
   "scripts": {
     "dev": "hugo serve --buildFuture",
+    "validate": "node scripts/validateContent.js --strict",
     "hugo-build": "hugo --gc --minify --buildFuture --templateMetrics --templateMetricsHints --forceSyncStatic -e production",
-    "build": "npm run fetch-stars && npm run update-mission-board && npm run og-images && npm run hugo-build",
+    "build": "npm run validate && npm run fetch-stars && npm run update-mission-board && npm run og-images && npm run hugo-build",
     "build-preview": "npm run fetch-stars && npm run update-mission-board && npm run og-images && hugo server --disableFastRender --buildFuture --navigateToChanged --templateMetrics --templateMetricsHints  --forceSyncStatic -e production --minify",
     "og-images": "npx puppeteer browsers install chrome && node scripts/collectOgData.js && node scripts/generateOgImages.js",
     "fetch-stars": "node scripts/fetchGithubStars.js",

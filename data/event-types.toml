@@ -2,18 +2,22 @@
 id = "workshops"
 label = "Workshops"
 section = "workshops"
+counts_key = "workshops"
 
 [[event_types]]
 id = "student-talks"
 label = "Student Talks"
 section = "neuromorphic-computing/student-talks"
+counts_key = "student_talks"
 
 [[event_types]]
 id = "hacking-hours"
 label = "Hacking Hours"
-section = "neuromorphic-computing/software/hacking-hours"
+section = "neuromorphic-computing/hacking-hours"
+counts_key = "hacking_hours"
 
 [[event_types]]
 id = "town-hall"
 label = "Town Hall"
 section = "getting-involved/town-hall"
+counts_key = "town_hall"

@@ -9,9 +9,9 @@ image_attribution:
   author: "tarry_not"
   url: "https://pixabay.com/illustrations/network-points-technology-6088549/"
 author:
-  - "Jens E. Pedersen"
-  - "Justin Riddiough"
-  - "Danny Rosen"
+  - "jens-e-pedersen"
+  - "justin-riddiough"
+  - "danny-rosen"
 tags: ["community", "open-source", "collaboration", "supporters", "infrastructure", "strategic-vision"]
 software_tags: ["bindsnet", "brian", "genn", "faery", "neuromorphic-intermediate-representation", "nirtorch", "aestream", "snntorch"]
 ---

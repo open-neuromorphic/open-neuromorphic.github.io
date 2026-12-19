@@ -1,0 +1,7 @@
+{{ partial "components/link-card.html" (dict
+  "ctx" .Page
+  "url" (.Get "href" | default "#")
+  "title" (.Get "title" | default "Missing Title")
+  "description" (.Inner | markdownify | chomp)
+  "warn" true
+) }}

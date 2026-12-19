@@ -2,7 +2,7 @@
 title: "Internal Tools Improvement"
 description: "Enhancing and streamlining the internal tools and platforms used by the ONM community to improve collaboration and efficiency."
 author: 
-- Danny Rosen
+- "danny-rosen"
 date: 2025-01-05
 draft: false
 legacy: false

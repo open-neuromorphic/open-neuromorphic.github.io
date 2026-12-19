@@ -1,8 +1,8 @@
 ---
 title: "From C/C++ to Dynamically Scheduled Circuits"
 author:
-  - Lana Josipović
-  - Fabrizio Ottati
+  - "lana-josipovic"
+  - "fabrizio-ottati"
 date: 2023-07-19
 video: mQU8iU0HyHw
 image: from-c-c++-to-dynamically-scheduled-circuits.png

@@ -1,0 +1,33 @@
+{{/* INPUT CONTRACT
+. (any) — compiles SCSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
+*/}}
+{{ $styles := slice }}
+{{ range site.Params.plugins.css }}
+  {{ if findRE "^http" .link }}
+    <link
+      crossorigin="anonymous"
+      media="all"
+      rel="stylesheet"
+      href="{{ .link | relURL }}"
+      {{ .attributes | safeHTMLAttr }} />
+  {{ else }}
+    {{ $styles = $styles | append (resources.Get .link) }}
+  {{ end }}
+{{ end }}
+{{ $styles = $styles | append (resources.Get "scss/main.scss" | toCSS) }}
+{{ with resources.Get "scss/buttons-theme.scss" }}
+  {{ $styles = $styles | append (. | toCSS) }}
+{{ end }}
+{{ with resources.Get "scss/links-theme.scss" }}
+  {{ $styles = $styles | append (. | toCSS) }}
+{{ end }}
+{{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
+{{ if hugo.IsProduction }}
+  {{ $styles = $styles | minify | fingerprint | resources.PostProcess }}
+{{ else }}
+  {{ $styles = $styles | fingerprint }}
+{{ end }}
+<link
+  href="{{ $styles.RelPermalink }}"
+  {{ with $styles.Data.Integrity }}integrity="{{ . }}"{{ end }}
+  rel="stylesheet" />

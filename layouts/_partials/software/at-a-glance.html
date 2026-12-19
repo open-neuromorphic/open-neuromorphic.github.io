@@ -1,0 +1,149 @@
+{{/* INPUT CONTRACT
+. (Page) required — neuromorphic-software Page
+*/}}
+{{ $page := . }}
+{{ $sw := partialCached "logic/get-software-index.html" $page }}
+{{ $swItem := index $sw.by_permalink $page.RelPermalink }}
+{{ with $page.Params }}
+<div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+  {{ with .logo }}
+    {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "200x200") }}
+    {{ if $img.found }}
+      <div class="p-2 bg-white dark:bg-gray-800 rounded-lg mb-4 flex justify-center">
+        <img src="{{ $img.url }}" alt="{{ $page.Title }} logo" class="max-h-24 w-auto">
+      </div>
+    {{ end }}
+  {{ end }}
+
+  <h2 class="text-2xl font-bold text-center mb-4">{{ $page.Title }}</h2>
+
+  {{ if or .website .source_code }}
+  <div class="grid {{ if and .website .source_code }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
+    {{ with .website }}
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+      Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
+    </a>
+    {{ end }}
+    {{ with .source_code }}
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+      Source Code {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
+    </a>
+    {{ end }}
+  </div>
+  {{ end }}
+
+  {{ partial "software/resource-counts.html" (dict "ctx" $page "is_single" true) }}
+
+  {{ $repo := $swItem }}
+  {{ if not $repo }}{{ $repo = partial "logic/get-repo-info.html" $page }}{{ end }}
+  {{ if or $repo.is_github $repo.is_gitlab $repo.has_stars }}
+    <div class="flex justify-center items-center mb-4">
+      {{ partial "software/stars-badge.html" (dict
+        "is_github" $repo.is_github
+        "is_gitlab" $repo.is_gitlab
+        "repo_path" $repo.repo_path
+        "stars" $repo.stars
+        "has_stars" $repo.has_stars
+      ) }}
+    </div>
+  {{ end }}
+
+  <div class="border-t border-border dark:border-darkmode-border pt-4">
+    <dl class="text-sm text-text dark:text-darkmode-text space-y-2">
+      {{ with $swItem }}
+        {{ with .categories }}
+          <div class="flex justify-between items-start">
+            <dt class="font-semibold shrink-0 pr-2">{{ cond (gt (len .) 1) "Categories" "Category" }}:</dt>
+            <dd class="text-right">
+              {{ range $i, $catSlug := . }}
+                {{ with index $sw.by_category_meta $catSlug }}
+                  {{ if gt $i 0 }}, {{ end }}
+                  {{ if .landing_page }}
+                    <a href="{{ .landing_page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ .link_title }}</a>
+                  {{ else }}
+                    {{ .link_title }}
+                  {{ end }}
+                {{ end }}
+              {{ end }}
+            </dd>
+          </div>
+        {{ end }}
+      {{ end }}
+
+      {{ with .maintainer }}
+      <div class="flex justify-between items-start gap-3">
+        <dt class="font-semibold pt-1 shrink-0">Maintainer(s):</dt>
+        <dd class="min-w-0">
+          {{ $maintainerList := partial "helpers/to-slice.html" . }}
+          <div class="flex items-center justify-end gap-2">
+            {{ partial "components/avatar-stack.html" (dict
+              "people" $maintainerList
+              "fill" "64x64 Lanczos"
+              "stack_class" "flex flex-shrink-0 -space-x-2"
+              "avatar_class" "w-8 h-8 border-2 border-white dark:border-darkmode-theme-light"
+              "icon_class" "text-base text-gray-400"
+              "hide_empty" true
+              "max" 4
+            ) }}
+            <div class="text-right">
+              {{ range $maintainerList }}
+                {{ $contrib := partial "helpers/resolve-contributor.html" . }}
+                <span class="block">
+                  {{ if $contrib.page }}
+                    <a href="{{ $contrib.page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
+                  {{ else }}
+                    {{ $contrib.name }}
+                  {{ end }}
+                </span>
+              {{ end }}
+            </div>
+          </div>
+        </dd>
+      </div>
+      {{ end }}
+
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Language:</dt>
+        <dd class="text-right">{{ .language | default "N/A" }}</dd>
+      </div>
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">License:</dt>
+        <dd class="text-right">{{ .license | default "N/A" }}</dd>
+      </div>
+      {{ with .pypi_id }}
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
+        <dd class="text-right">
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ . }}</a>
+        </dd>
+      </div>
+      {{ end }}
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Application:</dt>
+        <dd class="text-right">{{ .field_of_application | default "N/A" }}</dd>
+      </div>
+      <div class="flex justify-between items-start">
+        <dt class="font-semibold shrink-0 pr-2">Dependencies:</dt>
+        <dd class="text-right">{{ .dependencies | default "N/A" }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  {{ if or .supports_NIR .supports_hardware }}
+    <div class="border-t border-border dark:border-darkmode-border pt-4 mt-4 flex flex-wrap gap-2 justify-center">
+      {{ if .supports_NIR }}
+        <span class="support-badge inline-flex items-center gap-1.5 whitespace-nowrap">
+          {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-3 h-3 opacity-80") }}
+          NIR Support
+        </span>
+      {{ end }}
+      {{ if .supports_hardware }}
+        <span class="support-badge inline-flex items-center gap-1.5 whitespace-nowrap">
+          {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-3 h-3 opacity-80") }}
+          Hardware Support
+        </span>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>
+{{ end }}

@@ -1,0 +1,5 @@
+{{/* INPUT CONTRACT
+. (Page) required — current governance or code-of-conduct Page context
+*/}}
+{{ partial "components/sidebar-nav-guide.html" (dict "ctx" . "title" "Governance Guide" "items" hugo.Data.nav_sidebars.governance) }}
+{{ partial "components/sidebar-on-this-page.html" . }}

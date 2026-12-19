@@ -3,6 +3,7 @@ title: Neuromorphic Hardware Guide
 description: Explore cutting-edge neuromorphic chips and architectures, featuring innovative designs and advanced neural processing technologies.
 type: "neuromorphic-hardware"
 maintainers:
+  - "justin-riddiough"
   - "shashank-sharma"
 glossary:
 - term: Spiking Neural Network (SNN)
@@ -25,4 +26,6 @@ glossary:
   definition: A sensor that captures and transmits information in an event-driven manner, aligning with the principles of neuromorphic hardware for efficient and low-latency data processing.
 - term: SpiNNaker (Spiking Neural Network Architecture)
   definition: A neuromorphic computing platform designed for simulating large-scale spiking neural networks, with a focus on real-time processing and parallel communication.
+cascade:
+  type: "neuromorphic-hardware"
 ---

@@ -8,7 +8,7 @@
         "body": "#f1f7f8",
         "border": "#eaeaea",
         "theme_light": "#ffffff",
-        "theme_dark": ""
+        "theme_dark": "#222222"
       },
       "text_color": {
         "default": "#444444",
@@ -21,14 +21,14 @@
         "primary": "#8c9eff",
         "secondary": "#9e70c4",
         "accent": "#f4b3fc",
-        "body": "#333",
+        "body": "#333333",
         "border": "#b86dbc",
         "theme_light": "#222222",
         "theme_dark": "#222222"
       },
       "text_color": {
         "default": "#f9f4fa",
-        "dark": "#fff",
+        "dark": "#ffffff",
         "light": "#B4AFB6"
       }
     }

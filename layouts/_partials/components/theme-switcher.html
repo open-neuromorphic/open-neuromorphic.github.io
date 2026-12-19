@@ -1,0 +1,16 @@
+{{/* INPUT CONTRACT
+class (string) optional — extra CSS classes for the toggle button
+*/}}
+{{ $class := .class | default "" }}
+{{ if site.Params.theme_switcher }}
+  <button
+    id="theme-switcher-btn"
+    aria-label="Toggle light/dark mode"
+    title="Toggle light/dark mode"
+    type="button"
+    class="theme-switcher {{ $class }}">
+    <span class="sr-only">Toggle light/dark mode</span>
+    {{ partial "icon.html" (dict "style" "solid" "name" "sun" "class" "sun-icon h-5 w-5 block dark:hidden") }}
+    {{ partial "icon.html" (dict "style" "solid" "name" "moon" "class" "moon-icon h-5 w-5 hidden dark:block") }}
+  </button>
+{{ end }}

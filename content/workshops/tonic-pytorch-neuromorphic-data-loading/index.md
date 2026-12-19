@@ -1,13 +1,12 @@
 ---
 title: "Tonic: Building the PyTorch Vision of Neuromorphic Data Loading"
 author:
-  - "Gregor Lenz"
-  - "Jens E. Pedersen"
+  - "gregor-lenz"
+  - "jens-e-pedersen"
 date: 2025-09-29
-start_time: "20:00"
-end_time: "21:30"
+start_datetime: "2025-09-29T20:00:00+02:00"
+end_datetime: "2025-09-29T21:30:00+02:00"
 time_zone: "CEST"
-upcoming: false
 video: kh2KE8aprAQ
 type: "workshops"
 software_tags: ["tonic"]

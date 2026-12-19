@@ -50,7 +50,7 @@ Getting started is easy. If you have a topic you're passionate about, we want to
     -   **Discord:**
         -   For **Student Talks**, please post a message in the `#student-talks` channel.
         -   For all other events like **Workshops** or **Hacking Hours**, use the `#proposals-contributions` channel.
-        -   Alternatively, you can send a direct message to an Executive Committee member (e.g., **Jens E. Pedersen**).
+        -   Alternatively, you can send a direct message to a Core Leadership Team member.
     -   **Email:** Send your proposal directly to [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com).
 
 3.  **Tell Us About Your Idea:** In your message, please include:

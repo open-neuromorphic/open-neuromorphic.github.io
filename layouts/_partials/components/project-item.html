@@ -1,0 +1,89 @@
+{{/* INPUT CONTRACT
+ctx            (Page) required — Mission Board Page context
+project        (dict) required — enriched project dict from logic/get-mission-board.html
+software_pages (dict) required — map of software slug -> Page from logic/get-tag-index.html
+*/}}
+{{ $project := .project }}
+{{ $softwarePages := .software_pages }}
+{{ $all_issues := $project.all_issues | default slice }}
+{{ $tagIndex := partialCached "logic/get-tag-index.html" .ctx }}
+
+<div class="project-item">
+  <div class="project-header mb-4">
+    {{ $software_page := "" }}
+    {{ with $project.slug }}
+      {{ with index $softwarePages . }}
+        {{ $software_page = . }}
+      {{ end }}
+    {{ end }}
+
+    <h3 class="text-2xl font-bold mb-2">
+      {{ if $software_page }}
+        <a href="{{ $software_page.RelPermalink }}">{{ $project.name }}</a>
+      {{ else }}
+        <span>{{ $project.name }}</span>
+      {{ end }}
+    </h3>
+
+    {{ $slug := $project.slug }}
+    {{ if and $slug $software_page }}
+      {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
+      {{ $resource_defs := slice
+        (dict "key" "workshops" "label" "Workshops")
+        (dict "key" "hacking_hours" "label" "Hacking Hours")
+        (dict "key" "student_talks" "label" "Student Talks")
+        (dict "key" "blog" "label" "Blogs")
+      }}
+      {{ $resource_parts := slice }}
+      {{ range $resource_defs }}
+        {{ $c := index $counts .key | default 0 }}
+        {{ if gt $c 0 }}
+          {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">%s: %d</a>` $software_page.RelPermalink .label $c) }}
+        {{ end }}
+      {{ end }}
+
+      {{ if gt (len $resource_parts) 0 }}
+        <div class="flex items-start gap-x-3 text-sm text-gray-700 dark:text-gray-300 mb-3">
+          {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
+          <div class="leading-relaxed">
+            <span class="font-medium">Related educational resources:</span>
+            <span class="inline">
+              {{ delimit $resource_parts ", " | safeHTML }}.
+            </span>
+          </div>
+        </div>
+      {{ end }}
+    {{ end }}
+
+    <div class="space-y-2 mb-3">
+      <div class="flex items-start gap-x-3">
+        {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
+        <p class="text-md text-gray-600 dark:text-gray-400 leading-relaxed">{{ $project.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="open-issues-list">
+    {{ if and $all_issues (gt (len $all_issues) 0) }}
+      <ul class="divide-y divide-border dark:divide-darkmode-border rounded-lg border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light/30 overflow-hidden">
+        {{ range $all_issues }}
+          <li class="issue-item p-3 flex items-center gap-4">
+            <div class="flex-grow">
+              <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link font-medium">
+                {{- .title -}}
+                {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
+              </a>
+              {{ with .tags }}
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  {{ range . }}
+                    <span data-issue-tag="{{ . }}" class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">{{ . }}</span>
+                  {{ end }}
+                </div>
+              {{ end }}
+            </div>
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+</div>

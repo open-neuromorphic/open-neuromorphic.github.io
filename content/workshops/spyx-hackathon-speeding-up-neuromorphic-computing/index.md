@@ -1,7 +1,7 @@
 ---
 title: "Spyx Hackathon: Speeding up Neuromorphic Computing"
 author:
-  - Kade Heckel
+  - "kade-heckel"
 date: 2023-12-13
 video: gKNegntASLI
 software_tags: ["spyx", "snntorch", "norse", "nengo"]

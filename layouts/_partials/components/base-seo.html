@@ -1,0 +1,80 @@
+{{/* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for document title, meta tags, canonical, and Open Graph
+*/}}
+{{ $title := site.Title }}
+{{ if .Params.meta_title }}
+  {{ $title = .Params.meta_title }}
+{{ else if and (eq .Type "neuromorphic-hardware") .Params.product }}
+  {{ $title = printf "A Look at %s - Neuromorphic Chip - %s" .Title site.Title }}
+{{ else if not .IsHome }}
+  {{ $title = printf "%s - %s" .Title site.Title }}
+{{ else }}
+  {{ $title = site.Params.homepageTitle | default site.Title }}
+{{ end }}
+
+{{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
+{{ $description := .Params.description | default site.Params.metadata.description }}
+
+{{ $ogType := "website" }}
+{{ if .IsPage }}
+  {{ if eq .Section "blog" }}
+    {{ $ogType = "article" }}
+  {{ else if eq .Type "contributors" }}
+    {{ $ogType = "profile" }}
+  {{ end }}
+{{ end }}
+
+<title>{{ $title }}</title>
+
+{{ if .Params.noindex }}
+  <meta name="robots" content="noindex,nofollow" />
+{{ end }}
+
+<link rel="canonical" href="{{ .Params.canonical | default .Permalink }}" itemprop="url" />
+
+{{ if .IsTranslated }}
+  {{ range .AllTranslations }}
+    <link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}" />
+  {{ end }}
+  <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
+{{ end }}
+
+{{ if .Params.keywords }}
+  <meta name="keywords" content="{{ delimit .Params.keywords `, ` }}" />
+{{ else if site.Params.metadata.keywords }}
+  <meta name="keywords" content="{{ delimit site.Params.metadata.keywords `, ` }}" />
+{{ end }}
+
+<meta name="description" content="{{ $description }}" />
+
+{{ with site.Params.metadata.author }}
+  <meta name="author" content="{{ . }}" />
+{{ end }}
+
+<meta property="og:type" content="{{ $ogType }}" />
+<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:title" content="{{ $ogTitle }}" />
+<meta property="og:description" content="{{ $description }}" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:domain" content="{{ (urls.Parse site.BaseURL).Host }}" />
+<meta name="twitter:url" content="{{ .Permalink }}" />
+<meta name="twitter:title" content="{{ $ogTitle }}" />
+<meta name="twitter:description" content="{{ $description }}" />
+
+{{ $og := partialCached "logic/get-og-assets.html" . .RelPermalink }}
+{{ $ogImageURL := partial "helpers/resolve-og-image.html" . }}
+
+{{ if $ogImageURL }}
+  <meta property="og:image" content="{{ $ogImageURL }}">
+  <meta name="twitter:image" content="{{ $ogImageURL }}">
+  {{ if $og.res16x9 }}
+    <meta property="og:image:width" content="{{ $og.res16x9.Width }}">
+    <meta property="og:image:height" content="{{ $og.res16x9.Height }}">
+  {{ else if eq $ogImageURL $og.url16x9 }}
+    {{ $eventsIndex := partialCached "logic/get-events.html" . }}
+    {{ $isEvent := isset $eventsIndex.by_permalink .RelPermalink }}
+    <meta property="og:image:width" content="{{ cond $isEvent 1280 1200 }}">
+    <meta property="og:image:height" content="{{ cond $isEvent 720 630 }}">
+  {{ end }}
+{{ end }}

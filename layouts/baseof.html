@@ -1,0 +1,42 @@
+<!doctype html>
+<html
+  itemscope
+  lang="{{ site.Language.Locale | default `en-US` }}"
+  itemtype="http://schema.org/WebPage">
+<head>
+  {{ partial "essentials/head.html" . }}
+  {{ partial "structured-markup/jsonld.html" . }}
+
+  {{ if .HasShortcode "chart" }}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly-basic.min.js" integrity="sha512-TiY/d3GpuSKgQYgnqegSfdqlXp6ebBvi6A47mFTMSpZM7BMbvfkkvU/SlDzZHs9lWqF+BteevHlqgauHhLLbIA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  {{ end }}
+
+  {{ if hugo.IsProduction }}
+  {{ partialCached "essentials/style.html" . }}
+  {{ else }}
+  {{ partial "essentials/style.html" . }}
+  {{ end }}
+</head>
+
+<body>
+{{ partialCached "components/svg-sprite.html" . }}
+{{ if not hugo.IsProduction }}
+{{ partial "components/tw-size-indicator.html" . }}
+{{ end }}
+
+{{ partial "essentials/header.html" . }}
+
+<main>
+  {{ block "main" . }}{{ end }}
+</main>
+
+{{ partialCached "essentials/footer.html" . }}
+{{ if hugo.IsProduction }}
+{{ partialCached "essentials/script.html" . }}
+{{ partialCached "essentials/modals.html" . }}
+{{ else }}
+{{ partial "essentials/script.html" . }}
+{{ partial "essentials/modals.html" . }}
+{{ end }}
+</body>
+</html>

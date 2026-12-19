@@ -3,12 +3,12 @@ title: "Workshop Hosting"
 description: "Facilitating Workshops"
 legacy: true
 author: 
-- Fabrizio Ottati
-- Jason Eshraghian
-- Gregor Lenz
-- Justin Riddiough
+- "fabrizio-ottati"
+- "jason-eshraghian"
+- "gregor-lenz"
+- "justin-riddiough"
 date: 2023-01-01
-date-end: 2024-12-12
+date_end: 2024-12-12
 draft: false
 type: initiatives
 ---

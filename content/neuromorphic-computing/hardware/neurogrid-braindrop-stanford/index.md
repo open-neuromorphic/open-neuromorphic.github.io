@@ -37,7 +37,6 @@ summary: >-
   low-power mixed-signal silicon neuron circuits arranged in 16 chips &
   interconnected via multicast routing.
 title: NeuroGrid (BrainDrop) - Stanford
-category: uncategorized
 ---
 
 Neurogrid is a specialized hardware platform designed to simulate large-scale functional models of biological neural systems in real time. It was developed by a research team led by Kwabena Boahen at Stanford University seeking to provide neuroscientists an affordable tool to gain insights into neural information processing through modeling.

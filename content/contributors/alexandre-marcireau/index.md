@@ -1,6 +1,6 @@
 ---
 title: "Alexandre Marcireau"
-description: "Software developer in neuromorphic computing, recognized for his contributions to the Faery event processing library for event-based camera data."
+description: "Lecturer in neuromorphic systems at the University of Manchester and Technical Chair of Open Neuromorphic's Core Leadership Team, contributing to neuromorphic-drivers and Faery."
 social:
   - icon: "fa fa-house"
     link: "https://www.westernsydney.edu.au/marcs/about/our_people/researchers/dr_alexandre_marcireau"
@@ -17,6 +17,6 @@ social:
 draft: false
 image: alexandre-marcireau.png
 ---
-Alexandre Marcireau is a lecturer in neuromorphic systems at the University of Manchester. He specialises in event-based vision algorithms and embedded neuromorphic systems. He contributes to multiple open-source software projects, in particular neuromorphic-drivers and faery.
+Alexandre Marcireau is a lecturer in neuromorphic systems at the University of Manchester and the Technical Chair on Open Neuromorphic's Core Leadership Team (2026). He specialises in event-based vision algorithms and embedded neuromorphic systems. He contributes to multiple open-source software projects, in particular neuromorphic-drivers and faery.
 
 https://scholar.google.com/citations?user=43KBWgoAAAAJ

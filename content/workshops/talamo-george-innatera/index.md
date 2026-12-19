@@ -1,8 +1,8 @@
 ---
 title: "Building Neuromorphic Applications Using Talamo"
 author:
-  - George Vathakkattil Joseph
-  - Fabrizio Ottati
+  - "george-vathakkattil-joseph"
+  - "fabrizio-ottati"
 date: 2023-10-23
 video: DN-b8Ra_mD4
 image: workshop-thumbnail-default.png

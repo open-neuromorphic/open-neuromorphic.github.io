@@ -41,7 +41,6 @@ summary: >-
   applications, Speck can provide intelligence upon the scene at only mWs with a
   latency of 3.36us for a single event processed by a 9 layer network.
 title: Speck - SynSense
-category: uncategorized
 ---
 
 The Speck is an ultra-low power event-driven neuromorphic processor combined with an event-driven vision sensor on a single chip. It was developed by SynSense AG, a neuromorphic engineering startup based in Zurich, Switzerland.

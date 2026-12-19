@@ -1,16 +1,15 @@
 ---
 title: "Project Phasor - Kickoff"
 author:
-  - "Brian Anderson"
+  - "brian-anderson"
   - "Florence Lee"
-  - "Jason Eshraghian"
-  - "Dylan Muir"
+  - "jason-eshraghian"
+  - "dylan-muir"
   - "Jamie Knight"
   - "William Zeng"
   - "Petrut Bogdan"
   - "Blessing Effiong"
 date: 2025-01-28
-upcoming: false
 video: vZ0mlHpSeD0
 speaker_slides: https://drive.google.com/drive/folders/1RHIv9JaBvOLeo0MveBvnEAkqKe2Vc9_I?usp=drive_link
 image: project-phasor-kickoff.png

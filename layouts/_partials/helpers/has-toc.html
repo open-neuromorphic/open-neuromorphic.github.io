@@ -1,0 +1,5 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page
+OUTPUT: bool — true when rendered TableOfContents contains at least one heading entry
+*/ -}}
+{{- return (gt (len (strings.TrimSpace (.TableOfContents | plainify))) 0) -}}

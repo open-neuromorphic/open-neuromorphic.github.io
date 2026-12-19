@@ -1,8 +1,8 @@
 ---
 title: Towards Training Robust Computer Vision Models for Neuromorphic Hardware
 author:
-  - Gregor Lenz
-  - Fabrizio Ottati
+  - "gregor-lenz"
+  - "fabrizio-ottati"
 date: 2023-03-10
 video: TPChp-O6qXM
 image: thumbnail.png

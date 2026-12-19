@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for contributing to the Open Neuromorphic Hardware Guide!
-        Please fill out the details below to match the schema used on the website.
+        Entries are stored as bundles under `content/neuromorphic-computing/hardware/<slug>/index.md` matching `archetypes/neuromorphic-hardware.md`.
 
   - type: input
     id: product_name
@@ -63,6 +63,13 @@ body:
         - Retired / End of Life
     validations:
       required: true
+
+  - type: checkboxes
+    id: on_chip_learning
+    attributes:
+      label: Learning Capabilities
+      options:
+        - label: Supports On-Chip Learning
 
   - type: input
     id: release_date

@@ -7,7 +7,7 @@
         {{ .Content }}
       </div>
 
-      {{ $roles := where .Site.RegularPages "Section" "volunteer-opportunities" }}
+      {{ $roles := where site.RegularPages "Section" "volunteer-opportunities" }}
       {{ if $roles }}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           {{ range sort $roles "Date" "desc" }}

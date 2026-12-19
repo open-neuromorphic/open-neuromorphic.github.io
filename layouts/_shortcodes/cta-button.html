@@ -1,0 +1,19 @@
+{{- $text := .Get "text" | default "Learn More" -}}
+{{- $link := .Get "link" | default "#" -}}
+{{- $resolved := partial "helpers/resolve-link.html" (dict "url" $link "ctx" .Page) -}}
+
+{{- $target := "" -}}
+{{- if .Get "target" -}}
+  {{- $target = .Get "target" -}}
+{{- else if $resolved.is_external -}}
+  {{- $target = "_blank" -}}
+{{- end -}}
+
+<div class="my-6 text-center">
+  <a href="{{ $resolved.url }}"
+     class="btn btn-new-primary text-lg"
+     {{ with $target }}target="{{ . }}"{{ end }}
+     {{ if eq $target "_blank" }}rel="noopener"{{ end }}>
+    {{ $text | markdownify }}
+  </a>
+</div>

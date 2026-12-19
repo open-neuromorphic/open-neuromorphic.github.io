@@ -1,9 +1,9 @@
 ---
 title: "Low-power Spiking Neural Network Processing Systems for Extreme-Edge Applications"
 author:
-  - "Federico Corradi"
-  - Gregor Lenz
-  - Fabrizio Ottati
+  - "federico-corradi"
+  - "gregor-lenz"
+  - "fabrizio-ottati"
 date: 2023-06-08
 description: "The Microbrain architecture combines asynchronous processing and Forward Propagation Through Time (FPTT) to train 6.2-million-neuron SNNs."
 video: xiYUVzdwDIA

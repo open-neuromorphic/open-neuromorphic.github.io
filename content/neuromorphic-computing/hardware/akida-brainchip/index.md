@@ -37,7 +37,6 @@ summary: >-
   event-based processing, on-chip learning abilities, and support for advanced
   neural networks like CNNs, RNNs & custom Temporal Event-based Nets.
 title: Akida - BrainChip
-category: uncategorized
 ---
 
 ## Overview

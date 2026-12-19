@@ -1,11 +1,10 @@
 ---
 title: "Accelerating Inference and Training at the Edge"
 author:
-  - "Maxence Ernoult"
-  - "Gregor Lenz"
+  - "maxence-ernoult"
+  - "gregor-lenz"
 date: 2024-03-05
 description: "Digital in-memory computing and INT8 quantization directly accelerate efficient edge training and inference for small vision models on neuromorphic hardware."
-upcoming: false
 video: _Jyhu97HiP4
 image: rain-ai-workshop-inference.png
 type: "workshops"
