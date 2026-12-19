@@ -4,11 +4,14 @@ description: "Hosting regular academic discussions and presentations by students
 date: 2025-06-17
 draft: false
 type: initiatives
-legacy: false
+last_active_year: 2025
 # image: "images/initiatives/student-talks-banner.png" 
+status: "paused"
 ---
 
-The "Student Talks" initiative provides a regular forum for academic discussions and presentations on neuromorphic computing. These talks are a core part of ONM's mission, offering a platform for students and early-career researchers to share their work with a global audience. The sessions are delivered virtually and focus on algorithmic and hardware topics in SNNs, with the potential for interactive coding or design sessions in the future.
+> **Current Status:** This initiative has been on hiatus since the last Student Talk in December 2025 ([Spiking Neural Receptive Fields](/neuromorphic-computing/student-talks/spiking-neural-receptive-fields/)). Past recordings remain available on the [Student Talks page](/neuromorphic-computing/student-talks/). If you would like to present a talk or help restart and coordinate future sessions, please reach out in `#student-talks` on [Discord](https://discord.gg/hUygPUdD8E) or see our [Event Host / Co-Host](/volunteer-opportunities/event-host/) volunteer role.
+
+The "Student Talks" initiative provides a forum for academic discussions and presentations on neuromorphic computing. These talks are a core part of ONM's mission, offering a platform for students and early-career researchers to share their work with a global audience. The sessions are delivered virtually and focus on algorithmic and hardware topics in SNNs, with the potential for interactive coding or design sessions in the future.
 
 All talks must align with ONM's commitment to open and collaborative science and benefit the community.
 
@@ -22,11 +25,11 @@ Many ONM members and students are doing incredible work, and this series is desi
 
 ## How It Works
 
-Talks are generally scheduled every three weeks, with the exact timing announced in the `#student-talks` Discord channel and on the [main Student Talks page](/neuromorphic-computing/student-talks/).
+When active, talks are scheduled periodically with timing announced in the `#student-talks` Discord channel and on the [main Student Talks page](/neuromorphic-computing/student-talks/).
 
 A typical session lasts about 1 hour and 15 minutes, with approximately one hour for the presentation and 15 minutes for discussion.
 
-1.  **Propose a Talk:** If you are interested in presenting, please follow the instructions on our [**Host an Event**](/getting-involved/share-your-work/) page. The best way to start is by posting your proposal in the `#student-talks` channel on our [Discord server](https://discord.gg/hUygPUdD8E). Please include a brief summary or a one-page PDF of your talk to give the community a clear idea of the topic.
+1.  **Propose a Talk:** If you are interested in presenting, please follow the instructions on our [**Share Your Work**](/getting-involved/share-your-work/) page. The best way to start is by posting your proposal in the `#student-talks` channel on our [Discord server](https://discord.gg/hUygPUdD8E). Please include a brief summary or a one-page PDF of your talk to give the community a clear idea of the topic.
 2.  **Scheduling:** An initiative lead will work with you to schedule a time that accommodates both you and a maximum number of community members. The final date and time will be announced at least one week in advance.
 3.  **The Event:** A link to the virtual event (typically on YouTube Live) will be shared on the day of the talk. The presentation portion is usually recorded for those who cannot attend live. The Q&A and discussion phase may or may not be recorded, at the speaker's discretion.
 4.  **Post-Event:** The recorded talk can be hosted on ONM’s YouTube channel or provided to you privately. Further questions and discussions can continue asynchronously in the `#student-talks` Discord channel.

@@ -2,12 +2,31 @@
 . (Page) optional — most recent past event Page
 */}}
 {{ with . }}
+  {{ $ev := . }}
+  {{ $authorKeys := slice }}
+  {{ range (partial "helpers/to-slice.html" $ev.Params.author) }}
+    {{ $ac := partial "helpers/resolve-contributor.html" . }}
+    {{ $authorKeys = $authorKeys | append ($ac.slug | default (lower $ac.name)) }}
+  {{ end }}
+  {{ $hosts := slice }}
+  {{ $seenHostKeys := slice }}
+  {{ range ($ev.Params.production_credits | default slice) }}
+    {{ if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) }}
+      {{ $hc := partial "helpers/resolve-contributor.html" .name }}
+      {{ $hKey := $hc.slug | default (lower $hc.name) }}
+      {{ if and (not (in $authorKeys $hKey)) (not (in $seenHostKeys $hKey)) }}
+        {{ $seenHostKeys = $seenHostKeys | append $hKey }}
+        {{ $hosts = $hosts | append .name }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+
   <h3 class="text-2xl font-bold mb-6 text-center lg:text-left text-text dark:text-darkmode-text">Recent Event</h3>
   <div class="event-card-simple bg-white dark:bg-darkmode-theme-light rounded-xl p-4 shadow-md hover:shadow-lg transition-all duration-300 ease-in-out mb-8">
 
-    {{ $thumb := partial "helpers/resolve-thumbnail.html" . }}
+    {{ $thumb := partial "helpers/resolve-thumbnail.html" $ev }}
 
-    <a href="{{ .RelPermalink }}" class="block mb-4 relative group overflow-hidden rounded">
+    <a href="{{ $ev.RelPermalink }}" class="block mb-4 relative group overflow-hidden rounded">
       {{ if $thumb.resource }}
         {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Fill" "size" "800x450 Lanczos") }}
         <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" class="w-full aspect-video rounded object-cover">
@@ -15,23 +34,35 @@
         <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" class="w-full aspect-video rounded object-cover">
       {{ end }}
 
-      {{ if .Params.video }}
+      {{ if $ev.Params.video }}
         {{ partial "components/video-play-overlay.html" (dict "rounding_class" "rounded") }}
       {{ end }}
     </a>
 
     <div>
-      <span class="date-badge mb-1 inline-block text-xs">{{ .Date.Format "Jan 2, 2006" }}</span>
-      <h4 class="text-lg font-semibold mb-1 leading-tight">
-        <a href="{{ .RelPermalink }}" class="text-text dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
+      <span class="date-badge mb-1.5 inline-block text-xs">{{ $ev.Date.Format "Jan 2, 2006" }}</span>
+      <h4 class="text-lg font-semibold mb-2 leading-tight">
+        <a href="{{ $ev.RelPermalink }}" class="text-text dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $ev.Title }}</a>
       </h4>
-      {{ if .Params.author }}
-        <p class="text-xs text-gray-500 dark:text-gray-300">
-          {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-1") }}
-          {{ partial "components/author-links.html" . }}
+      {{ if $ev.Params.author }}
+        <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-300 mb-1">
+          {{ partial "components/avatar-stack.html" (dict
+            "people" $ev.Params.author
+            "fill" "48x48 Lanczos"
+            "stack_class" "flex flex-shrink-0 -space-x-1.5"
+            "avatar_class" "w-6 h-6 border border-white dark:border-darkmode-theme-light"
+            "hide_empty" true
+            "max" 3
+          ) }}
+          <span>{{ partial "components/author-links.html" $ev }}</span>
+        </div>
+      {{ end }}
+      {{ if gt (len $hosts) 0 }}
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          Hosted by {{ partial "components/person-links.html" (dict "people" $hosts) }}
         </p>
       {{ end }}
-      <a href="{{ .RelPermalink }}" class="font-semibold text-xs text-primary dark:text-darkmode-primary hover:underline block mt-2">
+      <a href="{{ $ev.RelPermalink }}" class="font-semibold text-xs text-primary dark:text-darkmode-primary hover:underline block mt-2.5">
         View Details {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1") }}
       </a>
     </div>

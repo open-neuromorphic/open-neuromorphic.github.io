@@ -35,28 +35,19 @@ const SIZES = [
 ];
 const EVENT_SIZE = { width: 1280, height: 1600, suffix: 'portrait' };
 const TZ_IANA_MAP = {
-  UTC: 'UTC',
-  GMT: 'Europe/London',
-  BST: 'Europe/London',
-  CET: 'Europe/Berlin',
-  CEST: 'Europe/Berlin',
-  EST: 'America/New_York',
-  EDT: 'America/New_York',
-  CST: 'America/Chicago',
-  CDT: 'America/Chicago',
-  MST: 'America/Denver',
-  MDT: 'America/Denver',
-  PST: 'America/Los_Angeles',
-  PDT: 'America/Los_Angeles',
+  UTC: 'UTC', GMT: 'Europe/London', BST: 'Europe/London',
+  CET: 'Europe/Berlin', CEST: 'Europe/Berlin',
+  EST: 'America/New_York', EDT: 'America/New_York',
+  CST: 'America/Chicago', CDT: 'America/Chicago',
+  MST: 'America/Denver', MDT: 'America/Denver',
+  PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
 };
 
 async function ensureDir(dirPath) {
   try {
     await mkdir(dirPath, { recursive: true });
   } catch (err) {
-    if (err.code !== 'EEXIST') {
-      throw err;
-    }
+    if (err.code !== 'EEXIST') throw err;
   }
 }
 
@@ -66,9 +57,7 @@ function createHash(data) {
 
 async function getImageDataUri(filePath) {
   try {
-    if (!filePath || !(await pathExists(filePath))) {
-      return null;
-    }
+    if (!filePath || !(await pathExists(filePath))) return null;
     const buffer = await readFile(filePath);
     return `data:${mimeTypes.lookup(filePath) || 'image/png'};base64,${buffer.toString('base64')}`;
   } catch (err) {
@@ -80,9 +69,7 @@ async function getImageDataUri(filePath) {
 let contributorByKey;
 
 async function resolveContributor(authorRef) {
-  if (!authorRef) {
-    return { name: '', imagePath: null };
-  }
+  if (!authorRef) return { name: '', imagePath: null };
   if (!contributorByKey) {
     ({ byKey: contributorByKey } = await loadContributors(CONTENT_ROOT_DIR));
   }
@@ -106,9 +93,7 @@ function parseOffsetMinutes(raw) {
 }
 
 function formatWithZone(date, options, ianaTz, offsetMinutes) {
-  if (ianaTz) {
-    return new Intl.DateTimeFormat('en-US', { ...options, timeZone: ianaTz }).format(date);
-  }
+  if (ianaTz) return new Intl.DateTimeFormat('en-US', { ...options, timeZone: ianaTz }).format(date);
   if (offsetMinutes !== null) {
     const shifted = new Date(date.getTime() + offsetMinutes * 60000);
     return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(shifted);
@@ -136,20 +121,17 @@ function processEventDates(fm) {
     const endDt = endDatetime ? toDateValue(endDatetime) : startDt;
     if (!Number.isNaN(startDt.getTime()) && !Number.isNaN(endDt.getTime())) {
       isUpcoming = endDt.getTime() > Date.now();
-
       if (isUpcoming) {
         const startOffset = parseOffsetMinutes(startDatetime);
         const endOffset = parseOffsetMinutes(endDatetime || startDatetime);
         eventDateStr = formatWithZone(startDt, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, ianaTz, startOffset);
         const sTime = formatWithZone(startDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, startOffset);
         const eTime = formatWithZone(endDt, { hour: 'numeric', minute: '2-digit', hour12: true }, ianaTz, endOffset);
-
         let tzLabel = tz;
         if (!tzLabel && typeof startDatetime === 'string') {
           const match = startDatetime.match(/([+-]\d{2}:\d{2}|Z)$/);
           tzLabel = match ? match[1].replace('Z', 'UTC') : '';
         }
-
         eventTimeStr = sTime === eTime ? `${sTime} ${tzLabel}`.trim() : `${sTime} - ${eTime} ${tzLabel}`.trim();
       }
     }
@@ -160,7 +142,6 @@ function processEventDates(fm) {
       fallbackEnd.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
     }
     isUpcoming = !Number.isNaN(fallbackEnd.getTime()) && fallbackEnd.getTime() > Date.now();
-
     if (isUpcoming) {
       eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(toDateValue(fmDate));
       const sTime = startTime || "00:00";
@@ -174,30 +155,19 @@ function processEventDates(fm) {
 
 async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
   const fileName = basename(mdFile);
-  if (fileName !== 'index.md' && fileName !== '_index.md') {
-    return;
-  }
+  if (fileName !== 'index.md' && fileName !== '_index.md') return;
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
-    if (fm['draft'] || fm['exclude_sitemap'] || !fm['title'] || !fm['description']) {
-      return;
-    }
+    if (fm['draft'] || fm['exclude_sitemap'] || !fm['title'] || !fm['description']) return;
 
     const pathParts = join(dirname(mdFile), fileName).replace(CONTENT_ROOT_DIR + sep, '').split(sep);
-
     let contentType = fm['type'] ? String(fm['type']).trim() : '';
+    if (!contentType) contentType = (await getCascadedType(mdFile, CONTENT_ROOT_DIR, indexCache)) || '';
     if (!contentType) {
-      contentType = (await getCascadedType(mdFile, CONTENT_ROOT_DIR, indexCache)) || '';
-    }
-    if (!contentType) {
-      if (pathParts.includes('hacking-hours')) {
-        contentType = 'hacking-hours';
-      } else if (pathParts.includes('student-talks')) {
-        contentType = 'student-talks';
-      } else if (pathParts.length > 1) {
-        contentType = pathParts[0];
-      }
+      if (pathParts.includes('hacking-hours')) contentType = 'hacking-hours';
+      else if (pathParts.includes('student-talks')) contentType = 'student-talks';
+      else if (pathParts.length > 1) contentType = pathParts[0];
     }
 
     const isSingleEventPage = ['workshops', 'student-talks', 'hacking-hours'].includes(contentType) && fileName === 'index.md';
@@ -218,17 +188,42 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
       pageData.eventTime = eventTimeStr;
       pageData.speakers = [];
 
+      const seenSpeakerKeys = new Set();
+      const appendSpeaker = async (ref, isHost, roleLabel) => {
+        const rawKey = String(ref || '').toLowerCase().trim();
+        if (!rawKey || seenSpeakerKeys.has(rawKey)) return;
+        const resolved = await resolveContributor(ref);
+        const nameKey = String(resolved.name || '').toLowerCase().trim();
+        if (nameKey && seenSpeakerKeys.has(nameKey)) return;
+        seenSpeakerKeys.add(rawKey);
+        if (nameKey) seenSpeakerKeys.add(nameKey);
+        pageData.speakers.push({
+          name: resolved.name,
+          imageUri: resolved.imagePath ? await getImageDataUri(resolved.imagePath) : null,
+          isHost: Boolean(isHost),
+          role: roleLabel || '',
+        });
+      };
+
       const authors = Array.isArray(fm['author'])
         ? fm['author']
         : (fm['author'] ? [fm['author']] : []);
 
       for (const authorRef of authors) {
-        const resolved = await resolveContributor(authorRef);
-        pageData.speakers.push({
-          name: resolved.name,
-          imageUri: resolved.imagePath ? await getImageDataUri(resolved.imagePath) : null
-        });
+        await appendSpeaker(authorRef, false, '');
       }
+
+      const credits = Array.isArray(fm['production_credits']) ? fm['production_credits'] : [];
+      for (const credit of credits) {
+        if (!credit || typeof credit !== 'object') continue;
+        const roleStr = String(credit.role || '').trim();
+        if (!/\b(co-?)?host\b/i.test(roleStr)) continue;
+        const ref = credit.slug || credit.name;
+        if (!ref) continue;
+        const normalizedRole = /co-?host/i.test(roleStr) ? 'Co-Host' : 'Host';
+        await appendSpeaker(ref, true, normalizedRole);
+      }
+
       if (isUpcoming) {
         pageOutputs.push({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${EVENT_SIZE.suffix}.${OUTPUT_FORMAT}`), width: EVENT_SIZE.width, height: EVENT_SIZE.height, template: 'event' });
       }

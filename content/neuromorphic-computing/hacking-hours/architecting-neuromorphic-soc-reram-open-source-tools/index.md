@@ -2,8 +2,6 @@
 title: Architecting Neuromorphic SoCs with ReRAM and Open-Source Tools
 author:
   - "samarth-jain"
-  - "sundararaman-rengarajan"
-  - "erastus-toe"
 date: 2025-10-19T00:00:00.000Z
 description: "Discover how combining ReRAM non-volatile memory IP with open-source Caravel and OpenLane platforms enables students to tape out energy-efficient edge SoCs."
 video: Z8dR05q7hII
@@ -27,6 +25,13 @@ summary_points:
   - "Future Compute-in-Memory (CIM) arrays eliminate the need to fetch data from external RAM by performing MAC operations directly inside the memory cells."
 url: >-
   /neuromorphic-computing/software/hacking-hours/architecting-neuromorphic-soc-reram-open-source-tools/
+production_credits:
+  - name: "sundararaman-rengarajan"
+    role: "Host"
+  - name: "erastus-toe"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Taking a neuromorphic compute idea from a theoretical concept to a fabricated silicon chip traditionally requires millions of dollars in proprietary EDA tools and foundry agreements. In this session, Samarth Jain from BM LABS details how to bypass those barriers using open-source toolchains. By pairing non-volatile Resistive RAM (ReRAM) IP with the open-source ASIC pipeline, developers can seamlessly architect event-driven Systems-on-Chip (SoCs) ready for tape-out on the SkyWater SKY130 process.

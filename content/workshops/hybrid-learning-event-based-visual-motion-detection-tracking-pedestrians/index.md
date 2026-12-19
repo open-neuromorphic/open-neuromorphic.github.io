@@ -2,7 +2,6 @@
 title: "Hybrid Learning for Event-based Visual Motion Detection and Tracking of Pedestrians"
 author:
   - "cristian-axenie"
-  - "jens-e-pedersen"
 date: 2024-01-15
 description: "A hybrid Spiking Neural Network and event-based Expectation Maximization pipeline deployed on the BrainChip Akida tracks pedestrians with a ~6W power footprint."
 image: visual-motion-tracking.png
@@ -20,6 +19,11 @@ summary_points:
   - "The system uses Edge Impulse for rapid SNN deployment on the BrainChip Akida neural processor."
   - "Achieves robust pedestrian and bicyclist tracking in day and night conditions using sparse event data."
   - "Total system power draw is approximately 6 watts, allowing for scalable, city-level traffic safety infrastructure."
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 The Vision Zero Program seeks to eliminate traffic-related fatalities and serious injuries while promoting equitable, safe mobility. In this session, Dr. Cristian Axenie breaks down a low-power, neuromorphic edge solution built to detect and track pedestrians and bicyclists day and night. Developed for the TinyML Vision Zero San Jose Competition, the project relies on asynchronous event-based cameras paired with a highly efficient hybrid processing pipeline.

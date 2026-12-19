@@ -19,6 +19,7 @@ const LAYOUTS = path.join(ROOT, 'layouts');
 const PARTIALS = path.join(LAYOUTS, '_partials');
 const ASSETS_JS = path.join(ROOT, 'assets', 'js');
 const ASSETS_SCSS = path.join(ROOT, 'assets', 'scss');
+const VALID_INITIATIVE_STATUSES = new Set(['active', 'paused', 'completed', 'foundational']);
 const REQUIRED_SITE_LINKS = [
   'github_repo',
   'github_dev_content',
@@ -36,6 +37,15 @@ const FA_MODIFIERS = new Set([
   'fa-spin', 'fa-pulse', 'fa-beat', 'fa-bounce', 'fa-fade', 'fa-shake',
   'fa-inverse', 'fa-border', 'fa-pull-left', 'fa-pull-right',
 ]);
+const CONTRIBUTOR_STRING_FIELDS = [
+  'role',
+  'affiliation',
+  'bio_summary',
+  'location',
+  'pronouns',
+  'highlight_quote',
+];
+const CONTRIBUTOR_BOOL_FIELDS = ['hide_avatar', 'hide_from_directory'];
 
 function toPosixRel(targetPath) {
   return path.relative(ROOT, targetPath).split(path.sep).join('/');
@@ -117,6 +127,71 @@ async function auditConfigAndDataLinks(validPaths) {
   return broken;
 }
 
+async function auditGovernanceData(recordPersonRef) {
+  const errors = [];
+  const govFile = path.join(ROOT, 'data/governance.toml');
+  if (!(await pathExists(govFile))) {
+    return errors;
+  }
+  const parsed = toml.parse(await fs.readFile(govFile, 'utf8'));
+  const checkEntry = (section, entry) => {
+    if (!entry || typeof entry !== 'object') {
+      errors.push(['data/governance.toml', `${section} entry must be an object`]);
+      return;
+    }
+    const ref = entry.slug || entry.name;
+    if (!ref) {
+      errors.push(['data/governance.toml', `${section} entry missing slug or name`]);
+    } else {
+      recordPersonRef('data/governance.toml', section, String(ref));
+    }
+    if (entry.since != null) {
+      const sDt = new Date(entry.since);
+      if (Number.isNaN(sDt.getTime())) {
+        errors.push(['data/governance.toml', `${section} invalid since ${JSON.stringify(entry.since)}`]);
+      } else if (entry.until != null) {
+        const uDt = new Date(entry.until);
+        if (Number.isNaN(uDt.getTime()) || uDt.getTime() < sDt.getTime()) {
+          errors.push(['data/governance.toml', `${section} invalid until ${JSON.stringify(entry.until)}`]);
+        }
+      }
+    }
+  };
+
+  for (const section of ['core_leadership_team', 'voting_members', 'founders']) {
+    for (const entry of parsed[section] || []) {
+      checkEntry(section, entry);
+    }
+  }
+  for (const term of parsed.past_leadership_terms || []) {
+    if (term.since != null && Number.isNaN(new Date(term.since).getTime())) {
+      errors.push(['data/governance.toml', `past_leadership_terms invalid since ${JSON.stringify(term.since)}`]);
+    }
+    if (term.until != null && Number.isNaN(new Date(term.until).getTime())) {
+      errors.push(['data/governance.toml', `past_leadership_terms invalid until ${JSON.stringify(term.until)}`]);
+    }
+    for (const officer of term.officers || []) {
+      checkEntry('past_leadership_terms.officers', officer);
+    }
+  }
+
+  return errors;
+}
+
+async function auditTownHallsData(recordPersonRef) {
+  const thFile = path.join(ROOT, 'data/town_halls.toml');
+  if (!(await pathExists(thFile))) {
+    return;
+  }
+  const parsed = toml.parse(await fs.readFile(thFile, 'utf8'));
+  for (const ev of parsed.past_events || []) {
+    if (!ev || !Array.isArray(ev.participants)) continue;
+    for (const p of ev.participants) {
+      recordPersonRef('data/town_halls.toml', 'participants', String(p));
+    }
+  }
+}
+
 async function auditParamsLinks() {
   const paramsFile = path.join(ROOT, 'config/_default/params.toml');
   if (!(await pathExists(paramsFile))) {
@@ -160,13 +235,13 @@ async function auditThemeConfig() {
 async function auditIcons(layoutFiles) {
   const errors = [];
   const usedIconsPath = path.join(ROOT, 'data/used_icons.yml');
+  const declared = new Set();
   if (!(await pathExists(usedIconsPath))) {
-    return [['data/used_icons.yml', 'missing file']];
+    return { errors: [['data/used_icons.yml', 'missing file']], declared };
   }
   const rawYml = await fs.readFile(usedIconsPath, 'utf8');
   const parsedYml = matter(`---\n${rawYml}\n---`).data || {};
   const svgs = Array.isArray(parsedYml.fontawesome_svgs) ? parsedYml.fontawesome_svgs : [];
-  const declared = new Set();
   const svgBase = path.join(ROOT, 'static/plugins/font-awesome/svgs');
   const hasSvgAssets = await pathExists(svgBase);
 
@@ -235,7 +310,7 @@ async function auditIcons(layoutFiles) {
     }
   }
 
-  return errors;
+  return { errors, declared };
 }
 
 async function auditLayouts(layoutFiles) {
@@ -406,6 +481,9 @@ async function main() {
   const layoutFiles = (await findFilesWithExt(LAYOUTS, ['.html'])).sort();
   const indexCache = new Map();
   const validPaths = new Set(['']);
+  const stewardshipTargets = [];
+  const featuredItemChecks = [];
+  const contributorSocialIcons = [];
 
   const malformedFrontmatter = [];
   const legacyEvents = [];
@@ -417,6 +495,17 @@ async function main() {
   const unknownPeople = [];
   const brokenTags = [];
   const taxonomyErrors = [...layoutErrors];
+
+  const recordPersonRef = (srcRel, field, rawPerson) => {
+    if (typeof rawPerson !== 'string') return;
+    const clean = rawPerson.trim();
+    if (!clean || slugs.has(clean)) return;
+    if (titleToSlug.has(clean.toLowerCase())) {
+      nameRefs.push([srcRel, field, clean, titleToSlug.get(clean.toLowerCase())]);
+    } else {
+      unknownPeople.push([srcRel, field, clean]);
+    }
+  };
 
   for (const mdPath of mdFiles) {
     const rel = toPosixRel(mdPath);
@@ -463,6 +552,57 @@ async function main() {
       deprecatedParams.push([rel, 'layout: community_projects (use community-projects)']);
     }
 
+    if (rel.startsWith('content/contributors/') && fileName === 'index.md') {
+      if (Array.isArray(fm.social)) {
+        for (const [idx, socialItem] of fm.social.entries()) {
+          if (!socialItem || typeof socialItem !== 'object') {
+            taxonomyErrors.push([rel, `social[${idx}] must be an object`]);
+            continue;
+          }
+          if (!String(socialItem.link || '').trim()) {
+            taxonomyErrors.push([rel, `social[${idx}] is missing required 'link'`]);
+          }
+          if (!String(socialItem.title || '').trim()) {
+            taxonomyErrors.push([rel, `social[${idx}] is missing required 'title' for accessible aria-label/tooltip`]);
+          }
+          if (socialItem.icon != null && String(socialItem.icon).trim() !== '') {
+            contributorSocialIcons.push([rel, String(socialItem.icon)]);
+          }
+        }
+      }
+      if ('lastmod' in fm && fm.lastmod != null && String(fm.lastmod).trim() !== '') {
+        if (Number.isNaN(new Date(fm.lastmod).getTime())) {
+          taxonomyErrors.push([rel, `invalid lastmod ${JSON.stringify(fm.lastmod)}`]);
+        }
+      }
+      if ('expertise' in fm && fm.expertise != null && !Array.isArray(fm.expertise)) {
+        taxonomyErrors.push([rel, 'expertise must be an array']);
+      }
+      if ('featured_items' in fm && fm.featured_items != null) {
+        if (!Array.isArray(fm.featured_items)) {
+          taxonomyErrors.push([rel, 'featured_items must be an array']);
+        } else {
+          for (const [idx, item] of fm.featured_items.entries()) {
+            if (typeof item !== 'string' || !item.trim()) {
+              taxonomyErrors.push([rel, `featured_items[${idx}] must be a non-empty path string`]);
+            } else {
+              featuredItemChecks.push([rel, item.trim()]);
+            }
+          }
+        }
+      }
+      for (const field of CONTRIBUTOR_STRING_FIELDS) {
+        if (field in fm && fm[field] != null && typeof fm[field] !== 'string') {
+          taxonomyErrors.push([rel, `${field} must be a string`]);
+        }
+      }
+      for (const field of CONTRIBUTOR_BOOL_FIELDS) {
+        if (field in fm && fm[field] != null && typeof fm[field] !== 'boolean') {
+          taxonomyErrors.push([rel, `${field} must be a boolean`]);
+        }
+      }
+    }
+
     let expectedEventType = null;
     if (rel.startsWith('content/workshops/') && fileName !== '_index.md') {
       expectedEventType = 'workshops';
@@ -474,6 +614,112 @@ async function main() {
 
     const rawType = fm.type ? String(fm.type).trim() : null;
     const effectiveType = rawType || (await getCascadedType(mdPath, CONTENT, indexCache));
+
+    if (effectiveType === 'initiatives' && fileName !== '_index.md') {
+      if ('status' in fm && fm.status != null) {
+        if (!VALID_INITIATIVE_STATUSES.has(String(fm.status).trim())) {
+          taxonomyErrors.push([rel, `invalid initiative status ${JSON.stringify(fm.status)}`]);
+        }
+      }
+      if ('stewardship_target' in fm && fm.stewardship_target != null && String(fm.stewardship_target).trim() !== '') {
+        stewardshipTargets.push([rel, String(fm.stewardship_target).trim()]);
+      }
+      if ('profile_badge' in fm && fm.profile_badge != null) {
+        if (typeof fm.profile_badge !== 'object' || Array.isArray(fm.profile_badge)) {
+          taxonomyErrors.push([rel, 'profile_badge must be an object']);
+        } else if ('governance' in fm.profile_badge && typeof fm.profile_badge.governance !== 'boolean') {
+          taxonomyErrors.push([rel, 'profile_badge.governance must be a boolean']);
+        }
+      }
+    }
+
+    if ('contributors' in fm && fm.contributors != null) {
+      if (!Array.isArray(fm.contributors)) {
+        taxonomyErrors.push([rel, 'contributors must be an array']);
+      } else {
+        for (const [idx, entry] of fm.contributors.entries()) {
+          if (!entry || typeof entry !== 'object') {
+            taxonomyErrors.push([rel, `contributors[${idx}] must be an object`]);
+            continue;
+          }
+          const ref = entry.slug || entry.name;
+          if (!ref || !entry.role) {
+            taxonomyErrors.push([rel, `contributors[${idx}] requires slug (or name) and role`]);
+          } else {
+            recordPersonRef(rel, 'contributors', String(ref));
+          }
+          if ('active' in entry && typeof entry.active !== 'boolean') {
+            taxonomyErrors.push([rel, `contributors[${idx}].active must be a boolean`]);
+          }
+          if (entry.since != null && String(entry.since).trim() !== '') {
+            const sDt = new Date(entry.since);
+            if (Number.isNaN(sDt.getTime())) {
+              taxonomyErrors.push([rel, `contributors[${idx}].since is invalid: ${JSON.stringify(entry.since)}`]);
+            } else if (entry.until != null && String(entry.until).trim() !== '') {
+              const uDt = new Date(entry.until);
+              if (Number.isNaN(uDt.getTime()) || uDt.getTime() < sDt.getTime()) {
+                taxonomyErrors.push([rel, `contributors[${idx}].until is invalid or earlier than since`]);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if ('date_end' in fm && fm.date_end != null && String(fm.date_end).trim() !== '') {
+      const endDt = new Date(fm.date_end);
+      if (Number.isNaN(endDt.getTime())) {
+        invalidEventDates.push([rel, `invalid date_end ${JSON.stringify(fm.date_end)}`]);
+      } else if (fm.date) {
+        const startDt = new Date(fm.date);
+        if (!Number.isNaN(startDt.getTime()) && endDt.getTime() < startDt.getTime()) {
+          invalidEventDates.push([rel, 'date_end is earlier than date']);
+        }
+      }
+    }
+
+    if ('last_active_year' in fm && fm.last_active_year != null) {
+      const layNum = Number(fm.last_active_year);
+      if (!Number.isInteger(layNum) || layNum < 2000 || layNum > 2100) {
+        taxonomyErrors.push([rel, `invalid last_active_year ${JSON.stringify(fm.last_active_year)}`]);
+      }
+    }
+
+    if ('active_contributors' in fm && fm.active_contributors != null) {
+      if (!Array.isArray(fm.active_contributors)) {
+        taxonomyErrors.push([rel, 'active_contributors must be an array']);
+      } else {
+        for (const block of fm.active_contributors) {
+          if (!block || typeof block !== 'object') {
+            taxonomyErrors.push([rel, 'active_contributors entries must be objects']);
+            continue;
+          }
+          const yrNum = Number(block.year);
+          if (!Number.isInteger(yrNum) || yrNum < 2000 || yrNum > 2100) {
+            taxonomyErrors.push([rel, `invalid active_contributors year ${JSON.stringify(block.year)}`]);
+          }
+          if ('active' in block && typeof block.active !== 'boolean') {
+            taxonomyErrors.push([rel, `active_contributors.active must be a boolean for year ${block.year}`]);
+          }
+          if ('names' in block && block.names != null && !Array.isArray(block.names)) {
+            taxonomyErrors.push([rel, `active_contributors.names must be an array for year ${block.year}`]);
+          }
+          if ('roles' in block && block.roles != null) {
+            if (!Array.isArray(block.roles)) {
+              taxonomyErrors.push([rel, `active_contributors.roles must be an array for year ${block.year}`]);
+            } else {
+              for (const roleEntry of block.roles) {
+                if (!roleEntry || typeof roleEntry !== 'object' || !roleEntry.name || !roleEntry.role) {
+                  taxonomyErrors.push([rel, `active_contributors.roles entry must have name and role for year ${block.year}`]);
+                } else if ('active' in roleEntry && typeof roleEntry.active !== 'boolean') {
+                  taxonomyErrors.push([rel, `active_contributors.roles.active must be a boolean for year ${block.year}`]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
 
     if (expectedEventType !== null) {
       if ('start_time' in fm && !('start_datetime' in fm)) {
@@ -539,30 +785,32 @@ async function main() {
       }
     }
 
-    const recordPersonRef = (field, rawPerson) => {
-      if (typeof rawPerson !== 'string') return;
-      const clean = rawPerson.trim();
-      if (!clean || slugs.has(clean)) return;
-      if (titleToSlug.has(clean.toLowerCase())) {
-        nameRefs.push([rel, field, clean, titleToSlug.get(clean.toLowerCase())]);
-      } else {
-        unknownPeople.push([rel, field, clean]);
-      }
-    };
-
     for (const field of ['author', 'maintainer', 'maintainers', 'program_lead']) {
       const val = fm[field];
       if (!val) continue;
       const vals = Array.isArray(val) ? val : [val];
       for (const person of vals) {
-        recordPersonRef(field, person);
+        recordPersonRef(rel, field, person);
+      }
+    }
+
+    if (rel === 'content/about/_index.md') {
+      for (const field of ['core_leadership_team', 'voting_members', 'founders']) {
+        const list = fm[field];
+        if (!Array.isArray(list)) continue;
+        for (const entry of list) {
+          if (entry && typeof entry === 'object') {
+            const ref = entry.contributor_slug || entry.name;
+            if (ref) recordPersonRef(rel, field, String(ref));
+          }
+        }
       }
     }
 
     if (Array.isArray(fm.production_credits)) {
       for (const entry of fm.production_credits) {
         if (entry && typeof entry === 'object' && entry.name) {
-          recordPersonRef('production_credits', String(entry.name));
+          recordPersonRef(rel, 'production_credits', String(entry.name));
         }
       }
     }
@@ -572,13 +820,13 @@ async function main() {
         if (!block || typeof block !== 'object') continue;
         if (Array.isArray(block.names)) {
           for (const person of block.names) {
-            recordPersonRef('active_contributors.names', person);
+            recordPersonRef(rel, 'active_contributors.names', person);
           }
         }
         if (Array.isArray(block.roles)) {
           for (const roleEntry of block.roles) {
             if (roleEntry && typeof roleEntry === 'object' && roleEntry.name) {
-              recordPersonRef('active_contributors.roles', String(roleEntry.name));
+              recordPersonRef(rel, 'active_contributors.roles', String(roleEntry.name));
             }
           }
         }
@@ -602,10 +850,34 @@ async function main() {
     }
   }
 
+  for (const [rel, target] of stewardshipTargets) {
+    const cleanTarget = target.replace(/^\/+|\/+$/g, '');
+    if (!validPaths.has(cleanTarget)) {
+      taxonomyErrors.push([rel, `stewardship_target ${JSON.stringify(target)} does not match any content path`]);
+    }
+  }
+
+  for (const [rel, target] of featuredItemChecks) {
+    const cleanTarget = target.replace(/^\/+|\/+$/g, '');
+    if (!validPaths.has(cleanTarget)) {
+      taxonomyErrors.push([rel, `featured_items target ${JSON.stringify(target)} does not match any content path`]);
+    }
+  }
+
+  const govErrors = await auditGovernanceData(recordPersonRef);
+  taxonomyErrors.push(...govErrors);
+  await auditTownHallsData(recordPersonRef);
+
   const brokenDataLinks = await auditConfigAndDataLinks(validPaths);
   const missingSiteLinks = await auditParamsLinks();
   const themeErrors = await auditThemeConfig();
-  const iconErrors = await auditIcons(layoutFiles);
+  const { errors: iconErrors, declared: declaredIcons } = await auditIcons(layoutFiles);
+  for (const [srcRel, rawIcon] of contributorSocialIcons) {
+    const { style, name } = parseIconSpec(rawIcon);
+    if (name && !declaredIcons.has(`${style}:${name}`)) {
+      iconErrors.push([srcRel, `social icon ${JSON.stringify(rawIcon)} (${style}:${name}) is not registered in data/used_icons.yml`]);
+    }
+  }
   const templateErrors = await auditLayouts(layoutFiles);
   const assetErrors = await auditAssets();
 
@@ -628,6 +900,9 @@ async function main() {
   console.log(`Taxonomy & hierarchy errors: ${taxonomyErrors.length}`);
   for (const [rel, msg] of taxonomyErrors.slice(0, 20)) console.log(`  - ${rel}: ${msg}`);
   console.log(`Person refs using display name instead of slug: ${nameRefs.length}`);
+  for (const [rel, field, name, slug] of nameRefs.slice(0, 20)) {
+    console.log(`  - ${rel} [${field}]: ${JSON.stringify(name)} -> ${slug}`);
+  }
   console.log(`Person refs not matching any contributor: ${unknownPeople.length}`);
   console.log(`Broken cross-reference tags: ${brokenTags.length}`);
   for (const [rel, field, tag] of brokenTags) console.log(`  - ${rel} [${field}]: ${JSON.stringify(tag)}`);

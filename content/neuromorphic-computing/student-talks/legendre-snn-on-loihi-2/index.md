@@ -20,6 +20,9 @@ summary_points:
   - "Evaluating the hybrid network on Loihi-2 required splitting tasks between non-spiking Lakemont (LMT) cores and standard NeuroCores."
   - "Lakemont cores only support 32-bit integer operations, requiring precise continuous-value scaling and quantization of the LDN matrices."
   - "On physical Loihi-2 hardware, the energy-efficient Legendre-SNN outperformed established LSTM-FCN models on three out of 15 time-series datasets."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 SNN architectures frequently incorporate non-spiking components to preprocess or hold state, but deploying these hybrid models natively to neuromorphic hardware presents distinct engineering challenges. In this session, Ramashish Gaurav details how to deploy a Legendre-SNN (LSNN) entirely on Intel’s Loihi-2 chip. By utilizing the chip's x86 Lakemont (LMT) microprocessors to run a non-spiking Legendre Delay Network (LDN) reservoir, and passing the rate-encoded results into spiking hidden layers running on the NeuroCores, the system proves capable of highly efficient time-series classification.

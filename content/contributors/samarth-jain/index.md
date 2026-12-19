@@ -11,6 +11,7 @@ social:
     title: "website"
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=PF8sCegAAAAJ&hl=en"
+    title: "scholar"
 draft: false
 ---
 

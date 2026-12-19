@@ -2,7 +2,6 @@
 title: "Making Neuromorphic Computing Mainstream"
 author:
   - "timoleon-moraitis"
-  - "fabrizio-ottati"
 date: 2023-11-16
 video: 5qctRLrVTKg
 description: "SoftHebb learning and short-term plasticity mechanisms improve state-of-the-art AI performance on dynamic tasks without relying on non-local backpropagation."
@@ -16,6 +15,11 @@ summary_points:
   - "SoftHebb uses localized Hebbian plasticity and Winner-Take-All competition to train deep networks without backpropagation."
   - "Networks trained with SoftHebb demonstrate striking natural resilience to adversarial attacks compared to standard backprop models."
   - "Implementing short-term plasticity optimally models dynamic environments, solving tasks historically out of reach for neuromorphic systems."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Neuromorphic computing frequently focuses on decreasing the energy consumption of AI through efficient, spiking approximations of conventional deep learning methods. However, as Dr. Timoleon Moraitis argues in this session, treating biological inspiration solely as a tool for energy efficiency limits the field. By instead identifying specific, unexploited biological mechanisms—like Hebbian plasticity and short-term synaptic dynamics—neuromorphic models can actually expand the capabilities of State-of-the-Art (SOTA) AI, yielding improvements in generalization, robustness, and learning speed.

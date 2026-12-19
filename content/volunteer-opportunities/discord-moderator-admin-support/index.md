@@ -6,6 +6,8 @@ draft: false
 role_type: "Community Management"
 time_commitment: "3-5 hours/week"
 contact: "openneuromorphic+contact@gmail.com"
+initiative_tags:
+  - "community-standards-admin"
 ---
 
 ## Role Overview

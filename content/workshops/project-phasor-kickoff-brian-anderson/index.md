@@ -5,10 +5,10 @@ author:
   - "Florence Lee"
   - "jason-eshraghian"
   - "dylan-muir"
-  - "Jamie Knight"
+  - "james-knight"
   - "William Zeng"
-  - "Petrut Bogdan"
-  - "Blessing Effiong"
+  - "petrut-bogdan"
+  - "effiong-blessing"
 date: 2025-01-28
 video: vZ0mlHpSeD0
 speaker_slides: https://drive.google.com/drive/folders/1RHIv9JaBvOLeo0MveBvnEAkqKe2Vc9_I?usp=drive_link
@@ -22,6 +22,9 @@ summary_points:
   - "Creating standardized, open-source neuromorphic datasets is critical to replacing converted RGB data and enabling rigorous benchmarking."
   - "A compiler-first mentality ensures higher-level frameworks have a stable, standardized foundation for deploying large-scale models."
 description: "Project Phasor is a community initiative building shared compilers, behavioral virtual machines, and open datasets to scale neuromorphic computing workloads."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Project Phasor was launched to address critical inefficiencies within the neuromorphic and NeuroAI ecosystem, targeting the disconnect between academic novelty and commercial sustainability. By organizing community efforts around shared compilation tools, virtual machines, and open datasets, the initiative aims to build the foundational infrastructure required to scale neuromorphic workloads out of Edge inference and into data center-scale training.

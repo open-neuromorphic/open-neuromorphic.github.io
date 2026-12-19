@@ -16,6 +16,9 @@ summary_points:
   - "By avoiding CPU-GPU data transfers, Spyx enables training spiking networks for hundreds of epochs in a matter of minutes."
   - "The library integrates smoothly with the broader JAX ecosystem, including Optax for deep learning optimization and Evosax for neuroevolution."
   - "Spyx supports the Neuromorphic Intermediate Representation (NIR), allowing seamless deployment to low-power hardware."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 In this workshop, Kade Heckel introduces Spyx, a high-performance spiking neural network (SNN) library built on JAX. The session provides a deep dive into how Spyx maximizes training throughput by caching data in VRAM and fusing entire training loops into single GPU kernels, eliminating the traditional bottlenecks of iterative CPU-to-GPU data transfers.

@@ -45,6 +45,9 @@
   &__title--default {
     @apply mb-3;
   }
+  &__title--compact {
+    @apply text-xl font-bold leading-snug;
+  }
   &__role--compact {
     @apply text-sm text-text dark:text-darkmode-text mt-1;
   }
@@ -75,7 +78,10 @@
 }
 
 .author-card-compact {
-  @apply bg-theme-light dark:bg-darkmode-theme-light rounded-lg p-4 text-center shadow flex flex-col justify-start items-center h-full;
+  @apply bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-darkmode-border rounded-xl p-5 text-center shadow-sm flex flex-col justify-start items-center h-full transition-all duration-200;
+  &:hover {
+    @apply shadow-md border-primary/40 dark:border-darkmode-primary/40;
+  }
 }
 
 .event-card {

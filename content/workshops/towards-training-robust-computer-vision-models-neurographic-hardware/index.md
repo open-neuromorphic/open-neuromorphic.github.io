@@ -2,7 +2,6 @@
 title: Towards Training Robust Computer Vision Models for Neuromorphic Hardware
 author:
   - "gregor-lenz"
-  - "fabrizio-ottati"
 date: 2023-03-10
 video: TPChp-O6qXM
 image: thumbnail.png
@@ -17,6 +16,9 @@ summary_points:
   - "The Exodus algorithm vastly accelerates backpropagation through time (BPTT) for SNNs, overcoming major GPU training bottlenecks."
   - "Detailed monitoring of intermediate layer firing rates is essential to prevent individual neurons from monopolizing activity and failing on-chip."
 description: "Learn how to overcome the discrepancies between synchronous GPU training and asynchronous deployment when building SNNs for SynSense's Speck chip."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
 ---
 
 Training spiking neural networks (SNNs) on conventional, synchronous GPUs introduces severe deployment discrepancies when those models are run on asynchronous digital neuromorphic hardware. Reconciling this hardware-software gap requires specialized training algorithms and rigorous monitoring of intermediate network activity to ensure models remain robust and power-efficient once deployed to event-driven Edge chips.

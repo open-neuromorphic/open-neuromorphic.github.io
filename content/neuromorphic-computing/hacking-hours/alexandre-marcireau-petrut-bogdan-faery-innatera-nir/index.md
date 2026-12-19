@@ -3,7 +3,6 @@ title: 'Alexandre Marcireau and Petruț Bogdan: Faery and Innatera/NIR'
 author:
   - "alexandre-marcireau"
   - "petrut-bogdan"
-  - "jens-e-pedersen"
 date: 2024-10-08T00:00:00.000Z
 description: "Faery's stream-based API and the Neuromorphic Intermediate Representation (NIR) enable deploying models to Innatera's mixed-signal edge chips."
 video: 1Jz3cj2y1k0
@@ -35,6 +34,11 @@ summary_points:
   - "Exploration of the Neuromorphic Intermediate Representation (NIR) standard and the challenges of hardware interoperability."
 url: >-
   /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-petrut-bogdan-faery-innatera-nir/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Standardizing the software stack is a critical step as neuromorphic computing moves toward commercial deployment. This session explores the architecture of the Faery library—a tool for processing continuous and finite event camera data—and examines how intermediate standards like the Neuromorphic Intermediate Representation (NIR) facilitate interoperability with physical edge platforms like Innatera's mixed-signal chips.

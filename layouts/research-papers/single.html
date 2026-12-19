@@ -58,6 +58,7 @@
         <div class="content mb-10">
           {{ .Content }}
         </div>
+        {{ partial "components/author-bios.html" (dict "ctx" .) }}
         {{ partial "components/share-cta.html" . }}
       </article>
       <aside class="lg:col-4 hidden lg:block">
