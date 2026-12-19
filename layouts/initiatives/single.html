@@ -105,9 +105,10 @@
           {{ end }}
 
           {{ if $pastEntries }}
+          {{ $pastHeading := $.Params.past_contributors_title | default (cond (eq $status.state "foundational") "Foundational Contributors" (cond (or $activeEntries $hasCoreLeadershipShortcode) "Past Contributors & Terms" "Contributors")) }}
           <div>
             <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-4">
-              {{ cond (eq $status.state "foundational") "Foundational Contributors" (cond (and $activeEntries (not $hasCoreLeadershipShortcode)) "Past Contributors & Terms" "Contributors") }}
+              {{ $pastHeading }}
             </h2>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {{ range $pastEntries }}

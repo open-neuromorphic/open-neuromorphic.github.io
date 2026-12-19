@@ -58,9 +58,10 @@
             {{- if gt (len ($sp.profile_badges | default slice)) 0 -}}
               {{- $topBadge = index $sp.profile_badges 0 -}}
             {{- end -}}
-            <div class="p-4 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
+            {{- $coAuthorCount := sub (len (partial "helpers/to-slice.html" $sp.page.Params.author)) 1 -}}
+            <div class="contrib-spotlight-card p-4 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
               <div class="flex items-center gap-3 min-w-0">
-                <a href="{{ $sp.profile.RelPermalink }}" class="flex-shrink-0 !no-underline">
+                <a href="{{ $sp.profile.RelPermalink }}" class="flex-shrink-0">
                   {{ partial "components/avatar.html" (dict
                     "contrib" (dict "page" $sp.profile)
                     "name" $sp.profile.Title
@@ -73,7 +74,7 @@
                 </a>
                 <div class="min-w-0">
                   <h3 class="!text-sm !font-bold text-dark dark:text-darkmode-dark truncate">
-                    <a href="{{ $sp.profile.RelPermalink }}" class="!no-underline hover:!underline text-dark dark:text-darkmode-dark">{{ $sp.profile.Title }}</a>
+                    <a href="{{ $sp.profile.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $sp.profile.Title }}</a>
                   </h3>
                   {{- if and $topBadge (eq $topBadge.tone "primary") -}}
                     <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
@@ -90,9 +91,9 @@
               </div>
               <div class="pt-2 border-t border-border/60 dark:border-white/10">
                 <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-darkmode-primary mb-0.5">
-                  {{ $sp.badge }} · {{ $sp.page.Date.Format "Jan 2, 2006" }}
+                  {{ $sp.badge }} · {{ $sp.page.Date.Format "Jan 2, 2006" }}{{ if gt $coAuthorCount 0 }} · +{{ $coAuthorCount }} co-{{ cond (eq $coAuthorCount 1) "author" "authors" }}{{ end }}
                 </span>
-                <a href="{{ $sp.page.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary !no-underline hover:!underline line-clamp-2 leading-snug">
+                <a href="{{ $sp.page.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary hover:underline line-clamp-2 leading-snug">
                   {{ $sp.page.Title }}
                 </a>
               </div>
@@ -123,6 +124,11 @@
           {{- if gt $counts.host 0 -}}
             <button type="button" class="contrib-filter-btn" data-contrib-tab="host" aria-pressed="false">
               Event Hosts &amp; Crew ({{ $counts.host }})
+            </button>
+          {{- end -}}
+          {{- if gt $counts.foundational 0 -}}
+            <button type="button" class="contrib-filter-btn" data-contrib-tab="foundational" aria-pressed="false">
+              Founders &amp; Advisors ({{ $counts.foundational }})
             </button>
           {{- end -}}
         </div>
@@ -187,11 +193,13 @@
                data-search="{{ $item.search_text }}">
             {{- partial "components/author-card.html" (dict
               "ctx" $item.profile
-              "variant" "compact"
+              "variant" "directory"
               "profile_badges" $item.profile_badges
               "initiatives_led" $item.active_initiatives
               "maintained_software" $item.maintained_software
               "contribution_badges" $item.badges
+              "credit_count" $item.credit_count
+              "past_role_count" $item.past_role_count
               "total_contributions" $item.total
               "show_bio" true
             ) -}}

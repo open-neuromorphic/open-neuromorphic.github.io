@@ -25,11 +25,12 @@
   {{ $typeOrder := slice }}
   {{ $yearOrder := slice }}
   {{ range $item := $sortedTimelineItems }}
-    {{ $fKey := $item.BadgeLabel | urlize }}
+    {{ $fKey := $item.FilterKey | default ($item.BadgeLabel | urlize) }}
+    {{ $fLabel := $item.FilterLabel | default $item.BadgeLabel }}
     {{ $curCounts := $s.Get "typeCounts" | default dict }}
     {{ if not (isset $curCounts $fKey) }}
       {{ $typeOrder = $typeOrder | append $fKey }}
-      {{ $s.SetInMap "typeLabels" $fKey $item.BadgeLabel }}
+      {{ $s.SetInMap "typeLabels" $fKey $fLabel }}
     {{ end }}
     {{ $s.SetInMap "typeCounts" $fKey (add (index $curCounts $fKey | default 0) 1) }}
     {{ if not (in $yearOrder $item.Year) }}
@@ -142,7 +143,7 @@
                   {{ .Content }}
                 </div>
               </details>
-            {{ else if and (eq $bioSummary "") (gt (len $bodyText) 550) }}
+            {{ else if and (eq $bioSummary "") (gt (len $bodyText) 900) }}
               {{ with .Description }}
                 <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ . }}</p>
               {{ end }}
@@ -397,7 +398,7 @@
               <div class="contributor-timeline">
                 {{ $currentYear := "" }}
                 {{ range $item := $sortedTimelineItems }}
-                  {{ $fKey := $item.BadgeLabel | urlize }}
+                  {{ $fKey := $item.FilterKey | default ($item.BadgeLabel | urlize) }}
                   {{ if ne $item.Year $currentYear }}
                     <div id="contrib-year-{{ $item.Year }}" class="timeline-year" data-timeline-year="{{ $item.Year }}">
                       <span>{{ $item.Year }}</span>

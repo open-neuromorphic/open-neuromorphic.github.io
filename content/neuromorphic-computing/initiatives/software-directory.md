@@ -15,6 +15,11 @@ contributors:
     role: "Directory Curator"
     since: "2026-01-01"
     active: true
+  - slug: "jose-antonio"
+    role: "Contributor"
+    since: "2025-01-01"
+    until: "2025-12-31"
+    active: false
 ---
 
 The **Software Directory** initiative focuses on curating, structuring, and keeping up to date the **[Neuromorphic Software Guide](/neuromorphic-computing/software/)**, covering open-source SNN frameworks, simulators, compilers, benchmarks, FPGA implementations, and event-based data tools.

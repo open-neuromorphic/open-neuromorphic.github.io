@@ -7,6 +7,7 @@ type: initiatives
 aliases:
   - "/neuromorphic-computing/initiatives/executive-committee/"
 status: "active"
+past_contributors_title: "Past Leadership Terms"
 profile_badge:
   from_role: true
   tone: "primary"
@@ -48,10 +49,3 @@ The individuals below form the current Core Leadership Team for Open Neuromorphi
 
 The Core Leadership Team's roles, responsibilities, and the community's governance structure are detailed in the **[Open Neuromorphic Organisational Charter](/about/governance/organisational-charter/)**.
 This charter was formally adopted by the team following their election.
-
-## Past Leadership Terms
-
-**2025-2026 Term (May 18, 2025 - Feb 8, 2026)** *(Inaugural Executive Committee)*
-*   **Chair:** Jens E. Pedersen
-*   **Vice-Chair:** Justin Riddiough
-*   **Secretary:** Danny Rosen

@@ -2,6 +2,11 @@
 . (Page) required — directory/section Page with optional Params.maintainers slug list
 */}}
 {{ $maintainer_slugs := partial "helpers/to-slice.html" .Params.maintainers }}
+{{ if and (not $maintainer_slugs) (eq .Type "neuromorphic-software") }}
+  {{ with site.GetPage "neuromorphic-computing/software" }}
+    {{ $maintainer_slugs = partial "helpers/to-slice.html" .Params.maintainers }}
+  {{ end }}
+{{ end }}
 {{ if $maintainer_slugs }}
 {{ $maintainers := slice }}
 {{ range $maintainer_slugs }}

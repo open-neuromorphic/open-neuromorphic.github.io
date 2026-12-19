@@ -6,7 +6,16 @@ role_default (string) optional — fallback role label
 {{ $role_default := .role_default | default "" }}
 
 {{ if $people }}
-<div class="my-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+{{ $count := len $people }}
+{{ $gridClass := "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" }}
+{{ if eq $count 1 }}
+  {{ $gridClass = "grid-cols-1 max-w-sm mx-auto" }}
+{{ else if eq $count 2 }}
+  {{ $gridClass = "grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto" }}
+{{ else if eq $count 3 }}
+  {{ $gridClass = "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto" }}
+{{ end }}
+<div class="my-8 grid {{ $gridClass }} gap-6">
   {{ range $people }}
   {{ $contrib := partial "helpers/resolve-contributor.html" (.contributor_slug | default .name) }}
   {{ if $contrib.page }}

@@ -21,6 +21,46 @@
     let searchQuery = "";
     let activeSort = "featured";
 
+    const readUrlParams = () => {
+      const params = new URLSearchParams(window.location.search);
+      const paramRole = (params.get("role") || "").trim().toLowerCase();
+      if (paramRole && tabButtons.some((btn) => btn.dataset.contribTab === paramRole)) {
+        activeGroup = paramRole;
+      }
+      const paramYear = (params.get("year") || "").trim();
+      if (paramYear && yearSelect && Array.from(yearSelect.options).some((opt) => opt.value === paramYear)) {
+        activeYear = paramYear;
+        yearSelect.value = paramYear;
+      }
+      const paramSort = (params.get("sort") || "").trim().toLowerCase();
+      if (paramSort && sortSelect && Array.from(sortSelect.options).some((opt) => opt.value === paramSort)) {
+        activeSort = paramSort;
+        sortSelect.value = paramSort;
+      }
+      const paramQuery = params.get("q");
+      if (paramQuery && searchInput) {
+        searchQuery = paramQuery;
+        searchInput.value = paramQuery;
+      }
+    };
+
+    const syncUrl = () => {
+      if (!window.history || typeof window.history.replaceState !== "function") return;
+      const params = new URLSearchParams(window.location.search);
+      if (activeGroup !== "all") params.set("role", activeGroup);
+      else params.delete("role");
+      if (activeYear !== "all") params.set("year", activeYear);
+      else params.delete("year");
+      if (activeSort !== "featured") params.set("sort", activeSort);
+      else params.delete("sort");
+      const trimmedQuery = searchQuery.trim();
+      if (trimmedQuery !== "") params.set("q", trimmedQuery);
+      else params.delete("q");
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash || ""}`;
+      window.history.replaceState(null, "", nextUrl);
+    };
+
     const updateTabs = () => {
       tabButtons.forEach((btn) => {
         const isActive = btn.dataset.contribTab === activeGroup;
@@ -90,6 +130,7 @@
       if (yearSelect) yearSelect.value = "all";
       updateTabs();
       applyFilters();
+      syncUrl();
     };
 
     tabButtons.forEach((btn) => {
@@ -98,6 +139,7 @@
         activeGroup = activeGroup === nextGroup && nextGroup !== "all" ? "all" : nextGroup;
         updateTabs();
         applyFilters();
+        syncUrl();
       });
     });
 
@@ -105,6 +147,7 @@
       searchInput.addEventListener("input", () => {
         searchQuery = searchInput.value || "";
         applyFilters();
+        syncUrl();
       });
       searchInput.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && searchInput.value) {
@@ -112,6 +155,7 @@
           searchInput.value = "";
           searchQuery = "";
           applyFilters();
+          syncUrl();
         }
       });
     }
@@ -120,6 +164,7 @@
       yearSelect.addEventListener("change", () => {
         activeYear = yearSelect.value || "all";
         applyFilters();
+        syncUrl();
       });
     }
 
@@ -127,12 +172,17 @@
       sortSelect.addEventListener("change", () => {
         activeSort = sortSelect.value || "featured";
         applySort();
+        syncUrl();
       });
     }
 
     if (clearBtn) clearBtn.addEventListener("click", resetAll);
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAll);
 
+    readUrlParams();
+    if (activeSort !== "featured") {
+      applySort();
+    }
     updateTabs();
     applyFilters();
   };
