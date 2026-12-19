@@ -85,10 +85,9 @@ section a:not(
   .partner-logo-link,
   .next-article-card,
   .event-card__image-link
-):not(.contributor-socials a):not(nav[aria-label="Pagination"] a),
+):not(.contributor-socials a):not(nav[aria-label="Pagination"] a):not(.author-card a):not(.contrib-spotlight-card a),
 section a.social-link-container .social-link-text,
 .breadcrumb-link-text,
-.author-card-compact h4 a,
 .hardware-card-wide-link h3,
 .resource-card-link h3 {
   font-weight: inherit;
