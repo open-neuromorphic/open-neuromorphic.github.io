@@ -84,6 +84,10 @@
           if (cDiff !== 0) return cDiff;
           return (a.dataset.name || "").localeCompare(b.dataset.name || "");
         }
+        if (activeGroup === "foundational") {
+          const fDiff = (parseInt(b.dataset.founder || "0", 10) || 0) - (parseInt(a.dataset.founder || "0", 10) || 0);
+          if (fDiff !== 0) return fDiff;
+        }
         return (parseInt(a.dataset.order || "0", 10) || 0) - (parseInt(b.dataset.order || "0", 10) || 0);
       });
       const frag = document.createDocumentFragment();
@@ -128,6 +132,9 @@
       searchQuery = "";
       if (searchInput) searchInput.value = "";
       if (yearSelect) yearSelect.value = "all";
+      if (activeSort === "featured") {
+        applySort();
+      }
       updateTabs();
       applyFilters();
       syncUrl();
@@ -137,6 +144,9 @@
       btn.addEventListener("click", () => {
         const nextGroup = btn.dataset.contribTab || "all";
         activeGroup = activeGroup === nextGroup && nextGroup !== "all" ? "all" : nextGroup;
+        if (activeSort === "featured") {
+          applySort();
+        }
         updateTabs();
         applyFilters();
         syncUrl();
@@ -180,9 +190,7 @@
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAll);
 
     readUrlParams();
-    if (activeSort !== "featured") {
-      applySort();
-    }
+    applySort();
     updateTabs();
     applyFilters();
   };

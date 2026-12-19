@@ -186,6 +186,7 @@
                data-contrib-card
                data-name="{{ $item.title }}"
                data-order="{{ $idx }}"
+               data-founder="{{ cond $item.is_founder "1" "0" }}"
                data-latest-year="{{ $item.latest_year }}"
                data-total="{{ $item.total }}"
                data-groups="{{ delimit $item.groups "," }}"

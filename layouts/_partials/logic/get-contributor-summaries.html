@@ -213,10 +213,12 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   {{- $hasCoreLeadership := false -}}
   {{- $hasGovernanceBadge := false -}}
   {{- $hasFoundationalBadge := false -}}
+  {{- $isFounder := false -}}
   {{- range $b := $rawBadges -}}
     {{- if eq $b.tone "primary" -}}{{- $hasCoreLeadership = true -}}{{- end -}}
     {{- if $b.is_governance -}}{{- $hasGovernanceBadge = true -}}{{- end -}}
     {{- if eq $b.tone "foundational" -}}{{- $hasFoundationalBadge = true -}}{{- end -}}
+    {{- if eq (lower $b.label) "founder" -}}{{- $isFounder = true -}}{{- end -}}
     {{- $seenBadge := $cs.Get "seenBadge" | default dict -}}
     {{- if not (isset $seenBadge $b.label) -}}
       {{- $cs.SetInMap "seenBadge" $b.label true -}}
@@ -391,7 +393,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     {{- $latestYear := cond (gt (len $yearsUnique) 0) (index $yearsUnique 0) "0" -}}
     {{- $coreWeight := cond $hasCoreLeadership 400 0 -}}
     {{- $govWeight := cond $hasGovernanceBadge 60 0 -}}
-    {{- $founderWeight := cond $hasFoundationalBadge 30 0 -}}
+    {{- $founderWeight := cond $isFounder 220 (cond $hasFoundationalBadge 30 0) -}}
     {{- $initWeight := mul (len $activeInitiatives) 100 -}}
     {{- $swWeight := mul (len $swPages) 30 -}}
     {{- $delivWeight := add (mul $authorRoleCount 5) (mul $creditRoleCount 2) -}}
@@ -401,7 +403,7 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 
     {{- $directory = $directory | append (dict
       "profile" $profile "slug" $slug "title" (lower $profile.Title)
-      "profile_badges" $profileBadges "active_initiatives" $activeInitCards "maintained_software" $swPages
+      "profile_badges" $profileBadges "is_founder" $isFounder "active_initiatives" $activeInitCards "maintained_software" $swPages
       "badges" $lifetimeBadges "credit_count" $creditCount "past_role_count" $pastRoleCount "total" $totalCount "latest_year" $latestYear
       "years" $yearsUnique "groups" $contribGroups "search_text" $searchText "score" $score
     ) -}}
