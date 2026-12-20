@@ -45,11 +45,12 @@ summary: >-
   SoC, its SystemVerilog RTL is openly released under the Solderpad Hardware
   License (SHL-0.51).
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
-Event-based cameras such as Dynamic Vision Sensors (DVS) output sparse streams of asynchronous brightness changes rather than dense video frames, yet conventional frame-based CNN accelerators burn energy multiplying zeros across the entire image plane. Developed by the **PULP Platform** team at **ETH Zurich (Integrated Systems Laboratory)** and the **University of Bologna**, the **Sparse Neural Engine (SNE)** addresses this mismatch directly in digital silicon by scaling computation—and energy consumption—proportionally to the sparsity of incoming events.[^dimauro2022sne]
+Event-based cameras such as Dynamic Vision Sensors (DVS) output sparse streams of asynchronous brightness changes rather than dense video frames, yet conventional frame-based CNN accelerators burn energy multiplying zeros across the entire image plane. Developed by the **PULP Platform** team at **ETH Zurich (Integrated Systems Laboratory)** and the **University of Bologna**, the **Sparse Neural Engine (SNE)** addresses this mismatch directly in digital silicon by scaling computation (and energy consumption) proportionally to the sparsity of incoming events.[^dimauro2022sne]
 
 Rather than standing alone as an isolated research chip, SNE was architected as a modular hardware accelerator and taped out in **22 nm FD-SOI** inside **Kraken**, a heterogeneous multi-sensor fusion RISC-V System-on-Chip targeting ultra-low-power visual processing on nano-UAVs and edge robotics.[^dimauro2022kraken] Inside Kraken, SNE works alongside a parallel RISC-V cluster and CUTIE (a ternary frame-based neural network accelerator) so a single edge system can combine asynchronous event-camera tracking with dense frame-based recognition.
 
@@ -72,7 +73,7 @@ The [pulp-platform/sne](https://github.com/pulp-platform/sne) repository provide
 ## Openness and Availability
 
 - **Openness:** **Open-source RTL**, released under permissive licenses: **Solderpad Hardware License v0.51 (`SHL-0.51`)** for the SystemVerilog RTL and **Apache-2.0** for `vsne_conv`.
-- **Hardware & Academic Access:** **No commercial silicon or off-the-shelf dev kit is sold**—Kraken/SNE was fabricated as an academic 22 nm research tape-out. Anyone can inspect, simulate, or adapt the RTL from GitHub without an NDA.
+- **Hardware & Academic Access:** **No commercial silicon or off-the-shelf dev kit is sold**; Kraken/SNE was fabricated as an academic 22 nm research tape-out. Anyone can inspect, simulate, or adapt the RTL from GitHub without an NDA.
 - **Maintenance & Tooling Caveats:** As documented in the repository, the standalone simulation flow targets commercial **ModelSim**, and `pulp-platform/sne` has had no public commits since **November 2022** as the PULP group progressed to follow-on heterogeneous SoCs (such as Kraken and Siracusa). It remains a clean, citable reference architecture for open-RTL sparse SNN acceleration.
 
 ## Selected References
