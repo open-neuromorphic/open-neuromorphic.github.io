@@ -49,18 +49,18 @@ draft: false
 
 ## Overview
 
-Event-based cameras such as Dynamic Vision Sensors (DVS) output sparse streams of asynchronous brightness changes rather than dense video frames, yet conventional frame-based CNN accelerators burn energy multiplying zeros across the entire image plane. Developed by the **PULP Platform** team at **ETH Zurich (Integrated Systems Laboratory)** and the **University of Bologna**, the **Sparse Neural Engine (SNE)** addresses this mismatch directly in digital silicon by scaling computation—and energy consumption—proportionally to the sparsity of incoming events ([Di Mauro et al., 2022a](https://doi.org/10.23919/DATE54114.2022.9774552)).
+Event-based cameras such as Dynamic Vision Sensors (DVS) output sparse streams of asynchronous brightness changes rather than dense video frames, yet conventional frame-based CNN accelerators burn energy multiplying zeros across the entire image plane. Developed by the **PULP Platform** team at **ETH Zurich (Integrated Systems Laboratory)** and the **University of Bologna**, the **Sparse Neural Engine (SNE)** addresses this mismatch directly in digital silicon by scaling computation—and energy consumption—proportionally to the sparsity of incoming events.[^dimauro2022sne]
 
-Rather than standing alone as an isolated research chip, SNE was architected as a modular hardware accelerator and taped out in **22 nm FD-SOI** inside **Kraken**, a heterogeneous multi-sensor fusion RISC-V System-on-Chip targeting ultra-low-power visual processing on nano-UAVs and edge robotics ([Di Mauro et al., 2022b](https://arxiv.org/abs/2209.01065)). Inside Kraken, SNE works alongside a parallel RISC-V cluster and CUTIE (a ternary frame-based neural network accelerator) so a single edge system can combine asynchronous event-camera tracking with dense frame-based recognition.
+Rather than standing alone as an isolated research chip, SNE was architected as a modular hardware accelerator and taped out in **22 nm FD-SOI** inside **Kraken**, a heterogeneous multi-sensor fusion RISC-V System-on-Chip targeting ultra-low-power visual processing on nano-UAVs and edge robotics.[^dimauro2022kraken] Inside Kraken, SNE works alongside a parallel RISC-V cluster and CUTIE (a ternary frame-based neural network accelerator) so a single edge system can combine asynchronous event-camera tracking with dense frame-based recognition.
 
 ## Architecture
 
-SNE is a fully digital, clock-driven architecture specialized for **4-bit quantized event-based convolutional spiking neural networks (eCNNs / SNNs)** ([Di Mauro et al., 2022a](https://arxiv.org/abs/2204.10687)):
+SNE is a fully digital, clock-driven architecture specialized for **4-bit quantized event-based convolutional spiking neural networks (eCNNs / SNNs)**:[^dimauro2022sne]
 
 - **Energy-Proportional Event Processing:** Operations are triggered strictly by active spatiotemporal input events rather than dense feature maps, preserving input sparsity throughout convolutional layers.
 - **Data Reuse and Local SRAM:** Explicit spatial and temporal event-location encoding paired with on-chip SRAM buffering minimizes costly off-chip memory transfers.
-- **Measured / Post-Layout Efficiency (22 nm FD-SOI):** Reported figures in the DATE 2022 paper reach up to **51.2 GSOP/s** peak throughput, **~4.5 TSOP/s/W** energy efficiency, and **0.221 pJ/SOP** on the IBM DVS-Gesture classification benchmark ([Di Mauro et al., 2022a](https://arxiv.org/abs/2204.10687)).
-- **Heterogeneous SoC Role (Kraken):** Integrating SNE with a PULP RISC-V host allows conventional pre-/post-processing and control code to run in software while offloading sparse spiking convolutions to SNE ([Di Mauro et al., 2022b](https://arxiv.org/abs/2209.01065)).
+- **Measured / Post-Layout Efficiency (22 nm FD-SOI):** Reported figures in the DATE 2022 paper reach up to **51.2 GSOP/s** peak throughput, **~4.5 TSOP/s/W** energy efficiency, and **0.221 pJ/SOP** on the IBM DVS-Gesture classification benchmark.[^dimauro2022sne]
+- **Heterogeneous SoC Role (Kraken):** Integrating SNE with a PULP RISC-V host allows conventional pre-/post-processing and control code to run in software while offloading sparse spiking convolutions to SNE.[^dimauro2022kraken]
 
 ## Software and Tools
 
@@ -75,9 +75,8 @@ The [pulp-platform/sne](https://github.com/pulp-platform/sne) repository provide
 - **Hardware & Academic Access:** **No commercial silicon or off-the-shelf dev kit is sold**—Kraken/SNE was fabricated as an academic 22 nm research tape-out. Anyone can inspect, simulate, or adapt the RTL from GitHub without an NDA.
 - **Maintenance & Tooling Caveats:** As documented in the repository, the standalone simulation flow targets commercial **ModelSim**, and `pulp-platform/sne` has had no public commits since **November 2022** as the PULP group progressed to follow-on heterogeneous SoCs (such as Kraken and Siracusa). It remains a clean, citable reference architecture for open-RTL sparse SNN acceleration.
 
-## Related publications
+## Selected References
 
-| Date | Title | Authors | Venue/Source |
-|------|-------|---------|--------------|
-| March 2022 | [SNE: an Energy-Proportional Digital Accelerator for Sparse Event-Based Convolutions](https://doi.org/10.23919/DATE54114.2022.9774552) | Alfio Di Mauro, Arpan Suravi Prasad, Zhikai Huang, Matteo Spallanzani, Francesco Conti, Luca Benini | DATE 2022 / [arXiv:2204.10687](https://arxiv.org/abs/2204.10687) |
-| September 2022 | [Kraken: A Direct Event/Frame-Based Multi-sensor Fusion SoC for Ultra-Efficient Visual Processing in Nano-UAVs](https://arxiv.org/abs/2209.01065) | Alfio Di Mauro, Moritz Scherer, Davide Rossi, Luca Benini | IEEE Open Journal of the Solid-State Circuits Society (OJ-SSCS) |
+[^dimauro2022sne]: Di Mauro, A., Prasad, A. S., Huang, Z., Spallanzani, M., Conti, F. & Benini, L. "SNE: an Energy-Proportional Digital Accelerator for Sparse Event-Based Convolutions." *Design, Automation & Test in Europe Conference & Exhibition (DATE)*, 825–830 (2022). [doi:10.23919/DATE54114.2022.9774552](https://doi.org/10.23919/DATE54114.2022.9774552) (open preprint: [arXiv:2204.10687](https://arxiv.org/abs/2204.10687))
+
+[^dimauro2022kraken]: Di Mauro, A., Scherer, M., Rossi, D. & Benini, L. "Kraken: A Direct Event/Frame-Based Multi-sensor Fusion SoC for Ultra-Efficient Visual Processing in Nano-UAVs." *IEEE Hot Chips 34 Symposium (HCS)* (2022). [doi:10.1109/HCS55958.2022.9895621](https://doi.org/10.1109/HCS55958.2022.9895621) (open preprint: [arXiv:2209.01065](https://arxiv.org/abs/2209.01065))
