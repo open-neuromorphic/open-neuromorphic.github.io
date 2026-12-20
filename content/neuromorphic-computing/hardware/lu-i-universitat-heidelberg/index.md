@@ -47,13 +47,14 @@ summary: >-
   LED display of membrane potential, multiple boards wire together with jumpers
   to form real analog spiking networks.
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
-Most neuromorphic silicon operates either behind closed lab doors or at accelerated microseconds that are invisible to human perception. **Lu.i**—created by researchers from the Electronic Visions group at Heidelberg University (part of the BrainScaleS / EBRAINS ecosystem) under the [Giant Axon](https://github.com/giant-axon/lu.i-neuron-pcb) open-hardware initiative—takes the opposite approach: it turns a single biological neuron into a tactile, coin-cell-powered printed circuit board costing roughly €3 to fabricate.[^stradmann2025]
+Most neuromorphic silicon operates either behind closed lab doors or at accelerated microseconds that are invisible to human perception. **Lu.i**, created by researchers from the Electronic Visions group at Heidelberg University (part of the BrainScaleS / EBRAINS ecosystem) under the [Giant Axon](https://github.com/giant-axon/lu.i-neuron-pcb) open-hardware initiative, takes the opposite approach: it turns a single biological neuron into a tactile, coin-cell-powered printed circuit board costing roughly €3 to fabricate.[^stradmann2025]
 
-Rather than simulating spikes in software on a microcontroller, Lu.i implements a **fully analog Leaky Integrate-and-Fire (LIF) circuit** running at slowed-down, human-visible timescales. Students and researchers can watch the neuron's membrane potential rise and decay along a VU-meter-style chain of LEDs, twist physical knobs to adjust time constants and synaptic weights, and wire multiple Lu.i boards together with standard jumper cables to build working analog spiking neural networks—including classic demonstrations such as a hierarchical XOR network.[^stradmann2025]
+Rather than simulating spikes in software on a microcontroller, Lu.i implements a **fully analog Leaky Integrate-and-Fire (LIF) circuit** running at slowed-down, human-visible timescales. Students and researchers can watch the neuron's membrane potential rise and decay along a VU-meter-style chain of LEDs, twist physical knobs to adjust time constants and synaptic weights, and wire multiple Lu.i boards together with standard jumper cables to build working analog spiking neural networks, including classic demonstrations such as a hierarchical XOR network.[^stradmann2025]
 
 ## Architecture and Circuit Features
 
