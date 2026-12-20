@@ -42,16 +42,17 @@ summary: >-
   μBrain is a retired 40 nm digital, clockless spiking neural network IC
   developed at imec for always-on sub-100 μW edge sensing. By pairing
   asynchronous local oscillators with co-localized memory and compute, it
-  demonstrates 340 nJ radar gesture classification—though the RTL and silicon
+  demonstrates 340 nJ radar gesture classification, though the RTL and silicon
   remain proprietary imec IP rather than open hardware.
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
 Always-on IoT sensors spend most of their lives waiting for rare, meaningful events, yet conventional clocked digital processors continuously burn dynamic power distributing a global clock and shuttling weights between SRAM and arithmetic units. **μBrain**, developed by researchers at **imec** (Jan Stuijt, Manolis Sifalakis, Amirreza Yousefzadeh, and Federico Corradi), tackled both bottlenecks in standard **40 nm digital CMOS** by building a fully synthesizable, **clock-free** spiking neural network integrated circuit.[^stuijt2021]
 
-Rather than pursuing massive neuron counts, μBrain demonstrated how tightly integrating a compact network (336 neurons and 37,366 4-bit synapses) directly with local memory and asynchronous handshaking can bring continuous inference into the sub-100 μW power regime—serving as an influential digital stepping stone prior to imec's later programmable RISC-V neuromorphic processor, [SENeCA](/neuromorphic-computing/hardware/seneca-imec/).
+Rather than pursuing massive neuron counts, μBrain demonstrated how tightly integrating a compact network (336 neurons and 37,366 4-bit synapses) directly with local memory and asynchronous handshaking can bring continuous inference into the sub-100 μW power regime, serving as an influential digital stepping stone prior to imec's later programmable RISC-V neuromorphic processor, [SENeCA](/neuromorphic-computing/hardware/seneca-imec/).
 
 ## Architecture
 
