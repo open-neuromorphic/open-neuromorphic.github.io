@@ -44,13 +44,14 @@ summary: >-
   Time Difference Encoder (TDE) and spatiotemporal feature extraction circuits
   demonstrated on event-based optical flow.
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
 Processing asynchronous spike streams from event-based sensors directly in analog silicon requires compact circuits that can measure precise timing relationships between events without burning milliwatts on digital clocks or frame buffers. **CogniGr1** is an Application-Specific Integrated Circuit (ASIC) prototype fabricated in **X-FAB 180 nm CMOS** by Prof. Elisabetta Chicca's **Bio-Inspired Circuits and Systems (BICS) Lab** and the **Groningen Cognitive Systems and Materials Center (CogniGron)** at the **University of Groningen**, in collaboration with researchers at TU Ilmenau and the Istituto Italiano di Tecnologia (IIT Genova).[^greatorex2025]
 
-Part of the same Groningen mixed-signal neuromorphic lineage that later produced [TEXEL](/neuromorphic-computing/hardware/texel/), CogniGr1 focuses on bio-inspired **spatiotemporal feature extraction**—operating transistors in the subthreshold (weak-inversion) regime with picoampere currents so that temporal dynamics emerge directly from CMOS device physics at biological timescales.
+Part of the same Groningen mixed-signal neuromorphic lineage that later produced [TEXEL](/neuromorphic-computing/hardware/texel/), CogniGr1 focuses on bio-inspired **spatiotemporal feature extraction**, operating transistors in the subthreshold (weak-inversion) regime with picoampere currents so that temporal dynamics emerge directly from CMOS device physics at biological timescales.
 
 ## Architecture and Circuit Blocks
 
