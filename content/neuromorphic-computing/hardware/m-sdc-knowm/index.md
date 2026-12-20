@@ -44,19 +44,20 @@ summary: >-
   researchers and students build and characterize physical memristive circuits
   directly on the bench.
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
 While memristors are frequently discussed as the ideal physical substrate for co-localized synaptic weights in neuromorphic computing, most academic memristive devices never leave the cleanroom of the lab that fabricated them. **Knowm's M+SDC (Self-Directed Channel) memristor** fills that gap by offering commercially packaged, discrete chalcogenide memristors that universities, independent researchers, and hardware engineers can order online and test on standard laboratory equipment.
 
-The underlying Self-Directed Channel device physics was pioneered by Dr. Kristy A. Campbell and commercialized through Knowm Inc.[^campbell2017] Rather than shipping a closed, full-stack neuromorphic processor, the M+SDC line provides fundamental analog two-terminal memory elements—either as discrete individually addressable devices in dual in-line packages (DIP) or as compact crossbar arrays—making them a practical entry point for hands-on memristive circuit design and characterization.
+The underlying Self-Directed Channel device physics was pioneered by Dr. Kristy A. Campbell and commercialized through Knowm Inc.[^campbell2017] Rather than shipping a closed, full-stack neuromorphic processor, the M+SDC line provides fundamental analog two-terminal memory elements, either as discrete individually addressable devices in dual in-line packages (DIP) or as compact crossbar arrays, making them a practical entry point for hands-on memristive circuit design and characterization.
 
 ## Architecture and Device Physics
 
 Unlike filamentary metal-oxide memristors that often suffer from stochastic electroforming variability, the M+SDC architecture uses a multi-layer metal-ion-conducting chalcogenide glass stack (Ge₂Se₃ / SnSe / Ag) engineered to create reproducible ion conduction channels.[^campbell2017][^campbell2019]
 
-- **Selectable Dopants (`M+SDC`):** The `M` prefix denotes the specific metal or chalcogenide dopant incorporated into the active layer—commonly Tungsten (`W+SDC`), Carbon (`C+SDC`), Chromium (`Cr+SDC`), or Tin (`Sn+SDC`)—allowing researchers to tune switching thresholds, retention, and analog state behavior.[^campbell2019]
+- **Selectable Dopants (`M+SDC`):** The `M` prefix denotes the specific metal or chalcogenide dopant incorporated into the active layer (commonly Tungsten (`W+SDC`), Carbon (`C+SDC`), Chromium (`Cr+SDC`), or Tin (`Sn+SDC`)), allowing researchers to tune switching thresholds, retention, and analog state behavior.[^campbell2019]
 - **Switching and Thermal Tolerance:** Published characterization reports nanosecond-range switching capability and continuous operation at elevated temperatures above 150 °C,[^campbell2017] as well as electrical characterization comparing Cu- and Ag-ion-conducting SDC devices from 6 K to 300 K.[^drake2019]
 - **Packaging Formats:**
   - **8 Discrete Memristors (16-DIP):** Individually accessible two-terminal devices mounted in a standard breadboard-compatible 16-pin DIP package with an optically clear glob-top encapsulation suitable for microscopic inspection.
