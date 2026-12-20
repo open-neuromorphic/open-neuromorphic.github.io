@@ -19,11 +19,12 @@ language: 'Rust, Python'
 maintainer:
   - Neuraville
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
-**FEAGI (Framework for Evolutionary Artificial General Intelligence)** is an open-source, biologically inspired spiking neural network (SNN) execution engine developed by Neuraville for **robotics and embodied AI**.[^nadji2020] Rather than training monolithic neural networks offline on static datasets, FEAGI models artificial brains through neuroembryogenesis-inspired connectomes—arranging heterogeneous cortical regions as 3D voxel populations that connect directly to physical or simulated sensors and actuators in real time.
+**FEAGI (Framework for Evolutionary Artificial General Intelligence)** is an open-source, biologically inspired spiking neural network (SNN) execution engine developed by Neuraville for **robotics and embodied AI**.[^nadji2020] Rather than training monolithic neural networks offline on static datasets, FEAGI models artificial brains through neuroembryogenesis-inspired connectomes, arranging heterogeneous cortical regions as 3D voxel populations that connect directly to physical or simulated sensors and actuators in real time.
 
 At its core, FEAGI runs locally as a **standalone, Rust-powered execution engine** ([`feagi/feagi-core`](https://github.com/feagi/feagi-core)), paired with official open-source SDKs for [Python (`feagi/feagi`)](https://github.com/feagi/feagi), Rust, and Java, plus an open-source Godot-based [3D Brain Visualizer (`feagi/brain-visualizer`)](https://github.com/feagi/brain-visualizer) for inspecting live spiking activity and connectome topology.
 
