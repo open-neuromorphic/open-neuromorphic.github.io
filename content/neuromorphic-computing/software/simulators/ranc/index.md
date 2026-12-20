@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-Exploring architectural trade-offs in digital neuromorphic hardware—such as crossbar dimensions, router topologies, or neuron precision—often requires either access to proprietary ASICs or writing custom RTL and cycle-accurate simulators from scratch. **RANC (Reconfigurable Architecture for Neuromorphic Computing)**, developed by the **Reconfigurable Computing Lab (RCL) at the University of Arizona** in collaboration with researchers at Carnegie Mellon University, UIUC, and the Air Force Research Laboratory, provides a unified open-source ecosystem spanning both software simulation and FPGA hardware emulation ([Mack et al., 2021](https://doi.org/10.1109/TCAD.2020.3038151)).
+Exploring architectural trade-offs in digital neuromorphic hardware—such as crossbar dimensions, router topologies, or neuron precision—often requires either access to proprietary ASICs or writing custom RTL and cycle-accurate simulators from scratch. **RANC (Reconfigurable Architecture for Neuromorphic Computing)**, developed by the **Reconfigurable Computing Lab (RCL) at the University of Arizona** in collaboration with researchers at Carnegie Mellon University, UIUC, and the Air Force Research Laboratory, provides a unified open-source ecosystem spanning both software simulation and FPGA hardware emulation.[^mack2021]
 
 Inspired by scalable digital multi-core crossbar architectures such as IBM TrueNorth while remaining fully parameterized and open, RANC allows researchers to train spiking networks, test architectural configurations quickly in a C++ behavioral simulator, and deploy identical network configurations onto Xilinx FPGAs through synthesizable VHDL IP cores.
 
@@ -40,8 +40,6 @@ The [UA-RCL/RANC](https://github.com/UA-RCL/RANC) repository is structured into 
 - **Open-Source License (`MIT`):** All simulator, VHDL FPGA IP, and software tooling components are released under the permissive **MIT License**, with full citation metadata included via `CITATION.cff`.
 - **Activity Note:** The public GitHub repository has had no commits since January 2024 and no tagged GitHub releases. However, in November 2026 outreach coordinated by Open Neuromorphic ([issue #451](https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/451)), the maintainers confirmed that active development continues internally—focusing on integrating RANC with heterogeneous runtime systems—and expressed interest in collaborating with community researchers on FPGA workflows.
 
-## Related publications
+## Selected References
 
-| Date | Title | Authors | Venue/Source |
-|------|-------|---------|--------------|
-| November 2021 | [RANC: Reconfigurable Architecture for Neuromorphic Computing](https://doi.org/10.1109/TCAD.2020.3038151) | Joshua Mack, Ruben Purdy, Kris Rockowitz, Michael Inouye, Edward Richter, Spencer Valancius, Nirmal Kumbhare, Md Sahil Hassan, Kaitlin Fair, John Mixter, Ali Akoglu | IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (Vol. 40, No. 11, pp. 2265–2278) |
+[^mack2021]: Mack, J., Purdy, R., Rockowitz, K., Inouye, M., Richter, E., Valancius, S., Kumbhare, N., Hassan, M. S., Fair, K., Mixter, J. & Akoglu, A. "RANC: Reconfigurable Architecture for Neuromorphic Computing." *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems* 40(11), 2265–2278 (2021). [doi:10.1109/TCAD.2020.3038151](https://doi.org/10.1109/TCAD.2020.3038151)
