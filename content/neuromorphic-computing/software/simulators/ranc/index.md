@@ -18,11 +18,12 @@ language: 'C++, VHDL, Python'
 maintainer:
   - University of Arizona Reconfigurable Computing Lab
 draft: false
+development_note: "AI-supported draft prepared with Gemini Neon (research synthesis, citation verification, and editorial drafting)."
 ---
 
 ## Overview
 
-Exploring architectural trade-offs in digital neuromorphic hardware—such as crossbar dimensions, router topologies, or neuron precision—often requires either access to proprietary ASICs or writing custom RTL and cycle-accurate simulators from scratch. **RANC (Reconfigurable Architecture for Neuromorphic Computing)**, developed by the **Reconfigurable Computing Lab (RCL) at the University of Arizona** in collaboration with researchers at Carnegie Mellon University, UIUC, and the Air Force Research Laboratory, provides a unified open-source ecosystem spanning both software simulation and FPGA hardware emulation.[^mack2021]
+Exploring architectural trade-offs in digital neuromorphic hardware, such as crossbar dimensions, router topologies, or neuron precision, often requires either access to proprietary ASICs or writing custom RTL and cycle-accurate simulators from scratch. **RANC (Reconfigurable Architecture for Neuromorphic Computing)**, developed by the **Reconfigurable Computing Lab (RCL) at the University of Arizona** in collaboration with researchers at Carnegie Mellon University, UIUC, and the Air Force Research Laboratory, provides a unified open-source ecosystem spanning both software simulation and FPGA hardware emulation.[^mack2021]
 
 Inspired by scalable digital multi-core crossbar architectures such as IBM TrueNorth while remaining fully parameterized and open, RANC allows researchers to train spiking networks, test architectural configurations quickly in a C++ behavioral simulator, and deploy identical network configurations onto Xilinx FPGAs through synthesizable VHDL IP cores.
 
@@ -38,7 +39,7 @@ The [UA-RCL/RANC](https://github.com/UA-RCL/RANC) repository is structured into 
 ## Openness and Maintenance Status
 
 - **Open-Source License (`MIT`):** All simulator, VHDL FPGA IP, and software tooling components are released under the permissive **MIT License**, with full citation metadata included via `CITATION.cff`.
-- **Activity Note:** The public GitHub repository has had no commits since January 2024 and no tagged GitHub releases. However, in November 2026 outreach coordinated by Open Neuromorphic ([issue #451](https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/451)), the maintainers confirmed that active development continues internally—focusing on integrating RANC with heterogeneous runtime systems—and expressed interest in collaborating with community researchers on FPGA workflows.
+- **Activity Note:** The public GitHub repository has had no commits since January 2024 and no tagged GitHub releases. However, in November 2026 outreach coordinated by Open Neuromorphic ([issue #451](https://github.com/open-neuromorphic/open-neuromorphic.github.io/issues/451)), the maintainers confirmed that active development continues internally (focusing on integrating RANC with heterogeneous runtime systems) and expressed interest in collaborating with community researchers on FPGA workflows.
 
 ## Selected References
 
