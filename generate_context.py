@@ -102,6 +102,7 @@ DESIGN_CORE_PREFIXES = (
 SAMPLING_DIRS = [
     "content/blog",
     "content/contributors",
+    "content/ecosystem/directory",
     "content/neuromorphic-computing/community-resources",
     "content/neuromorphic-computing/hacking-hours",
     "content/neuromorphic-computing/hardware",
@@ -143,14 +144,29 @@ def get_language(ext: str) -> str:
 
 
 def get_changed_files_since(git_ref: str) -> set:
+    changed = set()
     try:
-        cmd = ["git", "diff", "--name-only", "@{yesterday}" if git_ref.lower() == "yesterday" else git_ref, "HEAD"]
+        if git_ref.lower() == "yesterday":
+            cmd = ["git", "log", "--since=24 hours ago", "--name-only", "--pretty=format:"]
+        else:
+            cmd = ["git", "diff", "--name-only", git_ref, "HEAD"]
         res = subprocess.run(cmd, capture_output=True, text=True, cwd=SCRIPT_DIR)
         if res.returncode == 0:
-            return set(line.strip() for line in res.stdout.splitlines() if line.strip())
+            changed.update(line.strip() for line in res.stdout.splitlines() if line.strip())
+        status_res = subprocess.run(
+            ["git", "status", "--porcelain", "-uall"],
+            capture_output=True, text=True, cwd=SCRIPT_DIR
+        )
+        if status_res.returncode == 0:
+            for line in status_res.stdout.splitlines():
+                if len(line) > 3:
+                    path_part = line[3:].strip()
+                    if " -> " in path_part:
+                        path_part = path_part.split(" -> ")[-1]
+                    changed.add(path_part)
     except Exception as e:
         print(f"Warning: Failed to fetch diff for '--since {git_ref}': {e}")
-    return set()
+    return changed
 
 
 def _match_scope(rel_path: str, scope: str) -> bool:
@@ -279,8 +295,12 @@ def gather_project_data(
     frontmatter_only: bool = False,
     content_sample_limit: int = 3,
     sample_data: bool = True,
+    exclude_output_file: str = None,
 ) -> tuple[str, str, int]:
     changed_files = get_changed_files_since(since) if since else None
+    excluded_files = set(EXCLUDE_FILES)
+    if exclude_output_file:
+        excluded_files.add(os.path.basename(exclude_output_file))
     map_paths = []
     collapsed_counts = {}
     bundled_blocks = []
@@ -298,7 +318,7 @@ def gather_project_data(
         dirs[:] = new_dirs
 
         for f in sorted(files):
-            if f in EXCLUDE_FILES:
+            if f in excluded_files:
                 continue
 
             ext = os.path.splitext(f)[1].lower().strip()
@@ -403,7 +423,29 @@ def main():
         default=None,
         help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when 'content' is in --scope, otherwise 3; 0 disables data sampling too).",
     )
+    parser.add_argument(
+        "--mode",
+        choices=["code", "spec"],
+        default="code",
+        help="Prompt directive mode: 'code' (complete files/heredoc scripts) or 'spec' (architectural spec & contracts for coding-agent handoff).",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Optional custom output file path (default: onm_website_hugo_code_bundle.md in repo root).",
+    )
     args = parser.parse_args()
+
+    output_file = (
+        os.path.abspath(args.out)
+        if args.out
+        else (
+            os.path.join(SCRIPT_DIR, "onm_website_hugo_spec_bundle.md")
+            if args.mode == "spec"
+            else OUTPUT_FILE
+        )
+    )
+    os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
     if args.sample_limit is not None:
         content_sample_limit = max(0, args.sample_limit)
@@ -415,7 +457,26 @@ def main():
         content_sample_limit = 3
         sample_data = True
 
-    ai_directive = """# SYSTEM PROMPT & CONTEXT
+    if args.mode == "spec":
+        ai_directive = """# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
+
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + 9-file layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
+
+RULES (AGENT HANDOFF / ARCHITECTURAL SPEC MODE):
+1. Purpose: This bundle is used for full-repo architectural design, high-coupling layout/data refactoring, or exhaustive auditing before handing off implementation to a coding agent (Antigravity) with direct filesystem, Hugo build, and Chrome DevTools access.
+2. Do NOT output giant bash heredoc scripts, full-file dumps, or commit messages unless explicitly requested. Instead provide:
+   - Exact layout/partial/data contracts and affected file paths.
+   - Hugo/SCSS/JS edge cases (including dark/light mode, `partialCached` keys, `data/used_icons.yml`, and frontmatter schema constraints).
+   - Verification checklist (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, dark/light visual checks).
+3. Hugo invariants to uphold:
+   - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
+   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` (never `relLangURL`).
+   - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
+   - Register Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
+   - No decorative comment blocks (`// ---` or `{{/* ---`).
+"""
+    else:
+        ai_directive = """# SYSTEM PROMPT & CONTEXT
 
 STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + 9-file layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
 
@@ -434,7 +495,7 @@ RULES:
 5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
 """
 
-    print(f"Crawling project directory (Scope: {', '.join(args.scope)})...")
+    print(f"Crawling project directory (Scope: {', '.join(args.scope)}, Mode: {args.mode})...")
     git_history_str = build_git_history_section() + "\n" if args.with_git_history else ""
 
     dir_map_str, bundle_str, bundled_count = gather_project_data(
@@ -444,15 +505,16 @@ RULES:
         args.frontmatter_only,
         content_sample_limit,
         sample_data,
+        exclude_output_file=output_file,
     )
 
     output = "\n".join([ai_directive, dir_map_str, git_history_str, bundle_str])
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+    with open(output_file, "w", encoding="utf-8") as f:
         f.write(output)
 
     size_kb = len(output.encode("utf-8")) / 1024
     est_tokens = len(output) // 4
-    print(f"Context generation complete! ({bundled_count} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens)")
+    print(f"Context generation complete! -> {output_file} ({bundled_count} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens)")
 
 
 if __name__ == "__main__":
