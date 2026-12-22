@@ -51,6 +51,15 @@ These are the foundational knowledge domains that neuromorphic research draws up
 >
 > That overlap reflects how research fields actually interbreed. Forcing these relationships into artificial separations would obscure them.
 
+{{< image
+src="two-layer-neuromorphic-landscape.jpg"
+alt="Diagram showing seven overlapping foundational primary fields on the left converging through branching traces into four specialized neuromorphic research areas on the right: theoretical and algorithmic, engineered systems and sensing, alternative physical substrates, and bio-interface and wetware."
+caption="The two-layer neuromorphic landscape: seven overlapping foundational pillars converging into four specialized research areas."
+position="center"
+size="1024x"
+zoomable="true"
+>}}
+
 ## Part 2: Research Areas and Specialized Convergences
 
 This section maps the research areas, computational paradigms, technological approaches, and emerging communities where those foundational domains meet. Individual projects frequently span several groupings, and for most of these fields, the neuromorphic overlap is only a subset of the broader work being done. What is mapped here is specifically the part of each area that engages with neural systems—whether through computational principles, architectures, or physical mechanisms.
@@ -91,6 +100,16 @@ How computation and learning should work mathematically, often independent of an
 
 - **Neuromorphic Control Systems:** Applies neural dynamics, adaptive learning, and event-driven computation to control problems. This includes biologically inspired motor control, nonlinear dynamical systems, and real-time feedback mechanisms that connect perception and action.
 
+{{< image
+src="theoretical-algorithmic-paradigms.jpg"
+alt="Six-panel schematic comparing theoretical and algorithmic motifs: predictive coding nested inside the Free Energy Principle and active inference, sparse temporal spike trains in spiking neural networks, dense high-dimensional vectors in VSA and HDC, reservoir computing, oscillatory synchronization and local STDP plasticity, and cellular automata with noise-driven stochastic search."
+caption="Six core computational motifs across theoretical and algorithmic neuromorphic research."
+position="center"
+
+size="1024x"
+zoomable="true"
+>}}
+
 ### B. Engineered Systems, Event-Based Sensing & Embodied Architectures
 
 Research traditions centered on engineered neuromorphic systems, including silicon implementations, event-driven sensing, software infrastructure, and embodied architectures. These areas frequently intersect, although none is restricted to a single hardware substrate.
@@ -104,6 +123,15 @@ Research traditions centered on engineered neuromorphic systems, including silic
 - **Event-Based Sensing:** Dynamic vision sensors, silicon cochleas, and tactile sensors that report changes in their environment as sparse events rather than dense frames or fixed-rate samples.[^gallego2022][^bartolozzi2022] These systems draw on biological sensory coding, particularly the way biological systems respond to changes and relevant information rather than continuously transmitting complete measurements. The resulting systems are inspired by biological sensory mechanisms without necessarily reproducing them exactly.
 
 - **Embodied Neuromorphic Systems & Robotics:** Embodied systems combining event-driven sensing, neural computation, and closed-loop control to interact with their environments.[^bartolozzi2022] While event cameras and silicon processors are prominent here, embodied approaches also bridge cognitive and control theory as well as emerging soft or biohybrid substrates, and need not take the form of conventional robots.
+
+{{< image
+src="event-sensing-to-embodied-action.jpg"
+alt="Systems diagram contrasting a conventional frame- and clock-driven pipeline against a closed-loop neuromorphic stack: sparse event-based sensing feeding into parallel analog mixed-signal VLSI and digital spiking processors supported by software toolchains and NeuroBench, driving embodied motor control in the physical environment."
+caption="The event-driven embodied neuromorphic stack contrasted with conventional frame- and clock-driven computing."
+position="center"
+size="1024x"
+zoomable="true"
+>}}
 
 ### C. Alternative Physical Substrates and Unconventional Computing
 
@@ -139,6 +167,15 @@ Bridging artificial neuromorphic engineering directly with living biological tis
 
   > Whether computing with living neurons should itself be called "neuromorphic" remains contested. Some reserve the term for non-biological systems inspired by or emulating neural principles. We include organoid intelligence because its researchers, questions, and venues overlap with the broader neuromorphic landscape, not because the terminology is settled.
 
+{{< image
+src="beyond-standard-silicon-substrates.jpg"
+alt="Eleven-card reference atlas covering alternative physical substrates (photonics, spintronics, memristive and NVM devices, nanowire networks, organic and ionic electronics, quantum and superconducting circuits, physical Ising machines, and mechanical waves) alongside bio-interface and wetware domains (biohybrid spiking circuits, neuromorphic bioelectronics, and organoid intelligence)."
+caption="Alternative physical substrates (2C) and bio-interface and wetware convergences (2D) beyond standard CMOS."
+position="center"
+size="1024x"
+zoomable="true"
+>}}
+
 ## The Three Dimensions of Neuromorphic Research
 
 The categories above are useful for organizing the landscape, but they should not be interpreted as an exclusive classification. A research project can belong to several categories simultaneously because neuromorphic research operates across three distinct dimensions.
@@ -161,6 +198,15 @@ These dimensions can be combined in many ways:
 | Active Inference | Bayesian inference and action | Not substrate-specific (often simulated digitally) | Biologically inspired (cognitively and neurally motivated theory; no biological implementation required) |
 | Photonic neural networks & neuromorphic photonics | Neural networks / reservoirs | Optical | Biologically inspired; functionally emulative where the hardware itself reproduces neural-like dynamics |
 | Organoid computing | Biological neural dynamics | Living tissue | Biologically integrated |
+
+{{< image
+src="three-dimensions-neuromorphic-research.jpg"
+alt="Three-column analytical diagram mapping example research areas across computational principle, physical substrate, and four distinct non-hierarchical biological relationship modes: biologically inspired, functionally emulative, biophysically emulative, and biologically integrated."
+caption="The three dimensions of neuromorphic research: separating computational principle, physical substrate, and qualitative biological relationship."
+position="center"
+size="1024x"
+zoomable="true"
+>}}
 
 This model helps explain why the term neuromorphic can encompass research that looks so different in practice. A computational framework does not require a particular physical substrate, and a physical substrate does not necessarily imply a particular computational principle. Likewise, being biologically inspired is not the same as directly reproducing biological mechanisms.
 
@@ -189,6 +235,15 @@ These groupings are illustrative. A researcher developing an organic electrochem
 These communities don't necessarily disagree about the value of neuromorphic research. Often, they approach different problems with different assumptions about what computation should look like, what constitutes useful progress, and which physical or mathematical tools are appropriate.
 
 > When people call neuromorphic research a "niche field," they are usually looking at only one of these islands, most often the silicon-native one, and missing that the label spans an archipelago of independently converging sciences, each with its own community, tools, and open questions.
+
+{{< image
+src="neuromorphic-archipelago-bridges.jpg"
+alt="Network-cartography diagram showing six partially independent research communities—Silicon-Native, Bottom-Up Physics, Ultrafast Optical, Spiking ML and NeuroAI, Top-Down Cognitive, and Biohybrid—connected by four interdisciplinary bridges: physical reservoir computing, neuromorphic learning hardware, embodied neuromorphic systems, and biohybrid systems."
+caption="The neuromorphic archipelago: six partially independent research communities linked by four cross-disciplinary bridges."
+position="center"
+size="1024x"
+zoomable="true"
+>}}
 
 The islands are not entirely separate. Several research areas already act as bridges between them:
 
