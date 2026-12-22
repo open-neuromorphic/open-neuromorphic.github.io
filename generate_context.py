@@ -1,107 +1,88 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 
 import argparse
+from collections import defaultdict
+from datetime import datetime, timezone
+import fnmatch
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT_FILE = os.path.join(SCRIPT_DIR, "onm_website_hugo_code_bundle.md")
+DEFAULT_MD_OUTPUT = "onm_website_hugo_code_bundle.md"
+DEFAULT_JSON_OUTPUT = "onm_website_hugo_code_bundle.json"
 
 EXCLUDE_DIRS = {
     ".git", ".cache", "node_modules", "public", "resources", "tmp",
-    "__pycache__", ".idea", ".vscode", "venv", ".venv"
+    "__pycache__", ".idea", ".vscode", "venv", ".venv",
 }
 
-EXCLUDE_PATHS = {
-    "assets/images",
-    "assets/plugins",
-    "static/plugins",
-    "static/images",
-    "static/assets"
-}
+PLUGIN_MAP_PATHS = ("assets/plugins", "static/plugins")
+MEDIA_MAP_PATHS = ("assets/images", "static/images", "static/assets", "static/fonts")
+PLUGIN_CODE_EXTENSIONS = {".js", ".mjs", ".cjs", ".ts", ".css", ".scss"}
+MEDIA_LIST_LIMIT = 25
 
 EXCLUDE_FILES = {
     ".DS_Store", "hugo_stats.json", ".hugo_build.lock",
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
     "content_tagging_sheet.csv", "ai_context.md",
-    "onm_website_hugo_code_bundle.md",
+    DEFAULT_MD_OUTPUT, DEFAULT_JSON_OUTPUT,
     "LICENSE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md",
     "readme.md", "CONTRIBUTING-Staging.MD", "theme.toml",
     "flake.nix", "flake.lock", ".markdownlint.json",
-    ".prettierrc", ".jshintrc"
+    ".prettierrc", ".jshintrc",
+}
+
+SENSITIVE_EXTENSIONS = {".pem", ".key", ".p12", ".pfx"}
+
+EXCLUDE_BUNDLE_PATHS = {
+    "scripts/extract_transcripts.py",
+    "scripts/prep_rebuild_contnet.py",
 }
 
 EXCLUDE_EXTENSIONS = {
-    ".jpg", ".jpeg", ".png", ".webp", ".gif",
-    ".svg", ".ico", ".pdf", ".mp4", ".lock"
+    ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".ico", ".pdf", ".mp4", ".lock",
+    ".woff", ".woff2", ".ttf", ".eot", ".otf",
 }
 
 LAYOUT_EXTENSIONS = {
-    ".html", ".md", ".toml", ".yaml", ".yml",
-    ".json", ".js", ".ts", ".scss", ".css",
-    ".xml", ".mod", ".template"
+    ".html", ".md", ".toml", ".yaml", ".yml", ".json", ".js", ".ts",
+    ".scss", ".css", ".xml", ".mod", ".template",
 }
 
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
 LAYOUT_CORE_FILES = {
-    "ARCHITECTURE.md",
-    "generate_context.py",
-    "hugo.toml",
-    "package.json",
-    "postcss.config.js",
-    "tailwind.config.js",
-    "data/community_projects.toml",
-    "data/endorsements.toml",
-    "data/event-types.toml",
-    "data/homepage.toml",
-    "data/nav_sidebars.toml",
-    "data/recurring_events.toml",
-    "data/redirects.toml",
-    "data/social.json",
-    "data/supporters.toml",
-    "data/theme.json",
-    "data/town_halls.toml",
-    "data/used_icons.yml",
-}
-
-LAYOUT_SCRIPTS_EXCLUDE = {
-    "scripts/extract_transcripts.py",
-    "scripts/prep_rebuild_contnet.py",
+    "ARCHITECTURE.md", "generate_context.py", "hugo.toml",
+    "package.json", "postcss.config.js", "tailwind.config.js",
 }
 
 LAYOUT_CORE_PREFIXES = (
-    "layouts/",
-    "archetypes/",
-    "assets/js/",
-    "config/_default/",
-    "scripts/",
-    ".github/ISSUE_TEMPLATE/",
-    ".github/workflows/",
+    "layouts/", "archetypes/", "assets/js/", "config/_default/",
+    "data/", "i18n/", "scripts/", ".github/ISSUE_TEMPLATE/", ".github/workflows/",
 )
 
 DESIGN_CORE_FILES = {
-    "ARCHITECTURE.md",
-    "generate_context.py",
-    "hugo.toml",
-    "postcss.config.js",
-    "tailwind.config.js",
-    "data/theme.json",
-    "data/used_icons.yml",
+    "ARCHITECTURE.md", "generate_context.py", "hugo.toml",
+    "postcss.config.js", "tailwind.config.js", "data/theme.json", "data/used_icons.yml",
 }
 
-DESIGN_CORE_PREFIXES = (
-    "layouts/",
-    "assets/scss/",
-    "assets/js/",
-    "assets/og-template/",
-)
+DESIGN_CORE_PREFIXES = ("layouts/", "assets/scss/", "assets/js/", "assets/og-template/")
+
+CONFIG_CORE_FILES = {
+    "hugo.toml", "go.mod", "package.json", "tailwind.config.js",
+    "postcss.config.js", "generate_context.py",
+}
 
 SAMPLING_DIRS = [
     "content/blog",
     "content/contributors",
+    "content/ecosystem/directory",
     "content/neuromorphic-computing/community-resources",
     "content/neuromorphic-computing/hacking-hours",
     "content/neuromorphic-computing/hardware",
@@ -128,296 +109,21 @@ SAMPLED_JSON_FILES = {
     "data/github_stars.json": 5,
 }
 
+OG_GENERATED_RE = re.compile(r"(?:^og-image|-og)-(?:16x9|4x3|1x1|portrait)\.jpe?g$", re.IGNORECASE)
+GOOGLE_VERIFY_RE = re.compile(r"^static/google[0-9a-f]+\.html$", re.IGNORECASE)
+BUNDLE_FILE_RE = re.compile(r"^onm_website_hugo_code_bundle.*\.(?:md|json)$", re.IGNORECASE)
+SHORTCODE_RE = re.compile(r"\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}")
+PAIRED_SHORTCODE_RE = re.compile(
+    r"(\{\{<\s*([a-zA-Z0-9_-]+)\b[\s\S]*?>\}\})([\s\S]*?)(\{\{<\s*/\2\s*>\}\})"
+    r"|(\{\{%\s*([a-zA-Z0-9_-]+)\b[\s\S]*?%\}\})([\s\S]*?)(\{\{%\s*/\6\s*%\}\})"
+)
+HEADING_RE = re.compile(r"^#{1,6}\s+\S")
+MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)")
+HTML_EMBED_RE = re.compile(r"<(?:img|video|iframe|figure|figcaption|source)\b[^>]*>", re.IGNORECASE)
 
-def get_language(ext: str) -> str:
-    mapping = {
-        "py": "python",
-        "js": "javascript",
-        "ts": "typescript",
-        "md": "markdown",
-        "yml": "yaml",
-        "sh": "bash"
-    }
-    cleaned_ext = ext.lower().strip(".")
-    return mapping.get(cleaned_ext, cleaned_ext)
+AI_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT
 
-
-def get_changed_files_since(git_ref: str) -> set:
-    try:
-        cmd = ["git", "diff", "--name-only", "@{yesterday}" if git_ref.lower() == "yesterday" else git_ref, "HEAD"]
-        res = subprocess.run(cmd, capture_output=True, text=True, cwd=SCRIPT_DIR)
-        if res.returncode == 0:
-            return set(line.strip() for line in res.stdout.splitlines() if line.strip())
-    except Exception as e:
-        print(f"Warning: Failed to fetch diff for '--since {git_ref}': {e}")
-    return set()
-
-
-def _match_scope(rel_path: str, scope: str) -> bool:
-    if scope == "all":
-        return True
-    parts = rel_path.split("/")
-    root_dir = parts[0]
-    if scope == "layouts":
-        if rel_path in LAYOUT_SCRIPTS_EXCLUDE:
-            return False
-        return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
-    elif scope == "design":
-        return rel_path in DESIGN_CORE_FILES or rel_path.startswith(DESIGN_CORE_PREFIXES)
-    elif scope == "content":
-        return root_dir == "content"
-    elif scope == "assets":
-        return root_dir in ("assets", "static")
-    elif scope == "config":
-        return root_dir in ("config", "data", "scripts", ".github") or rel_path in ("hugo.toml", "package.json", "tailwind.config.js", "postcss.config.js", "generate_context.py")
-    return True
-
-
-def is_in_scope(rel_path: str, scopes: list[str]) -> bool:
-    return any(_match_scope(rel_path, scope) for scope in scopes)
-
-
-def extract_frontmatter_only(content: str) -> str:
-    for delim in ("---", "+++"):
-        if content.startswith(delim):
-            end = content.find(f"\n{delim}", len(delim))
-            if end != -1:
-                return content[:end + len(delim) + 1]
-    return content
-
-
-def clean_toml_content(content: str) -> str:
-    lines = content.splitlines()
-    cleaned = [line for line in lines if not re.match(r'^\s*#{10,}', line)]
-    return "\n".join(cleaned)
-
-
-def sample_toml_by_table(content: str, max_per_table: int) -> str:
-    lines = content.splitlines()
-    out = []
-    counts = {}
-    skipping = False
-    elided_tables = set()
-    for line in lines:
-        m = re.match(r'^\s*\[\[([^\]]+)\]\]', line)
-        if m:
-            table_name = m.group(1).strip()
-            counts[table_name] = counts.get(table_name, 0) + 1
-            if counts[table_name] > max_per_table:
-                if table_name not in elided_tables:
-                    out.append(f"# ... (additional [[{table_name}]] entries elided)")
-                    elided_tables.add(table_name)
-                skipping = True
-                continue
-            skipping = False
-        elif re.match(r'^\s*\[[^\[][^\]]*\]', line):
-            skipping = False
-        elif skipping:
-            continue
-        out.append(line)
-    return "\n".join(out)
-
-
-def sample_json_object(content: str, max_keys: int) -> str:
-    try:
-        data = json.loads(content)
-    except Exception:
-        return content
-    if not isinstance(data, dict) or len(data) <= max_keys:
-        return content
-    sampled = {}
-    for i, (k, v) in enumerate(data.items()):
-        if i >= max_keys:
-            break
-        sampled[k] = v
-    sampled["_elided"] = f"{len(data) - max_keys} additional entries elided"
-    return json.dumps(sampled, indent=2)
-
-
-def build_git_history_section() -> str:
-    lines = [
-        "## RECENT ACTIVITY LOG (Git History)",
-        "> *The following are the most recent commits. Understanding the WHY and GOAL of these changes helps prevent regressions.*",
-        ""
-    ]
-    try:
-        fmt = "--pretty=format:---COMMIT---%n%cd | [%h] %s"
-        result = subprocess.run(
-            ["git", "log", "-n", "10", "--name-status", fmt, "--date=format:%Y-%m-%d %H:%M"],
-            capture_output=True, text=True, cwd=SCRIPT_DIR, check=True
-        )
-        if not result.stdout.strip():
-            lines.append("*No git history found.*")
-        else:
-            commits = result.stdout.strip().split("---COMMIT---")
-            for commit in commits:
-                commit = commit.strip()
-                if not commit:
-                    continue
-                parts = commit.split('\n')
-                lines.append(f"**{parts[0]}**")
-                files_modified = []
-                for body_line in parts[1:]:
-                    body_line = body_line.strip()
-                    if not body_line:
-                        continue
-                    if re.match(r'^[A-Z]\s+(.+)', body_line):
-                        files_modified.append(f"  - `{body_line}`")
-                if files_modified:
-                    lines.append("\n**Files Updated:**")
-                    lines.extend(files_modified)
-                lines.append("")
-    except Exception as e:
-        lines.append(f"*(Could not read git history: {e})*")
-    return "\n".join(lines)
-
-
-def gather_project_data(
-    root_dir: str,
-    scopes: list[str],
-    since: str = None,
-    frontmatter_only: bool = False,
-    content_sample_limit: int = 3,
-    sample_data: bool = True,
-) -> tuple[str, str, int]:
-    changed_files = get_changed_files_since(since) if since else None
-    map_paths = []
-    collapsed_counts = {}
-    bundled_blocks = []
-    bundled_count = 0
-    sampling_counts = {}
-    elided_counts = {}
-
-    for root, dirs, files in os.walk(root_dir):
-        new_dirs = []
-        for d in sorted(dirs):
-            full_dir = os.path.join(root, d)
-            rel_dir = os.path.relpath(full_dir, root_dir).replace("\\", "/")
-            if d not in EXCLUDE_DIRS and not any(rel_dir.startswith(ep) for ep in EXCLUDE_PATHS):
-                new_dirs.append(d)
-        dirs[:] = new_dirs
-
-        for f in sorted(files):
-            if f in EXCLUDE_FILES:
-                continue
-
-            ext = os.path.splitext(f)[1].lower().strip()
-            if ext in EXCLUDE_EXTENSIONS:
-                continue
-
-            full_path = os.path.join(root, f)
-            rel_path = os.path.relpath(full_path, root_dir).replace("\\", "/")
-
-            if rel_path.startswith("content/blog/") and (
-                ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"
-            ):
-                continue
-
-            collapsed_target = None
-            if f != "_index.md":
-                for cdir in COLLAPSE_MAP_DIRS:
-                    if rel_path.startswith(cdir + "/"):
-                        collapsed_target = cdir
-                        break
-            if collapsed_target:
-                collapsed_counts[collapsed_target] = collapsed_counts.get(collapsed_target, 0) + 1
-            else:
-                map_paths.append(rel_path)
-
-            if changed_files is not None and rel_path not in changed_files:
-                continue
-            if not is_in_scope(rel_path, scopes):
-                continue
-
-            if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py"):
-                continue
-            if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
-                continue
-
-            elided = False
-            if content_sample_limit > 0:
-                for s_dir in SAMPLING_DIRS:
-                    if rel_path.startswith(s_dir + "/") and f != "_index.md" and ext == ".md":
-                        sampling_counts[s_dir] = sampling_counts.get(s_dir, 0) + 1
-                        if sampling_counts[s_dir] > content_sample_limit:
-                            elided_counts[s_dir] = elided_counts.get(s_dir, 0) + 1
-                            elided = True
-                        break
-            if elided:
-                continue
-
-            try:
-                with open(full_path, "r", encoding="utf-8", errors="replace") as file:
-                    content = file.read().strip()
-                if not content:
-                    continue
-
-                if frontmatter_only and rel_path.startswith("content/") and ext == ".md":
-                    content = extract_frontmatter_only(content)
-                if ext == ".toml":
-                    content = clean_toml_content(content)
-                    if sample_data and rel_path in SAMPLED_DATA_FILES:
-                        content = sample_toml_by_table(content, SAMPLED_DATA_FILES[rel_path])
-                elif ext == ".json" and sample_data and rel_path in SAMPLED_JSON_FILES:
-                    content = sample_json_object(content, SAMPLED_JSON_FILES[rel_path])
-
-                lang = get_language(ext)
-                bundled_blocks.extend([f"### `{rel_path}`", f"```{lang}", content, "```", ""])
-                bundled_count += 1
-            except Exception:
-                pass
-
-    for cdir in sorted(collapsed_counts):
-        map_paths.append(f"{cdir}/... ({collapsed_counts[cdir]} leaf files collapsed)")
-    map_paths.sort()
-
-    map_str = "## DIRECTORY MAP\n> *Structural map of the repository (leaf content files collapsed into counts).*\n\n```text\n" + "\n".join(map_paths) + "\n```\n"
-
-    bundle_str = "## CODEBASE SOURCE FILES\n\n"
-    if bundled_count == 0:
-        bundle_str += "> *No files matched the current scope and filter parameters.*\n"
-    else:
-        bundle_str += "\n".join(bundled_blocks)
-        if elided_counts:
-            bundle_str += "\n> **Elided Content Samples (schemas match `archetypes/`):**\n"
-            for s_dir in sorted(elided_counts):
-                bundle_str += f"> - `{s_dir}/`: {elided_counts[s_dir]} additional files elided\n"
-
-    return map_str, bundle_str, bundled_count
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Generate an economical AI context file for the ONM Hugo project.")
-    parser.add_argument(
-        "--scope",
-        nargs="+",
-        choices=["all", "layouts", "design", "content", "assets", "config"],
-        default=["all"],
-    )
-    parser.add_argument("--since", help="Only bundle files modified since a commit SHA or 'yesterday'.")
-    parser.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits in the prompt.")
-    parser.add_argument("--frontmatter-only", action="store_true", help="For content .md files, include only frontmatter to save tokens.")
-    parser.add_argument(
-        "--sample-limit",
-        type=int,
-        default=None,
-        help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when 'content' is in --scope, otherwise 3; 0 disables data sampling too).",
-    )
-    args = parser.parse_args()
-
-    if args.sample_limit is not None:
-        content_sample_limit = max(0, args.sample_limit)
-        sample_data = args.sample_limit != 0
-    elif "content" in args.scope:
-        content_sample_limit = 0
-        sample_data = True
-    else:
-        content_sample_limit = 3
-        sample_data = True
-
-    ai_directive = """# SYSTEM PROMPT & CONTEXT
-
-STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + 9-file layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
 
 RULES:
 1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
@@ -434,25 +140,750 @@ RULES:
 5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
 """
 
-    print(f"Crawling project directory (Scope: {', '.join(args.scope)})...")
-    git_history_str = build_git_history_section() + "\n" if args.with_git_history else ""
 
-    dir_map_str, bundle_str, bundled_count = gather_project_data(
+def has_path_prefix(rel_path: str, prefix: str) -> bool:
+    clean = prefix.rstrip("/")
+    return rel_path == clean or rel_path.startswith(clean + "/")
+
+
+def is_sensitive_file(filename: str) -> bool:
+    lower = filename.lower()
+    if lower == ".env" or lower.startswith(".env."):
+        return True
+    return os.path.splitext(lower)[1] in SENSITIVE_EXTENSIONS
+
+
+def is_generated_bundle_file(filename: str) -> bool:
+    return bool(BUNDLE_FILE_RE.match(filename))
+
+
+def get_language(ext: str) -> str:
+    mapping = {
+        "py": "python", "js": "javascript", "mjs": "javascript",
+        "cjs": "javascript", "ts": "typescript", "md": "markdown",
+        "yml": "yaml", "sh": "bash",
+    }
+    cleaned = ext.lower().strip(".")
+    return mapping.get(cleaned, cleaned)
+
+
+def make_fence(content: str, min_len: int = 4) -> str:
+    max_run = max((len(m.group(0)) for m in re.finditer(r"`+", content)), default=0)
+    return "`" * max(min_len, max_run + 1)
+
+
+def pluralize(n: int, singular: str, plural: str | None = None) -> str:
+    return f"{n} {singular if n == 1 else (plural or singular + 's')}"
+
+
+def copy_to_clipboard(text: str) -> tuple[bool, str]:
+    data = text.encode("utf-8")
+    candidates: list[tuple[list[str], str]] = []
+    ps_cmd = "[Console]::InputEncoding = [System.Text.Encoding]::UTF8; Set-Clipboard -Value ([Console]::In.ReadToEnd())"
+
+    if sys.platform.startswith("linux"):
+        has_wayland = bool(os.environ.get("WAYLAND_DISPLAY"))
+        has_x11 = bool(os.environ.get("DISPLAY"))
+        if has_wayland and shutil.which("wl-copy"):
+            candidates.append((["wl-copy"], "wl-copy"))
+        if has_x11:
+            if shutil.which("xclip"):
+                candidates.append((["xclip", "-selection", "clipboard"], "xclip"))
+            if shutil.which("xsel"):
+                candidates.append((["xsel", "--clipboard", "--input"], "xsel"))
+        if not candidates and shutil.which("powershell.exe"):
+            candidates.append((["powershell.exe", "-NoProfile", "-Command", ps_cmd], "powershell.exe"))
+        if not candidates:
+            if not has_wayland and not has_x11:
+                return False, "no display server (DISPLAY/WAYLAND_DISPLAY) detected"
+            return False, "install 'xclip' or 'wl-clipboard' on Ubuntu"
+    elif sys.platform == "darwin":
+        if shutil.which("pbcopy"):
+            candidates.append((["pbcopy"], "pbcopy"))
+        else:
+            return False, "pbcopy not found"
+    elif sys.platform == "win32":
+        if shutil.which("powershell"):
+            candidates.append((["powershell", "-NoProfile", "-Command", ps_cmd], "PowerShell Set-Clipboard"))
+        elif shutil.which("clip"):
+            candidates.append((["clip"], "clip"))
+        else:
+            return False, "no Windows clipboard tool found"
+    else:
+        return False, f"unsupported platform: {sys.platform}"
+
+    last_err = "unknown error"
+    for cmd, label in candidates:
+        try:
+            res = subprocess.run(cmd, input=data, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False)
+            if res.returncode == 0:
+                return True, label
+            last_err = f"{label} exited with code {res.returncode}"
+        except Exception as exc:
+            last_err = f"{label} failed ({exc})"
+    return False, last_err
+
+
+def run_git(args: list[str], cwd: str) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(["git", *args], capture_output=True, text=True, cwd=cwd, timeout=10, check=False)
+    except Exception:
+        return None
+
+
+def get_git_metadata(cwd: str, extra_excludes: set[str] | None = None) -> dict:
+    info: dict = {"branch": None, "commit": None, "dirty_files": []}
+    excl = extra_excludes or set()
+    res_branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd)
+    if res_branch and res_branch.returncode == 0:
+        info["branch"] = res_branch.stdout.strip()
+    res_sha = run_git(["rev-parse", "--short", "HEAD"], cwd)
+    if res_sha and res_sha.returncode == 0:
+        info["commit"] = res_sha.stdout.strip()
+    res_status = run_git(["status", "--porcelain"], cwd)
+    if res_status and res_status.returncode == 0:
+        dirty = []
+        for line in res_status.stdout.splitlines():
+            if len(line) > 3:
+                rel = line[3:].strip().split(" -> ")[-1].strip('"').replace("\\", "/")
+                fname = os.path.basename(rel)
+                if fname not in EXCLUDE_FILES and not is_sensitive_file(fname) and not is_generated_bundle_file(fname) and rel not in excl:
+                    dirty.append(rel)
+        info["dirty_files"] = sorted(set(dirty))
+    return info
+
+
+def get_changed_files_since(git_ref: str, cwd: str) -> set[str]:
+    changed: set[str] = set()
+    ref_lower = git_ref.lower()
+    target_ref = "HEAD" if ref_lower in ("dirty", "uncommitted", "wip") else ("@{yesterday}" if ref_lower == "yesterday" else git_ref)
+    res_diff = run_git(["diff", "--name-only", target_ref], cwd)
+    if res_diff and res_diff.returncode == 0:
+        changed.update(ln.strip().replace("\\", "/") for ln in res_diff.stdout.splitlines() if ln.strip())
+    elif res_diff is not None:
+        print(f"Warning: git diff failed for '--since {git_ref}': {res_diff.stderr.strip()}")
+    res_untracked = run_git(["ls-files", "--others", "--exclude-standard"], cwd)
+    if res_untracked and res_untracked.returncode == 0:
+        changed.update(ln.strip().replace("\\", "/") for ln in res_untracked.stdout.splitlines() if ln.strip())
+    return changed
+
+
+def get_recent_commits(cwd: str, limit: int = 10) -> list[dict]:
+    fmt = "--pretty=format:---COMMIT---%n%cd%x1f%h%x1f%s"
+    res = run_git(["log", "-n", str(limit), "--name-status", fmt, "--date=format:%Y-%m-%d %H:%M"], cwd)
+    if not res or res.returncode != 0 or not res.stdout.strip():
+        return []
+    commits = []
+    for block in res.stdout.strip().split("---COMMIT---"):
+        lines = block.strip().splitlines()
+        if not lines:
+            continue
+        header = lines[0].split("\x1f", 2)
+        if len(header) != 3:
+            continue
+        files_modified = [ln.strip() for ln in lines[1:] if re.match(r"^[A-Z][0-9]*\s+(.+)", ln.strip())]
+        commits.append({"date": header[0], "sha": header[1], "subject": header[2], "files": files_modified})
+    return commits
+
+
+def render_git_history_markdown(commits: list[dict]) -> str:
+    lines = [
+        "## RECENT ACTIVITY LOG (Git History)",
+        "> *The following are the most recent commits. Understanding the WHY and GOAL of these changes helps prevent regressions.*",
+        "",
+    ]
+    if not commits:
+        lines.append("*No git history found.*")
+        return "\n".join(lines)
+    for c in commits:
+        lines.append(f"**{c['date']} | [{c['sha']}] {c['subject']}**")
+        if c["files"]:
+            lines.append("\n**Files Updated:**")
+            lines.extend(f"  - `{entry}`" for entry in c["files"])
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _match_scope(rel_path: str, scope: str) -> bool:
+    if scope == "all":
+        return True
+    root_dir = rel_path.split("/", 1)[0]
+    if scope == "layouts":
+        return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
+    if scope == "design":
+        return rel_path in DESIGN_CORE_FILES or rel_path.startswith(DESIGN_CORE_PREFIXES)
+    if scope == "content":
+        return root_dir == "content"
+    if scope == "assets":
+        return root_dir in ("assets", "static")
+    if scope == "config":
+        return root_dir in ("config", "data", "i18n", "scripts", ".github") or rel_path in CONFIG_CORE_FILES
+    return True
+
+
+def is_in_scope(rel_path: str, scopes: list[str]) -> bool:
+    return any(_match_scope(rel_path, scope) for scope in scopes)
+
+
+def matches_explicit_paths(rel_path: str, patterns: list[str]) -> bool:
+    for raw in patterns:
+        pat = raw.strip().replace("\\", "/").lstrip("./")
+        if not pat:
+            continue
+        if any(ch in pat for ch in "*?["):
+            if fnmatch.fnmatch(rel_path, pat):
+                return True
+        elif has_path_prefix(rel_path, pat):
+            return True
+    return False
+
+
+def split_frontmatter(content: str) -> tuple[str, str]:
+    clean = content.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    for delim in ("---", "+++"):
+        m_open = re.match(rf"^{re.escape(delim)}[ \t]*\n", clean)
+        if m_open:
+            rest = clean[m_open.end():]
+            m_close = re.search(rf"(?m)^{re.escape(delim)}[ \t]*$", rest)
+            if m_close:
+                return clean[: m_open.end() + m_close.end()], rest[m_close.end():].lstrip("\n")
+    return "", clean
+
+
+def extract_frontmatter_only(content: str) -> tuple[str, str | None]:
+    fm, body = split_frontmatter(content)
+    if not fm or not body.strip():
+        return content, None
+    note = f"frontmatter-only: body omitted ({pluralize(len(body.splitlines()), 'line')}, ~{len(body.split())} words)"
+    return f"{fm}\n\n<!-- [{note}] -->", note
+
+
+def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_lines: int = 12) -> tuple[str, str | None]:
+    fm, body = split_frontmatter(content)
+    if not body.strip():
+        return content, None
+    body_lines = body.splitlines()
+    if len(body) <= min_body_chars and sum(1 for ln in body_lines if ln.strip()) <= min_body_lines:
+        return content, None
+
+    segments: list[str] = []
+    cur_seg: list[str] = []
+    in_fence, fence_char, fence_len = False, "", 0
+    omitted_code_blocks = omitted_lines = omitted_words = 0
+
+    for ln in body_lines:
+        m_fence = re.match(r"^\s*(`{3,}|~{3,})(.*)$", ln)
+        if not in_fence:
+            if m_fence:
+                if cur_seg:
+                    segments.append("\n".join(cur_seg))
+                    cur_seg = []
+                in_fence, fence_char, fence_len = True, m_fence.group(1)[0], len(m_fence.group(1))
+                omitted_code_blocks += 1
+                omitted_lines += 1
+                omitted_words += len(ln.split())
+            else:
+                cur_seg.append(ln)
+        else:
+            omitted_lines += 1
+            omitted_words += len(ln.split())
+            if m_fence and m_fence.group(1)[0] == fence_char and len(m_fence.group(1)) >= fence_len and not m_fence.group(2).strip():
+                in_fence = False
+    if cur_seg:
+        segments.append("\n".join(cur_seg))
+
+    kept_blocks: list[str] = []
+    for seg in segments:
+        sc_events: list[tuple[int, int, str]] = []
+        occupied: list[tuple[int, int]] = []
+
+        def overlaps(a: int, b: int) -> bool:
+            return any(not (b <= s or a >= e) for s, e in occupied)
+
+        for m in PAIRED_SHORTCODE_RE.finditer(seg):
+            if overlaps(m.start(), m.end()):
+                continue
+            open_tag, inner, close_tag = (m.group(1), m.group(3), m.group(4)) if m.group(1) else (m.group(5), m.group(7), m.group(8))
+            inner_clean = inner.strip()
+            if len(inner_clean) <= 240 and inner_clean.count("\n") <= 4:
+                snippet = m.group(0).strip()
+            else:
+                nested = [nm.group(0).strip() for nm in SHORTCODE_RE.finditer(inner)]
+                omitted_words += len(inner_clean.split())
+                omitted_lines += inner_clean.count("\n") + 1
+                if nested:
+                    snippet = f"{open_tag}\n  <!-- ... prose omitted ... -->\n  " + "\n  ".join(nested) + f"\n{close_tag}"
+                else:
+                    snippet = f"{open_tag} <!-- ... ~{len(inner_clean.split())} words omitted ... --> {close_tag}"
+            sc_events.append((m.start(), m.end(), snippet))
+            occupied.append((m.start(), m.end()))
+
+        for m in SHORTCODE_RE.finditer(seg):
+            if not overlaps(m.start(), m.end()):
+                sc_events.append((m.start(), m.end(), m.group(0).strip()))
+                occupied.append((m.start(), m.end()))
+
+        sc_events.sort(key=lambda x: x[0])
+
+        def scan_plain(chunk: str) -> None:
+            nonlocal omitted_lines, omitted_words
+            for ln in chunk.splitlines():
+                stripped = ln.strip()
+                if not stripped:
+                    continue
+                if HEADING_RE.match(stripped):
+                    kept_blocks.append(stripped)
+                elif MD_IMAGE_RE.search(stripped) or HTML_EMBED_RE.search(stripped):
+                    if len(stripped) <= 220:
+                        kept_blocks.append(stripped)
+                    else:
+                        embeds = MD_IMAGE_RE.findall(stripped) + HTML_EMBED_RE.findall(stripped)
+                        kept_blocks.extend(embeds)
+                        omitted_words += max(0, len(stripped.split()) - sum(len(e.split()) for e in embeds))
+                else:
+                    omitted_lines += 1
+                    omitted_words += len(stripped.split())
+
+        pos = 0
+        for start, end, snippet in sc_events:
+            scan_plain(seg[pos:start])
+            kept_blocks.append(snippet)
+            pos = end
+        scan_plain(seg[pos:])
+
+    if omitted_lines == 0 and omitted_code_blocks == 0:
+        return content, None
+
+    note_parts = [pluralize(omitted_lines, "line"), f"~{omitted_words} words"]
+    if omitted_code_blocks:
+        note_parts.append(pluralize(omitted_code_blocks, "code block"))
+    note = f"compact-content: {', '.join(note_parts)} omitted; frontmatter, headings, shortcodes & image embeds retained"
+    out_parts = ([fm] if fm else []) + [f"<!-- [{note}] -->"] + (["\n".join(kept_blocks)] if kept_blocks else [])
+    return "\n\n".join(out_parts), note
+
+
+def clean_toml_content(content: str) -> str:
+    return "\n".join(ln for ln in content.splitlines() if not re.match(r"^\s*#{10,}", ln))
+
+
+def sample_toml_by_table(content: str, max_per_table: int) -> tuple[str, bool]:
+    out: list[str] = []
+    counts: dict[str, int] = {}
+    elided_tables: set[str] = set()
+    skipping = False
+    skipped_parent: str | None = None
+    was_sampled = False
+
+    for line in content.splitlines():
+        m_arr = re.match(r"^\s*\[\[([^\]]+)\]\]", line)
+        m_tbl = re.match(r"^\s*\[([^\[\]]+)\]", line) if not m_arr else None
+        if m_arr:
+            table_name = m_arr.group(1).strip()
+            if skipped_parent and (table_name == skipped_parent or table_name.startswith(skipped_parent + ".")):
+                skipping = True
+                continue
+            skipped_parent = None
+            for k in [k for k in counts if k.startswith(table_name + ".")]:
+                del counts[k]
+                elided_tables.discard(k)
+            counts[table_name] = counts.get(table_name, 0) + 1
+            if counts[table_name] > max_per_table:
+                was_sampled = True
+                if table_name not in elided_tables:
+                    out.append(f"# ... (additional [[{table_name}]] entries elided)")
+                    elided_tables.add(table_name)
+                skipping, skipped_parent = True, table_name
+                continue
+            skipping = False
+        elif m_tbl:
+            table_name = m_tbl.group(1).strip()
+            if skipped_parent and table_name.startswith(skipped_parent + "."):
+                skipping = True
+                continue
+            skipped_parent, skipping = None, False
+        elif skipping:
+            continue
+        out.append(line)
+    return "\n".join(out), was_sampled
+
+
+def sample_json_object(content: str, max_keys: int) -> tuple[str, bool]:
+    try:
+        data = json.loads(content)
+    except Exception:
+        return content, False
+    if not isinstance(data, dict) or len(data) <= max_keys:
+        return content, False
+    sampled = dict(list(data.items())[:max_keys])
+    sampled["_elided"] = f"{len(data) - max_keys} additional entries elided"
+    return json.dumps(sampled, indent=2), True
+
+
+def select_sampled_paths(candidates: list[str], s_dir: str, limit: int) -> tuple[set[str], int]:
+    if limit <= 0 or len(candidates) <= limit:
+        return set(candidates), 0
+    prefix = s_dir + "/"
+    groups: dict[str, list[str]] = defaultdict(list)
+    for rel_path in sorted(candidates):
+        parts = rel_path[len(prefix):].split("/")
+        groups[parts[0] if len(parts) >= 3 else ""].append(rel_path)
+
+    selected: list[str] = []
+    if len(groups) > 1:
+        keys, idx = sorted(groups), 0
+        while len(selected) < limit:
+            added = False
+            for gk in keys:
+                if idx < len(groups[gk]):
+                    selected.append(groups[gk][idx])
+                    added = True
+                    if len(selected) >= limit:
+                        break
+            if not added:
+                break
+            idx += 1
+    else:
+        selected = sorted(candidates)[:limit]
+    return set(selected), len(candidates) - len(selected)
+
+
+def gather_project_data(
+    root_dir: str,
+    scopes: list[str],
+    explicit_paths: list[str],
+    since: str | None = None,
+    content_mode: str = "full",
+    content_sample_limit: int = 3,
+    sample_data: bool = True,
+    full_map: bool = False,
+    extra_exclude_rel_paths: set[str] | None = None,
+) -> dict:
+    changed_files = get_changed_files_since(since, root_dir) if since else None
+    excluded_rel = set(extra_exclude_rel_paths or ())
+
+    map_paths: list[str] = []
+    collapsed_content_paths: dict[str, list[str]] = defaultdict(list)
+    plugin_code_files: list[str] = []
+    plugin_collapsed_counts: dict[str, int] = defaultdict(int)
+    media_top_files: dict[str, list[str]] = defaultdict(list)
+    media_collapsed_counts: dict[str, int] = defaultdict(int)
+    media_og_counts: dict[str, int] = defaultdict(int)
+    candidates: list[tuple[str, str, str, bool]] = []
+
+    for root, dirs, files in os.walk(root_dir):
+        dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
+        for f in sorted(files):
+            if f in EXCLUDE_FILES or is_sensitive_file(f) or is_generated_bundle_file(f):
+                continue
+            full_path = os.path.join(root, f)
+            rel_path = os.path.relpath(full_path, root_dir).replace("\\", "/")
+            if rel_path in excluded_rel:
+                continue
+            ext = os.path.splitext(f)[1].lower().strip()
+
+            plugin_root = next((p for p in PLUGIN_MAP_PATHS if has_path_prefix(rel_path, p)), None)
+            if plugin_root is not None:
+                if ext in PLUGIN_CODE_EXTENSIONS:
+                    plugin_code_files.append(rel_path)
+                    map_paths.append(rel_path)
+                else:
+                    parts = rel_path[len(plugin_root) + 1:].split("/")
+                    bucket = f"{plugin_root}/{parts[0]}" if len(parts) > 1 else plugin_root
+                    plugin_collapsed_counts[bucket] += 1
+                continue
+
+            media_root = next((p for p in MEDIA_MAP_PATHS if has_path_prefix(rel_path, p)), None)
+            if media_root is not None:
+                parts = rel_path[len(media_root) + 1:].split("/")
+                if OG_GENERATED_RE.search(f):
+                    media_og_counts[media_root] += 1
+                elif len(parts) > 1:
+                    media_collapsed_counts[f"{media_root}/{parts[0]}"] += 1
+                else:
+                    media_top_files[media_root].append(rel_path)
+                continue
+
+            if ext in EXCLUDE_EXTENSIONS:
+                continue
+            if rel_path.startswith("content/blog/") and (ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"):
+                continue
+
+            collapsed_target = next((cdir for cdir in COLLAPSE_MAP_DIRS if f != "_index.md" and rel_path.startswith(cdir + "/")), None)
+            if collapsed_target:
+                collapsed_content_paths[collapsed_target].append(rel_path)
+                if full_map:
+                    map_paths.append(rel_path)
+            else:
+                map_paths.append(rel_path)
+
+            explicit_hit = bool(explicit_paths) and matches_explicit_paths(rel_path, explicit_paths)
+            if changed_files is not None and rel_path not in changed_files:
+                continue
+            if not explicit_hit:
+                if not scopes or not is_in_scope(rel_path, scopes):
+                    continue
+                if rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path):
+                    continue
+            if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py" or explicit_hit):
+                continue
+            if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
+                continue
+            candidates.append((rel_path, full_path, ext, explicit_hit))
+
+    for media_root, paths in sorted(media_top_files.items()):
+        if len(paths) <= MEDIA_LIST_LIMIT:
+            map_paths.extend(paths)
+        else:
+            media_collapsed_counts[media_root] += len(paths)
+
+    collapsed_assets: dict[str, str] = {}
+    for bucket, count in sorted(plugin_collapsed_counts.items()):
+        map_paths.append(f"{bucket}/... ({count} non-code files collapsed)")
+        collapsed_assets[bucket] = f"{count} non-code files"
+    for bucket, count in sorted(media_collapsed_counts.items()):
+        map_paths.append(f"{bucket}/... ({count} asset files collapsed)")
+        collapsed_assets[bucket] = f"{count} asset files"
+    for media_root, count in sorted(media_og_counts.items()):
+        map_paths.append(f"{media_root}/... ({count} generated OG images collapsed)")
+        collapsed_assets[f"{media_root} (generated OG)"] = f"{count} generated OG images"
+
+    if not full_map:
+        for cdir in sorted(collapsed_content_paths):
+            map_paths.append(f"{cdir}/... ({len(collapsed_content_paths[cdir])} leaf files collapsed)")
+    map_paths.sort()
+    for cdir in collapsed_content_paths:
+        collapsed_content_paths[cdir].sort()
+
+    sampling_groups: dict[str, list[str]] = defaultdict(list)
+    for rel_path, _, ext, explicit_hit in candidates:
+        if explicit_hit or content_sample_limit <= 0 or ext != ".md" or os.path.basename(rel_path) == "_index.md":
+            continue
+        for s_dir in SAMPLING_DIRS:
+            if rel_path.startswith(s_dir + "/"):
+                sampling_groups[s_dir].append(rel_path)
+                break
+
+    allowed_sampled: set[str] = set()
+    elided_counts: dict[str, int] = {}
+    sampled_member_set: set[str] = set()
+    for s_dir, group_paths in sampling_groups.items():
+        sampled_member_set.update(group_paths)
+        chosen, elided_n = select_sampled_paths(group_paths, s_dir, content_sample_limit)
+        allowed_sampled.update(chosen)
+        if elided_n > 0:
+            elided_counts[s_dir] = elided_n
+
+    bundled_files: dict[str, dict] = {}
+    by_top_dir: dict[str, dict[str, int]] = defaultdict(lambda: {"files": 0, "bytes": 0})
+
+    for rel_path, full_path, ext, explicit_hit in sorted(candidates, key=lambda x: x[0]):
+        if rel_path in sampled_member_set and rel_path not in allowed_sampled:
+            continue
+        try:
+            with open(full_path, "r", encoding="utf-8", errors="replace") as file:
+                raw_content = file.read().lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
+            if not raw_content.strip():
+                continue
+            content, mode, note = raw_content, "full", None
+            is_leaf_md = rel_path.startswith("content/") and ext == ".md" and os.path.basename(rel_path) != "_index.md"
+
+            if content_mode == "frontmatter" and rel_path.startswith("content/") and ext == ".md" and not explicit_hit:
+                content, note = extract_frontmatter_only(content)
+                if note:
+                    mode = "frontmatter"
+            elif content_mode == "compact" and is_leaf_md and not explicit_hit:
+                content, note = compact_markdown_content(content)
+                if note:
+                    mode = "compact"
+
+            if ext == ".toml":
+                content = clean_toml_content(content)
+                if sample_data and not explicit_hit and rel_path in SAMPLED_DATA_FILES:
+                    max_n = SAMPLED_DATA_FILES[rel_path]
+                    content, was_sampled = sample_toml_by_table(content, max_n)
+                    if was_sampled:
+                        mode, note = "sampled", f"sampled: capped at {max_n} entries per [[table]]"
+            elif ext == ".json" and sample_data and not explicit_hit and rel_path in SAMPLED_JSON_FILES:
+                max_k = SAMPLED_JSON_FILES[rel_path]
+                content, was_sampled = sample_json_object(content, max_k)
+                if was_sampled:
+                    mode, note = "sampled", f"sampled: capped at {max_k} top-level keys"
+
+            byte_len = len(content.encode("utf-8"))
+            entry: dict = {
+                "lang": get_language(ext),
+                "bytes": byte_len,
+                "lines": content.count("\n") + 1,
+                "mode": mode,
+                "sha256": hashlib.sha256(raw_content.encode("utf-8")).hexdigest()[:16],
+                "content": content,
+            }
+            if note:
+                entry["note"] = note
+            bundled_files[rel_path] = entry
+            top_dir = rel_path.split("/", 1)[0] if "/" in rel_path else "(root)"
+            by_top_dir[top_dir]["files"] += 1
+            by_top_dir[top_dir]["bytes"] += byte_len
+        except Exception as exc:
+            print(f"Warning: skipped {rel_path}: {exc}")
+
+    return {
+        "directory_map": map_paths,
+        "asset_map": {"plugin_code_files": sorted(plugin_code_files), "collapsed_assets": collapsed_assets},
+        "collapsed_content_paths": dict(sorted(collapsed_content_paths.items())),
+        "elided_content": dict(sorted(elided_counts.items())),
+        "files": bundled_files,
+        "by_top_dir": dict(sorted(by_top_dir.items(), key=lambda kv: -kv[1]["bytes"])),
+    }
+
+
+def render_markdown_bundle(
+    git_meta: dict,
+    recent_commits: list[dict] | None,
+    data: dict,
+    include_prompt: bool,
+    full_map: bool,
+) -> str:
+    sections: list[str] = [AI_DIRECTIVE.rstrip()] if include_prompt else []
+    meta_bits = []
+    if git_meta.get("branch"):
+        commit_str = f"@{git_meta['commit']}" if git_meta.get("commit") else ""
+        meta_bits.append(f"Git: `{git_meta['branch']}{commit_str}`")
+    if git_meta.get("dirty_files"):
+        meta_bits.append(f"Uncommitted: {pluralize(len(git_meta['dirty_files']), 'file')}")
+    has_excerpts = any(f["mode"] != "full" for f in data["files"].values())
+    meta_bits.append(
+        "Format: CommonMark dynamic fences (4+ backticks)"
+        + ("; excerpted files are marked and must not be overwritten wholesale" if has_excerpts else "")
+    )
+    sections.append("> *" + " | ".join(meta_bits) + "*\n")
+
+    map_text = "\n".join(data["directory_map"])
+    map_fence = make_fence(map_text)
+    map_note = "full repository paths" if full_map else "leaf content & bulky non-code assets collapsed into counts; plugin code listed"
+    sections.append(f"## DIRECTORY MAP\n> *Structural map of the repository ({map_note}).*\n\n{map_fence}text\n{map_text}\n{map_fence}\n")
+
+    if recent_commits is not None:
+        sections.append(render_git_history_markdown(recent_commits) + "\n")
+
+    blocks = ["## CODEBASE SOURCE FILES", ""]
+    if not data["files"]:
+        blocks.append("> *No files matched the current scope and filter parameters.*")
+    else:
+        for rel_path, info in data["files"].items():
+            fence = make_fence(info["content"])
+            blocks.append(f"### `{rel_path}`")
+            if info["mode"] != "full" and info.get("note"):
+                blocks.append(f"> *Excerpt ({info['note']}) — do not overwrite full file from this excerpt.*")
+            blocks.extend([f"{fence}{info['lang']}", info["content"], fence, ""])
+        if data["elided_content"]:
+            blocks.append("> **Elided Content Samples (schemas match `archetypes/`):**")
+            blocks.extend(f"> - `{s_dir}/`: {count} additional files elided" for s_dir, count in data["elided_content"].items())
+
+    sections.append("\n".join(blocks).rstrip() + "\n")
+    return "\n".join(sections)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate an economical AI context bundle (Markdown or JSON) for the ONM Hugo project.")
+    parser.add_argument("--scope", nargs="+", choices=["all", "layouts", "design", "content", "assets", "config"], default=None, help="Bundle scopes (default: all, or none if --paths is supplied without --scope).")
+    parser.add_argument("--paths", nargs="+", default=[], help="Explicit relative file paths, folder prefixes, or globs to include (bypasses sampling & compaction).")
+    parser.add_argument("--since", help="Only bundle files changed since a git ref, 'yesterday', or 'dirty' (includes uncommitted & untracked).")
+    parser.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits (with renames/copies).")
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument("--compact-content", action="store_true", help="Keep _index.md intact; strip prose & code blocks from leaf content/*.md while retaining frontmatter, headings, shortcodes & image embeds.")
+    mode_group.add_argument("--frontmatter-only", action="store_true", help="For content/*.md files, include only frontmatter with an elision marker.")
+    parser.add_argument("--sample-limit", type=int, default=None, help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when content/--compact-content/--frontmatter-only is used, else 3; 0 disables data sampling too).")
+    parser.add_argument("--format", choices=["md", "json"], default="md", help="Output format: 'md' (CommonMark with dynamic fences) or 'json' (zero-parse structure for code execution).")
+    parser.add_argument("-o", "--output", default=None, help="Override output file path (defaults to onm_website_hugo_code_bundle.md or .json).")
+    parser.add_argument("--full-map", action="store_true", help="List all leaf content files individually in DIRECTORY MAP instead of collapsing.")
+    parser.add_argument("--no-prompt", action="store_true", help="Omit the # SYSTEM PROMPT & CONTEXT directive.")
+    clip_group = parser.add_mutually_exclusive_group()
+    clip_group.add_argument("--no-clipboard", action="store_true", help="Do not copy the generated context to the system clipboard.")
+    clip_group.add_argument("--clipboard", action="store_true", help="Force copying output to the system clipboard (even with --format json).")
+    args = parser.parse_args()
+
+    scopes = args.scope if args.scope is not None else ([] if args.paths else ["all"])
+    content_mode = "compact" if args.compact_content else ("frontmatter" if args.frontmatter_only else "full")
+    if args.sample_limit is not None:
+        content_sample_limit = max(0, args.sample_limit)
+        sample_data = args.sample_limit != 0
+    elif "content" in scopes or content_mode != "full":
+        content_sample_limit, sample_data = 0, True
+    else:
+        content_sample_limit, sample_data = 3, True
+
+    default_out = DEFAULT_JSON_OUTPUT if args.format == "json" else DEFAULT_MD_OUTPUT
+    output_file = os.path.abspath(args.output) if args.output else os.path.join(SCRIPT_DIR, default_out)
+    extra_excludes: set[str] = set()
+    try:
+        out_rel = os.path.relpath(output_file, SCRIPT_DIR).replace("\\", "/")
+        if not out_rel.startswith(".."):
+            extra_excludes.add(out_rel)
+    except ValueError:
+        pass
+
+    scope_desc = ", ".join(scopes) if scopes else "explicit --paths only"
+    print(f"Crawling project directory (Scope: {scope_desc}, Mode: {content_mode}, Format: {args.format})...")
+    git_meta = get_git_metadata(SCRIPT_DIR, extra_excludes)
+    recent_commits = get_recent_commits(SCRIPT_DIR) if args.with_git_history else None
+
+    data = gather_project_data(
         SCRIPT_DIR,
-        args.scope,
-        args.since,
-        args.frontmatter_only,
-        content_sample_limit,
-        sample_data,
+        scopes=scopes,
+        explicit_paths=args.paths,
+        since=args.since,
+        content_mode=content_mode,
+        content_sample_limit=content_sample_limit,
+        sample_data=sample_data,
+        full_map=args.full_map,
+        extra_exclude_rel_paths=extra_excludes,
     )
 
-    output = "\n".join([ai_directive, dir_map_str, git_history_str, bundle_str])
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+    bundled_count = len(data["files"])
+    if args.format == "json":
+        payload = {
+            "schema_version": 2,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generator": "generate_context.py",
+            "git": {**git_meta, **({"recent_commits": recent_commits} if recent_commits is not None else {})},
+            "options": {
+                "scopes": scopes, "paths": args.paths, "since": args.since,
+                "content_mode": content_mode, "sample_limit": content_sample_limit,
+                "sample_data": sample_data, "full_map": args.full_map,
+            },
+            "stats": {"bundled_files": bundled_count, "by_top_dir": data["by_top_dir"], "elided_content": data["elided_content"]},
+            "system_prompt": "" if args.no_prompt else AI_DIRECTIVE.strip(),
+            "directory_map": data["directory_map"],
+            "asset_map": data["asset_map"],
+            "collapsed_content_paths": data["collapsed_content_paths"],
+            "files": data["files"],
+        }
+        output = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        output = render_markdown_bundle(git_meta, recent_commits, data, include_prompt=not args.no_prompt, full_map=args.full_map)
+
+    if os.path.dirname(output_file):
+        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    with open(output_file, "w", encoding="utf-8") as f:
         f.write(output)
 
     size_kb = len(output.encode("utf-8")) / 1024
     est_tokens = len(output) // 4
-    print(f"Context generation complete! ({bundled_count} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens)")
+    print(f"Context generation complete -> {output_file}")
+    print(f"Summary: {bundled_count} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens")
+    if data["by_top_dir"]:
+        breakdown = ", ".join(f"{d} {info['bytes'] / 1024:.1f} KB ({info['files']})" for d, info in list(data["by_top_dir"].items())[:8])
+        print(f"Breakdown: {breakdown}")
+    if size_kb > 400 and args.format == "md" and not args.no_clipboard:
+        print("Tip: Large bundle (>400 KB) — attach the file directly (or use --format json) instead of pasting into chat.")
+
+    should_copy = args.clipboard or (args.format == "md" and not args.no_clipboard)
+    if should_copy:
+        copied, detail = copy_to_clipboard(output)
+        print(f"Copied output to clipboard using {detail}." if copied else f"Note: Could not copy output to clipboard ({detail}).")
+    elif args.format == "json":
+        print("Clipboard skipped for JSON bundle (attach the file directly, or pass --clipboard to copy).")
 
 
 if __name__ == "__main__":
