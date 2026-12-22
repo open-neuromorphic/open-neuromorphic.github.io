@@ -16,6 +16,8 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MD_OUTPUT = "onm_website_hugo_code_bundle.md"
 DEFAULT_JSON_OUTPUT = "onm_website_hugo_code_bundle.json"
+DEFAULT_SPEC_MD_OUTPUT = "onm_website_hugo_spec_bundle.md"
+DEFAULT_SPEC_JSON_OUTPUT = "onm_website_hugo_spec_bundle.json"
 
 EXCLUDE_DIRS = {
     ".git", ".cache", "node_modules", "public", "resources", "tmp",
@@ -31,7 +33,7 @@ EXCLUDE_FILES = {
     ".DS_Store", "hugo_stats.json", ".hugo_build.lock",
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
     "content_tagging_sheet.csv", "ai_context.md",
-    DEFAULT_MD_OUTPUT, DEFAULT_JSON_OUTPUT,
+    DEFAULT_MD_OUTPUT, DEFAULT_JSON_OUTPUT, DEFAULT_SPEC_MD_OUTPUT, DEFAULT_SPEC_JSON_OUTPUT,
     "LICENSE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md",
     "readme.md", "CONTRIBUTING-Staging.MD", "theme.toml",
     "flake.nix", "flake.lock", ".markdownlint.json",
@@ -111,7 +113,7 @@ SAMPLED_JSON_FILES = {
 
 OG_GENERATED_RE = re.compile(r"(?:^og-image|-og)-(?:16x9|4x3|1x1|portrait)\.jpe?g$", re.IGNORECASE)
 GOOGLE_VERIFY_RE = re.compile(r"^static/google[0-9a-f]+\.html$", re.IGNORECASE)
-BUNDLE_FILE_RE = re.compile(r"^onm_website_hugo_code_bundle.*\.(?:md|json)$", re.IGNORECASE)
+BUNDLE_FILE_RE = re.compile(r"^onm_website_hugo_(?:code|spec)_bundle.*\.(?:md|json)$", re.IGNORECASE)
 SHORTCODE_RE = re.compile(r"\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}")
 PAIRED_SHORTCODE_RE = re.compile(
     r"(\{\{<\s*([a-zA-Z0-9_-]+)\b[\s\S]*?>\}\})([\s\S]*?)(\{\{<\s*/\2\s*>\}\})"
@@ -139,6 +141,24 @@ RULES:
    - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts (`INPUT CONTRACT` header on every `layouts/_partials/` file).
    - Register all Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
 5. Always include verification commands (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`) and end every response with a commit message stating WHY and GOAL.
+"""
+
+SPEC_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
+
+STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + layered SCSS (`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter (contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. Automation: Node.js + Python 3.
+
+RULES (AGENT HANDOFF / ARCHITECTURAL SPEC MODE):
+1. Purpose: This bundle is used for full-repo architectural design, high-coupling layout/data refactoring, or exhaustive auditing before handing off implementation to a coding agent (Antigravity) with direct filesystem, Hugo build, and Chrome DevTools access.
+2. Do NOT output giant bash heredoc scripts, full-file dumps, or commit messages unless explicitly requested. Instead provide:
+   - Exact layout/partial/data contracts and affected file paths.
+   - Hugo/SCSS/JS edge cases (including dark/light mode, `partialCached` keys, `data/used_icons.yml`, and frontmatter schema constraints).
+   - Verification checklist (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual checks).
+3. Hugo invariants to uphold:
+   - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
+   - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` (never `relLangURL`).
+   - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts (`INPUT CONTRACT` header on every `layouts/_partials/` file).
+   - Register Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
+   - No decorative comment blocks (`// ---` or `{{/* ---`).
 """
 
 
@@ -747,8 +767,9 @@ def render_markdown_bundle(
     data: dict,
     include_prompt: bool,
     full_map: bool,
+    prompt_directive: str = AI_DIRECTIVE,
 ) -> str:
-    sections: list[str] = [AI_DIRECTIVE.rstrip()] if include_prompt else []
+    sections: list[str] = [prompt_directive.rstrip()] if include_prompt else []
     meta_bits = []
     if git_meta.get("branch"):
         commit_str = f"@{git_meta['commit']}" if git_meta.get("commit") else ""
@@ -798,8 +819,9 @@ def main() -> None:
     mode_group.add_argument("--compact-content", action="store_true", help="Keep _index.md intact; strip prose & code blocks from leaf content/*.md while retaining frontmatter, headings, shortcodes & image embeds.")
     mode_group.add_argument("--frontmatter-only", action="store_true", help="For content/*.md files, include only frontmatter with an elision marker.")
     parser.add_argument("--sample-limit", type=int, default=None, help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when content/--compact-content/--frontmatter-only is used, else 3; 0 disables data sampling too).")
+    parser.add_argument("--mode", choices=["code", "spec"], default="code", help="Prompt directive mode: 'code' (default, atomic patch delivery) or 'spec' (architectural spec & contracts for agent handoff).")
     parser.add_argument("--format", choices=["md", "json"], default="json", help="Output format: 'json' (default, zero-parse structure for code execution) or 'md' (CommonMark with dynamic fences).")
-    parser.add_argument("-o", "--output", default=None, help="Override output file path (defaults to onm_website_hugo_code_bundle.md or .json).")
+    parser.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path (defaults to onm_website_hugo_{code|spec}_bundle.md or .json).")
     parser.add_argument("--full-map", action="store_true", help="List all leaf content files individually in DIRECTORY MAP instead of collapsing.")
     parser.add_argument("--no-prompt", action="store_true", help="Omit the # SYSTEM PROMPT & CONTEXT directive.")
     clip_group = parser.add_mutually_exclusive_group()
@@ -819,7 +841,11 @@ def main() -> None:
     else:
         content_sample_limit, sample_data = 3, True
 
-    default_out = DEFAULT_JSON_OUTPUT if args.format == "json" else DEFAULT_MD_OUTPUT
+    if args.mode == "spec":
+        default_out = DEFAULT_SPEC_JSON_OUTPUT if args.format == "json" else DEFAULT_SPEC_MD_OUTPUT
+    else:
+        default_out = DEFAULT_JSON_OUTPUT if args.format == "json" else DEFAULT_MD_OUTPUT
+    active_directive = SPEC_DIRECTIVE if args.mode == "spec" else AI_DIRECTIVE
     output_file = os.path.abspath(args.output) if args.output else os.path.join(SCRIPT_DIR, default_out)
     extra_excludes: set[str] = set()
     try:
@@ -830,7 +856,7 @@ def main() -> None:
         pass
 
     scope_desc = ", ".join(scopes) if scopes else "explicit --paths only"
-    print(f"Crawling project directory (Scope: {scope_desc}, Mode: {content_mode}, Format: {args.format})...")
+    print(f"Crawling project directory (Scope: {scope_desc}, Content: {content_mode}, Directive: {args.mode}, Format: {args.format})...")
     git_meta = get_git_metadata(SCRIPT_DIR, extra_excludes)
     recent_commits = get_recent_commits(SCRIPT_DIR) if args.with_git_history else None
 
@@ -855,11 +881,11 @@ def main() -> None:
             "git": {**git_meta, **({"recent_commits": recent_commits} if recent_commits is not None else {})},
             "options": {
                 "scopes": scopes, "paths": args.paths, "since": args.since,
-                "content_mode": content_mode, "sample_limit": content_sample_limit,
+                "prompt_mode": args.mode, "content_mode": content_mode, "sample_limit": content_sample_limit,
                 "sample_data": sample_data, "full_map": args.full_map,
             },
             "stats": {"bundled_files": bundled_count, "by_top_dir": data["by_top_dir"], "elided_content": data["elided_content"]},
-            "system_prompt": "" if args.no_prompt else AI_DIRECTIVE.strip(),
+            "system_prompt": "" if args.no_prompt else active_directive.strip(),
             "directory_map": data["directory_map"],
             "asset_map": data["asset_map"],
             "collapsed_content_paths": data["collapsed_content_paths"],
@@ -867,7 +893,7 @@ def main() -> None:
         }
         output = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     else:
-        output = render_markdown_bundle(git_meta, recent_commits, data, include_prompt=not args.no_prompt, full_map=args.full_map)
+        output = render_markdown_bundle(git_meta, recent_commits, data, include_prompt=not args.no_prompt, full_map=args.full_map, prompt_directive=active_directive)
 
     if os.path.dirname(output_file):
         os.makedirs(os.path.dirname(output_file), exist_ok=True)
