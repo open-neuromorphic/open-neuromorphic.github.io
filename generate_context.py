@@ -127,11 +127,12 @@ STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layo
 
 RULES:
 1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
-2. Always output complete file content — never truncated snippets or raw diffs.
+2. Deliver all edits as a single copy-pasteable bash command/script so changes apply from CLI and can be inspected via `git diff` — never manual prose edit instructions or hand-written unified diffs (whose `@@` line counts break `git apply`).
 3. Delivery format:
-   - Single-file edit: one complete code block with the filename as header immediately above.
-   - Multi-file template/code edits: provide a self-contained bash script using single-quoted heredocs (`<<'__HUGO_FILE_EOF__'`) writing complete files so changes can be applied from CLI and inspected via `git diff`.
-   - Bulk content/front-matter migrations: provide a Python 3 stdlib-compatible script (dry-run by default, `--apply` to write) so large refactors run deterministically without manual IDE edits.
+   - Targeted edits to existing files (single or multi-file): emit one self-contained `python3 - <<'__PATCH_EOF__'` block that asserts every exact anchor matches once (`count == 1`) across all files before writing any file (atomic fail-fast patching).
+   - New files, small files (<80 lines), or heavy rewrites (>50% changed): write complete files via `cat <<'__HUGO_FILE_EOF__' > path` (with `mkdir -p` as needed) in the same bash block.
+   - Bulk content/front-matter migrations: provide a Python 3 stdlib script (dry-run by default, `--apply` to write).
+   - Never overwrite an excerpted (`compact`/`frontmatter`/`sampled`) file wholesale without requesting the full file first.
 4. Hugo conventions:
    - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
    - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` — never `relLangURL`.
