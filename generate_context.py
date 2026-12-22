@@ -795,13 +795,13 @@ def main() -> None:
     mode_group.add_argument("--compact-content", action="store_true", help="Keep _index.md intact; strip prose & code blocks from leaf content/*.md while retaining frontmatter, headings, shortcodes & image embeds.")
     mode_group.add_argument("--frontmatter-only", action="store_true", help="For content/*.md files, include only frontmatter with an elision marker.")
     parser.add_argument("--sample-limit", type=int, default=None, help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when content/--compact-content/--frontmatter-only is used, else 3; 0 disables data sampling too).")
-    parser.add_argument("--format", choices=["md", "json"], default="md", help="Output format: 'md' (CommonMark with dynamic fences) or 'json' (zero-parse structure for code execution).")
+    parser.add_argument("--format", choices=["md", "json"], default="json", help="Output format: 'json' (default, zero-parse structure for code execution) or 'md' (CommonMark with dynamic fences).")
     parser.add_argument("-o", "--output", default=None, help="Override output file path (defaults to onm_website_hugo_code_bundle.md or .json).")
     parser.add_argument("--full-map", action="store_true", help="List all leaf content files individually in DIRECTORY MAP instead of collapsing.")
     parser.add_argument("--no-prompt", action="store_true", help="Omit the # SYSTEM PROMPT & CONTEXT directive.")
     clip_group = parser.add_mutually_exclusive_group()
     clip_group.add_argument("--no-clipboard", action="store_true", help="Do not copy the generated context to the system clipboard.")
-    clip_group.add_argument("--clipboard", action="store_true", help="Force copying output to the system clipboard (even with --format json).")
+    clip_group.add_argument("--clipboard", action="store_true", help="Copy output to the system clipboard (enabled by default; pass --no-clipboard to disable).")
     args = parser.parse_args()
 
     scopes = args.scope if args.scope is not None else ([] if args.paths else ["all"])
@@ -879,12 +879,10 @@ def main() -> None:
     if size_kb > 400 and args.format == "md" and not args.no_clipboard:
         print("Tip: Large bundle (>400 KB) — attach the file directly (or use --format json) instead of pasting into chat.")
 
-    should_copy = args.clipboard or (args.format == "md" and not args.no_clipboard)
+    should_copy = args.clipboard or not args.no_clipboard
     if should_copy:
         copied, detail = copy_to_clipboard(output)
         print(f"Copied output to clipboard using {detail}." if copied else f"Note: Could not copy output to clipboard ({detail}).")
-    elif args.format == "json":
-        print("Clipboard skipped for JSON bundle (attach the file directly, or pass --clipboard to copy).")
 
 
 if __name__ == "__main__":
