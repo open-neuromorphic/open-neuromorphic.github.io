@@ -127,18 +127,18 @@ STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, layo
 
 RULES:
 1. No decorative comment blocks (e.g., `// ---` or `{{/* ---`). CI enforces this. Keep code dense.
-2. Deliver all edits as a single copy-pasteable bash command/script so changes apply from CLI and can be inspected via `git diff` — never manual prose edit instructions or hand-written unified diffs (whose `@@` line counts break `git apply`).
+2. Deliver edits as one copy-pasteable bash command chained with `&&` (no bare `set -e`, no prose edits, no hand-written diffs).
 3. Delivery format:
-   - Targeted edits to existing files (single or multi-file): emit one self-contained `python3 - <<'__PATCH_EOF__'` block that asserts every exact anchor matches once (`count == 1`) across all files before writing any file (atomic fail-fast patching).
+   - Targeted edits: emit one compact `python3 - <<'__PATCH_EOF__'` block (<3.5 KB, 1-4 line anchors, <100-col lines) asserting `count == 1` per anchor before writing.
    - New files, small files (<80 lines), or heavy rewrites (>50% changed): write complete files via `cat <<'__HUGO_FILE_EOF__' > path` (with `mkdir -p` as needed) in the same bash block.
    - Bulk content/front-matter migrations: provide a Python 3 stdlib script (dry-run by default, `--apply` to write).
    - Never overwrite an excerpted (`compact`/`frontmatter`/`sampled`) file wholesale without requesting the full file first.
 4. Hugo conventions:
    - Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
    - Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` — never `relLangURL`.
-   - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts.
+   - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts (`INPUT CONTRACT` header on every `layouts/_partials/` file).
    - Register all Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
-5. Always include verification commands (`hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `node scripts/validateContent.js --strict`, `python3 scripts/normalize_content.py`) and end every response with a commit message stating WHY and GOAL.
+5. Always include verification commands (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`) and end every response with a commit message stating WHY and GOAL.
 """
 
 
@@ -581,6 +581,7 @@ def gather_project_data(
             if rel_path in excluded_rel:
                 continue
             ext = os.path.splitext(f)[1].lower().strip()
+            explicit_hit = bool(explicit_paths) and matches_explicit_paths(rel_path, explicit_paths)
 
             plugin_root = next((p for p in PLUGIN_MAP_PATHS if has_path_prefix(rel_path, p)), None)
             if plugin_root is not None:
@@ -591,6 +592,8 @@ def gather_project_data(
                     parts = rel_path[len(plugin_root) + 1:].split("/")
                     bucket = f"{plugin_root}/{parts[0]}" if len(parts) > 1 else plugin_root
                     plugin_collapsed_counts[bucket] += 1
+                if explicit_hit and ext in PLUGIN_CODE_EXTENSIONS and (changed_files is None or rel_path in changed_files):
+                    candidates.append((rel_path, full_path, ext, explicit_hit))
                 continue
 
             media_root = next((p for p in MEDIA_MAP_PATHS if has_path_prefix(rel_path, p)), None)
@@ -606,7 +609,7 @@ def gather_project_data(
 
             if ext in EXCLUDE_EXTENSIONS:
                 continue
-            if rel_path.startswith("content/blog/") and (ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"):
+            if not explicit_hit and rel_path.startswith("content/blog/") and (ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"):
                 continue
 
             collapsed_target = next((cdir for cdir in COLLAPSE_MAP_DIRS if f != "_index.md" and rel_path.startswith(cdir + "/")), None)
@@ -617,7 +620,6 @@ def gather_project_data(
             else:
                 map_paths.append(rel_path)
 
-            explicit_hit = bool(explicit_paths) and matches_explicit_paths(rel_path, explicit_paths)
             if changed_files is not None and rel_path not in changed_files:
                 continue
             if not explicit_hit:
@@ -809,6 +811,8 @@ def main() -> None:
     if args.sample_limit is not None:
         content_sample_limit = max(0, args.sample_limit)
         sample_data = args.sample_limit != 0
+    elif args.since:
+        content_sample_limit, sample_data = 0, False
     elif "content" in scopes or content_mode != "full":
         content_sample_limit, sample_data = 0, True
     else:
