@@ -60,6 +60,7 @@
 * `get-event-collections.html` (`partialCached`): Precomputes time-partitioned `past_all`, `past_by_type`, `upcoming_all`, and `upcoming_by_type` event collections from `get-events.html` and `get-event-times.html`.
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
 * `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
+* `get-contributor-index.html` (`partialCached`): Indexes contributor profiles (`by_slug`, `by_title`) for `resolve-contributor.html` and summary lookups.
 * `get-contributor-activity.html` (`partialCached`): Indexes authored content, date-bounded initiatives, stewardship sections, production credits, and governance voting members by contributor slug and year.
 * `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, unified directory, and per-slug `active_initiatives`, `maintained_software`, `timeline`, and `profile_badges` (`by_slug`, `directory`, `directory_counts`, `by_year`, `years_desc`).
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).

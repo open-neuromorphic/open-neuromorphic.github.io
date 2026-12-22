@@ -20,6 +20,7 @@
       const bubble = document.createElement('div');
       bubble.className = 'contribution-bubble';
       bubble.dataset.busy = 'false';
+      bubble.setAttribute('aria-hidden', 'true');
       bubbleContainer.appendChild(bubble);
       bubblePool.push(bubble);
     }
@@ -37,12 +38,24 @@
         return;
       }
       const containerRect = bubbleContainer.getBoundingClientRect();
+      const leftFadeThreshold = containerRect.left + Math.max(containerRect.width * 0.12, 120);
+      const toHide = [];
       activeBubbles.forEach((bubble, partner) => {
         const partnerRect = partner.getBoundingClientRect();
-        const left = partnerRect.left - containerRect.left + (partnerRect.width / 2) - (bubble.offsetWidth / 2);
+        const partnerCenter = partnerRect.left + (partnerRect.width / 2);
+        if (partnerCenter < leftFadeThreshold) {
+          toHide.push([partner, bubble]);
+          return;
+        }
+        const left = partnerCenter - containerRect.left - (bubble.offsetWidth / 2);
         const top = partnerRect.top - containerRect.top - bubble.offsetHeight - 10;
         bubble.style.transform = `translate(${left}px, ${top}px)`;
       });
+      toHide.forEach(([partner, bubble]) => hideBubble(partner, bubble));
+      if (activeBubbles.size === 0) {
+        rafId = null;
+        return;
+      }
       rafId = requestAnimationFrame(updateBubblePositions);
     };
 
@@ -123,30 +136,51 @@
     };
 
     const hoverBubble = document.createElement('div');
-    hoverBubble.className = 'contribution-bubble';
-    bubbleContainer.appendChild(hoverBubble);
+    hoverBubble.className = 'contribution-bubble pointer-events-none';
+    hoverBubble.setAttribute('role', 'tooltip');
+    hoverBubble.setAttribute('aria-hidden', 'true');
+    section.appendChild(hoverBubble);
     let isHovering = false;
 
+    const showHoverBubble = (partner) => {
+      isHovering = true;
+      Array.from(activeBubbles.entries()).forEach(([p, bubble]) => hideBubble(p, bubble));
+
+      renderBubbleContent(hoverBubble, partner);
+
+      const partnerRect = partner.getBoundingClientRect();
+      const sectionRect = section.getBoundingClientRect();
+      const bubbleWidth = hoverBubble.offsetWidth;
+      const partnerCenterX = partnerRect.left - sectionRect.left + (partnerRect.width / 2);
+      const padding = 12;
+      const rawLeft = partnerCenterX - (bubbleWidth / 2);
+      const clampedLeft = Math.max(padding, Math.min(rawLeft, sectionRect.width - bubbleWidth - padding));
+      const arrowLeft = Math.max(18, Math.min(partnerCenterX - clampedLeft, bubbleWidth - 18));
+      const top = partnerRect.top - sectionRect.top - hoverBubble.offsetHeight - 10;
+
+      hoverBubble.style.setProperty('--arrow-left', `${arrowLeft}px`);
+      hoverBubble.style.transform = `translate(${clampedLeft}px, ${top}px)`;
+      hoverBubble.setAttribute('aria-hidden', 'false');
+      hoverBubble.classList.add('visible');
+    };
+
+    const hideHoverBubble = () => {
+      isHovering = false;
+      hoverBubble.setAttribute('aria-hidden', 'true');
+      hoverBubble.classList.remove('visible');
+    };
+
     partnersWithContributions.forEach(partner => {
-      partner.addEventListener('mouseenter', () => {
-        isHovering = true;
-        Array.from(activeBubbles.entries()).forEach(([p, bubble]) => hideBubble(p, bubble));
+      partner.addEventListener('mouseenter', () => showHoverBubble(partner));
+      partner.addEventListener('mouseleave', hideHoverBubble);
+      partner.addEventListener('focus', () => showHoverBubble(partner));
+      partner.addEventListener('blur', hideHoverBubble);
+    });
 
-        renderBubbleContent(hoverBubble, partner);
-
-        const partnerRect = partner.getBoundingClientRect();
-        const containerRect = bubbleContainer.getBoundingClientRect();
-        const left = partnerRect.left - containerRect.left + (partnerRect.width / 2) - (hoverBubble.offsetWidth / 2);
-        const top = partnerRect.top - containerRect.top - hoverBubble.offsetHeight - 10;
-
-        hoverBubble.style.transform = `translate(${left}px, ${top}px)`;
-        hoverBubble.classList.add('visible');
-      });
-
-      partner.addEventListener('mouseleave', () => {
-        isHovering = false;
-        hoverBubble.classList.remove('visible');
-      });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isHovering) {
+        hideHoverBubble();
+      }
     });
 
     if ('IntersectionObserver' in window) {
@@ -161,10 +195,12 @@
     setInterval(() => {
       if (document.hidden || !isSectionInView || isHovering || activeBubbles.size >= MAX_BUBBLES) return;
 
+      const containerRect = bubbleContainer.getBoundingClientRect();
+      const safeMargin = Math.max(containerRect.width * 0.2, 160);
       const availablePartners = partnersWithContributions.filter(p => {
         if (activeBubbles.has(p) || recentlyHidden.has(p)) return false;
         const r = p.getBoundingClientRect();
-        return r.left > 50 && r.right < window.innerWidth - 50;
+        return r.left > containerRect.left + safeMargin && r.right < containerRect.right - safeMargin;
       });
 
       if (availablePartners.length > 0) {

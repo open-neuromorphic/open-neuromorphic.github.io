@@ -91,22 +91,19 @@
   }
 
   .partner-logo {
-    filter: grayscale(100%) contrast(70%) brightness(1.2);
-    opacity: 0.7;
-    transition: all 0.3s ease-in-out;
+    @apply grayscale contrast-75 brightness-125 opacity-70 transition-all duration-300 ease-in-out;
   }
 
   .partner-logo-link:hover .partner-logo,
+  .partner-logo-link:focus-visible .partner-logo,
   .partner-logo-link.is-highlighted .partner-logo {
-    filter: grayscale(0%);
-    opacity: 1;
-    transform: scale(1.05);
+    @apply grayscale-0 contrast-100 brightness-100 opacity-100 scale-105;
   }
 
   .bubbles-container {
     @apply absolute inset-0 pointer-events-none;
-    -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 
   @keyframes scroll {
@@ -132,7 +129,8 @@
 
   &::after {
     content: '';
-    @apply absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-8 border-x-transparent border-t-8;
+    @apply absolute top-full -translate-x-1/2 w-0 h-0 border-x-8 border-x-transparent border-t-8;
+    left: var(--arrow-left, 50%);
     border-top-color: color-mix(in srgb, var(--color-secondary) 40%, black);
   }
 }
@@ -160,7 +158,8 @@
 .dark .contribution-bubble {
   &::before {
     content: '';
-    @apply absolute top-full left-1/2 -translate-x-1/2 w-0 h-0;
+    @apply absolute top-full -translate-x-1/2 w-0 h-0;
+    left: var(--arrow-left, 50%);
     border-left: 10px solid transparent;
     border-right: 10px solid transparent;
     border-top: 10px solid theme('colors.darkmode.border');
