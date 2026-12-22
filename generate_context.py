@@ -52,7 +52,7 @@ EXCLUDE_EXTENSIONS = {
 
 LAYOUT_EXTENSIONS = {
     ".html", ".md", ".toml", ".yaml", ".yml", ".json", ".js", ".ts",
-    ".scss", ".css", ".xml", ".mod", ".template",
+    ".scss", ".css", ".xml", ".mod", ".template", ".cjs", ".mjs",
 }
 
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
@@ -76,7 +76,7 @@ DESIGN_CORE_PREFIXES = ("layouts/", "assets/scss/", "assets/js/", "assets/og-tem
 
 CONFIG_CORE_FILES = {
     "hugo.toml", "go.mod", "package.json", "tailwind.config.js",
-    "postcss.config.js", "generate_context.py",
+    "postcss.config.js", "generate_context.py", ".puppeteerrc.cjs",
 }
 
 SAMPLING_DIRS = [
@@ -130,7 +130,7 @@ RULES:
 2. Deliver edits as one copy-pasteable bash command chained with `&&` (no bare `set -e`, no prose edits, no hand-written diffs).
 3. Delivery format:
    - Targeted edits: emit one compact `python3 - <<'__PATCH_EOF__'` block (<3.5 KB, 1-4 line anchors, <100-col lines) asserting `count == 1` per anchor before writing.
-   - New files, small files (<80 lines), or heavy rewrites (>50% changed): write complete files via `cat <<'__HUGO_FILE_EOF__' > path` (with `mkdir -p` as needed) in the same bash block.
+   - New files, small files (<80 lines), or heavy rewrites (>50% changed): write complete files via `cat <<'__HUGO_FILE_EOF__' > path` (with `mkdir -p` as needed) chained with `&&`.
    - Bulk content/front-matter migrations: provide a Python 3 stdlib script (dry-run by default, `--apply` to write).
    - Never overwrite an excerpted (`compact`/`frontmatter`/`sampled`) file wholesale without requesting the full file first.
 4. Hugo conventions:
@@ -328,7 +328,7 @@ def is_in_scope(rel_path: str, scopes: list[str]) -> bool:
 
 def matches_explicit_paths(rel_path: str, patterns: list[str]) -> bool:
     for raw in patterns:
-        pat = raw.strip().replace("\\", "/").lstrip("./")
+        pat = re.sub(r"^(?:\./)+", "", raw.strip().replace("\\", "/")).lstrip("/")
         if not pat:
             continue
         if any(ch in pat for ch in "*?["):
@@ -627,10 +627,11 @@ def gather_project_data(
                     continue
                 if rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path):
                     continue
-            if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py" or explicit_hit):
-                continue
-            if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
-                continue
+            if not explicit_hit:
+                if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py"):
+                    continue
+                if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
+                    continue
             candidates.append((rel_path, full_path, ext, explicit_hit))
 
     for media_root, paths in sorted(media_top_files.items()):
