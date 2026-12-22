@@ -39,7 +39,7 @@ hero_display = { name = "NIRTorch", page_path = "neuromorphic-computing/software
 name = "snnTorch"
 logo = "snntorch.png"
 page_path = "neuromorphic-computing/software/snn-frameworks/snntorch/"
-dark_logo_invert = false
+dark_logo_invert = true
 
 [[foundational]]
 name = "Neuromorphic Drivers"
