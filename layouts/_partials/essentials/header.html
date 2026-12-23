@@ -9,7 +9,7 @@
       </a>
     </div>
 
-    <button id="nav-toggler" class="lg:hidden order-3 cursor-pointer flex items-center text-dark dark:text-white" aria-label="Open Mobile Menu">
+    <button type="button" id="nav-toggler" aria-controls="mobile-nav-panel" class="lg:hidden order-3 cursor-pointer flex items-center text-dark dark:text-white" aria-label="Open Mobile Menu">
       <svg class="h-6 fill-current" viewBox="0 0 20 20">
         <title>Menu Open</title>
         <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"></path>
@@ -75,7 +75,7 @@
 
     <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
       {{ with site.Params.search }}{{ if .enable }}
-      <button aria-label="search" class="search-btn mr-5" data-target="search-modal">
+      <button type="button" aria-label="Search site" aria-haspopup="dialog" class="search-btn mr-5" data-target="search-modal">
         {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-5 w-5") }}
       </button>
       {{ end }}{{ end }}
@@ -101,12 +101,12 @@
 </header>
 
 <div id="mobile-nav-overlay" class="mobile-nav-overlay lg:hidden"></div>
-<div id="mobile-nav-panel" class="mobile-nav-panel lg:hidden">
+<div id="mobile-nav-panel" class="mobile-nav-panel lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
   <div class="nav-header">
     <a class="nav-brand-mobile" href="{{ site.Home.RelPermalink }}">
       {{ site.Params.logo_text | default site.Title }}
     </a>
-    <button id="mobile-nav-close" class="close-btn" aria-label="Close Mobile Menu">
+    <button type="button" id="mobile-nav-close" class="close-btn" aria-label="Close Mobile Menu">
       ×
     </button>
   </div>

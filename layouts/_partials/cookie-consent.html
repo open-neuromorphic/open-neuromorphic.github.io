@@ -6,6 +6,7 @@
     <div id="cookie-box" class="cookie-box cookie-box-hide">
       {{ .content | markdownify }}
       <button
+        type="button"
         id="cookie-button"
         class="cookie-box-button btn btn-sm btn-outline-primary"
         data-cookie-expire="{{ .expire_days }}">

@@ -52,13 +52,32 @@ sidebar         (string) required — sidebar partial path
     </article>
 
     {{ $eventCols := partialCached "logic/get-event-collections.html" $page_context }}
-    {{ $related := slice }}
-    {{ range (index $eventCols.past_by_type $related_section_name | default slice) }}
-      {{ if ne .Permalink $page_context.Permalink }}
-        {{ $related = $related | append . }}
+    {{ $tagKeys := slice "software_tags" "hardware_tags" "expertise_tags" "field_of_application_tags" }}
+    {{ $curTags := slice }}
+    {{ range $tagKeys }}
+      {{ range (partial "helpers/to-slice.html" (index $page_context.Params .)) }}
+        {{ $curTags = $curTags | append (lower (string .)) }}
       {{ end }}
     {{ end }}
-    {{ $filteredRelated := $related | shuffle | first 3 }}
+    {{ $curTags = $curTags | uniq }}
+    {{ $scored := slice }}
+    {{ range $cand := (index $eventCols.past_by_type $related_section_name | default slice) }}
+      {{ if ne $cand.Permalink $page_context.Permalink }}
+        {{ $candTags := slice }}
+        {{ range $tagKeys }}
+          {{ range (partial "helpers/to-slice.html" (index $cand.Params .)) }}
+            {{ $candTags = $candTags | append (lower (string .)) }}
+          {{ end }}
+        {{ end }}
+        {{ $overlap := len (intersect $curTags ($candTags | uniq)) }}
+        {{ $scored = $scored | append (dict "page" $cand "score" $overlap "ts" $cand.Date.Unix) }}
+      {{ end }}
+    {{ end }}
+    {{ $sortedScored := sort (sort $scored "ts" "desc") "score" "desc" }}
+    {{ $filteredRelated := slice }}
+    {{ range first 3 $sortedScored }}
+      {{ $filteredRelated = $filteredRelated | append .page }}
+    {{ end }}
     {{ with $filteredRelated }}
     <div class="section pb-0">
       <h2 class="h3 mb-4">Related {{ $related_section_name | humanize }}</h2>
