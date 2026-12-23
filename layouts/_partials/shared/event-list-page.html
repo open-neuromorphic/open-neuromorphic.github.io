@@ -1,12 +1,17 @@
 {{/* INPUT CONTRACT
-ctx     (Page)   required — event section list Page context
-sidebar (string) required — sidebar partial path
+. (Page) required — event section list Page (workshops, student-talks, or hacking-hours)
 */}}
-{{ $ctx := .ctx }}
-{{ $sidebar_content_partial := .sidebar }}
-
+{{ $ctx := . }}
 {{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
-{{ $typeKey := cond (isset $eventsIndex.types_by_id $ctx.Type) $ctx.Type (partial "helpers/page-slug.html" $ctx) }}
+{{ $typeKey := "" }}
+{{ if isset $eventsIndex.types_by_id $ctx.Type }}
+  {{ $typeKey = $ctx.Type }}
+{{ else if isset $eventsIndex.types_by_id $ctx.Section }}
+  {{ $typeKey = $ctx.Section }}
+{{ else }}
+  {{ $typeKey = partial "helpers/page-slug.html" $ctx }}
+{{ end }}
+
 {{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
 {{ $all_past_events_sorted := index $eventCols.past_by_type $typeKey | default slice }}
 {{ if and (not (isset $eventCols.past_by_type $typeKey)) (gt (len $ctx.RegularPages) 0) }}
@@ -26,7 +31,7 @@ sidebar (string) required — sidebar partial path
 {{ $wide_card_events := first 4 $events_after_featured }}
 {{ $grid_card_events := after 4 $events_after_featured }}
 
-{{ partial "page-header" $ctx }}
+{{ partial "page-header.html" $ctx }}
 
 <section class="section pt-6">
   <div class="container">
@@ -41,7 +46,7 @@ sidebar (string) required — sidebar partial path
         </div>
       {{ end }}
       <div class="lg:col-4 md:col-12 mb-14">
-        {{ partial $sidebar_content_partial $ctx }}
+        {{ partial "components/event-sidebar.html" (dict "ctx" $ctx "type" $typeKey) }}
       </div>
     </div>
     <div class="row">

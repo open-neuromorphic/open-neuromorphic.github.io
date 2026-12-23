@@ -25,8 +25,7 @@ image_size (string) optional — default "500x"
       <a href="{{ $ctx.RelPermalink }}" class="{{ $base_class }}__image-link relative block group">
         {{ if $thumb.resource }}
           {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Resize" "size" (printf "%s webp Lanczos" $image_size)) }}
-          {{ $isSvg := and $img.processed (eq (lower (path.Ext $img.processed.Name)) ".svg") }}
-          <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async"{{ if and $img.processed (not $isSvg) }} width="{{ $img.processed.Width }}" height="{{ $img.processed.Height }}"{{ end }} class="{{ $base_class }}__image w-full object-cover rounded">
+          <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="{{ $base_class }}__image w-full object-cover rounded">
         {{ else if $thumb.url }}
           <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async" class="{{ $base_class }}__image w-full object-cover rounded">
         {{ end }}

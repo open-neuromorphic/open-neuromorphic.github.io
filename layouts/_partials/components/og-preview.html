@@ -25,9 +25,7 @@
 {{ if $og.res16x9 }}
   {{ $img := partial "helpers/resolve-image.html" (dict "resource" $og.res16x9 "command" "Resize" "size" "600x webp") }}
   {{ $ogImageDisplayURL = $img.url }}
-  {{ if and $img.processed (ne (lower (path.Ext $img.processed.Name)) ".svg") }}
-    {{ $ogW = $img.processed.Width }}{{ $ogH = $img.processed.Height }}
-  {{ end }}
+  {{ $ogW = $img.width }}{{ $ogH = $img.height }}
 {{ else if $og.url16x9 }}
   {{ $ogImageDisplayURL = $og.url16x9 }}
 {{ else }}

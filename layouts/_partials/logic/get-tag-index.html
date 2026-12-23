@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached index of software/hardware pages and tag relationships
-OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardware_tag, software_counts
+OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardware_tag, software_counts, resource_defs
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $s := newScratch -}}
@@ -55,4 +55,10 @@ OUTPUT: dict — software_by_slug, hardware_by_slug, by_software_tag, by_hardwar
   "by_software_tag" ($s.Get "bySoftwareTag" | default dict)
   "by_hardware_tag" ($s.Get "byHardwareTag" | default dict)
   "software_counts" ($s.Get "softwareCounts" | default dict)
+  "resource_defs" (slice
+    (dict "key" "workshops" "label" "Workshops" "short_label" "Workshops" "style" "solid" "icon" "chalkboard-user")
+    (dict "key" "hacking_hours" "label" "Hacking Hours" "short_label" "Hacking Hours" "style" "solid" "icon" "terminal")
+    (dict "key" "student_talks" "label" "Student Talks" "short_label" "Student Talks" "style" "solid" "icon" "graduation-cap")
+    (dict "key" "blog" "label" "Blog Posts" "short_label" "Blogs" "style" "regular" "icon" "file-lines")
+  )
 ) -}}
