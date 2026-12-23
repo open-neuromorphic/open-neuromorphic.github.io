@@ -13,8 +13,7 @@
       {{ end }}
 
       {{ if $img.found }}
-        {{ $isSvg := and $img.processed (eq (lower (path.Ext $img.processed.Name)) ".svg") }}
-        <img src="{{ $img.url }}" alt="Image of {{ $item.Title }}" loading="lazy" decoding="async"{{ if and $img.processed (not $isSvg) }} width="{{ $img.processed.Width }}" height="{{ $img.processed.Height }}"{{ end }} class="w-full h-auto aspect-square object-cover rounded-md">
+        <img src="{{ $img.url }}" alt="Image of {{ $item.Title }}" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="w-full h-auto aspect-square object-cover rounded-md">
       {{ else }}
         <div class="w-full h-32 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
           {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-4xl text-gray-400") }}

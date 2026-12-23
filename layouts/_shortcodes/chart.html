@@ -23,10 +23,10 @@
   {{ $page := .Page }}
   {{ with $mobileImage }}
   <div class="block lg:hidden">
-    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" $mobileImage "ctx" $page) }}
-    {{ $rendered := partial "image" (dict "src" $mobileImage "ctx" $page "alt" $alt) }}
-    {{ if $resolved.found }}
-      <a href="{{ $resolved.url }}" class="glightbox no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
+    {{ $lb := partial "helpers/resolve-lightbox-image.html" (dict "src" $mobileImage "ctx" $page) }}
+    {{ $rendered := partial "image.html" (dict "src" $mobileImage "ctx" $page "alt" $alt) }}
+    {{ if $lb.found }}
+      <a href="{{ $lb.url }}" class="glightbox lb-trigger no-style no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
         {{- $rendered -}}
       </a>
     {{ else }}

@@ -1,0 +1,21 @@
+{{/* INPUT CONTRACT
+cta     (dict)   required — cta config dict from logic/get-main-nav.html
+variant (string) optional — "desktop" | "mobile", default "desktop"
+*/}}
+{{ $cta := .cta }}
+{{ $isMobile := eq (.variant | default "desktop") "mobile" }}
+{{ if and $cta $cta.enable }}
+  {{ $btnClass := cond $isMobile
+    "btn btn-new-primary w-full inline-flex items-center justify-center gap-2 !py-2.5 !px-4 !rounded-lg !no-underline"
+    "btn btn-new-primary btn-sm hidden lg:inline-flex items-center gap-2 !py-1.5 !px-3.5 !rounded-lg !no-underline"
+  }}
+  <a href="{{ $cta.url }}" class="{{ $btnClass }}"{{ if $cta.is_external }} target="_blank" rel="noopener"{{ end }}>
+    {{- if $cta.is_external -}}
+      {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
+    {{- end -}}
+    <span class="text-sm font-semibold whitespace-nowrap">{{ $cta.label }}</span>
+    {{ with $cta.label_sub }}
+      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
+    {{ end }}
+  </a>
+{{ end }}

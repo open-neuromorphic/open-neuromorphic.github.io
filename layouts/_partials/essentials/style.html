@@ -18,6 +18,9 @@
 {{ with resources.Get "scss/links-theme.scss" }}
   {{ $styles = $styles | append (. | css.Sass) }}
 {{ end }}
+{{ with resources.Get "scss/lightbox.scss" }}
+  {{ $styles = $styles | append (. | css.Sass) }}
+{{ end }}
 {{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
 {{ if hugo.IsProduction }}
   {{ $styles = $styles | minify | fingerprint | resources.PostProcess }}

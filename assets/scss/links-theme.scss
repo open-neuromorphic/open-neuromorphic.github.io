@@ -87,17 +87,12 @@
     color: #4338ca !important;
     border-bottom: 0 !important;
     background-image: none !important;
-    text-decoration-line: underline !important;
-    text-decoration-style: solid !important;
-    text-decoration-color: rgba(67, 56, 202, 0.72) !important;
-    text-decoration-thickness: 1.5px !important;
-    text-underline-offset: 1.5px !important;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+    text-decoration-line: none !important;
+    transition: color 0.15s ease;
 
     &:hover {
       color: #312e81 !important;
-      text-decoration-color: #312e81 !important;
-      text-decoration-thickness: 2px !important;
+      text-decoration-line: none !important;
     }
   }
 
@@ -118,16 +113,10 @@
     }
 
     a.footnote-ref {
-      font-weight: 700 !important;
       color: var(--color-primary) !important;
-      text-decoration-color: rgba(165, 180, 252, 0.85) !important;
-      text-decoration-thickness: 1.5px !important;
-      text-underline-offset: 1.5px !important;
 
       &:hover {
         color: #c7d2fe !important;
-        text-decoration-color: #e0e7ff !important;
-        text-decoration-thickness: 2px !important;
       }
     }
 

@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
+{{ partial "page-header.html" . }}
 
 <section class="section pt-6 mt-0 pb-16">
   <div class="container">
@@ -52,11 +52,9 @@
       <h3 class="section-title text-3xl font-semibold mb-3">Blog</h3>
       <p class="section-subtitle text-lg text-gray-600 dark:text-gray-400 mb-8 mx-auto">Stay informed with our latest articles, tutorials, and community updates.</p>
       <div class="row">
-        {{ $blog_posts := where site.RegularPages "Section" "blog" }}
-        {{ $sorted_blog_posts := sort $blog_posts "Date" "desc" }}
-        {{ range first 3 $sorted_blog_posts }}
+        {{ range first 3 (partialCached "logic/get-blog-posts.html" .) }}
         <div class="md:col-6 lg:col-4 mb-14">
-          {{ partial "components/blog-card" . }}
+          {{ partial "components/blog-card.html" . }}
         </div>
         {{ end }}
       </div>

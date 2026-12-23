@@ -9,7 +9,7 @@ is_single (bool) optional — true on software single page, false on list view
 
 {{ if $slug }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
-  {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
+  {{ $counts := index $tagIndex.software_counts $slug | default dict }}
 
   {{ $board := partialCached "logic/get-mission-board.html" . }}
   {{ $mission_board_items := 0 }}
@@ -17,12 +17,7 @@ is_single (bool) optional — true on software single page, false on list view
     {{ $mission_board_items = len .all_issues }}
   {{ end }}
 
-  {{ $defs := slice
-    (dict "key" "workshops" "label" "Workshops" "style" "solid" "icon" "chalkboard-user")
-    (dict "key" "hacking_hours" "label" "Hacking Hours" "style" "solid" "icon" "terminal")
-    (dict "key" "blog" "label" "Blog Posts" "style" "regular" "icon" "file-lines")
-    (dict "key" "student_talks" "label" "Student Talks" "style" "solid" "icon" "graduation-cap")
-  }}
+  {{ $defs := $tagIndex.resource_defs }}
   {{ $total_resources := $mission_board_items }}
   {{ range $defs }}
     {{ $total_resources = add $total_resources (index $counts .key | default 0) }}

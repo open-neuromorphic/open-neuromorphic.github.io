@@ -6,12 +6,7 @@
 {{- if $supporters -}}
   {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
   {{- $supportersPage := site.GetPage "supporters" -}}
-  {{- $countDefs := slice
-    (dict "key" "workshops" "label" "Workshops")
-    (dict "key" "hacking_hours" "label" "Hacking Hours")
-    (dict "key" "student_talks" "label" "Student Talks")
-    (dict "key" "blog" "label" "Blogs")
-  -}}
+  {{- $countDefs := $tagIndex.resource_defs -}}
 
   {{- $items := slice -}}
   {{- range $supporter := $supporters -}}
@@ -34,25 +29,21 @@
         {{- range $countDefs -}}
           {{- $c := index $counts .key | default 0 -}}
           {{- if gt $c 0 -}}
-            {{- $contribution_strings = $contribution_strings | append (printf "%s: %d" .label $c) -}}
+            {{- $contribution_strings = $contribution_strings | append (printf "%s: %d" .short_label $c) -}}
           {{- end -}}
         {{- end -}}
       {{- end -}}
       {{- with $supporter.logo -}}
         {{- $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
         {{- if $img.found -}}
-          {{- $w := 0 -}}{{- $h := 0 -}}
-          {{- if and $img.processed (ne (lower (path.Ext $img.processed.Name)) ".svg") -}}
-            {{- $w = $img.processed.Width -}}{{- $h = $img.processed.Height -}}
-          {{- end -}}
           {{- $items = $items | append (dict
             "href" $page.RelPermalink
             "name" $display_name
             "description" $page.Description
             "contributions" (delimit $contribution_strings "<br>")
             "img_url" $img.url
-            "w" $w
-            "h" $h
+            "w" $img.width
+            "h" $img.height
             "invert" ($supporter.dark_logo_invert | default false)
           ) -}}
         {{- end -}}

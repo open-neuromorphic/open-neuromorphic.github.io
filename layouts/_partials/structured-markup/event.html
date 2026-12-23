@@ -1,26 +1,20 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — event Page (workshops, student-talks, or hacking-hours)
 OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $schemaToReturn := dict }}
-{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
-{{ $pub := partialCached "structured-markup/publisher.html" . }}
-{{ $cacheKey := cond (ne $page_context.RelPermalink "") $page_context.RelPermalink $page_context.Title }}
-{{ $times := partialCached "logic/get-event-times.html" $page_context $cacheKey }}
+*/ -}}
+{{- $page_context := . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" $page_context -}}
+{{- $times := index $eventCols.times_by_permalink $page_context.RelPermalink -}}
+{{- if not $times -}}
+  {{- $times = partialCached "logic/get-event-times.html" $page_context (cond (ne $page_context.RelPermalink "") $page_context.RelPermalink $page_context.Title) -}}
+{{- end -}}
 
-{{ $authorsLD := slice }}
-{{ with $page_context.Params.author }}
-  {{ $authorsLD = partial "structured-markup/person-list.html" . }}
-{{ end }}
-
-{{ if $times.is_upcoming }}
-  {{ $eventUrl := $page_context.Params.upcoming_url | default "" }}
-  {{ if and (not $eventUrl) $page_context.Params.video }}
-    {{ $eventUrl = printf "https://www.youtube.com/watch?v=%s" $page_context.Params.video }}
-  {{ end }}
-  {{ if not $eventUrl }}{{ $eventUrl = partial "helpers/site-link.html" "youtube_channel" }}{{ end }}
-  {{ $eventLD := dict
+{{- $schemaToReturn := dict -}}
+{{- if $times.is_upcoming -}}
+  {{- $imageUrls := partial "structured-markup/resolve-images.html" $page_context -}}
+  {{- $pub := partialCached "structured-markup/publisher.html" $page_context -}}
+  {{- $eventUrl := partial "helpers/resolve-event-url.html" $page_context -}}
+  {{- $eventLD := dict
     "@context" "https://schema.org"
     "@type" "Event"
     "name" $page_context.Title
@@ -33,44 +27,35 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
     "eventStatus" "https://schema.org/EventScheduled"
     "location" (dict "@type" "VirtualLocation" "url" $eventUrl)
     "organizer" $pub.publisher
-  }}
-  {{ if gt (len $authorsLD) 0 }}{{ $eventLD = merge $eventLD (dict "performer" $authorsLD) }}{{ end }}
-  {{ $schemaToReturn = $eventLD }}
-{{ else if .Params.video }}
-  {{ $videoLD := dict
+  -}}
+  {{- with $page_context.Params.author -}}
+    {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
+    {{- if gt (len $authorsLD) 0 -}}{{- $eventLD = merge $eventLD (dict "performer" $authorsLD) -}}{{- end -}}
+  {{- end -}}
+  {{- $schemaToReturn = $eventLD -}}
+{{- else if $page_context.Params.video -}}
+  {{- $imageUrls := partial "structured-markup/resolve-images.html" $page_context -}}
+  {{- $pub := partialCached "structured-markup/publisher.html" $page_context -}}
+  {{- $videoLD := dict
     "@context" "https://schema.org"
     "@type" "VideoObject"
     "name" $page_context.Title
     "description" $page_context.Description
     "thumbnailUrl" $imageUrls
-    "contentUrl" (printf "https://www.youtube.com/watch?v=%s" .Params.video)
-    "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
+    "contentUrl" (printf "https://www.youtube.com/watch?v=%s" $page_context.Params.video)
+    "embedUrl" (printf "https://www.youtube.com/embed/%s" $page_context.Params.video)
     "publisher" $pub.publisher
-  }}
-  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-    {{ $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-  {{ end }}
-  {{ if gt (len $authorsLD) 0 }}{{ $videoLD = merge $videoLD (dict "author" $authorsLD) }}{{ end }}
-  {{ $schemaToReturn = $videoLD }}
-{{ else }}
-  {{ $articleLD := dict
-    "@context" "https://schema.org"
-    "@type" "Article"
-    "headline" $page_context.Title
-    "image" $imageUrls
-    "description" $page_context.Description
-    "url" $page_context.Permalink
-    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
-    "publisher" $pub.publisher
-  }}
-  {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-    {{ $articleLD = merge $articleLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-  {{ end }}
-  {{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
-    {{ $articleLD = merge $articleLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
-  {{ end }}
-  {{ if gt (len $authorsLD) 0 }}{{ $articleLD = merge $articleLD (dict "author" $authorsLD) }}{{ end }}
-  {{ $schemaToReturn = $articleLD }}
-{{ end }}
+  -}}
+  {{- if and $page_context.Date (not $page_context.Date.IsZero) -}}
+    {{- $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- with $page_context.Params.author -}}
+    {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
+    {{- if gt (len $authorsLD) 0 -}}{{- $videoLD = merge $videoLD (dict "author" $authorsLD) -}}{{- end -}}
+  {{- end -}}
+  {{- $schemaToReturn = $videoLD -}}
+{{- else -}}
+  {{- $schemaToReturn = partial "structured-markup/article-base.html" (dict "ctx" $page_context "schema_type" "Article") -}}
+{{- end -}}
 
-{{ return $schemaToReturn }}
+{{- return $schemaToReturn -}}

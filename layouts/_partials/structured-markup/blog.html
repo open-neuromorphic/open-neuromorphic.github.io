@@ -1,30 +1,5 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — blog post Page
 OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
-{{ $pub := partialCached "structured-markup/publisher.html" . }}
-
-{{ $blogLD := dict
-  "@context" "https://schema.org"
-  "@type" "BlogPosting"
-  "headline" $page_context.Title
-  "description" $page_context.Description
-  "url" $page_context.Permalink
-  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
-  "image" $imageUrls
-  "publisher" $pub.publisher
-}}
-{{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-  {{ $blogLD = merge $blogLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
-  {{ $blogLD = merge $blogLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ with $page_context.Params.author }}
-  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
-  {{ if gt (len $authorsLD) 0 }}{{ $blogLD = merge $blogLD (dict "author" $authorsLD) }}{{ end }}
-{{ end }}
-
-{{ return $blogLD }}
+*/ -}}
+{{- return (partial "structured-markup/article-base.html" (dict "ctx" . "schema_type" "BlogPosting")) -}}

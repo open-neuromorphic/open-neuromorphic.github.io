@@ -1,10 +1,15 @@
 {{/* INPUT CONTRACT
 . (Page) required — current Hugo Page for active menu highlighting and navigation drawer
 */}}
+{{ $pageURL := .RelPermalink }}
+{{ $isHome := .IsHome }}
+{{ $homeRel := site.Home.RelPermalink }}
+{{ $nav := partialCached "logic/get-main-nav.html" . }}
+
 <header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
   <nav class="navbar container">
     <div class="order-0">
-      <a class="navbar-brand block text-2xl font-bold gradient-text !no-underline" href="{{ site.Home.RelPermalink }}">
+      <a class="navbar-brand block text-2xl font-bold gradient-text !no-underline" href="{{ $homeRel }}">
         {{ site.Params.logo_text | default site.Title }}
       </a>
     </div>
@@ -17,59 +22,46 @@
     </button>
 
     <ul id="nav-menu" class="navbar-nav hidden lg:flex order-1 w-auto lg:space-x-2 xl:space-x-8">
-      {{ $currentPage := . }}
-      {{ $pageURL := $currentPage.RelPermalink }}
-      {{ range site.Menus.main }}
-      {{ if .HasChildren }}
-      {{ $isMega := eq .Identifier "explore-resources" }}
-      {{ $childEntries := slice }}
-      {{ $hasActiveChild := false }}
-      {{ range .Children.ByWeight }}
-        {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-        {{ $href := $cr.url }}
-        {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
-          {{ $href = printf "%s%s" site.Home.RelPermalink .URL }}
-        {{ end }}
-        {{ $isActive := eq $cr.url $pageURL }}
-        {{ if $isActive }}{{ $hasActiveChild = true }}{{ end }}
-        {{ $childEntries = $childEntries | append (dict "name" .Name "href" $href "is_external" $cr.is_external "is_active" $isActive) }}
-      {{ end }}
-      <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
-        <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
-          {{ .Name }}
-          <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
-        </button>
-        {{ if $isMega }}
-          {{ partialCached "components/mega-menu.html" . .Identifier }}
-        {{ else }}
-          <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
-            {{ range $childEntries }}
-            <li class="nav-dropdown-item">
-              <a class="nav-dropdown-link {{ if .is_active }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
-                 {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
-                 href="{{ .href }}">
-                {{ .name }}
-              </a>
-            </li>
+      {{ range $nav.items }}
+        {{ if .has_children }}
+          {{ $hasActiveChild := false }}
+          {{ range .children }}
+            {{ if eq .url $pageURL }}{{ $hasActiveChild = true }}{{ end }}
+          {{ end }}
+          <li class="nav-item nav-dropdown group {{ if not .is_mega }}relative{{ end }}">
+            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
+              {{ .name }}
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+            </button>
+            {{ if .is_mega }}
+              {{ partialCached "components/mega-menu.html" .entry .identifier }}
+            {{ else }}
+              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
+                {{ range .children }}
+                  {{ $href := cond $isHome .url .subpage_url }}
+                  <li class="nav-dropdown-item">
+                    <a class="nav-dropdown-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+                       {{- if eq .url $pageURL }} aria-current="page"{{ end }}
+                       {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
+                       href="{{ $href }}">
+                      {{ .name }}
+                    </a>
+                  </li>
+                {{ end }}
+              </ul>
             {{ end }}
-          </ul>
+          </li>
+        {{ else }}
+          {{ $href := cond $isHome .url .subpage_url }}
+          <li class="nav-item">
+            <a class="nav-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
+               {{- if eq .url $pageURL }} aria-current="page"{{ end }}
+               {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
+               href="{{ $href }}">
+              {{ .name }}
+            </a>
+          </li>
         {{ end }}
-      </li>
-      {{ else }}
-      {{ $itemResolved := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-      {{ $itemHref := $itemResolved.url }}
-      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
-        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
-      {{ end }}
-      {{ $active := eq $itemResolved.url $pageURL }}
-      <li class="nav-item">
-        <a class="nav-link {{ if $active }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
-           {{ if $itemResolved.is_external }}target="_blank" rel="noopener"{{ end }}
-           href="{{ $itemHref }}">
-          {{ .Name }}
-        </a>
-      </li>
-      {{ end }}
       {{ end }}
     </ul>
 
@@ -80,22 +72,7 @@
       </button>
       {{ end }}{{ end }}
       {{ partial "components/theme-switcher.html" (dict "class" "mr-5") }}
-
-      {{ with site.Params.navigation_button }}
-      {{ if .enable }}
-      {{ $navBtn := partial "helpers/resolve-link.html" (dict "url" .link) }}
-      {{ $subClean := (.label_sub | default "") | strings.TrimPrefix "(" | strings.TrimSuffix ")" }}
-      <a href="{{ $navBtn.url }}" class="btn btn-new-primary btn-sm hidden lg:inline-flex items-center gap-2 !py-1.5 !px-3.5 !rounded-lg !no-underline" {{ if $navBtn.is_external }}target="_blank" rel="noopener"{{ end }}>
-        {{- if $navBtn.is_external -}}
-          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
-        {{- end -}}
-        <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
-        {{ with $subClean }}
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
-        {{ end }}
-      </a>
-      {{ end }}
-      {{ end }}
+      {{ partial "components/nav-cta.html" (dict "cta" $nav.cta "variant" "desktop") }}
     </div>
   </nav>
 </header>
@@ -103,7 +80,7 @@
 <div id="mobile-nav-overlay" class="mobile-nav-overlay lg:hidden"></div>
 <div id="mobile-nav-panel" class="mobile-nav-panel lg:hidden" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Mobile navigation">
   <div class="nav-header">
-    <a class="nav-brand-mobile" href="{{ site.Home.RelPermalink }}">
+    <a class="nav-brand-mobile" href="{{ $homeRel }}">
       {{ site.Params.logo_text | default site.Title }}
     </a>
     <button type="button" id="mobile-nav-close" class="close-btn" aria-label="Close Mobile Menu">
@@ -112,59 +89,40 @@
   </div>
   <div class="nav-body">
     <ul class="mobile-nav-list">
-      {{ $currentPage := . }}
-      {{ range site.Menus.main }}
-      {{ if .HasChildren }}
-      {{ $parent := . }}
-      <li class="mobile-nav-parent-item">
-        <span>{{ .Name }}</span>
-        <ul class="mobile-nav-child-list">
-          {{ $children := .Children.ByWeight }}
-          {{ range $index, $child := $children }}
-          {{ $cr := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-          {{ $childHref := $cr.url }}
-          {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
-            {{ $childHref = printf "%s%s" site.Home.RelPermalink .URL }}
-          {{ end }}
+      {{ range $nav.items }}
+        {{ if .has_children }}
+          {{ $isMega := .is_mega }}
+          {{ $children := .children }}
+          <li class="mobile-nav-parent-item">
+            <span>{{ .name }}</span>
+            <ul class="mobile-nav-child-list">
+              {{ range $index, $child := $children }}
+                {{ $childHref := cond $isHome $child.url $child.subpage_url }}
+                <li>
+                  <a href="{{ $childHref }}" class="{{ if eq $child.url $pageURL }}active{{ end }}"{{ if eq $child.url $pageURL }} aria-current="page"{{ end }}{{ if $child.is_external }} target="_blank" rel="noopener"{{ end }}>
+                    {{ $child.name }}
+                  </a>
+                </li>
+                {{ if and $isMega (eq $index 0) (gt (len $children) 1) }}
+                <li class="px-4"><div class="h-px bg-border dark:bg-darkmode-border my-1"></div></li>
+                {{ end }}
+              {{ end }}
+            </ul>
+          </li>
+        {{ else }}
+          {{ $itemHref := cond $isHome .url .subpage_url }}
           <li>
-            <a href="{{ $childHref }}" class="{{ if eq $cr.url $currentPage.RelPermalink }}active{{ end }}"{{ if $cr.is_external }} target="_blank" rel="noopener"{{ end }}>
-              {{ .Name }}
+            <a href="{{ $itemHref }}" class="{{ if eq .url $pageURL }}active{{ end }}"{{ if eq .url $pageURL }} aria-current="page"{{ end }}{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
+              {{ .name }}
             </a>
           </li>
-          {{ if and (eq $parent.Identifier "explore-resources") (eq $index 0) (gt (len $children) 1) }}
-          <li class="px-4"><div class="h-px bg-border dark:bg-darkmode-border my-1"></div></li>
-          {{ end }}
-          {{ end }}
-        </ul>
-      </li>
-      {{ else }}
-      {{ $ir := partial "helpers/resolve-link.html" (dict "url" .URL) }}
-      {{ $itemHref := $ir.url }}
-      {{ if and (hasPrefix .URL "#") (not $.IsHome) }}
-        {{ $itemHref = printf "%s%s" site.Home.RelPermalink .URL }}
-      {{ end }}
-      <li>
-        <a href="{{ $itemHref }}" class="{{ if eq $ir.url $currentPage.RelPermalink }}active{{ end }}"{{ if $ir.is_external }} target="_blank" rel="noopener"{{ end }}>
-          {{ .Name }}
-        </a>
-      </li>
-      {{ end }}
+        {{ end }}
       {{ end }}
     </ul>
-    {{ if site.Params.navigation_button.enable }}
-    {{ $mobileNavBtn := partial "helpers/resolve-link.html" (dict "url" site.Params.navigation_button.link) }}
-    {{ $mobileSubClean := (site.Params.navigation_button.label_sub | default "") | strings.TrimPrefix "(" | strings.TrimSuffix ")" }}
+    {{ with $nav.cta }}{{ if .enable }}
     <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      <a href="{{ $mobileNavBtn.url }}" class="btn btn-new-primary w-full inline-flex items-center justify-center gap-2 !py-2.5 !px-4 !rounded-lg !no-underline"{{ if $mobileNavBtn.is_external }} target="_blank" rel="noopener"{{ end }}>
-        {{- if $mobileNavBtn.is_external -}}
-          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
-        {{- end -}}
-        <span class="text-sm font-semibold whitespace-nowrap">{{ site.Params.navigation_button.label }}</span>
-        {{ with $mobileSubClean }}
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
-        {{ end }}
-      </a>
+      {{ partial "components/nav-cta.html" (dict "cta" . "variant" "mobile") }}
     </div>
-    {{ end }}
+    {{ end }}{{ end }}
   </div>
 </div>

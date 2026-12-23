@@ -4,12 +4,10 @@
 {{ $page := . }}
 {{ $cacheKey := cond (ne $page.RelPermalink "") $page.RelPermalink (printf "%s-%s" $page.Kind $page.Title) }}
 {{ $og := partialCached "logic/get-og-assets.html" $page $cacheKey }}
-{{ $eventsIndex := partialCached "logic/get-events.html" $page }}
-
+{{ $eventCols := partialCached "logic/get-event-collections.html" $page }}
 {{ $isUpcomingEvent := false }}
-{{ if isset $eventsIndex.by_permalink $page.RelPermalink }}
-  {{ $times := partialCached "logic/get-event-times.html" $page $cacheKey }}
-  {{ $isUpcomingEvent = $times.is_upcoming }}
+{{ with index $eventCols.times_by_permalink $page.RelPermalink }}
+  {{ $isUpcomingEvent = .is_upcoming }}
 {{ end }}
 
 {{ $ogImagesForModal := slice }}
@@ -25,9 +23,7 @@
 {{ if $og.res16x9 }}
   {{ $img := partial "helpers/resolve-image.html" (dict "resource" $og.res16x9 "command" "Resize" "size" "600x webp") }}
   {{ $ogImageDisplayURL = $img.url }}
-  {{ if and $img.processed (ne (lower (path.Ext $img.processed.Name)) ".svg") }}
-    {{ $ogW = $img.processed.Width }}{{ $ogH = $img.processed.Height }}
-  {{ end }}
+  {{ $ogW = $img.width }}{{ $ogH = $img.height }}
 {{ else if $og.url16x9 }}
   {{ $ogImageDisplayURL = $og.url16x9 }}
 {{ else }}
