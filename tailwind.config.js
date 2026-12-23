@@ -24,7 +24,6 @@ module.exports = {
     "./layouts/**/*.html",
     "./assets/js/**/*.js",
   ],
-  safelist: [{ pattern: /^swiper-/ }],
   darkMode: "class",
   theme: {
     screens: {

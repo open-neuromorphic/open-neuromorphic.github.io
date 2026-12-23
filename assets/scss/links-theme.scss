@@ -201,6 +201,9 @@ a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
   .content blockquote,
   .prose blockquote {
     background-color: #e5edf0;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
     border-left: 4px solid #4f46e5;
     border-radius: 0 0.75rem 0.75rem 0;
     padding: 1.25rem 1.5rem;
@@ -208,6 +211,12 @@ a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
     font-size: 1.15em;
     line-height: 1.65;
     color: #1f2937;
+  }
+
+  .content blockquote::before,
+  .prose blockquote::before {
+    content: none !important;
+    display: none;
   }
 
   .content blockquote p,

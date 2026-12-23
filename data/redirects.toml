@@ -1,48 +1,42 @@
 [[redirects]]
 path = "/tags/*"
-target = "https://open-neuromorphic.org"
+target = "/"
 [[redirects]]
 path = "/resources/"
-target = "https://open-neuromorphic.org"
+target = "/"
 [[redirects]]
 path = "/opportunities/"
-target = "https://open-neuromorphic.org"
+target = "/"
 [[redirects]]
 path = "/workshops/innatera/"
-target = "https://open-neuromorphic.org/workshops/talamo-george-innatera/"
+target = "/workshops/talamo-george-innatera/"
 [[redirects]]
 path = "/page/2/"
-target = "https://open-neuromorphic.org"
+target = "/"
 [[redirects]]
 path = "/events/"
-target = "https://open-neuromorphic.org/workshops"
+target = "/workshops/"
 [[redirects]]
 path = "/p/snn-library-benchmarks/"
-target = "https://open-neuromorphic.org/blog/spiking-neural-network-framework-benchmarking/"
+target = "/blog/spiking-neural-network-framework-benchmarking/"
 [[redirects]]
 path = "/p/spiking-neurons-a-digital-hardware-implementation/"
-target = "https://open-neuromorphic.org/blog/spiking-neurons-digital-hardware-implementation/"
+target = "/blog/spiking-neurons-digital-hardware-implementation/"
 [[redirects]]
 path = "/p/efficient-compression-for-event-based-data/"
-target = "https://open-neuromorphic.org/blog/efficient-compression-event-based-data-neuromorphic-applications/"
+target = "/blog/efficient-compression-event-based-data-neuromorphic-applications/"
 [[redirects]]
 path = "/p/bits-of-chips-truenorth/"
-target = "https://open-neuromorphic.org/blog/truenorth-deep-dive-ibm-neuromorphic-chip-design/"
+target = "/blog/truenorth-deep-dive-ibm-neuromorphic-chip-design/"
 [[redirects]]
 path = "/p/open-neuromorphic/"
-target = "https://open-neuromorphic.org"
+target = "/"
 [[redirects]]
 path = "/p/digital-neuromorphic-hardware-read-list/"
-target = "https://open-neuromorphic.org/blog/digital-neuromorphic-hardware-read-list/"
+target = "/blog/digital-neuromorphic-hardware-read-list/"
 [[redirects]]
 path = "/p/digital-neuromophic-hardware-read-list/"
-target = "https://open-neuromorphic.org/blog/digital-neuromorphic-hardware-read-list/"
+target = "/blog/digital-neuromorphic-hardware-read-list/"
 [[redirects]]
 path = "/neuromorphic-computing/software/hacking-hours/*"
-target = "https://open-neuromorphic.org/neuromorphic-computing/hacking-hours/:splat"
-[[redirects]]
-path = "/neuromorphic-computing/software/snn-frameworks/"
-target = "https://open-neuromorphic.org/neuromorphic-computing/software/#snn-framework"
-[[redirects]]
-path = "/neuromorphic-computing/software/data-tools/"
-target = "https://open-neuromorphic.org/neuromorphic-computing/software/#data-tool"
+target = "/neuromorphic-computing/hacking-hours/:splat"
