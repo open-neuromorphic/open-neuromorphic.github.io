@@ -11,11 +11,9 @@
       {{ $key := printf "%s:%s" $iconStyle $iconName }}
       {{ if not (in $seen $key) }}
         {{ $seen = $seen | append $key }}
-        {{ $iconPath := printf "/plugins/font-awesome/svgs/%s/%s.svg" $iconStyle $iconName }}
-        {{ $iconStaticPath := printf "static%s" $iconPath }}
-
-        {{ if fileExists $iconStaticPath }}
-          {{ $svgContent := readFile $iconStaticPath }}
+        {{ $assetPath := printf "vendor/fontawesome/svgs/%s/%s.svg" $iconStyle $iconName }}
+        {{ with resources.Get $assetPath }}
+          {{ $svgContent := .Content }}
           {{ $viewBoxMatch := $svgContent | findRE `viewBox="([^"]*)"` }}
           {{ $viewBox := "" }}{{ if $viewBoxMatch }}{{ $viewBox = index $viewBoxMatch 0 }}{{ end }}
 
@@ -28,10 +26,10 @@
               {{ $paths | safeHTML }}
             </symbol>
           {{ else }}
-            {{ warnf "[SVG Sprite] Could not extract paths for icon: %s (%s)" $iconName $iconStaticPath }}
+            {{ warnf "[SVG Sprite] Could not extract paths for icon: %s (%s)" $iconName $assetPath }}
           {{ end }}
         {{ else }}
-          {{ warnf "[SVG Sprite] Icon file not found: %s" $iconStaticPath }}
+          {{ warnf "[SVG Sprite] Icon asset not found: %s (run npm install)" $assetPath }}
         {{ end }}
       {{ end }}
     {{ end }}
