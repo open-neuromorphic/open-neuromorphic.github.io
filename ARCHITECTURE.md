@@ -33,6 +33,7 @@
   * `@layer base`: `_fonts.scss` (self-hosted Inter & Roboto Slab), `_base.scss` (element defaults, scroll behavior, headings).
   * `@layer components`: `_components.scss` (`.section`, `.container`, `.content` prose/tables/blockquotes/images, `.contributor-socials`), `_buttons.scss`, `_navigation.scss` (navbar, dropdowns, `.mega-menu`, `.mobile-nav-*`, `.footer-*`), `_cards.scss` (`.card-surface*`, `.date-badge`, `.author-card*`, `.event-card*`, `.involvement-card`, `.link-card`, `.news-card`, `.journey-ribbon-*`), `_features.scss` (`.hero-section`, `.community-partners-section`, `.contributor-timeline`, `.contrib-filter-btn`, `.og-preview-*`, `.cookie-box`, `.filter-panel-glow`, `.support-badge`, etc.).
   * Unlayered typography rules: `_typography.scss` (`.gradient-text`, `nav#TableOfContents` / `nav.sidebar-nav`, scoped link underline styles, image attribution captions).
+* **Theme override stylesheets (`layouts/_partials/essentials/style.html`)**: `buttons-theme.scss`, `links-theme.scss` (compiled alongside `main.scss`).
 
 ## Software Category Hierarchy
 
