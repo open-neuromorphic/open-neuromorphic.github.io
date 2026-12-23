@@ -50,9 +50,16 @@ async function findMarkdownFiles(dir) {
 }
 
 async function fetchGithubAPI(url, token) {
-  const headers = { Accept: 'application/vnd.github.v3+json' };
-  if (token) headers.Authorization = `token ${token}`;
-  const response = await fetch(url, { headers });
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'open-neuromorphic-site-bot',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(15000),
+  });
   if (!response.ok) {
     if (response.status === 404) return null;
     throw new Error(`API fetch failed: ${response.status} ${response.statusText}`);

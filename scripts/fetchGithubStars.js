@@ -7,6 +7,18 @@ const { findMarkdownFiles, fetchGithubAPI, parseFrontMatter } = require('./lib/u
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'neuromorphic-computing', 'software');
 const DATA_FILE = path.join(process.cwd(), 'data', 'github_stars.json');
+const CONCURRENCY = 6;
+
+async function runWithConcurrency(items, limit, worker) {
+  let index = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const current = items[index++];
+      await worker(current);
+    }
+  });
+  await Promise.all(runners);
+}
 
 async function fetchStars() {
   console.log('Fetching GitHub stars...');
@@ -17,9 +29,7 @@ async function fetchStars() {
   const allSoftwareFiles = [];
   for (const dir of softwareDirs) allSoftwareFiles.push(...(await findMarkdownFiles(dir)));
 
-  const starsData = {};
-  const token = process.env.GITHUB_TOKEN || process.env.PAT_FOR_ISSUES;
-
+  const repoMap = new Map();
   for (const file of allSoftwareFiles) {
     try {
       const fm = parseFrontMatter(await fs.readFile(file, 'utf8'));
@@ -28,22 +38,48 @@ async function fetchStars() {
       if (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'www.github.com') {
         const repoPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
         if (repoPath.split('/').length === 2) {
-          const data = await fetchGithubAPI(`https://api.github.com/repos/${repoPath}`, token);
-          if (data && data.stargazers_count !== undefined) {
-            starsData[repoPath] = data.stargazers_count;
-            console.log(`- Fetched ${data.stargazers_count} stars for ${repoPath}`);
-          }
+          repoMap.set(repoPath.toLowerCase(), repoPath);
         }
       }
     } catch (e) {
-      console.warn(`Warning: failed fetching stars for ${file}: ${e.message}`);
+      console.warn(`Warning: failed parsing source_code in ${file}: ${e.message}`);
     }
   }
 
+  const starsData = new Map();
+  const token = process.env.GITHUB_TOKEN || process.env.PAT_FOR_ISSUES;
+  const repoEntries = Array.from(repoMap.values());
+
+  await runWithConcurrency(repoEntries, CONCURRENCY, async (repoPath) => {
+    try {
+      const data = await fetchGithubAPI(`https://api.github.com/repos/${repoPath}`, token);
+      if (data && data.stargazers_count !== undefined) {
+        starsData.set(repoPath.toLowerCase(), [repoPath, data.stargazers_count]);
+        console.log(`- Fetched ${data.stargazers_count} stars for ${repoPath}`);
+      }
+    } catch (e) {
+      console.warn(`Warning: failed fetching stars for ${repoPath}: ${e.message}`);
+    }
+  });
+
   let existingData = {};
   try { existingData = JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); } catch (e) {}
-  await fs.writeFile(DATA_FILE, JSON.stringify({ ...existingData, ...starsData }, null, 2));
-  console.log(`Saved to ${DATA_FILE}`);
+
+  const merged = new Map();
+  for (const [k, v] of Object.entries(existingData)) {
+    merged.set(k.toLowerCase(), [k, v]);
+  }
+  for (const [lowerKey, pair] of starsData.entries()) {
+    merged.set(lowerKey, pair);
+  }
+
+  const sortedObj = {};
+  for (const [, [k, v]] of Array.from(merged.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+    sortedObj[k] = v;
+  }
+
+  await fs.writeFile(DATA_FILE, `${JSON.stringify(sortedObj, null, 2)}\n`);
+  console.log(`Saved ${Object.keys(sortedObj).length} entries to ${DATA_FILE}`);
 }
 
 fetchStars().catch((err) => {
