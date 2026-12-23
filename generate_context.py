@@ -1514,29 +1514,149 @@ def append_usage_log(root_dir: str, branch: str | None, preset: str | None, is_s
         pass
 
 
+def _style(text: str, code: str, enabled: bool) -> str:
+    return f"\033[{code}m{text}\033[0m" if enabled else text
+
+
+def print_run_summary(
+    output_file: str,
+    preset_tag: str,
+    is_spec: bool,
+    content_mode: str,
+    git_meta: dict,
+    bundled_count: int,
+    elided: dict[str, int],
+    by_top_dir: dict[str, dict[str, int]],
+    diagnostics: dict | None,
+    size_kb: float,
+    est_tokens: int,
+    elapsed_ms: int,
+    clipboard_result: tuple[bool, str] | None,
+) -> None:
+    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    bold = lambda s: _style(s, "1", color)
+    dim = lambda s: _style(s, "2", color)
+    cyan = lambda s: _style(s, "36", color)
+    green = lambda s: _style(s, "32", color)
+    yellow = lambda s: _style(s, "33", color)
+    red = lambda s: _style(s, "31", color)
+
+    mode_lbl = "SPEC" if is_spec else preset_tag.upper()
+    branch = git_meta.get("branch") or "detached"
+    commit = git_meta.get("commit")
+    git_ref = f"{branch}@{commit}" if commit else branch
+    elided_total = sum(elided.values())
+    files_lbl = f"{bundled_count} bundled" + (f", {elided_total} elided" if elided_total else "")
+
+    print()
+    print(f"{bold('ONM Context Bundle')} {dim('(schema v4)')}  {cyan(f'[{preset_tag} / {mode_lbl}]')}  {dim(git_ref)}")
+    print(f"  {dim('Output ')}  {output_file}")
+    print(f"  {dim('Stats  ')}  {bold(f'{size_kb:,.1f} KB')}  |  ~{est_tokens:,} tokens  |  {files_lbl}  |  mode={content_mode}  |  {elapsed_ms:,} ms")
+
+    if by_top_dir:
+        print(f"\n  {bold('Breakdown')}")
+        rows = list(by_top_dir.items())[:8]
+        total_b = max(sum(v["bytes"] for v in by_top_dir.values()), 1)
+        name_w = max(len(d) for d, _ in rows)
+        for d, info in rows:
+            kb = info["bytes"] / 1024
+            pct = info["bytes"] / total_b
+            bar_n = max(1, round(pct * 16))
+            bar = cyan("█" * bar_n) + dim("░" * (16 - bar_n))
+            print(f"    {d:<{name_w}}  {info['files']:>3} files  {kb:>6.1f} KB  {bar}  {pct*100:>4.1f}%")
+        if len(by_top_dir) > 8:
+            print(f"    {dim(f'... +{len(by_top_dir) - 8} more directories')}")
+
+    if diagnostics:
+        checks: list[str] = []
+        vc = diagnostics.get("validate_content")
+        if vc is not None:
+            ok = vc.get("exit_code") == 0
+            checks.append(f"validate={green('OK') if ok else red('FAIL')}")
+        nc = diagnostics.get("normalize_content")
+        if nc is not None:
+            ok = nc.get("exit_code") == 0
+            checks.append(f"normalize={green('OK') if ok else red('FAIL')}")
+        ac = diagnostics.get("audit_contributors")
+        if ac and isinstance(ac.get("stats"), dict):
+            checks.append(f"contributors={ac['stats'].get('total_profiles', '?')}")
+        hs = diagnostics.get("hugo_stats")
+        if hs and hs.get("present"):
+            checks.append(f"hugo_stats={green('present')}")
+        bm = diagnostics.get("build_metrics")
+        if bm and bm.get("build_ms") is not None:
+            checks.append(f"hugo_build={bm['build_ms']}ms")
+        if checks:
+            print(f"\n  {dim('Checks ')}  " + "  |  ".join(checks))
+
+    if clipboard_result is not None:
+        copied, detail = clipboard_result
+        status = green(f"Copied file via {detail} (paste directly to attach)") if copied else yellow(f"Skipped ({detail})")
+        print(f"  {dim('Clip   ')}  {status}")
+
+    if not is_spec and git_meta.get("is_integration_branch"):
+        base_br = git_meta.get("base_branch") or "main"
+        ahead = git_meta.get("commits_ahead_of_main", 0)
+        print(f"\n  {yellow('Tip:')} On integration branch {bold(branch)} ({ahead} ahead of {base_br}). Use {cyan('--spec')} or branch off {base_br} for PR patches.")
+    print()
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate a lean schema v4 JSON context bundle for the ONM Hugo project.")
-    parser.add_argument(
+    description = """Generate a schema v4 JSON context bundle (.txt) for AI Studio and Antigravity.
+
+PRESETS (pick one, or omit for 'site'):
+  site   (default) Full layouts/SCSS/JS/config/data/scripts + schema-coverage
+                   content exemplars (best for UI, refactors, SEO/JSON-LD, audits).
+  data             All content frontmatter parsed as JSON + entity graph + logic
+                   partials & schemas (best for HW/SW PRs, ORCID & KG research).
+  meta             generate_context.py + CI/scripts + repo_manifest + preset
+                   telemetry & usage log (best for bundler/CI evolution).
+
+MODIFIER:
+  --spec           Switch any preset to Antigravity Handoff Spec mode (outputs
+                   exact contracts & verification checklist instead of bash patches)."""
+    epilog = """EXAMPLES:
+  python3 generate_context.py                          # site preset (code patch mode)
+  python3 generate_context.py --spec                   # site preset (Antigravity spec)
+  python3 generate_context.py --preset data            # KG, ORCID & ticket PR prep
+  python3 generate_context.py --preset meta --build-metrics
+  python3 generate_context.py --since dirty            # uncommitted/untracked changes
+  python3 generate_context.py --paths layouts/header.html assets/js/search.js
+
+Legacy aliases still accepted with deprecation notice: feature/core/redesign -> site, bulk-content -> data."""
+    parser = argparse.ArgumentParser(
+        description=description,
+        epilog=epilog,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    g_preset = parser.add_argument_group("Presets & Handoff")
+    g_preset.add_argument(
         "--preset",
         choices=["site", "data", "meta", "feature", "core", "redesign", "bulk-content"],
         metavar="{site,data,meta}",
         default=None,
-        help="Preset: 'site' (default: full code + schema-coverage content exemplars), 'data' (parsed KG/content/PR bundle), 'meta' (bundler/CI self-evolution bundle).",
+        help="Bundle preset: site (default), data, or meta.",
     )
-    parser.add_argument("--spec", action="store_true", help="Use Antigravity Handoff Spec directive instead of code patch mode.")
-    parser.add_argument("--mode", choices=["code", "spec"], default=None, help="Accepted sibling-repo alias ('code' or 'spec').")
-    parser.add_argument("--paths", nargs="+", default=[], help="Explicit relative paths, prefixes, or globs (bypasses sampling, compaction, parsed mode & EXCLUDE_BUNDLE_PATHS).")
-    parser.add_argument("--since", default=None, help="Only files changed since git ref, 'yesterday', or 'dirty' (forces full content, sample-limit=0).")
-    parser.add_argument("--sample-limit", type=int, default=None, help="Override exemplar count per SAMPLING_DIRS directory (0 = include all).")
-    parser.add_argument("--full-content", action="store_true", help="Emit full Markdown bodies instead of compact/parsed mode.")
-    parser.add_argument("--full-data", action="store_true", help="Include auto-generated JSON caches in full.")
-    parser.add_argument("--git-history", action=argparse.BooleanOptionalAction, default=True, help="Include --no-merges git history & integration-branch metadata.")
-    parser.add_argument("--diagnostics", action=argparse.BooleanOptionalAction, default=True, help="Include tool versions, validator/normalizer, audit, and hugo_stats snapshots.")
-    parser.add_argument("--build-metrics", action=argparse.BooleanOptionalAction, default=False, help="Run live Hugo --templateMetrics build into a temp directory.")
-    parser.add_argument("--icon-catalog", action=argparse.BooleanOptionalAction, default=False, help="Include full vendored Font Awesome SVG icon catalog in asset_map.")
-    parser.add_argument("--clipboard", action=argparse.BooleanOptionalAction, default=True, help="Copy generated bundle file URI to Linux clipboard.")
-    parser.add_argument("--prompt", action=argparse.BooleanOptionalAction, default=True, help="Include system_prompt in the bundle JSON.")
-    parser.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path.")
+    g_preset.add_argument("--spec", action="store_true", help="Emit an Antigravity Handoff Spec directive instead of bash patches.")
+    g_preset.add_argument("--mode", choices=["code", "spec"], default=None, help="Sibling-repo alias for --spec ('code' or 'spec').")
+
+    g_target = parser.add_argument_group("Targeting & Content")
+    g_target.add_argument("--paths", nargs="+", default=[], help="Explicit paths, prefixes, or globs (bypasses sampling & exclusions).")
+    g_target.add_argument("--since", default=None, help="Only files changed since git ref, 'yesterday', or 'dirty'.")
+    g_target.add_argument("--sample-limit", type=int, default=None, help="Exemplars per SAMPLING_DIRS dir (0 = all; default: 2 in site).")
+    g_target.add_argument("--full-content", action="store_true", help="Emit full Markdown bodies instead of compact/parsed mode.")
+    g_target.add_argument("--full-data", action="store_true", help="Include auto-generated JSON caches in full.")
+
+    g_diag = parser.add_argument_group("Diagnostics & Telemetry")
+    g_diag.add_argument("--git-history", action=argparse.BooleanOptionalAction, default=True, help="Include --no-merges git history & branch metadata. (default: on)")
+    g_diag.add_argument("--diagnostics", action=argparse.BooleanOptionalAction, default=True, help="Include tools, validateContent --strict, normalize, audit, hugo_stats. (default: on)")
+    g_diag.add_argument("--build-metrics", action=argparse.BooleanOptionalAction, default=False, help="Run live Hugo --templateMetrics into a temp dir. (default: off)")
+    g_diag.add_argument("--icon-catalog", action=argparse.BooleanOptionalAction, default=False, help="Include full Font Awesome SVG catalog in asset_map. (default: off)")
+
+    g_out = parser.add_argument_group("Output & Delivery")
+    g_out.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path.")
+    g_out.add_argument("--clipboard", action=argparse.BooleanOptionalAction, default=True, help="Copy output file URI to Linux clipboard. (default: on)")
+    g_out.add_argument("--prompt", action=argparse.BooleanOptionalAction, default=True, help="Include system_prompt in the bundle JSON. (default: on)")
     return parser.parse_args()
 
 
@@ -1583,7 +1703,8 @@ def main() -> None:
     except ValueError:
         pass
 
-    print(f"Crawling project directory (preset={preset_tag}, spec={is_spec}, content={content_mode}, sample_limit={sample_limit})...")
+    mode_tag = "spec" if is_spec else "code"
+    print(f"Building {preset_tag} bundle ({mode_tag}, content={content_mode}, sample_limit={sample_limit})...")
     git_meta = get_git_metadata(SCRIPT_DIR, extra_excludes, args.git_history, effective_preset == "meta")
     diagnostics = collect_diagnostics(SCRIPT_DIR, effective_preset, args.build_metrics) if args.diagnostics else None
     inventory = walk_repo(SCRIPT_DIR, extra_excludes)
@@ -1649,14 +1770,12 @@ def main() -> None:
     size_kb = len(output.encode("utf-8")) / 1024
     est_tokens = len(output) // 4
     elapsed_ms = int((time.monotonic() - t0) * 1000)
-    print(f"Context generation complete -> {output_file}")
-    print(f"Summary: {len(bundled_files)} files bundled, {size_kb:.1f} KB, ~{est_tokens:,} est. tokens ({elapsed_ms} ms)")
-    if by_top_dir:
-        breakdown = ", ".join(f"{d} {info['bytes'] / 1024:.1f} KB ({info['files']})" for d, info in list(by_top_dir.items())[:8])
-        print(f"Breakdown: {breakdown}")
-    if args.clipboard:
-        copied, detail = copy_file_to_clipboard(output_file)
-        print(f"Copied file to clipboard via {detail} (paste directly to attach)." if copied else f"Note: Could not copy file to clipboard ({detail}).")
+    clip_res = copy_file_to_clipboard(output_file) if args.clipboard else None
+    print_run_summary(
+        output_file, preset_tag, is_spec, content_mode, git_meta,
+        len(bundled_files), elided, by_top_dir, diagnostics,
+        size_kb, est_tokens, elapsed_ms, clip_res,
+    )
     append_usage_log(SCRIPT_DIR, git_meta.get("branch"), effective_preset, is_spec, sys.argv[1:], len(bundled_files), size_kb, elapsed_ms)
 
 
