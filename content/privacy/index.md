@@ -3,6 +3,8 @@ title: "Privacy Policy"
 description: "Privacy Policy"
 draft: false
 exclude_sitemap: true
+sitemap:
+  disable: true
 ---
 
 Last updated: Oct 1, 2023

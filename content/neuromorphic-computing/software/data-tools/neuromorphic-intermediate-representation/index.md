@@ -34,8 +34,6 @@ hardware_tags:
   - spinnaker-2-university-of-dresden
   - speck-synsense
   - xylo-synsense
-aliases:
-  - "/>-/"
 ---
 
 ## Overview
