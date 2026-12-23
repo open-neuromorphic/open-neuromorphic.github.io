@@ -11,12 +11,12 @@
       <div class="flex-shrink-0">
         {{ $imgUrl := "" }}
         {{ with $next_page.Params.image }}
-          {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $next_page "command" "Fill" "size" "80x80 Lanczos") }}
+          {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $next_page "command" "Fill" "size" "80x80 webp Lanczos") }}
           {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
         {{ end }}
 
         {{ if $imgUrl }}
-          <img src="{{ $imgUrl }}" alt="Image of {{ $next_page.Title }}" class="w-20 h-20 object-cover rounded-md">
+          <img src="{{ $imgUrl }}" alt="Image of {{ $next_page.Title }}" loading="lazy" decoding="async" width="80" height="80" class="w-20 h-20 object-cover rounded-md">
         {{ else }}
           <div class="w-20 h-20 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
             {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-3xl text-gray-400") }}

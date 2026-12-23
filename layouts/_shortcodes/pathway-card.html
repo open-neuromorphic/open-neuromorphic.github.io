@@ -26,9 +26,9 @@
 <div class="journey-ribbon-card {{ $layout_class }} my-12">
   <div class="journey-ribbon-image-container">
     {{ if $image_path }}
-      {{ $img := partial "helpers/resolve-image.html" (dict "src" $image_path "ctx" .Page "command" "Fill" "size" "250x250 Lanczos") }}
+      {{ $img := partial "helpers/resolve-image.html" (dict "src" $image_path "ctx" .Page "command" "Fill" "size" "250x250 webp Lanczos") }}
       {{ if $img.found }}
-        <img src="{{ $img.url }}" alt="{{ $alt_text }}" class="journey-ribbon-image"{{ if not $img.resource }} style="width: 250px; height: 250px; object-fit: cover;"{{ end }}>
+        <img src="{{ $img.url }}" alt="{{ $alt_text }}" loading="lazy" decoding="async" width="250" height="250" class="journey-ribbon-image"{{ if not $img.resource }} style="width: 250px; height: 250px; object-fit: cover;"{{ end }}>
       {{ else }}
         <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-500" style="width: 250px; height: 250px;">Image '{{ $image_path }}' not found</div>
       {{ end }}
