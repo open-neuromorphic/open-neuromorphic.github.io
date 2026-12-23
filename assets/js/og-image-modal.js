@@ -7,14 +7,24 @@
     const closeBtn = document.getElementById('og-modal-close');
     if (!modal || !modalContent || !closeBtn) return;
 
+    let previousFocus = null;
+
     const showModal = () => {
+      previousFocus = document.activeElement;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
     };
 
     const hideModal = () => {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+      previousFocus = null;
     };
 
     closeBtn.addEventListener('click', hideModal);

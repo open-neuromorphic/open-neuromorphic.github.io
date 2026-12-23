@@ -1,6 +1,17 @@
 (function () {
   "use strict";
 
+  const getByHash = (h) => {
+    if (!h || !h.startsWith('#') || h.length < 2) return null;
+    const id = h.slice(1);
+    let el = document.getElementById(id);
+    if (!el) {
+      try { el = document.getElementById(decodeURIComponent(id)); }
+      catch (e) { return null; }
+    }
+    return el;
+  };
+
   const initMissionBoardFilters = () => {
     const filterTags = document.querySelectorAll('.filter-tag');
     const clearButton = document.getElementById('clear-filter-btn');
@@ -9,7 +20,7 @@
     const stickyFilterPanel = document.querySelector('.filter-panel-glow');
     const toc = document.getElementById('TableOfContents');
 
-    if (filterTags.length === 0 || projectContainers.length === 0) return;
+    if (projectContainers.length === 0) return;
     let activeTag = null;
 
     function scrollToElementWithOffset(element) {
@@ -33,7 +44,7 @@
       if (targetId && targetId.startsWith('#')) {
         e.preventDefault();
         if (activeTag) clearFilter();
-        const targetElement = document.querySelector(targetId);
+        const targetElement = getByHash(targetId);
         if (targetElement) {
           scrollToElementWithOffset(targetElement);
           history.pushState(null, null, targetId);
@@ -92,7 +103,9 @@
 
     function updateTagStyles(selectedTag) {
       filterTags.forEach(tag => {
-        tag.classList.toggle('is-active', tag.dataset.tag === selectedTag);
+        const active = tag.dataset.tag === selectedTag;
+        tag.classList.toggle('is-active', active);
+        tag.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
 
@@ -120,7 +133,7 @@
     const initialHash = window.location.hash;
     if (initialHash) {
       setTimeout(() => {
-        const targetElement = document.querySelector(initialHash);
+        const targetElement = getByHash(initialHash);
         if (targetElement) {
           scrollToElementWithOffset(targetElement);
         }

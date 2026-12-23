@@ -1,27 +1,53 @@
 (function () {
   "use strict";
 
-  const closeMenu = (container) => {
+  const closeTimers = new WeakMap();
+  const openTimers = new WeakMap();
+
+  const clearTimers = (menu) => {
+    const ct = closeTimers.get(menu);
+    if (ct !== undefined) {
+      clearTimeout(ct);
+      closeTimers.delete(menu);
+    }
+    const ot = openTimers.get(menu);
+    if (ot !== undefined) {
+      clearTimeout(ot);
+      openTimers.delete(menu);
+    }
+  };
+
+  const closeMenu = (container, restoreFocus = false) => {
     const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
     const menu = container.querySelector('.calendar-dropdown-menu');
-    if (!menu || menu.classList.contains('hidden')) return;
+    if (!menu) return;
+    clearTimers(menu);
+    const wasOpen = toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true';
+    if (!wasOpen && menu.classList.contains('hidden')) return;
+    const focusInside = menu.contains(document.activeElement);
     menu.classList.remove('opacity-100', 'scale-100');
     menu.classList.add('opacity-0', 'scale-95');
-    setTimeout(() => {
+    closeTimers.set(menu, setTimeout(() => {
       menu.classList.add('hidden');
-    }, 200);
-    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      closeTimers.delete(menu);
+    }, 200));
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && focusInside) toggleBtn.focus();
+    }
   };
 
   const openMenu = (container) => {
     const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
     const menu = container.querySelector('.calendar-dropdown-menu');
     if (!menu) return;
+    clearTimers(menu);
     menu.classList.remove('hidden');
-    setTimeout(() => {
+    openTimers.set(menu, setTimeout(() => {
       menu.classList.remove('opacity-0', 'scale-95');
       menu.classList.add('opacity-100', 'scale-100');
-    }, 10);
+      openTimers.delete(menu);
+    }, 10));
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
   };
 
@@ -32,17 +58,16 @@
         e.stopPropagation();
         const container = toggleBtn.closest('.calendar-dropdown-container');
         if (!container) return;
-        const menu = container.querySelector('.calendar-dropdown-menu');
-        const isHidden = menu && menu.classList.contains('hidden');
+        const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
 
         document.querySelectorAll('.calendar-dropdown-container').forEach((other) => {
           if (other !== container) closeMenu(other);
         });
 
-        if (isHidden) {
-          openMenu(container);
-        } else {
+        if (isOpen) {
           closeMenu(container);
+        } else {
+          openMenu(container);
         }
         return;
       }
@@ -54,7 +79,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.calendar-dropdown-container').forEach(closeMenu);
+        document.querySelectorAll('.calendar-dropdown-container').forEach((c) => closeMenu(c, true));
       }
     });
   };

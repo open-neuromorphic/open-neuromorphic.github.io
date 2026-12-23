@@ -31,11 +31,11 @@
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Filters:</h4>
                     {{ range $sortedTags }}
-                      <span data-tag="{{ .tag }}" class="filter-tag cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
+                      <button type="button" data-tag="{{ .tag }}" aria-pressed="false" class="filter-tag border-0 cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
                         {{ .tag | title }}: <span class="font-bold">{{ .count }}</span>
-                      </span>
+                      </button>
                     {{ end }}
-                    <button id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
+                    <button type="button" id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
                   </div>
                 {{ end }}
               </div>
