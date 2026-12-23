@@ -41,6 +41,7 @@
 
   function resetResults() {
     activeResultIndex = -1;
+    if (searchInput) searchInput.removeAttribute('aria-activedescendant');
     searchResults.textContent = '';
     if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
   }
@@ -165,6 +166,7 @@
   };
 
   const hideModal = () => {
+    clearTimeout(debounceTimer);
     searchModal.classList.add('hidden');
     searchModal.classList.remove('flex');
     if (searchInput) searchInput.value = '';
@@ -180,10 +182,13 @@
     if (!links.length) return;
     links.forEach((link) => {
       link.parentElement.classList.remove('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+      link.setAttribute('aria-selected', 'false');
     });
     activeResultIndex = (nextIndex + links.length) % links.length;
     const activeLink = links[activeResultIndex];
     activeLink.parentElement.classList.add('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+    activeLink.setAttribute('aria-selected', 'true');
+    if (searchInput && activeLink.id) searchInput.setAttribute('aria-activedescendant', activeLink.id);
     activeLink.scrollIntoView({ block: 'nearest' });
   }
 
@@ -218,6 +223,15 @@
       return;
     }
     if (!isOpen) return;
+    if (e.key === 'Tab') {
+      const fs = Array.from(searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'));
+      if (fs.length) {
+        const first = fs[0], last = fs[fs.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
     const links = Array.from(searchResults.querySelectorAll('a[href]'));
     if (!links.length) return;
     if (e.key === 'ArrowDown') {
@@ -260,13 +274,18 @@
     }
 
     const resultList = document.createElement('ul');
+    resultList.setAttribute('role', 'listbox');
     resultList.className = 'divide-y divide-border dark:divide-darkmode-border';
 
-    results.forEach(({ item, matches = [] }) => {
+    results.forEach(({ item, matches = [] }, idx) => {
       const li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
       li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
 
       const linkEl = document.createElement('a');
+      linkEl.id = `search-result-${idx}`;
+      linkEl.setAttribute('role', 'option');
+      linkEl.setAttribute('aria-selected', 'false');
       linkEl.href = item.permalink || '#';
       linkEl.className = 'block';
 

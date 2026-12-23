@@ -16,7 +16,7 @@
 </div>
 
 {{ if site.Params.search.enable }}
-{{ $fuseJS := resources.Get "plugins/fuse.min.js" | minify | fingerprint }}
+{{ $fuseJS := resources.Get "plugins/fuse.min.js" | fingerprint }}
 <div id="search-modal"
      class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-start justify-center pt-16 md:pt-24 backdrop-blur-sm"
      data-search-modal
@@ -28,9 +28,10 @@
       <button type="button" class="p-2 -mr-2 text-2xl hover:text-primary dark:hover:text-darkmode-primary" aria-label="Close search" data-search-close>×</button>
     </div>
     <div class="p-4 flex-shrink-0">
-      <input type="text" id="search-input" class="form-input w-full" placeholder="Type to search..." autocomplete="off">
+      <label for="search-input" class="sr-only">Search site</label>
+      <input type="search" id="search-input" class="form-input w-full" placeholder="Type to search..." autocomplete="off">
     </div>
-    <div id="search-results" class="overflow-y-auto p-4 space-y-2">
+    <div id="search-results" class="overflow-y-auto p-4 space-y-2" aria-live="polite">
       <div class="text-center text-gray-500 py-4" id="search-placeholder">Start typing to see results.</div>
     </div>
   </div>

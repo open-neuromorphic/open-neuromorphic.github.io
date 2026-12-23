@@ -33,10 +33,8 @@
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.scrollY - stickyHeaderBottom - 20;
 
-      window.scrollTo({
-        top: Math.max(0, offsetPosition),
-        behavior: 'smooth'
-      });
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, offsetPosition), behavior: reduce ? 'auto' : 'smooth' });
     }
 
     function handleAnchorClick(e, link) {

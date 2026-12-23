@@ -17,6 +17,9 @@
     }
   };
 
+  const getMenuItems = (container) =>
+    Array.from(container.querySelectorAll('.calendar-dropdown-menu [role="menuitem"]'));
+
   const closeMenu = (container, restoreFocus = false) => {
     const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
     const menu = container.querySelector('.calendar-dropdown-menu');
@@ -37,7 +40,7 @@
     }
   };
 
-  const openMenu = (container) => {
+  const openMenu = (container, focusIndex = -1) => {
     const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
     const menu = container.querySelector('.calendar-dropdown-menu');
     if (!menu) return;
@@ -49,6 +52,10 @@
       openTimers.delete(menu);
     }, 10));
     if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+    if (focusIndex >= 0) {
+      const items = getMenuItems(container);
+      if (items[focusIndex]) items[focusIndex].focus();
+    }
   };
 
   const initCalendarDropdowns = () => {
@@ -80,6 +87,41 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.calendar-dropdown-container').forEach((c) => closeMenu(c, true));
+        return;
+      }
+
+      const container = e.target && e.target.closest ? e.target.closest('.calendar-dropdown-container') : null;
+      if (!container) return;
+      const toggleBtn = container.querySelector('.calendar-dropdown-toggle');
+      const items = getMenuItems(container);
+      if (!items.length) return;
+      const isOpen = toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true';
+
+      if (e.target === toggleBtn && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        document.querySelectorAll('.calendar-dropdown-container').forEach((other) => {
+          if (other !== container) closeMenu(other);
+        });
+        openMenu(container, e.key === 'ArrowUp' ? items.length - 1 : 0);
+        return;
+      }
+
+      if (!isOpen) return;
+      const idx = items.indexOf(document.activeElement);
+      if (idx === -1) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(idx + 1) % items.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        items[items.length - 1].focus();
       }
     });
   };

@@ -3,22 +3,16 @@
 require('dotenv').config();
 const fs = require('fs/promises');
 const path = require('path');
-const { findMarkdownFiles, fetchGithubAPI, parseFrontMatter } = require('./lib/utils');
+const {
+  findMarkdownFiles,
+  fetchGithubAPI,
+  parseFrontMatter,
+  runWithConcurrency,
+} = require('./lib/utils');
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'neuromorphic-computing', 'software');
 const DATA_FILE = path.join(process.cwd(), 'data', 'github_stars.json');
 const CONCURRENCY = 6;
-
-async function runWithConcurrency(items, limit, worker) {
-  let index = 0;
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (index < items.length) {
-      const current = items[index++];
-      await worker(current);
-    }
-  });
-  await Promise.all(runners);
-}
 
 async function fetchStars() {
   console.log('Fetching GitHub stars...');
@@ -33,7 +27,7 @@ async function fetchStars() {
   for (const file of allSoftwareFiles) {
     try {
       const fm = parseFrontMatter(await fs.readFile(file, 'utf8'));
-      if (!fm.source_code) continue;
+      if (fm.draft || !fm.source_code) continue;
       const parsedUrl = new URL(fm.source_code);
       if (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'www.github.com') {
         const repoPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
@@ -49,8 +43,10 @@ async function fetchStars() {
   const starsData = new Map();
   const token = process.env.GITHUB_TOKEN || process.env.PAT_FOR_ISSUES;
   const repoEntries = Array.from(repoMap.values());
+  let rateLimited = false;
 
   await runWithConcurrency(repoEntries, CONCURRENCY, async (repoPath) => {
+    if (rateLimited) return;
     try {
       const data = await fetchGithubAPI(`https://api.github.com/repos/${repoPath}`, token);
       if (data && data.stargazers_count !== undefined) {
@@ -58,16 +54,24 @@ async function fetchStars() {
         console.log(`- Fetched ${data.stargazers_count} stars for ${repoPath}`);
       }
     } catch (e) {
-      console.warn(`Warning: failed fetching stars for ${repoPath}: ${e.message}`);
+      if (e.isRateLimit) {
+        rateLimited = true;
+        console.warn('Warning: GitHub rate limit reached; keeping cached counts for remaining repos.');
+      } else {
+        console.warn(`Warning: failed fetching stars for ${repoPath}: ${e.message}`);
+      }
     }
   });
 
   let existingData = {};
-  try { existingData = JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); } catch (e) {}
+  try { existingData = JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); } catch {}
 
   const merged = new Map();
   for (const [k, v] of Object.entries(existingData)) {
-    merged.set(k.toLowerCase(), [k, v]);
+    const lowerKey = k.toLowerCase();
+    if (repoMap.has(lowerKey)) {
+      merged.set(lowerKey, [repoMap.get(lowerKey), v]);
+    }
   }
   for (const [lowerKey, pair] of starsData.entries()) {
     merged.set(lowerKey, pair);

@@ -16,7 +16,7 @@
     @apply text-gray-700 dark:text-darkmode-light px-3 py-2;
     &:hover,
     &.active {
-      color: theme('colors.primary');
+      color: var(--color-primary);
     }
   }
 }
@@ -34,6 +34,20 @@
 
 .nav-dropdown-list {
   @apply z-10 min-w-[300px] rounded-[10px] p-4 shadow bg-white dark:bg-darkmode-theme-dark hidden lg:invisible lg:absolute lg:block lg:opacity-0;
+  .nav-dropdown.is-dropdown-open > & {
+    @media (min-width: 1024px) {
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto;
+    }
+  }
+}
+
+.nav-dropdown.is-dropdown-dismissed > .nav-dropdown-list,
+.nav-dropdown.is-dropdown-dismissed > .mega-menu {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .nav-dropdown-item {
@@ -69,7 +83,8 @@
   transform: translateY(10px);
 
   .group:hover &,
-  .group:focus-within & {
+  .group:focus-within &,
+  .nav-dropdown.is-dropdown-open > & {
     @apply visible opacity-100 pointer-events-auto;
     transform: translateY(0);
   }
@@ -85,7 +100,7 @@
 
 .mobile-nav-panel {
   @apply fixed top-0 right-0 h-full w-80 max-w-[90vw] bg-white dark:bg-darkmode-theme-dark shadow-xl p-6 z-50;
-  @apply transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col;
+  @apply invisible transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col;
 
   .nav-header {
     @apply flex justify-between items-center pb-4 border-b border-border dark:border-darkmode-border;
@@ -133,7 +148,7 @@
 body.is-mobile-nav-open {
   @apply overflow-hidden lg:overflow-auto;
   .mobile-nav-panel {
-    @apply translate-x-0;
+    @apply visible translate-x-0;
   }
   .mobile-nav-overlay {
     @apply visible bg-opacity-50;
@@ -161,7 +176,7 @@ body.is-mobile-nav-open {
 }
 
 .footer-bottom-bar {
-  @apply border-t border-gray-700 pt-6 text-center text-xs text-gray-500;
+  @apply border-t border-gray-700 pt-6 text-center text-xs text-gray-400;
   a {
     @apply text-gray-400 hover:text-white hover:underline;
   }
