@@ -1,11 +1,16 @@
-{{ $width := replace (replace (.Get "width") "px" "") "x" "" }}
-{{ $height := replace (replace (.Get "height") "px" "") "x" "" }}
-{{ $size := "" }}
-{{ if or $width $height }}
-  {{ $size = printf "%sx%s" $width $height }}
-{{ end }}
-{{ $alt := .Get "alt" | default (.Get "caption" | plainify) }}
-{{ partial "image" (dict
+{{- $width := replace (replace (.Get "width") "px" "") "x" "" -}}
+{{- $height := replace (replace (.Get "height") "px" "") "x" "" -}}
+{{- $size := "" -}}
+{{- if or $width $height -}}
+  {{- $size = printf "%sx%s" $width $height -}}
+{{- end -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $captionHtml := "" -}}
+{{- if $caption -}}
+  {{- $captionHtml = .Page.RenderString (dict "display" "inline") $caption -}}
+{{- end -}}
+{{- $alt := .Get "alt" | default ($captionHtml | plainify) -}}
+{{- $rendered := partial "image" (dict
   "src"     (.Get "src")
   "alt"     $alt
   "ctx"     .Page
@@ -13,4 +18,12 @@
   "size"    $size
   "class"   (.Get "class" | default "m-0 p-4 bg-white rounded")
   "webp"    (.Get "webp")
-  ) }}
+) -}}
+{{- if $caption -}}
+<figure class="img-center">
+  {{- $rendered -}}
+  <figcaption>{{ $captionHtml }}</figcaption>
+</figure>
+{{- else -}}
+{{- $rendered -}}
+{{- end -}}

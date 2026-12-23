@@ -84,11 +84,8 @@ notAlternative = true
 
 [sitemap]
 filename = 'sitemap.xml'
-priority = 0
 
 [Taxonomies]
-category = "categories"
-author = "authors"
 tag = "tags"
 
 [services]

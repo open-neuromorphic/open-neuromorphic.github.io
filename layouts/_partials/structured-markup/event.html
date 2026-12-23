@@ -43,6 +43,7 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
     "name" $page_context.Title
     "description" $page_context.Description
     "thumbnailUrl" $imageUrls
+    "contentUrl" (printf "https://www.youtube.com/watch?v=%s" .Params.video)
     "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
     "publisher" $pub.publisher
   }}

@@ -33,6 +33,27 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
         {{- end -}}
       {{- end -}}
     {{- end -}}
+    {{- if and (not $resource) .ctx (hasPrefix $src "../") -}}
+      {{- $rem := $src -}}
+      {{- $basePage := .ctx -}}
+      {{- range seq 3 -}}
+        {{- if and (hasPrefix $rem "../") $basePage.Parent -}}
+          {{- $rem = strings.TrimPrefix "../" $rem -}}
+          {{- $basePage = $basePage.Parent -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if not (hasPrefix $rem "../") -}}
+        {{- $parts := split $rem "/" -}}
+        {{- if gt (len $parts) 1 -}}
+          {{- $assetSubpath := delimit (after 1 $parts) "/" -}}
+          {{- with $basePage.GetPage (index $parts 0) -}}
+            {{- with .Resources.GetMatch $assetSubpath -}}{{- $resource = . -}}{{- end -}}
+          {{- end -}}
+        {{- else -}}
+          {{- with $basePage.Resources.GetMatch $rem -}}{{- $resource = . -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
     {{- if not $resource -}}
       {{- with resources.Get $trimmed -}}
         {{- $resource = . -}}
@@ -41,7 +62,7 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
 
     {{- if $resource -}}
       {{- $found = true -}}
-    {{- else if fileExists (printf "static/%s" $trimmed) -}}
+    {{- else if and (not (in $trimmed "..")) (fileExists (printf "static/%s" $trimmed)) -}}
       {{- $found = true -}}
       {{- $url = $trimmed | relURL -}}
       {{- $permalink = $trimmed | absURL -}}

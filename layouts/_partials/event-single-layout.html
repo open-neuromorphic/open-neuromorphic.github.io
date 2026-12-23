@@ -18,7 +18,7 @@ sidebar         (string) required — sidebar partial path
           {{ if $page_context.Params.video }}
           {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
           {{ else }}
-          {{ partial "image" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded") }}
+          {{ partial "image" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded" "loading" "eager" "fetchpriority" "high") }}
           {{ end }}
         </div>
 
