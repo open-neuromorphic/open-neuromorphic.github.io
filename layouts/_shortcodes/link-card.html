@@ -2,6 +2,6 @@
   "ctx" .Page
   "url" (.Get "href" | default "#")
   "title" (.Get "title" | default "Missing Title")
-  "description" (.Inner | markdownify | chomp)
+  "description" (.Page.RenderString (dict "display" "inline") (strings.TrimSpace .Inner))
   "warn" true
 ) }}

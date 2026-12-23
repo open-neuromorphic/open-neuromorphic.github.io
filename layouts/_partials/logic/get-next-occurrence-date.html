@@ -60,4 +60,6 @@ OUTPUT: dict — start (Time), end (Time), zone_string (string)
 {{- $full_start := time.AsTime (printf "%sT%s" $dateStr $startClock) $loc -}}
 {{- $full_end := time.AsTime (printf "%sT%s" $dateStr $endClock) $loc -}}
 
-{{- return (dict "start" $full_start "end" $full_end "zone_string" $tz) -}}
+{{- $zoneStr := $full_start.Format "MST" -}}
+{{- if or (eq $zoneStr "") (findRE `^[-+]\d{4}$` $zoneStr) -}}{{- $zoneStr = $tz -}}{{- end -}}
+{{- return (dict "start" $full_start "end" $full_end "zone_string" $zoneStr) -}}

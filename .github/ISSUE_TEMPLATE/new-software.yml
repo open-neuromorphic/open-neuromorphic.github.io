@@ -114,8 +114,8 @@ body:
     id: hardware_tags
     attributes:
       label: Related Hardware Slugs (Optional)
-      description: Comma-separated folder slugs from `content/neuromorphic-computing/hardware/` (e.g., `loihi-2, spinnaker`).
-      placeholder: "e.g. loihi-2"
+      description: Comma-separated folder slugs from `content/neuromorphic-computing/hardware/` (e.g., `loihi-2-intel, spinnaker-2-university-of-dresden`).
+      placeholder: "e.g. loihi-2-intel"
 
   - type: textarea
     id: maintainers

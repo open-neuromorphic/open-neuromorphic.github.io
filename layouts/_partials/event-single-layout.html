@@ -79,8 +79,11 @@ sidebar         (string) required — sidebar partial path
       {{ $filteredRelated = $filteredRelated | append .page }}
     {{ end }}
     {{ with $filteredRelated }}
+    {{ $eventsIndex := partialCached "logic/get-events.html" $page_context }}
+    {{ $relatedLabel := $related_section_name | humanize | title }}
+    {{ with index $eventsIndex.types_by_id $related_section_name }}{{ $relatedLabel = .label }}{{ end }}
     <div class="section pb-0">
-      <h2 class="h3 mb-4">Related {{ $related_section_name | humanize }}</h2>
+      <h2 class="h3 mb-4">Related {{ $relatedLabel }}</h2>
       <div class="row">
         {{ range . }}
         <div class="lg:col-4">

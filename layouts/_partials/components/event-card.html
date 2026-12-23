@@ -42,8 +42,8 @@ image_size (string) optional — default "500x"
       <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
     </h4>
     <ul class="{{ $base_class }}__meta-list">
-      <li class="{{ $base_class }}__meta-item inline-flex items-center">
-        {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}{{ partial "components/author-links.html" $ctx }}
+      <li class="{{ $base_class }}__meta-item inline-flex items-start">
+        {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2 mt-0.5 flex-shrink-0") }}<span>{{ partial "components/author-links.html" $ctx }}</span>
       </li>
       {{ if and $displayDate (not $displayDate.IsZero) }}
         <li class="{{ $base_class }}__meta-item inline-flex items-center">
