@@ -1,44 +1,23 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — research-papers Page
 OUTPUT: dict — Schema.org ScholarlyArticle JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
-{{ $pub := partialCached "structured-markup/publisher.html" . }}
+*/ -}}
+{{- $page_context := . -}}
+{{- $paperLD := partial "structured-markup/article-base.html" (dict
+  "ctx" $page_context
+  "schema_type" "ScholarlyArticle"
+) -}}
 
-{{ $paperLD := dict
-  "@context" "https://schema.org"
-  "@type" "ScholarlyArticle"
-  "headline" $page_context.Title
-  "description" $page_context.Description
-  "url" $page_context.Permalink
-  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
-  "image" $imageUrls
-  "publisher" $pub.publisher
-}}
+{{- with $page_context.Params.resource_link -}}
+  {{- $paperLD = merge $paperLD (dict "sameAs" .) -}}
+{{- end -}}
+{{- with $page_context.Params.doi -}}
+  {{- $doi := strings.TrimSpace (string .) -}}
+  {{- $doiUrl := cond (or (hasPrefix $doi "http://") (hasPrefix $doi "https://")) $doi (printf "https://doi.org/%s" $doi) -}}
+  {{- $paperLD = merge $paperLD (dict "identifier" $doiUrl) -}}
+{{- end -}}
+{{- with $page_context.Params.publication_venue -}}
+  {{- $paperLD = merge $paperLD (dict "isPartOf" (dict "@type" "CreativeWork" "name" .)) -}}
+{{- end -}}
 
-{{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-  {{ $paperLD = merge $paperLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
-  {{ $paperLD = merge $paperLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ with $page_context.Params.author }}
-  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
-  {{ if gt (len $authorsLD) 0 }}
-    {{ $paperLD = merge $paperLD (dict "author" $authorsLD) }}
-  {{ end }}
-{{ end }}
-{{ with $page_context.Params.resource_link }}
-  {{ $paperLD = merge $paperLD (dict "sameAs" .) }}
-{{ end }}
-{{ with $page_context.Params.doi }}
-  {{ $doi := strings.TrimSpace (string .) }}
-  {{ $doiUrl := cond (or (hasPrefix $doi "http://") (hasPrefix $doi "https://")) $doi (printf "https://doi.org/%s" $doi) }}
-  {{ $paperLD = merge $paperLD (dict "identifier" $doiUrl) }}
-{{ end }}
-{{ with $page_context.Params.publication_venue }}
-  {{ $paperLD = merge $paperLD (dict "isPartOf" (dict "@type" "CreativeWork" "name" .)) }}
-{{ end }}
-
-{{ return $paperLD }}
+{{- return $paperLD -}}

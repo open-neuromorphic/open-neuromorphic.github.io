@@ -5,16 +5,11 @@ OUTPUT: slice of event dicts sorted ascending by date
 {{- $allUpcomingEvents := slice -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
-{{- $defaultLocation := partial "helpers/site-link.html" "youtube_channel" -}}
 
 {{- range $entry := $eventCols.upcoming_all -}}
   {{- $page := $entry.page -}}
   {{- $times := $entry.times -}}
-  {{- $location := $page.Params.upcoming_url | default "" -}}
-  {{- if and (not $location) $page.Params.video -}}
-    {{- $location = printf "https://www.youtube.com/watch?v=%s" $page.Params.video -}}
-  {{- end -}}
-  {{- if not $location -}}{{- $location = $defaultLocation -}}{{- end -}}
+  {{- $location := partial "helpers/resolve-event-url.html" $page -}}
 
   {{- $meta := index $eventsIndex.by_permalink $page.RelPermalink -}}
   {{- $allUpcomingEvents = $allUpcomingEvents | append (dict

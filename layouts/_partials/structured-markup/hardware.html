@@ -1,50 +1,35 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — neuromorphic-hardware Page
 OUTPUT: dict — Schema.org TechArticle JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
-{{ $pub := partialCached "structured-markup/publisher.html" . }}
-
-{{ $desc := $page_context.Description | default $page_context.Params.summary }}
-{{ $about := dict
+*/ -}}
+{{- $page_context := . -}}
+{{- $about := dict
   "@type" "Thing"
   "name" ($page_context.Params.product_name | default $page_context.Title)
   "description" ($page_context.Params.summary | default $page_context.Description)
-}}
-{{ with $page_context.Params.organization }}
-  {{ with .product_page_link }}
-    {{ $about = merge $about (dict "sameAs" .) }}
-  {{ end }}
-{{ end }}
+-}}
+{{- with $page_context.Params.organization -}}
+  {{- with .product_page_link -}}
+    {{- $about = merge $about (dict "sameAs" .) -}}
+  {{- end -}}
+{{- end -}}
 
-{{ $hardwareLD := dict
-  "@context" "https://schema.org"
-  "@type" "TechArticle"
-  "headline" $page_context.Title
-  "description" $desc
-  "url" $page_context.Permalink
-  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
-  "image" $imageUrls
-  "publisher" $pub.publisher
-  "about" $about
-}}
+{{- $hardwareLD := partial "structured-markup/article-base.html" (dict
+  "ctx" $page_context
+  "schema_type" "TechArticle"
+  "description" ($page_context.Description | default $page_context.Params.summary)
+  "include_author" false
+) -}}
+{{- $hardwareLD = merge $hardwareLD (dict "about" $about) -}}
 
-{{ with $page_context.Params.organization }}
-  {{ with .org_name }}
-    {{ $org := dict "@type" "Organization" "name" . }}
-    {{ with $page_context.Params.organization.org_website }}
-      {{ $org = merge $org (dict "url" .) }}
-    {{ end }}
-    {{ $hardwareLD = merge $hardwareLD (dict "mentions" $org) }}
-  {{ end }}
-{{ end }}
+{{- with $page_context.Params.organization -}}
+  {{- with .org_name -}}
+    {{- $org := dict "@type" "Organization" "name" . -}}
+    {{- with $page_context.Params.organization.org_website -}}
+      {{- $org = merge $org (dict "url" .) -}}
+    {{- end -}}
+    {{- $hardwareLD = merge $hardwareLD (dict "mentions" $org) -}}
+  {{- end -}}
+{{- end -}}
 
-{{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-  {{ $hardwareLD = merge $hardwareLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
-  {{ $hardwareLD = merge $hardwareLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-
-{{ return $hardwareLD }}
+{{- return $hardwareLD -}}

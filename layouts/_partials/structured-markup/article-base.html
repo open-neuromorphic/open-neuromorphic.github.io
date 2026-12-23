@@ -1,0 +1,39 @@
+{{- /* INPUT CONTRACT
+ctx            (Page)   required — Hugo Page rendered for Schema.org Article-family JSON-LD
+schema_type    (string) required — Schema.org @type ("BlogPosting" | "TechArticle" | "ScholarlyArticle" | "Article")
+description    (string) optional — description override (default ctx.Description)
+include_author (bool)   optional — attach author via person-list when Params.author is set (default true)
+OUTPUT: dict — base Schema.org Article-family JSON-LD payload
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $desc := .description | default $ctx.Description -}}
+{{- $includeAuthor := true -}}
+{{- if isset . "include_author" -}}{{- $includeAuthor = .include_author -}}{{- end -}}
+{{- $imageUrls := partial "structured-markup/resolve-images.html" $ctx -}}
+{{- $pub := partialCached "structured-markup/publisher.html" $ctx -}}
+
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" .schema_type
+  "headline" $ctx.Title
+  "description" $desc
+  "url" $ctx.Permalink
+  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $ctx.Permalink)
+  "image" $imageUrls
+  "publisher" $pub.publisher
+-}}
+{{- if and $ctx.Date (not $ctx.Date.IsZero) -}}
+  {{- $ld = merge $ld (dict "datePublished" ($ctx.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
+{{- if and $ctx.Lastmod (not $ctx.Lastmod.IsZero) -}}
+  {{- $ld = merge $ld (dict "dateModified" ($ctx.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
+{{- if $includeAuthor -}}
+  {{- with $ctx.Params.author -}}
+    {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
+    {{- if gt (len $authorsLD) 0 -}}
+      {{- $ld = merge $ld (dict "author" $authorsLD) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $ld -}}

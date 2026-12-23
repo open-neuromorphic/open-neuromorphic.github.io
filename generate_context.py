@@ -164,7 +164,7 @@ CODE_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (SITE / CODE MODE)
 RULES:
 1. Deliver edits as one copy-pasteable bash command chained with `&&` (no bare `set -e`, no prose edits, no hand-written diffs).
 2. Delivery format:
-   - Targeted edits: one compact `python3 - <<'__PATCH_EOF__'` block (<12 KB, 1-4 line anchors, <200-col lines) asserting `count == 1` per anchor before writing.
+   - Targeted edits: one compact `python3 - <<'__PATCH_EOF__'` block (<30 KB, 1-4 line anchors, <200-col lines) asserting `count == 1` per anchor before writing.
    - New files, small files (<80 lines), or heavy rewrites (>50% changed): `cat <<'__HUGO_FILE_EOF__' > path` (with `mkdir -p` as needed) chained with `&&`.
    - Bulk content/front-matter migrations: Python 3 stdlib script (dry-run default, `--apply` to write).
    - Never overwrite an excerpted (`compact`/`sampled`/`parsed`) file wholesale without requesting the full file first.

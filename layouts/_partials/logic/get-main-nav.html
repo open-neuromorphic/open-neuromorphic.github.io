@@ -2,18 +2,21 @@
 . (any) — site-wide cached main navigation menu and CTA button config
 OUTPUT: dict — items (slice of resolved menu entries), cta (dict)
 */ -}}
+{{- $homeRel := site.Home.RelPermalink -}}
 {{- $items := slice -}}
 {{- range site.Menus.main -}}
   {{- if .HasChildren -}}
     {{- $children := slice -}}
     {{- range .Children.ByWeight -}}
       {{- $r := partial "helpers/resolve-link.html" (dict "url" .URL) -}}
+      {{- $isHash := hasPrefix .URL "#" -}}
       {{- $children = $children | append (dict
         "name" .Name
         "raw_url" .URL
         "url" $r.url
+        "subpage_url" (cond $isHash (printf "%s%s" $homeRel .URL) $r.url)
         "is_external" $r.is_external
-        "is_hash" (hasPrefix .URL "#")
+        "is_hash" $isHash
       ) -}}
     {{- end -}}
     {{- $items = $items | append (dict
@@ -26,14 +29,16 @@ OUTPUT: dict — items (slice of resolved menu entries), cta (dict)
     ) -}}
   {{- else -}}
     {{- $r := partial "helpers/resolve-link.html" (dict "url" .URL) -}}
+    {{- $isHash := hasPrefix .URL "#" -}}
     {{- $items = $items | append (dict
       "name" .Name
       "identifier" .Identifier
       "has_children" false
       "raw_url" .URL
       "url" $r.url
+      "subpage_url" (cond $isHash (printf "%s%s" $homeRel .URL) $r.url)
       "is_external" $r.is_external
-      "is_hash" (hasPrefix .URL "#")
+      "is_hash" $isHash
     ) -}}
   {{- end -}}
 {{- end -}}

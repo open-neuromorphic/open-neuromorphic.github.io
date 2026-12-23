@@ -3,19 +3,9 @@ ctx  (Page)   required — current event list or single Page context
 type (string) optional — event type id in data/event-types.toml (inferred from ctx when omitted)
 */}}
 {{ $context := .ctx }}
-{{ $eventsIndex := partialCached "logic/get-events.html" $context }}
-{{ $type := .type | default "" }}
-{{ if not $type }}
-  {{ if isset $eventsIndex.types_by_id $context.Type }}
-    {{ $type = $context.Type }}
-  {{ else if isset $eventsIndex.types_by_id $context.Section }}
-    {{ $type = $context.Section }}
-  {{ else }}
-    {{ $type = partial "helpers/page-slug.html" $context }}
-  {{ end }}
-{{ end }}
-
-{{ $meta := index $eventsIndex.types_by_id $type | default dict }}
+{{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $context "type" (.type | default "")) }}
+{{ $type := $eventType.id }}
+{{ $meta := $eventType.meta }}
 {{ $title := $meta.sidebar_title | default (printf "Upcoming %s" ($meta.label | default ($type | humanize | title))) }}
 {{ $limit := int ($meta.sidebar_limit | default 0) }}
 {{ $empty_msg_1 := $meta.empty_msg_1 | default "No events are currently scheduled. Check back soon for new events!" }}

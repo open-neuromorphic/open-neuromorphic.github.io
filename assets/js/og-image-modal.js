@@ -10,16 +10,25 @@
     let previousFocus = null;
 
     const showModal = () => {
-      previousFocus = document.activeElement;
+      const searchModal = document.querySelector('[data-search-modal]');
+      const searchClose = document.querySelector('[data-search-close]');
+      if (searchModal && !searchModal.classList.contains('hidden') && searchClose) searchClose.click();
+      const lbClose = document.getElementById('lb-close');
+      const lbOverlay = document.getElementById('lb-overlay');
+      if (lbOverlay && lbOverlay.classList.contains('lb-open') && lbClose) lbClose.click();
+      if (modal.classList.contains('hidden')) previousFocus = document.activeElement;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       closeBtn.focus();
     };
 
     const hideModal = () => {
+      if (modal.classList.contains('hidden')) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       if (previousFocus && typeof previousFocus.focus === 'function') {
         previousFocus.focus();
@@ -42,7 +51,8 @@
         );
         if (fs.length) {
           const first = fs[0], last = fs[fs.length - 1];
-          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          if (!modal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
       }

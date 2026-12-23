@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  const initSearch = () => {
   const searchModal = document.querySelector('[data-search-modal]');
   const searchTriggers = document.querySelectorAll('[data-target="search-modal"]');
   const searchClose = document.querySelector('[data-search-close]');
@@ -41,7 +42,10 @@
 
   function resetResults() {
     activeResultIndex = -1;
-    if (searchInput) searchInput.removeAttribute('aria-activedescendant');
+    if (searchInput) {
+      searchInput.removeAttribute('aria-activedescendant');
+      searchInput.setAttribute('aria-expanded', 'false');
+    }
     searchResults.textContent = '';
     if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
   }
@@ -157,18 +161,28 @@
   }
 
   const showModal = () => {
+    if (!searchModal.classList.contains('hidden')) return;
+    const ogModal = document.getElementById('og-image-modal');
+    const ogClose = document.getElementById('og-modal-close');
+    if (ogModal && !ogModal.classList.contains('hidden') && ogClose) ogClose.click();
+    const lbClose = document.getElementById('lb-close');
+    const lbOverlay = document.getElementById('lb-overlay');
+    if (lbOverlay && lbOverlay.classList.contains('lb-open') && lbClose) lbClose.click();
     previousFocus = document.activeElement;
     searchModal.classList.remove('hidden');
     searchModal.classList.add('flex');
+    searchModal.setAttribute('aria-hidden', 'false');
     if (searchInput) searchInput.focus();
     document.body.style.overflow = 'hidden';
     initFuse();
   };
 
   const hideModal = () => {
+    if (searchModal.classList.contains('hidden')) return;
     clearTimeout(debounceTimer);
     searchModal.classList.add('hidden');
     searchModal.classList.remove('flex');
+    searchModal.setAttribute('aria-hidden', 'true');
     if (searchInput) searchInput.value = '';
     resetResults();
     document.body.style.overflow = '';
@@ -229,7 +243,8 @@
       );
       if (fs.length) {
         const first = fs[0], last = fs[fs.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        if (!searchModal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
       return;
@@ -271,9 +286,11 @@
     activeResultIndex = -1;
     searchResults.textContent = '';
     if (results.length === 0) {
+      if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
       showStatusMessage(`No results found for "${query}"`);
       return;
     }
+    if (searchInput) searchInput.setAttribute('aria-expanded', 'true');
 
     const resultList = document.createElement('ul');
     resultList.setAttribute('role', 'listbox');
@@ -329,5 +346,12 @@
       resultList.appendChild(li);
     });
     searchResults.appendChild(resultList);
+  }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSearch);
+  } else {
+    initSearch();
   }
 })();

@@ -1,0 +1,5 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of blog RegularPages sorted newest-first
+OUTPUT: Pages — blog posts sorted descending by Date
+*/ -}}
+{{- return (where site.RegularPages "Section" "blog").ByDate.Reverse -}}

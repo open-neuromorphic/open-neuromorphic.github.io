@@ -2,15 +2,8 @@
 . (Page) required — event section list Page (workshops, student-talks, or hacking-hours)
 */}}
 {{ $ctx := . }}
-{{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
-{{ $typeKey := "" }}
-{{ if isset $eventsIndex.types_by_id $ctx.Type }}
-  {{ $typeKey = $ctx.Type }}
-{{ else if isset $eventsIndex.types_by_id $ctx.Section }}
-  {{ $typeKey = $ctx.Section }}
-{{ else }}
-  {{ $typeKey = partial "helpers/page-slug.html" $ctx }}
-{{ end }}
+{{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $ctx) }}
+{{ $typeKey := $eventType.id }}
 
 {{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
 {{ $all_past_events_sorted := index $eventCols.past_by_type $typeKey | default slice }}

@@ -38,9 +38,10 @@
             {{ else }}
               <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
                 {{ range .children }}
-                  {{ $href := cond (and .is_hash (not $isHome)) (printf "%s%s" $homeRel .raw_url) .url }}
+                  {{ $href := cond $isHome .url .subpage_url }}
                   <li class="nav-dropdown-item">
                     <a class="nav-dropdown-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+                       {{- if eq .url $pageURL }} aria-current="page"{{ end }}
                        {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
                        href="{{ $href }}">
                       {{ .name }}
@@ -51,9 +52,10 @@
             {{ end }}
           </li>
         {{ else }}
-          {{ $href := cond (and .is_hash (not $isHome)) (printf "%s%s" $homeRel .raw_url) .url }}
+          {{ $href := cond $isHome .url .subpage_url }}
           <li class="nav-item">
             <a class="nav-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
+               {{- if eq .url $pageURL }} aria-current="page"{{ end }}
                {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
                href="{{ $href }}">
               {{ .name }}
@@ -70,18 +72,7 @@
       </button>
       {{ end }}{{ end }}
       {{ partial "components/theme-switcher.html" (dict "class" "mr-5") }}
-
-      {{ with $nav.cta }}{{ if .enable }}
-      <a href="{{ .url }}" class="btn btn-new-primary btn-sm hidden lg:inline-flex items-center gap-2 !py-1.5 !px-3.5 !rounded-lg !no-underline" {{ if .is_external }}target="_blank" rel="noopener"{{ end }}>
-        {{- if .is_external -}}
-          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
-        {{- end -}}
-        <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
-        {{ with .label_sub }}
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
-        {{ end }}
-      </a>
-      {{ end }}{{ end }}
+      {{ partial "components/nav-cta.html" (dict "cta" $nav.cta "variant" "desktop") }}
     </div>
   </nav>
 </header>
@@ -106,9 +97,9 @@
             <span>{{ .name }}</span>
             <ul class="mobile-nav-child-list">
               {{ range $index, $child := $children }}
-                {{ $childHref := cond (and $child.is_hash (not $isHome)) (printf "%s%s" $homeRel $child.raw_url) $child.url }}
+                {{ $childHref := cond $isHome $child.url $child.subpage_url }}
                 <li>
-                  <a href="{{ $childHref }}" class="{{ if eq $child.url $pageURL }}active{{ end }}"{{ if $child.is_external }} target="_blank" rel="noopener"{{ end }}>
+                  <a href="{{ $childHref }}" class="{{ if eq $child.url $pageURL }}active{{ end }}"{{ if eq $child.url $pageURL }} aria-current="page"{{ end }}{{ if $child.is_external }} target="_blank" rel="noopener"{{ end }}>
                     {{ $child.name }}
                   </a>
                 </li>
@@ -119,9 +110,9 @@
             </ul>
           </li>
         {{ else }}
-          {{ $itemHref := cond (and .is_hash (not $isHome)) (printf "%s%s" $homeRel .raw_url) .url }}
+          {{ $itemHref := cond $isHome .url .subpage_url }}
           <li>
-            <a href="{{ $itemHref }}" class="{{ if eq .url $pageURL }}active{{ end }}"{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
+            <a href="{{ $itemHref }}" class="{{ if eq .url $pageURL }}active{{ end }}"{{ if eq .url $pageURL }} aria-current="page"{{ end }}{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
               {{ .name }}
             </a>
           </li>
@@ -130,15 +121,7 @@
     </ul>
     {{ with $nav.cta }}{{ if .enable }}
     <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      <a href="{{ .url }}" class="btn btn-new-primary w-full inline-flex items-center justify-center gap-2 !py-2.5 !px-4 !rounded-lg !no-underline"{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
-        {{- if .is_external -}}
-          {{- partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem" "class" "flex-shrink-0") -}}
-        {{- end -}}
-        <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
-        {{ with .label_sub }}
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
-        {{ end }}
-      </a>
+      {{ partial "components/nav-cta.html" (dict "cta" . "variant" "mobile") }}
     </div>
     {{ end }}{{ end }}
   </div>

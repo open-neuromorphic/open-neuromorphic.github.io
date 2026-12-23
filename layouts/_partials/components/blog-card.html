@@ -5,7 +5,7 @@
   {{ $image := .Params.image }}
   {{ if $image }}
     <a href="{{ .RelPermalink }}" class="block mb-6 overflow-hidden rounded">
-      {{ partial "image" (dict "src" $image "alt" .Title "class" "w-full aspect-video object-cover rounded" "ctx" .Page "size" "800x450" "command" "Fill") }}
+      {{ partial "image.html" (dict "src" $image "alt" .Title "class" "w-full aspect-video object-cover rounded" "ctx" . "size" "800x450" "command" "Fill") }}
     </a>
   {{ end }}
   <h4 class="mb-3">

@@ -27,7 +27,7 @@ software_pages (dict) required — map of software slug -> Page from logic/get-t
 
     {{ $slug := $project.slug }}
     {{ if and $slug $software_page }}
-      {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
+      {{ $counts := index $tagIndex.software_counts $slug | default dict }}
       {{ $resource_parts := slice }}
       {{ range $tagIndex.resource_defs }}
         {{ $c := index $counts .key | default 0 }}

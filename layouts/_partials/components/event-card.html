@@ -9,7 +9,11 @@ image_size (string) optional — default "500x"
 
 {{ $thumb := partial "helpers/resolve-thumbnail.html" $ctx }}
 {{ $video_id := $ctx.Params.video }}
-{{ $times := partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
+{{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
+{{ $times := index $eventCols.times_by_permalink $ctx.RelPermalink }}
+{{ if not $times }}
+  {{ $times = partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
+{{ end }}
 {{ $displayDate := cond $times.is_upcoming $times.start $ctx.Date }}
 
 {{ $base_class := "event-card" }}

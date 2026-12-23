@@ -2,15 +2,8 @@
 . (Page) required — event single Page (workshops, student-talks, or hacking-hours)
 */}}
 {{ $page_context := . }}
-{{ $eventsIndex := partialCached "logic/get-events.html" $page_context }}
-{{ $typeKey := "" }}
-{{ if isset $eventsIndex.types_by_id $page_context.Type }}
-  {{ $typeKey = $page_context.Type }}
-{{ else if isset $eventsIndex.types_by_id $page_context.Section }}
-  {{ $typeKey = $page_context.Section }}
-{{ else }}
-  {{ $typeKey = partial "helpers/page-slug.html" $page_context }}
-{{ end }}
+{{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $page_context) }}
+{{ $typeKey := $eventType.id }}
 
 {{ partial "page-header.html" $page_context }}
 <section class="section pt-6">
@@ -57,8 +50,7 @@
 
     {{ $filteredRelated := partial "logic/get-related-events.html" (dict "ctx" $page_context "type" $typeKey "limit" 3) }}
     {{ with $filteredRelated }}
-      {{ $relatedLabel := $typeKey | humanize | title }}
-      {{ with index $eventsIndex.types_by_id $typeKey }}{{ $relatedLabel = .label }}{{ end }}
+      {{ $relatedLabel := $eventType.meta.label | default ($typeKey | humanize | title) }}
       <div class="section pb-0">
         <h2 class="h3 mb-4">Related {{ $relatedLabel }}</h2>
         <div class="row">

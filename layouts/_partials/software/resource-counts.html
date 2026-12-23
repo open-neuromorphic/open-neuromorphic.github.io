@@ -9,7 +9,7 @@ is_single (bool) optional — true on software single page, false on list view
 
 {{ if $slug }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
-  {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
+  {{ $counts := index $tagIndex.software_counts $slug | default dict }}
 
   {{ $board := partialCached "logic/get-mission-board.html" . }}
   {{ $mission_board_items := 0 }}
