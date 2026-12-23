@@ -8,6 +8,7 @@ import fnmatch
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -15,9 +16,9 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MD_OUTPUT = "onm_website_hugo_code_bundle.md"
-DEFAULT_JSON_OUTPUT = "onm_website_hugo_code_bundle.json"
+DEFAULT_JSON_OUTPUT = "onm_website_hugo_code_bundle.txt"
 DEFAULT_SPEC_MD_OUTPUT = "onm_website_hugo_spec_bundle.md"
-DEFAULT_SPEC_JSON_OUTPUT = "onm_website_hugo_spec_bundle.json"
+DEFAULT_SPEC_JSON_OUTPUT = "onm_website_hugo_spec_bundle.txt"
 
 EXCLUDE_DIRS = {
     ".git", ".cache", "node_modules", "public", "resources", "tmp",
@@ -43,6 +44,7 @@ EXCLUDE_FILES = {
 SENSITIVE_EXTENSIONS = {".pem", ".key", ".p12", ".pfx"}
 
 EXCLUDE_BUNDLE_PATHS = {
+    "generate_context.py",
     "scripts/extract_transcripts.py",
     "scripts/prep_rebuild_contnet.py",
 }
@@ -59,8 +61,18 @@ LAYOUT_EXTENSIONS = {
 
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 
+CORE_FILES = {
+    "ARCHITECTURE.md", "hugo.toml", "go.mod", "package.json",
+    "postcss.config.js", "tailwind.config.js", ".puppeteerrc.cjs",
+}
+
+CORE_PREFIXES = (
+    "layouts/", "archetypes/", "assets/scss/", "assets/js/", "assets/og-template/",
+    "config/_default/", "data/", "i18n/", "scripts/", ".github/",
+)
+
 LAYOUT_CORE_FILES = {
-    "ARCHITECTURE.md", "generate_context.py", "hugo.toml",
+    "ARCHITECTURE.md", "hugo.toml",
     "package.json", "postcss.config.js", "tailwind.config.js",
 }
 
@@ -70,7 +82,7 @@ LAYOUT_CORE_PREFIXES = (
 )
 
 DESIGN_CORE_FILES = {
-    "ARCHITECTURE.md", "generate_context.py", "hugo.toml",
+    "ARCHITECTURE.md", "hugo.toml",
     "postcss.config.js", "tailwind.config.js", "data/theme.json", "data/used_icons.yml",
 }
 
@@ -78,8 +90,15 @@ DESIGN_CORE_PREFIXES = ("layouts/", "assets/scss/", "assets/js/", "assets/og-tem
 
 CONFIG_CORE_FILES = {
     "hugo.toml", "go.mod", "package.json", "tailwind.config.js",
-    "postcss.config.js", "generate_context.py", ".puppeteerrc.cjs",
+    "postcss.config.js", ".puppeteerrc.cjs",
 }
+
+BULK_CONTENT_FILES = {"ARCHITECTURE.md", "hugo.toml"}
+
+BULK_CONTENT_PREFIXES = (
+    "content/", "archetypes/", "config/_default/", "data/",
+    "scripts/", "layouts/_partials/logic/",
+)
 
 SAMPLING_DIRS = [
     "content/blog",
@@ -98,29 +117,58 @@ SAMPLING_DIRS = [
 
 COLLAPSE_MAP_DIRS = tuple(SAMPLING_DIRS)
 
-SAMPLED_DATA_FILES = {
-    "data/community_projects.toml": 2,
-    "data/endorsements.toml": 2,
-    "data/redirects.toml": 3,
-    "data/supporters.toml": 2,
-    "data/town_halls.toml": 2,
-}
+MAX_FULL_TOML_BYTES = 16384
+OVERSIZED_TOML_SAMPLE_ENTRIES = 3
 
-SAMPLED_JSON_FILES = {
+SAMPLED_CACHE_JSON_FILES = {
     "data/fetched_issues.json": 2,
     "data/github_stars.json": 5,
 }
 
-OG_GENERATED_RE = re.compile(r"(?:^og-image|-og)-(?:16x9|4x3|1x1|portrait)\.jpe?g$", re.IGNORECASE)
+PRESETS = {
+    "core": {
+        "scopes": ["core"],
+        "content_mode": "compact",
+        "sample_limit": 0,
+        "parsed_fm": False,
+        "icon_catalog": True,
+    },
+    "feature": {
+        "scopes": ["core", "content"],
+        "content_mode": "compact",
+        "sample_limit": 2,
+        "parsed_fm": False,
+        "icon_catalog": True,
+    },
+    "redesign": {
+        "scopes": ["core", "content"],
+        "content_mode": "compact",
+        "sample_limit": 0,
+        "parsed_fm": False,
+        "icon_catalog": True,
+    },
+    "bulk-content": {
+        "scopes": ["bulk-content"],
+        "content_mode": "compact",
+        "sample_limit": 0,
+        "parsed_fm": True,
+        "icon_catalog": False,
+    },
+}
+
+OG_GENERATED_RE = re.compile(r"(?:^og-image|-og)-(16x9|4x3|1x1|portrait)\.jpe?g$", re.IGNORECASE)
 GOOGLE_VERIFY_RE = re.compile(r"^static/google[0-9a-f]+\.html$", re.IGNORECASE)
-BUNDLE_FILE_RE = re.compile(r"^onm_website_hugo_(?:code|spec)_bundle.*\.(?:md|json)$", re.IGNORECASE)
+BUNDLE_FILE_RE = re.compile(r"^onm_website_hugo_(?:code|spec)_bundle.*\.(?:md|json|txt)$", re.IGNORECASE)
 SHORTCODE_RE = re.compile(r"\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}")
 PAIRED_SHORTCODE_RE = re.compile(
     r"(\{\{<\s*([a-zA-Z0-9_-]+)\b[\s\S]*?>\}\})([\s\S]*?)(\{\{<\s*/\2\s*>\}\})"
     r"|(\{\{%\s*([a-zA-Z0-9_-]+)\b[\s\S]*?%\}\})([\s\S]*?)(\{\{%\s*/\6\s*%\}\})"
 )
-HEADING_RE = re.compile(r"^#{1,6}\s+\S")
+HEADING_RE = re.compile(r"^[ ]{0,3}#{1,6}[ \t]+\S")
 MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)")
+MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+HUGO_REF_RE = re.compile(r'\{\{[<%]\s*rel?ref\s+(?:path\s*=\s*)?["\']([^"\']+)["\']')
+HTML_HREF_RE = re.compile(r'<a\b[^>]*\bhref\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 HTML_EMBED_RE = re.compile(r"<(?:img|video|iframe|figure|figcaption|source)\b[^>]*>", re.IGNORECASE)
 
 AI_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT
@@ -141,6 +189,10 @@ RULES:
    - Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `dict`/`Page` input contracts (`INPUT CONTRACT` header on every `layouts/_partials/` file).
    - Register all Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
 5. Always include verification commands (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `hugo --gc --minify --cleanDestinationDir --printPathWarnings`, `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`) and end every response with a commit message stating WHY and GOAL.
+"""
+
+JSON_EXEC_ADDENDUM = """
+JSON BUNDLE (schema v3): `files[path]` holds `{content, mode, sha256, lines, bytes}` plus optional `note`, `siblings` (bundle media/PDF/JSON assets), `og_variants`, `internal_links` (extracted from compacted/omitted bodies), and `fm` (pre-parsed frontmatter dict). `unbundled_paths`, `asset_map` (including `fa_version` and optional `fa_icons`), `git.recent_commits`, and `diagnostics` provide repo state. When Python code execution is enabled, query the attached JSON bundle programmatically and dry-run every patch anchor (`assert content.count(old) == 1`) or bulk migration filter against `files[path]["content"]` before emitting bash commands.
 """
 
 SPEC_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
@@ -197,59 +249,48 @@ def pluralize(n: int, singular: str, plural: str | None = None) -> str:
     return f"{n} {singular if n == 1 else (plural or singular + 's')}"
 
 
-def copy_to_clipboard(text: str) -> tuple[bool, str]:
-    data = text.encode("utf-8")
-    candidates: list[tuple[list[str], str]] = []
-    ps_cmd = "[Console]::InputEncoding = [System.Text.Encoding]::UTF8; Set-Clipboard -Value ([Console]::In.ReadToEnd())"
-
-    if sys.platform.startswith("linux"):
-        has_wayland = bool(os.environ.get("WAYLAND_DISPLAY"))
-        has_x11 = bool(os.environ.get("DISPLAY"))
-        if has_wayland and shutil.which("wl-copy"):
-            candidates.append((["wl-copy"], "wl-copy"))
-        if has_x11:
-            if shutil.which("xclip"):
-                candidates.append((["xclip", "-selection", "clipboard"], "xclip"))
-            if shutil.which("xsel"):
-                candidates.append((["xsel", "--clipboard", "--input"], "xsel"))
-        if not candidates and shutil.which("powershell.exe"):
-            candidates.append((["powershell.exe", "-NoProfile", "-Command", ps_cmd], "powershell.exe"))
-        if not candidates:
-            if not has_wayland and not has_x11:
-                return False, "no display server (DISPLAY/WAYLAND_DISPLAY) detected"
-            return False, "install 'xclip' or 'wl-clipboard' on Ubuntu"
-    elif sys.platform == "darwin":
-        if shutil.which("pbcopy"):
-            candidates.append((["pbcopy"], "pbcopy"))
-        else:
-            return False, "pbcopy not found"
-    elif sys.platform == "win32":
-        if shutil.which("powershell"):
-            candidates.append((["powershell", "-NoProfile", "-Command", ps_cmd], "PowerShell Set-Clipboard"))
-        elif shutil.which("clip"):
-            candidates.append((["clip"], "clip"))
-        else:
-            return False, "no Windows clipboard tool found"
-    else:
-        return False, f"unsupported platform: {sys.platform}"
-
-    last_err = "unknown error"
-    for cmd, label in candidates:
+def copy_file_to_clipboard(file_path: str) -> tuple[bool, str]:
+    if not sys.platform.startswith("linux"):
+        return False, f"unsupported platform: {sys.platform} (Ubuntu Linux only)"
+    uri = f"{Path(file_path).resolve().as_uri()}\r\n".encode("utf-8")
+    wl, x11 = bool(os.environ.get("WAYLAND_DISPLAY")), bool(os.environ.get("DISPLAY"))
+    cmds: list[tuple[list[str], str]] = []
+    if wl and shutil.which("wl-copy"):
+        cmds.append((["wl-copy", "--type", "text/uri-list"], "wl-copy"))
+    if x11 and shutil.which("xclip"):
+        cmds.append((["xclip", "-selection", "clipboard", "-t", "text/uri-list", "-i"], "xclip"))
+    if not cmds:
+        if not wl and not x11:
+            return False, "no display server (WAYLAND_DISPLAY/DISPLAY) detected"
+        pkg = "wl-clipboard" if wl else "xclip"
+        return False, f"install clipboard tool: sudo apt install {pkg}"
+    err = "unknown error"
+    for cmd, lbl in cmds:
         try:
-            res = subprocess.run(cmd, input=data, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False)
-            if res.returncode == 0:
-                return True, label
-            last_err = f"{label} exited with code {res.returncode}"
+            r = subprocess.run(
+                cmd, input=uri, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=10, check=False,
+            )
+            if r.returncode == 0:
+                return True, lbl
+            err = f"{lbl} exited with code {r.returncode}"
         except Exception as exc:
-            last_err = f"{label} failed ({exc})"
-    return False, last_err
+            err = f"{lbl} failed ({exc})"
+    return False, err
+
+
+def run_cmd(cmd: list[str], cwd: str, timeout: int = 15, stdin_text: str | None = None) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(
+            cmd, input=stdin_text, capture_output=True, text=True,
+            cwd=cwd, timeout=timeout, check=False,
+        )
+    except Exception:
+        return None
 
 
 def run_git(args: list[str], cwd: str) -> subprocess.CompletedProcess | None:
-    try:
-        return subprocess.run(["git", *args], capture_output=True, text=True, cwd=cwd, timeout=10, check=False)
-    except Exception:
-        return None
+    return run_cmd(["git", *args], cwd, timeout=10)
 
 
 def get_git_metadata(cwd: str, extra_excludes: set[str] | None = None) -> dict:
@@ -290,12 +331,12 @@ def get_changed_files_since(git_ref: str, cwd: str) -> set[str]:
 
 
 def get_recent_commits(cwd: str, limit: int = 10) -> list[dict]:
-    fmt = "--pretty=format:---COMMIT---%n%cd%x1f%h%x1f%s"
+    fmt = "--pretty=format:===COMMIT===%n%cd%x1f%h%x1f%s"
     res = run_git(["log", "-n", str(limit), "--name-status", fmt, "--date=format:%Y-%m-%d %H:%M"], cwd)
     if not res or res.returncode != 0 or not res.stdout.strip():
         return []
     commits = []
-    for block in res.stdout.strip().split("---COMMIT---"):
+    for block in res.stdout.strip().split("===COMMIT==="):
         lines = block.strip().splitlines()
         if not lines:
             continue
@@ -305,6 +346,127 @@ def get_recent_commits(cwd: str, limit: int = 10) -> list[dict]:
         files_modified = [ln.strip() for ln in lines[1:] if re.match(r"^[A-Z][0-9]*\s+(.+)", ln.strip())]
         commits.append({"date": header[0], "sha": header[1], "subject": header[2], "files": files_modified})
     return commits
+
+
+def collect_diagnostics(root_dir: str) -> dict:
+    tools: dict[str, str] = {}
+    for key, cmd in (("hugo", ["hugo", "version"]), ("node", ["node", "-v"]), ("python", [sys.executable, "--version"])):
+        res = run_cmd(cmd, root_dir, timeout=5)
+        if res and res.returncode == 0:
+            first_line = (res.stdout or res.stderr).strip().splitlines()[0] if (res.stdout or res.stderr).strip() else ""
+            if first_line:
+                tools[key] = first_line
+    diag: dict = {"tools": tools}
+
+    val_script = os.path.join(root_dir, "scripts", "validateContent.js")
+    if os.path.isfile(val_script) and shutil.which("node"):
+        res = run_cmd(["node", "scripts/validateContent.js"], root_dir, timeout=20)
+        if res is not None:
+            lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
+            diag["validate_content"] = {"exit_code": res.returncode, "output": lines[:80]}
+
+    norm_script = os.path.join(root_dir, "scripts", "normalize_content.py")
+    if os.path.isfile(norm_script):
+        res = run_cmd([sys.executable, "scripts/normalize_content.py"], root_dir, timeout=15)
+        if res is not None:
+            lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
+            diag["normalize_content"] = {"exit_code": res.returncode, "output": lines[:40]}
+
+    return diag
+
+
+def get_fa_metadata(root_dir: str, include_catalog: bool) -> dict:
+    meta: dict = {}
+    css_path = os.path.join(root_dir, "static", "plugins", "font-awesome", "css", "all.min.css")
+    if os.path.isfile(css_path):
+        try:
+            with open(css_path, "r", encoding="utf-8", errors="replace") as f:
+                head = f.read(512)
+            m = re.search(r"Font Awesome Free\s+[0-9][0-9A-Za-z._-]*", head)
+            if m:
+                meta["fa_version"] = m.group(0)
+        except Exception:
+            pass
+    if include_catalog:
+        svgs_root = os.path.join(root_dir, "static", "plugins", "font-awesome", "svgs")
+        if os.path.isdir(svgs_root):
+            catalog: dict[str, list[str]] = {}
+            for style in ("solid", "regular", "brands"):
+                sdir = os.path.join(svgs_root, style)
+                if os.path.isdir(sdir):
+                    catalog[style] = sorted(
+                        os.path.splitext(fn)[0]
+                        for fn in os.listdir(sdir)
+                        if fn.lower().endswith(".svg")
+                    )
+            if catalog:
+                meta["fa_icons"] = catalog
+    return meta
+
+
+def batch_parse_frontmatter(root_dir: str, rel_paths: list[str]) -> dict[str, dict]:
+    if not rel_paths:
+        return {}
+    utils_js = os.path.join(root_dir, "scripts", "lib", "utils.js")
+    if os.path.isfile(utils_js) and shutil.which("node"):
+        node_code = (
+            "const fs=require('fs'),path=require('path');"
+            "const {parseFrontMatter}=require('./scripts/lib/utils.js');"
+            "const rels=JSON.parse(fs.readFileSync(0,'utf8'));"
+            "const out={};"
+            "for(const rel of rels){try{"
+            "const fm=parseFrontMatter(fs.readFileSync(path.join(process.cwd(),rel),'utf8'));"
+            "if(fm&&typeof fm==='object'&&Object.keys(fm).length)out[rel]=fm;"
+            "}catch(e){out[rel]={_parse_error:String(e&&e.message||e)};}}"
+            "process.stdout.write(JSON.stringify(out));"
+        )
+        res = run_cmd(["node", "-e", node_code], root_dir, timeout=20, stdin_text=json.dumps(rel_paths))
+        if res and res.returncode == 0 and res.stdout.strip():
+            try:
+                parsed = json.loads(res.stdout)
+                if isinstance(parsed, dict):
+                    return parsed
+            except Exception:
+                pass
+
+    out: dict[str, dict] = {}
+    yaml_mod = None
+    tomllib_mod = None
+    try:
+        import yaml as yaml_mod
+    except ImportError:
+        pass
+    try:
+        import tomllib as tomllib_mod
+    except ImportError:
+        pass
+
+    if not yaml_mod and not tomllib_mod:
+        print("Note: Skipping parsed frontmatter (neither Node scripts/lib/utils.js nor PyYAML available).")
+        return out
+
+    for rel in rel_paths:
+        full_path = os.path.join(root_dir, rel)
+        try:
+            with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                fm_block, _ = split_frontmatter(f.read())
+            if not fm_block:
+                continue
+            lines = fm_block.splitlines()
+            if len(lines) < 3:
+                continue
+            delim = lines[0].strip()
+            inner = "\n".join(lines[1:-1])
+            parsed_obj = None
+            if delim == "---" and yaml_mod:
+                parsed_obj = yaml_mod.safe_load(inner)
+            elif delim == "+++" and tomllib_mod:
+                parsed_obj = tomllib_mod.loads(inner)
+            if isinstance(parsed_obj, dict) and parsed_obj:
+                out[rel] = json.loads(json.dumps(parsed_obj, default=str))
+        except Exception as exc:
+            out[rel] = {"_parse_error": str(exc)}
+    return out
 
 
 def render_git_history_markdown(commits: list[dict]) -> str:
@@ -325,10 +487,29 @@ def render_git_history_markdown(commits: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def render_diagnostics_markdown(diag: dict) -> str:
+    lines = ["## DIAGNOSTICS SNAPSHOT", ""]
+    tools = diag.get("tools") or {}
+    if tools:
+        lines.append("**Tools:** " + " | ".join(f"`{k}`: `{v}`" for k, v in tools.items()))
+        lines.append("")
+    for key, label in (("validate_content", "validateContent.js"), ("normalize_content", "normalize_content.py")):
+        entry = diag.get(key)
+        if entry:
+            body = "\n".join(entry.get("output") or [])
+            fence = make_fence(body)
+            lines.extend([f"**{label}** (exit {entry.get('exit_code')}):", f"{fence}text", body, fence, ""])
+    return "\n".join(lines)
+
+
 def _match_scope(rel_path: str, scope: str) -> bool:
     if scope == "all":
         return True
     root_dir = rel_path.split("/", 1)[0]
+    if scope == "core":
+        return rel_path in CORE_FILES or rel_path.startswith(CORE_PREFIXES)
+    if scope == "bulk-content":
+        return rel_path in BULK_CONTENT_FILES or rel_path.startswith(BULK_CONTENT_PREFIXES)
     if scope == "layouts":
         return rel_path in LAYOUT_CORE_FILES or rel_path.startswith(LAYOUT_CORE_PREFIXES)
     if scope == "design":
@@ -371,12 +552,93 @@ def split_frontmatter(content: str) -> tuple[str, str]:
     return "", clean
 
 
+def strip_code_blocks(body: str) -> tuple[list[str], int, int, int]:
+    segments: list[str] = []
+    cur_seg: list[str] = []
+    in_fence, fence_char, fence_len = False, "", 0
+    in_indented = False
+    prev_blank = True
+    omitted_code_blocks = omitted_lines = omitted_words = 0
+
+    for ln in body.splitlines():
+        m_fence = re.match(r"^[ ]{0,3}(`{3,}|~{3,})(.*)$", ln)
+        is_blank = not ln.strip()
+        is_indented = ln.startswith("    ") or ln.startswith("\t")
+
+        if in_fence:
+            omitted_lines += 1
+            omitted_words += len(ln.split())
+            if m_fence and m_fence.group(1)[0] == fence_char and len(m_fence.group(1)) >= fence_len and not m_fence.group(2).strip():
+                in_fence = False
+                prev_blank = True
+            continue
+
+        if in_indented:
+            if is_blank:
+                omitted_lines += 1
+                continue
+            if is_indented:
+                omitted_lines += 1
+                omitted_words += len(ln.split())
+                continue
+            in_indented = False
+            prev_blank = True
+
+        if m_fence:
+            if cur_seg:
+                segments.append("\n".join(cur_seg))
+                cur_seg = []
+            in_fence, fence_char, fence_len = True, m_fence.group(1)[0], len(m_fence.group(1))
+            omitted_code_blocks += 1
+            omitted_lines += 1
+            omitted_words += len(ln.split())
+            prev_blank = False
+        elif prev_blank and is_indented and not is_blank:
+            if cur_seg:
+                segments.append("\n".join(cur_seg))
+                cur_seg = []
+            in_indented = True
+            omitted_code_blocks += 1
+            omitted_lines += 1
+            omitted_words += len(ln.split())
+            prev_blank = False
+        else:
+            cur_seg.append(ln)
+            prev_blank = is_blank
+
+    if cur_seg:
+        segments.append("\n".join(cur_seg))
+    return segments, omitted_code_blocks, omitted_lines, omitted_words
+
+
+def extract_internal_links(body: str) -> list[str]:
+    if not body.strip():
+        return []
+    segments, _, _, _ = strip_code_blocks(body)
+    found: set[str] = set()
+    for seg in segments:
+        candidates = (
+            MD_LINK_RE.findall(seg)
+            + HUGO_REF_RE.findall(seg)
+            + HTML_HREF_RE.findall(seg)
+        )
+        for raw in candidates:
+            target = raw.strip().strip("<>")
+            if not target:
+                continue
+            lower = target.lower()
+            if lower.startswith(("http://", "https://", "mailto:", "tel:", "javascript:", "data:", "#")):
+                continue
+            found.add(target)
+    return sorted(found)
+
+
 def extract_frontmatter_only(content: str) -> tuple[str, str | None]:
     fm, body = split_frontmatter(content)
     if not fm or not body.strip():
         return content, None
     note = f"frontmatter-only: body omitted ({pluralize(len(body.splitlines()), 'line')}, ~{len(body.split())} words)"
-    return f"{fm}\n\n<!-- [{note}] -->", note
+    return fm, note
 
 
 def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_lines: int = 12) -> tuple[str, str | None]:
@@ -387,31 +649,7 @@ def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_l
     if len(body) <= min_body_chars and sum(1 for ln in body_lines if ln.strip()) <= min_body_lines:
         return content, None
 
-    segments: list[str] = []
-    cur_seg: list[str] = []
-    in_fence, fence_char, fence_len = False, "", 0
-    omitted_code_blocks = omitted_lines = omitted_words = 0
-
-    for ln in body_lines:
-        m_fence = re.match(r"^\s*(`{3,}|~{3,})(.*)$", ln)
-        if not in_fence:
-            if m_fence:
-                if cur_seg:
-                    segments.append("\n".join(cur_seg))
-                    cur_seg = []
-                in_fence, fence_char, fence_len = True, m_fence.group(1)[0], len(m_fence.group(1))
-                omitted_code_blocks += 1
-                omitted_lines += 1
-                omitted_words += len(ln.split())
-            else:
-                cur_seg.append(ln)
-        else:
-            omitted_lines += 1
-            omitted_words += len(ln.split())
-            if m_fence and m_fence.group(1)[0] == fence_char and len(m_fence.group(1)) >= fence_len and not m_fence.group(2).strip():
-                in_fence = False
-    if cur_seg:
-        segments.append("\n".join(cur_seg))
+    segments, omitted_code_blocks, omitted_lines, omitted_words = strip_code_blocks(body)
 
     kept_blocks: list[str] = []
     for seg in segments:
@@ -452,7 +690,7 @@ def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_l
                 stripped = ln.strip()
                 if not stripped:
                     continue
-                if HEADING_RE.match(stripped):
+                if HEADING_RE.match(ln):
                     kept_blocks.append(stripped)
                 elif MD_IMAGE_RE.search(stripped) or HTML_EMBED_RE.search(stripped):
                     if len(stripped) <= 220:
@@ -479,7 +717,7 @@ def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_l
     if omitted_code_blocks:
         note_parts.append(pluralize(omitted_code_blocks, "code block"))
     note = f"compact-content: {', '.join(note_parts)} omitted; frontmatter, headings, shortcodes & image embeds retained"
-    out_parts = ([fm] if fm else []) + [f"<!-- [{note}] -->"] + (["\n".join(kept_blocks)] if kept_blocks else [])
+    out_parts = ([fm] if fm else []) + (["\n".join(kept_blocks)] if kept_blocks else [])
     return "\n\n".join(out_parts), note
 
 
@@ -568,14 +806,33 @@ def select_sampled_paths(candidates: list[str], s_dir: str, limit: int) -> tuple
     return set(selected), len(candidates) - len(selected)
 
 
+def find_enclosing_bundle(rel_path: str, leaf_bundle_dirs: set[str], branch_bundle_dirs: set[str]) -> str | None:
+    parent = os.path.dirname(rel_path)
+    if parent in leaf_bundle_dirs:
+        return f"{parent}/index.md"
+    if parent in branch_bundle_dirs:
+        return f"{parent}/_index.md"
+    cur = parent
+    while cur and cur != "content":
+        if cur in leaf_bundle_dirs:
+            return f"{cur}/index.md"
+        next_cur = os.path.dirname(cur)
+        if next_cur == cur:
+            break
+        cur = next_cur
+    return None
+
+
 def gather_project_data(
     root_dir: str,
     scopes: list[str],
     explicit_paths: list[str],
     since: str | None = None,
-    content_mode: str = "full",
-    content_sample_limit: int = 3,
-    sample_data: bool = True,
+    content_mode: str = "compact",
+    content_sample_limit: int = 0,
+    sample_caches: bool = True,
+    with_parsed_fm: bool = False,
+    with_icon_catalog: bool = False,
     full_map: bool = False,
     extra_exclude_rel_paths: set[str] | None = None,
 ) -> dict:
@@ -591,8 +848,19 @@ def gather_project_data(
     media_og_counts: dict[str, int] = defaultdict(int)
     candidates: list[tuple[str, str, str, bool]] = []
 
+    leaf_bundle_dirs: set[str] = set()
+    branch_bundle_dirs: set[str] = set()
+    content_non_md_files: list[str] = []
+
     for root, dirs, files in os.walk(root_dir):
         dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
+        rel_dir = os.path.relpath(root, root_dir).replace("\\", "/")
+        if rel_dir == "content" or rel_dir.startswith("content/"):
+            if "index.md" in files:
+                leaf_bundle_dirs.add(rel_dir)
+            elif "_index.md" in files:
+                branch_bundle_dirs.add(rel_dir)
+
         for f in sorted(files):
             if f in EXCLUDE_FILES or is_sensitive_file(f) or is_generated_bundle_file(f):
                 continue
@@ -627,6 +895,11 @@ def gather_project_data(
                     media_top_files[media_root].append(rel_path)
                 continue
 
+            if rel_path.startswith("content/") and ext != ".md":
+                content_non_md_files.append(rel_path)
+                if not explicit_hit:
+                    continue
+
             if ext in EXCLUDE_EXTENSIONS:
                 continue
             if not explicit_hit and rel_path.startswith("content/blog/") and (ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or f == "Dockerfile"):
@@ -648,11 +921,26 @@ def gather_project_data(
                 if rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path):
                     continue
             if not explicit_hit:
-                if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or rel_path == "generate_context.py"):
+                if ext in SCRIPTING_EXTENSIONS and not rel_path.startswith("scripts/"):
                     continue
                 if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
                     continue
             candidates.append((rel_path, full_path, ext, explicit_hit))
+
+    bundle_siblings: dict[str, list[str]] = defaultdict(list)
+    bundle_og_variants: dict[str, list[str]] = defaultdict(list)
+    for rel_asset in content_non_md_files:
+        owner = find_enclosing_bundle(rel_asset, leaf_bundle_dirs, branch_bundle_dirs)
+        if not owner:
+            continue
+        owner_dir = os.path.dirname(owner)
+        rel_to_bundle = os.path.relpath(rel_asset, owner_dir).replace("\\", "/")
+        fname = os.path.basename(rel_asset)
+        m_og = OG_GENERATED_RE.search(fname)
+        if m_og:
+            bundle_og_variants[owner].append(m_og.group(1).lower())
+        else:
+            bundle_siblings[owner].append(rel_to_bundle)
 
     for media_root, paths in sorted(media_top_files.items()):
         if len(paths) <= MEDIA_LIST_LIMIT:
@@ -689,6 +977,7 @@ def gather_project_data(
 
     allowed_sampled: set[str] = set()
     elided_counts: dict[str, int] = {}
+    elided_paths: dict[str, list[str]] = {}
     sampled_member_set: set[str] = set()
     for s_dir, group_paths in sampling_groups.items():
         sampled_member_set.update(group_paths)
@@ -696,42 +985,61 @@ def gather_project_data(
         allowed_sampled.update(chosen)
         if elided_n > 0:
             elided_counts[s_dir] = elided_n
+            elided_paths[s_dir] = sorted(p for p in group_paths if p not in chosen)
+
+    selected_candidates = [
+        item for item in sorted(candidates, key=lambda x: x[0])
+        if not (item[0] in sampled_member_set and item[0] not in allowed_sampled)
+    ]
+
+    parsed_fm_map: dict[str, dict] = {}
+    if with_parsed_fm:
+        md_rel_paths = [
+            rel_path for rel_path, _, ext, _ in selected_candidates
+            if rel_path.startswith("content/") and ext == ".md"
+        ]
+        parsed_fm_map = batch_parse_frontmatter(root_dir, md_rel_paths)
 
     bundled_files: dict[str, dict] = {}
     by_top_dir: dict[str, dict[str, int]] = defaultdict(lambda: {"files": 0, "bytes": 0})
 
-    for rel_path, full_path, ext, explicit_hit in sorted(candidates, key=lambda x: x[0]):
-        if rel_path in sampled_member_set and rel_path not in allowed_sampled:
-            continue
+    for rel_path, full_path, ext, explicit_hit in selected_candidates:
         try:
-            with open(full_path, "r", encoding="utf-8", errors="replace") as file:
-                raw_content = file.read().lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
+            with open(full_path, "rb") as fb:
+                raw_bytes = fb.read()
+            raw_sha = hashlib.sha256(raw_bytes).hexdigest()[:16]
+            raw_content = raw_bytes.decode("utf-8", errors="replace").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
             if not raw_content.strip():
                 continue
             content, mode, note = raw_content, "full", None
-            is_leaf_md = rel_path.startswith("content/") and ext == ".md" and os.path.basename(rel_path) != "_index.md"
+            internal_links: list[str] = []
+            is_content_md = rel_path.startswith("content/") and ext == ".md"
+            is_leaf_md = is_content_md and os.path.basename(rel_path) != "_index.md"
 
-            if content_mode == "frontmatter" and rel_path.startswith("content/") and ext == ".md" and not explicit_hit:
-                content, note = extract_frontmatter_only(content)
+            if content_mode == "frontmatter" and is_content_md and not explicit_hit:
+                _, raw_body = split_frontmatter(raw_content)
+                content, note = extract_frontmatter_only(raw_content)
                 if note:
                     mode = "frontmatter"
+                    internal_links = extract_internal_links(raw_body)
             elif content_mode == "compact" and is_leaf_md and not explicit_hit:
-                content, note = compact_markdown_content(content)
+                _, raw_body = split_frontmatter(raw_content)
+                content, note = compact_markdown_content(raw_content)
                 if note:
                     mode = "compact"
+                    internal_links = extract_internal_links(raw_body)
 
             if ext == ".toml":
                 content = clean_toml_content(content)
-                if sample_data and not explicit_hit and rel_path in SAMPLED_DATA_FILES:
-                    max_n = SAMPLED_DATA_FILES[rel_path]
-                    content, was_sampled = sample_toml_by_table(content, max_n)
+                if sample_caches and not explicit_hit and rel_path.startswith("data/") and len(content.encode("utf-8")) > MAX_FULL_TOML_BYTES:
+                    content, was_sampled = sample_toml_by_table(content, OVERSIZED_TOML_SAMPLE_ENTRIES)
                     if was_sampled:
-                        mode, note = "sampled", f"sampled: capped at {max_n} entries per [[table]]"
-            elif ext == ".json" and sample_data and not explicit_hit and rel_path in SAMPLED_JSON_FILES:
-                max_k = SAMPLED_JSON_FILES[rel_path]
+                        mode, note = "sampled", f"sampled: >{MAX_FULL_TOML_BYTES // 1024}KB, capped at {OVERSIZED_TOML_SAMPLE_ENTRIES} entries per [[table]]"
+            elif ext == ".json" and sample_caches and not explicit_hit and rel_path in SAMPLED_CACHE_JSON_FILES:
+                max_k = SAMPLED_CACHE_JSON_FILES[rel_path]
                 content, was_sampled = sample_json_object(content, max_k)
                 if was_sampled:
-                    mode, note = "sampled", f"sampled: capped at {max_k} top-level keys"
+                    mode, note = "sampled", f"sampled: auto-generated cache capped at {max_k} top-level keys"
 
             byte_len = len(content.encode("utf-8"))
             entry: dict = {
@@ -739,11 +1047,20 @@ def gather_project_data(
                 "bytes": byte_len,
                 "lines": content.count("\n") + 1,
                 "mode": mode,
-                "sha256": hashlib.sha256(raw_content.encode("utf-8")).hexdigest()[:16],
+                "sha256": raw_sha,
                 "content": content,
             }
             if note:
                 entry["note"] = note
+            if rel_path in bundle_siblings:
+                entry["siblings"] = sorted(bundle_siblings[rel_path])
+            if rel_path in bundle_og_variants:
+                entry["og_variants"] = sorted(set(bundle_og_variants[rel_path]))
+            if internal_links:
+                entry["internal_links"] = internal_links
+            if rel_path in parsed_fm_map:
+                entry["fm"] = parsed_fm_map[rel_path]
+
             bundled_files[rel_path] = entry
             top_dir = rel_path.split("/", 1)[0] if "/" in rel_path else "(root)"
             by_top_dir[top_dir]["files"] += 1
@@ -751,11 +1068,29 @@ def gather_project_data(
         except Exception as exc:
             print(f"Warning: skipped {rel_path}: {exc}")
 
+    bundled_set = set(bundled_files.keys())
+    fully_bundled_collapsed = {
+        f"{cdir}/... ({len(paths)} leaf files collapsed)"
+        for cdir, paths in collapsed_content_paths.items()
+        if paths and all(p in bundled_set for p in paths)
+    }
+    unbundled_paths = [
+        p for p in map_paths
+        if p not in bundled_set and p not in fully_bundled_collapsed
+    ]
+    fa_meta = get_fa_metadata(root_dir, include_catalog=with_icon_catalog)
+    asset_map = {
+        "plugin_code_files": sorted(plugin_code_files),
+        "collapsed_assets": collapsed_assets,
+        **fa_meta,
+    }
+
     return {
         "directory_map": map_paths,
-        "asset_map": {"plugin_code_files": sorted(plugin_code_files), "collapsed_assets": collapsed_assets},
-        "collapsed_content_paths": dict(sorted(collapsed_content_paths.items())),
+        "unbundled_paths": unbundled_paths,
+        "asset_map": asset_map,
         "elided_content": dict(sorted(elided_counts.items())),
+        "elided_content_paths": dict(sorted(elided_paths.items())),
         "files": bundled_files,
         "by_top_dir": dict(sorted(by_top_dir.items(), key=lambda kv: -kv[1]["bytes"])),
     }
@@ -764,6 +1099,7 @@ def gather_project_data(
 def render_markdown_bundle(
     git_meta: dict,
     recent_commits: list[dict] | None,
+    diagnostics: dict | None,
     data: dict,
     include_prompt: bool,
     full_map: bool,
@@ -776,6 +1112,8 @@ def render_markdown_bundle(
         meta_bits.append(f"Git: `{git_meta['branch']}{commit_str}`")
     if git_meta.get("dirty_files"):
         meta_bits.append(f"Uncommitted: {pluralize(len(git_meta['dirty_files']), 'file')}")
+    if data["asset_map"].get("fa_version"):
+        meta_bits.append(f"Icons: `{data['asset_map']['fa_version']}`")
     has_excerpts = any(f["mode"] != "full" for f in data["files"].values())
     meta_bits.append(
         "Format: CommonMark dynamic fences (4+ backticks)"
@@ -788,6 +1126,8 @@ def render_markdown_bundle(
     map_note = "full repository paths" if full_map else "leaf content & bulky non-code assets collapsed into counts; plugin code listed"
     sections.append(f"## DIRECTORY MAP\n> *Structural map of the repository ({map_note}).*\n\n{map_fence}text\n{map_text}\n{map_fence}\n")
 
+    if diagnostics:
+        sections.append(render_diagnostics_markdown(diagnostics) + "\n")
     if recent_commits is not None:
         sections.append(render_git_history_markdown(recent_commits) + "\n")
 
@@ -800,6 +1140,10 @@ def render_markdown_bundle(
             blocks.append(f"### `{rel_path}`")
             if info["mode"] != "full" and info.get("note"):
                 blocks.append(f"> *Excerpt ({info['note']}) — do not overwrite full file from this excerpt.*")
+            if info.get("siblings"):
+                blocks.append(f"> *Bundle assets: {', '.join(info['siblings'])}*")
+            if info.get("internal_links"):
+                blocks.append(f"> *Internal links: {', '.join(info['internal_links'])}*")
             blocks.extend([f"{fence}{info['lang']}", info["content"], fence, ""])
         if data["elided_content"]:
             blocks.append("> **Elided Content Samples (schemas match `archetypes/`):**")
@@ -810,42 +1154,106 @@ def render_markdown_bundle(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate an economical AI context bundle (Markdown or JSON) for the ONM Hugo project.")
-    parser.add_argument("--scope", nargs="+", choices=["all", "layouts", "design", "content", "assets", "config"], default=None, help="Bundle scopes (default: all, or none if --paths is supplied without --scope).")
-    parser.add_argument("--paths", nargs="+", default=[], help="Explicit relative file paths, folder prefixes, or globs to include (bypasses sampling & compaction).")
+    parser = argparse.ArgumentParser(description="Generate an economical AI context bundle (JSON or Markdown) for the ONM Hugo project.")
+    parser.add_argument(
+        "--preset", choices=list(PRESETS.keys()), default=None,
+        help="Workflow preset: 'core' (all layouts/SCSS/JS/config/data/scripts, no content), 'feature' (default: core + 2 compact samples/dir + FA catalog), 'redesign' (core + all compact content + FA catalog), 'bulk-content' (all compact content + parsed FM + archetypes/data/scripts/logic).",
+    )
+    parser.add_argument(
+        "--scope", nargs="+",
+        choices=["all", "core", "bulk-content", "layouts", "design", "content", "assets", "config"],
+        default=None,
+        help="Explicit bundle scopes (overrides --preset scopes; legacy aliases layouts/design/assets/config supported).",
+    )
+    parser.add_argument("--paths", nargs="+", default=[], help="Explicit relative file paths, folder prefixes, or globs to include (bypasses sampling, compaction & EXCLUDE_BUNDLE_PATHS).")
     parser.add_argument("--since", help="Only bundle files changed since a git ref, 'yesterday', or 'dirty' (includes uncommitted & untracked).")
-    parser.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits (with renames/copies).")
+
+    hist_group = parser.add_mutually_exclusive_group()
+    hist_group.add_argument("--with-git-history", action="store_true", help="Include the last 10 git commits (enabled by default).")
+    hist_group.add_argument("--no-git-history", action="store_true", help="Omit git commit history.")
+
+    diag_group = parser.add_mutually_exclusive_group()
+    diag_group.add_argument("--with-diagnostics", action="store_true", help="Include Hugo/Node/Python versions + validateContent.js & normalize_content.py snapshots (enabled by default).")
+    diag_group.add_argument("--no-diagnostics", action="store_true", help="Skip running validator/normalizer diagnostics.")
+
     mode_group = parser.add_mutually_exclusive_group()
-    mode_group.add_argument("--compact-content", action="store_true", help="Keep _index.md intact; strip prose & code blocks from leaf content/*.md while retaining frontmatter, headings, shortcodes & image embeds.")
-    mode_group.add_argument("--frontmatter-only", action="store_true", help="For content/*.md files, include only frontmatter with an elision marker.")
-    parser.add_argument("--sample-limit", type=int, default=None, help="Max leaf .md files per directory in SAMPLING_DIRS (default: 0 when content/--compact-content/--frontmatter-only is used, else 3; 0 disables data sampling too).")
+    mode_group.add_argument("--compact-content", action="store_true", help="Keep _index.md intact; strip prose & code blocks from leaf content/*.md while retaining frontmatter, headings, shortcodes, image embeds & internal links.")
+    mode_group.add_argument("--frontmatter-only", action="store_true", help="For content/*.md files, include only frontmatter (plus internal links & sibling assets).")
+    mode_group.add_argument("--full-content", action="store_true", help="Include complete uncompacted Markdown bodies for content/*.md files.")
+
+    fm_group = parser.add_mutually_exclusive_group()
+    fm_group.add_argument("--with-parsed-fm", action="store_true", help="Attach pre-parsed JSON frontmatter ('fm') on content/*.md entries (auto-enabled in --preset bulk-content).")
+    fm_group.add_argument("--no-parsed-fm", action="store_true", help="Disable pre-parsed JSON frontmatter even in --preset bulk-content.")
+
+    icon_group = parser.add_mutually_exclusive_group()
+    icon_group.add_argument("--with-icon-catalog", action="store_true", help="Include full vendored Font Awesome SVG icon names in asset_map.fa_icons.")
+    icon_group.add_argument("--no-icon-catalog", action="store_true", help="Omit full FA SVG catalog (fa_version is still included).")
+
+    parser.add_argument("--sample-limit", type=int, default=None, help="Max leaf .md files per directory in SAMPLING_DIRS (0 = include all).")
+    parser.add_argument("--full-data", action="store_true", help="Include auto-generated JSON caches (github_stars.json, fetched_issues.json) in full; curated data/*.toml files are always full unless >16KB.")
     parser.add_argument("--mode", choices=["code", "spec"], default="code", help="Prompt directive mode: 'code' (default, atomic patch delivery) or 'spec' (architectural spec & contracts for agent handoff).")
     parser.add_argument("--format", choices=["md", "json"], default="json", help="Output format: 'json' (default, zero-parse structure for code execution) or 'md' (CommonMark with dynamic fences).")
-    parser.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path (defaults to onm_website_hugo_{code|spec}_bundle.md or .json).")
-    parser.add_argument("--full-map", action="store_true", help="List all leaf content files individually in DIRECTORY MAP instead of collapsing.")
+    parser.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path (defaults to onm_website_hugo_{code|spec}_bundle.txt for json, .md for md).")
+    parser.add_argument("--full-map", action="store_true", help="List all leaf content files individually in directory map instead of collapsing.")
     parser.add_argument("--no-prompt", action="store_true", help="Omit the # SYSTEM PROMPT & CONTEXT directive.")
+
     clip_group = parser.add_mutually_exclusive_group()
-    clip_group.add_argument("--no-clipboard", action="store_true", help="Do not copy the generated context to the system clipboard.")
-    clip_group.add_argument("--clipboard", action="store_true", help="Copy output to the system clipboard (enabled by default; pass --no-clipboard to disable).")
+    clip_group.add_argument("--no-clipboard", action="store_true", help="Do not copy the generated bundle file to the clipboard.")
+    clip_group.add_argument("--clipboard", action="store_true", help="Copy bundle file to clipboard for pasting (default; --no-clipboard disables).")
     args = parser.parse_args()
 
-    scopes = args.scope if args.scope is not None else ([] if args.paths else ["all"])
-    content_mode = "compact" if args.compact_content else ("frontmatter" if args.frontmatter_only else "full")
+    effective_preset = args.preset
+    if effective_preset is None and args.scope is None and not args.paths and not args.since:
+        effective_preset = "feature"
+    preset_cfg = PRESETS.get(effective_preset, {}) if effective_preset else {}
+
+    if args.scope is not None:
+        scopes = args.scope
+    elif preset_cfg:
+        scopes = list(preset_cfg["scopes"])
+    elif args.paths:
+        scopes = []
+    else:
+        scopes = ["all"]
+
+    if args.compact_content:
+        content_mode = "compact"
+    elif args.frontmatter_only:
+        content_mode = "frontmatter"
+    elif args.full_content:
+        content_mode = "full"
+    elif args.since:
+        content_mode = "full"
+    elif preset_cfg:
+        content_mode = preset_cfg["content_mode"]
+    else:
+        content_mode = "full"
+
     if args.sample_limit is not None:
         content_sample_limit = max(0, args.sample_limit)
-        sample_data = args.sample_limit != 0
     elif args.since:
-        content_sample_limit, sample_data = 0, False
-    elif "content" in scopes or content_mode != "full":
-        content_sample_limit, sample_data = 0, True
+        content_sample_limit = 0
+    elif preset_cfg:
+        content_sample_limit = preset_cfg["sample_limit"]
+    elif "content" in scopes or "bulk-content" in scopes or content_mode != "full":
+        content_sample_limit = 0
     else:
-        content_sample_limit, sample_data = 3, True
+        content_sample_limit = 3
+
+    sample_caches = not args.full_data and not bool(args.since)
+    with_parsed_fm = (not args.no_parsed_fm) and (args.with_parsed_fm or bool(preset_cfg.get("parsed_fm", False))) and args.format == "json"
+    with_icon_catalog = (not args.no_icon_catalog) and (args.with_icon_catalog or bool(preset_cfg.get("icon_catalog", False)))
+    include_git_history = not args.no_git_history
+    include_diagnostics = not args.no_diagnostics
 
     if args.mode == "spec":
         default_out = DEFAULT_SPEC_JSON_OUTPUT if args.format == "json" else DEFAULT_SPEC_MD_OUTPUT
     else:
         default_out = DEFAULT_JSON_OUTPUT if args.format == "json" else DEFAULT_MD_OUTPUT
     active_directive = SPEC_DIRECTIVE if args.mode == "spec" else AI_DIRECTIVE
+    if args.format == "json":
+        active_directive = active_directive.rstrip() + "\n" + JSON_EXEC_ADDENDUM.strip() + "\n"
+
     output_file = os.path.abspath(args.output) if args.output else os.path.join(SCRIPT_DIR, default_out)
     extra_excludes: set[str] = set()
     try:
@@ -856,9 +1264,11 @@ def main() -> None:
         pass
 
     scope_desc = ", ".join(scopes) if scopes else "explicit --paths only"
-    print(f"Crawling project directory (Scope: {scope_desc}, Content: {content_mode}, Directive: {args.mode}, Format: {args.format})...")
+    preset_tag = f"Preset: {effective_preset}, " if effective_preset else ""
+    print(f"Crawling project directory ({preset_tag}Scope: {scope_desc}, Content: {content_mode}, Directive: {args.mode}, Format: {args.format})...")
     git_meta = get_git_metadata(SCRIPT_DIR, extra_excludes)
-    recent_commits = get_recent_commits(SCRIPT_DIR) if args.with_git_history else None
+    recent_commits = get_recent_commits(SCRIPT_DIR) if include_git_history else None
+    diagnostics = collect_diagnostics(SCRIPT_DIR) if include_diagnostics else None
 
     data = gather_project_data(
         SCRIPT_DIR,
@@ -867,33 +1277,40 @@ def main() -> None:
         since=args.since,
         content_mode=content_mode,
         content_sample_limit=content_sample_limit,
-        sample_data=sample_data,
+        sample_caches=sample_caches,
+        with_parsed_fm=with_parsed_fm,
+        with_icon_catalog=with_icon_catalog,
         full_map=args.full_map,
         extra_exclude_rel_paths=extra_excludes,
     )
 
     bundled_count = len(data["files"])
     if args.format == "json":
-        payload = {
-            "schema_version": 2,
+        payload: dict = {
+            "schema_version": 3,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "generator": "generate_context.py",
             "git": {**git_meta, **({"recent_commits": recent_commits} if recent_commits is not None else {})},
             "options": {
-                "scopes": scopes, "paths": args.paths, "since": args.since,
+                "preset": effective_preset, "scopes": scopes, "paths": args.paths, "since": args.since,
                 "prompt_mode": args.mode, "content_mode": content_mode, "sample_limit": content_sample_limit,
-                "sample_data": sample_data, "full_map": args.full_map,
+                "sample_caches": sample_caches, "parsed_fm": with_parsed_fm, "icon_catalog": with_icon_catalog,
+                "diagnostics": include_diagnostics, "full_map": args.full_map,
             },
             "stats": {"bundled_files": bundled_count, "by_top_dir": data["by_top_dir"], "elided_content": data["elided_content"]},
+            **({"diagnostics": diagnostics} if diagnostics is not None else {}),
             "system_prompt": "" if args.no_prompt else active_directive.strip(),
-            "directory_map": data["directory_map"],
+            "unbundled_paths": data["unbundled_paths"],
             "asset_map": data["asset_map"],
-            "collapsed_content_paths": data["collapsed_content_paths"],
+            **({"elided_content_paths": data["elided_content_paths"]} if data["elided_content_paths"] else {}),
             "files": data["files"],
         }
         output = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     else:
-        output = render_markdown_bundle(git_meta, recent_commits, data, include_prompt=not args.no_prompt, full_map=args.full_map, prompt_directive=active_directive)
+        output = render_markdown_bundle(
+            git_meta, recent_commits, diagnostics, data,
+            include_prompt=not args.no_prompt, full_map=args.full_map, prompt_directive=active_directive,
+        )
 
     if os.path.dirname(output_file):
         os.makedirs(os.path.dirname(output_file), exist_ok=True)
@@ -907,13 +1324,12 @@ def main() -> None:
     if data["by_top_dir"]:
         breakdown = ", ".join(f"{d} {info['bytes'] / 1024:.1f} KB ({info['files']})" for d, info in list(data["by_top_dir"].items())[:8])
         print(f"Breakdown: {breakdown}")
-    if size_kb > 400 and args.format == "md" and not args.no_clipboard:
-        print("Tip: Large bundle (>400 KB) — attach the file directly (or use --format json) instead of pasting into chat.")
-
-    should_copy = args.clipboard or not args.no_clipboard
-    if should_copy:
-        copied, detail = copy_to_clipboard(output)
-        print(f"Copied output to clipboard using {detail}." if copied else f"Note: Could not copy output to clipboard ({detail}).")
+    if not args.no_clipboard:
+        copied, detail = copy_file_to_clipboard(output_file)
+        if copied:
+            print(f"Copied file to clipboard via {detail} (paste directly to attach).")
+        else:
+            print(f"Note: Could not copy file to clipboard ({detail}).")
 
 
 if __name__ == "__main__":
