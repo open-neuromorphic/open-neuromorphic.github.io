@@ -10,8 +10,8 @@
 
   if (!searchModal || !searchResults) return;
 
-  const fuseJSSrc = searchModal.dataset.fuseJsSrc || window.fuseJSSrc;
-  const searchIndexURL = searchModal.dataset.searchIndexUrl || window.searchIndexURL;
+  const fuseJSSrc = searchModal.dataset.fuseJsSrc;
+  const searchIndexURL = searchModal.dataset.searchIndexUrl;
 
   let fuse;
   let searchData;
@@ -224,7 +224,9 @@
     }
     if (!isOpen) return;
     if (e.key === 'Tab') {
-      const fs = Array.from(searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'));
+      const fs = Array.from(searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')).filter(
+        (el) => el.offsetParent !== null
+      );
       if (fs.length) {
         const first = fs[0], last = fs[fs.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

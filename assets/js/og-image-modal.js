@@ -37,7 +37,9 @@
       if (modal.classList.contains('hidden')) return;
       if (e.key === 'Escape') { hideModal(); return; }
       if (e.key === 'Tab') {
-        const fs = Array.from(modal.querySelectorAll('a[href], button:not([disabled])'));
+        const fs = Array.from(modal.querySelectorAll('a[href], button:not([disabled])')).filter(
+          (el) => el.offsetParent !== null
+        );
         if (fs.length) {
           const first = fs[0], last = fs[fs.length - 1];
           if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -46,7 +48,7 @@
       }
     });
 
-    window.openOgModal = (imageUrls) => {
+    const openOgModal = (imageUrls) => {
       modalContent.textContent = '';
       if (!imageUrls || imageUrls.length === 0) {
         const emptyMsg = document.createElement('p');
@@ -98,10 +100,10 @@
         const assetsJson = trigger.dataset.ogAssets;
         try {
           const assets = JSON.parse(assetsJson);
-          window.openOgModal(assets);
+          openOgModal(assets);
         } catch (error) {
           console.error("Could not parse OG assets JSON:", error);
-          window.openOgModal([]);
+          openOgModal([]);
         }
       });
     });
