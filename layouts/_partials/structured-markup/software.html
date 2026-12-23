@@ -1,12 +1,13 @@
 {{/* INPUT CONTRACT
 . (Page) required — neuromorphic-software Page
-OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
+OUTPUT: dict — Schema.org SoftwareSourceCode/SoftwareApplication JSON-LD payload
 */}}
 {{ $page_context := . }}
 {{ $softwareLD := dict
   "@context" "https://schema.org"
-  "@type" "SoftwareApplication"
+  "@type" (slice "SoftwareSourceCode" "SoftwareApplication")
   "name" $page_context.Title
+  "url" $page_context.Permalink
   "description" $page_context.Description
   "applicationCategory" (slice "DeveloperApplication" "ScienceApplication")
   "operatingSystem" "Linux, macOS, Windows"
@@ -29,7 +30,7 @@ OUTPUT: dict — Schema.org SoftwareApplication JSON-LD payload
   {{ $softwareLD = merge $softwareLD (dict "codeRepository" .) }}
 {{ end }}
 {{ with $page_context.Params.website }}
-  {{ $softwareLD = merge $softwareLD (dict "softwareHelp" .) }}
+  {{ $softwareLD = merge $softwareLD (dict "softwareHelp" (dict "@type" "CreativeWork" "url" .)) }}
 {{ end }}
 {{ with $page_context.Params.language }}
   {{ $softwareLD = merge $softwareLD (dict "programmingLanguage" .) }}

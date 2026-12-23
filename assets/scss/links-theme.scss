@@ -1,18 +1,25 @@
-.content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.content > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-a.styled-link:not(.footnote-ref):not(.footnote-backref) {
+@mixin prose-links {
+  .content.content,
+  .prose.prose {
+    p,
+    blockquote,
+    td,
+    th,
+    figcaption,
+    > ul li,
+    > ol li {
+      a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) {
+        @content;
+      }
+    }
+  }
+
+  a.styled-link.styled-link.styled-link.styled-link.styled-link.styled-link:not(.footnote-ref):not(.footnote-backref) {
+    @content;
+  }
+}
+
+@include prose-links {
   color: #2e3268 !important;
   border-bottom: 0 !important;
   background-image: none !important;
@@ -22,179 +29,118 @@ a.styled-link:not(.footnote-ref):not(.footnote-backref) {
   text-decoration-thickness: 1.5px !important;
   text-underline-offset: 3px !important;
   transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+
+  strong,
+  em,
+  code {
+    color: inherit !important;
+  }
+
+  &:hover {
+    color: #4338ca !important;
+    text-decoration-color: #4338ca !important;
+    text-decoration-thickness: 2px !important;
+  }
 }
 
-.content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.content > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-.prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) strong,
-a.styled-link:not(.footnote-ref):not(.footnote-backref) strong,
-.content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) em,
-.content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) code,
-.prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) em,
-.prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) code,
-a.styled-link:not(.footnote-ref):not(.footnote-backref) em,
-a.styled-link:not(.footnote-ref):not(.footnote-backref) code {
-  color: inherit !important;
+.dark {
+  @include prose-links {
+    color: #e2e6ff !important;
+    text-decoration-color: #a5b4fc !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 4px !important;
+
+    &:hover {
+      color: #c7d2fe !important;
+      text-decoration-color: #e0e7ff !important;
+    }
+  }
 }
 
-.content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.content > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
-  color: #4338ca !important;
-  text-decoration-color: #4338ca !important;
-  text-decoration-thickness: 2px !important;
+.content.content.content.content.content,
+.prose.prose.prose.prose.prose {
+  sup[id*="fnref"],
+  sup:has(> a.footnote-ref) {
+    margin-left: 0.15em;
+  }
+
+  sup[id*="fnref"] + sup[id*="fnref"],
+  sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref) {
+    margin-left: 0 !important;
+
+    &::before {
+      content: ",";
+      margin-right: 0.16em;
+      font-size: 0.85em;
+      color: #6b7280;
+      text-decoration: none !important;
+      display: inline;
+    }
+  }
+
+  a.footnote-ref {
+    display: inline;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    color: #4338ca !important;
+    border-bottom: 0 !important;
+    background-image: none !important;
+    text-decoration-line: underline !important;
+    text-decoration-style: solid !important;
+    text-decoration-color: rgba(67, 56, 202, 0.72) !important;
+    text-decoration-thickness: 1.5px !important;
+    text-underline-offset: 1.5px !important;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+
+    &:hover {
+      color: #312e81 !important;
+      text-decoration-color: #312e81 !important;
+      text-decoration-thickness: 2px !important;
+    }
+  }
+
+  a.footnote-backref {
+    margin-left: 0.25em;
+    color: #4338ca !important;
+    border-bottom: 0 !important;
+    text-decoration-line: none !important;
+  }
 }
 
-.dark .content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .content > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-.dark a.styled-link:not(.footnote-ref):not(.footnote-backref) {
-  color: #e2e6ff !important;
-  text-decoration-color: #a5b4fc !important;
-  text-decoration-thickness: 2px !important;
-  text-underline-offset: 4px !important;
-}
+.dark {
+  .content.content.content.content.content,
+  .prose.prose.prose.prose.prose {
+    sup[id*="fnref"] + sup[id*="fnref"]::before,
+    sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
+      color: #9ca3af;
+    }
 
-.dark .content p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .content > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose p a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose blockquote a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose td a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose th a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose figcaption a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose > ul li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark .prose > ol li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):hover,
-.dark a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
-  color: #c7d2fe !important;
-  text-decoration-color: #e0e7ff !important;
-}
+    a.footnote-ref {
+      font-weight: 700 !important;
+      color: var(--color-primary) !important;
+      text-decoration-color: rgba(165, 180, 252, 0.85) !important;
+      text-decoration-thickness: 1.5px !important;
+      text-underline-offset: 1.5px !important;
 
-.content sup[id*="fnref"],
-.prose sup[id*="fnref"],
-.content sup:has(> a.footnote-ref),
-.prose sup:has(> a.footnote-ref) {
-  margin-left: 0.15em;
-}
+      &:hover {
+        color: #c7d2fe !important;
+        text-decoration-color: #e0e7ff !important;
+        text-decoration-thickness: 2px !important;
+      }
+    }
 
-.content sup[id*="fnref"] + sup[id*="fnref"],
-.prose sup[id*="fnref"] + sup[id*="fnref"],
-.content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref),
-.prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref) {
-  margin-left: 0 !important;
-}
+    a.footnote-backref {
+      color: var(--color-primary) !important;
+    }
+  }
 
-.content sup[id*="fnref"] + sup[id*="fnref"]::before,
-.prose sup[id*="fnref"] + sup[id*="fnref"]::before,
-.content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before,
-.prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
-  content: ",";
-  margin-right: 0.16em;
-  font-size: 0.85em;
-  color: #6b7280;
-  text-decoration: none !important;
-  display: inline;
-}
-
-.dark .content sup[id*="fnref"] + sup[id*="fnref"]::before,
-.dark .prose sup[id*="fnref"] + sup[id*="fnref"]::before,
-.dark .content sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before,
-.dark .prose sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
-  color: #9ca3af;
-}
-
-.content a.footnote-ref,
-.prose a.footnote-ref {
-  display: inline;
-  padding: 0 !important;
-  margin: 0 !important;
-  letter-spacing: -0.01em;
-  color: #3730a3 !important;
-  border-bottom: 0 !important;
-  background-image: none !important;
-  text-decoration-line: underline !important;
-  text-decoration-style: solid !important;
-  text-decoration-color: rgba(67, 56, 202, 0.72) !important;
-  text-decoration-thickness: 1.5px !important;
-  text-underline-offset: 1.5px !important;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
-}
-
-.content a.footnote-ref:hover,
-.prose a.footnote-ref:hover {
-  color: #1e1b4b !important;
-  text-decoration-color: #1e1b4b !important;
-}
-
-.dark .content a.footnote-ref,
-.dark .prose a.footnote-ref {
-  color: #c7d2fe !important;
-  text-decoration-color: rgba(165, 180, 252, 0.82) !important;
-  text-decoration-thickness: 1.5px !important;
-  text-underline-offset: 1.5px !important;
-}
-
-.dark .content a.footnote-ref:hover,
-.dark .prose a.footnote-ref:hover {
-  color: #ffffff !important;
-  text-decoration-color: #ffffff !important;
-}
-
-.content a.footnote-backref,
-.prose a.footnote-backref {
-  margin-left: 0.25em;
-  color: #4338ca !important;
-  border-bottom: 0 !important;
-  text-decoration-line: none !important;
-}
-
-.dark .content a.footnote-backref,
-.dark .prose a.footnote-backref {
-  color: #a5b4fc !important;
-}
-
-.dark .link-card__title {
-  text-decoration-color: rgba(165, 180, 252, 0.85) !important;
-  text-decoration-thickness: 1.5px !important;
-  text-underline-offset: 4px !important;
+  .link-card__title {
+    text-decoration-color: rgba(165, 180, 252, 0.85) !important;
+    text-decoration-thickness: 1.5px !important;
+    text-underline-offset: 4px !important;
+  }
 }
 
 @layer components {
@@ -211,28 +157,24 @@ a.styled-link:not(.footnote-ref):not(.footnote-backref):hover {
     font-size: 1.15em;
     line-height: 1.65;
     color: #1f2937;
-  }
 
-  .content blockquote::before,
-  .prose blockquote::before {
-    content: none !important;
-    display: none;
-  }
+    &::before {
+      content: none !important;
+      display: none;
+    }
 
-  .content blockquote p,
-  .prose blockquote p {
-    font-size: inherit;
-    line-height: inherit;
-  }
+    p {
+      font-size: inherit;
+      line-height: inherit;
+    }
 
-  .content blockquote > :first-child,
-  .prose blockquote > :first-child {
-    margin-top: 0;
-  }
+    > :first-child {
+      margin-top: 0;
+    }
 
-  .content blockquote > :last-child,
-  .prose blockquote > :last-child {
-    margin-bottom: 0;
+    > :last-child {
+      margin-bottom: 0;
+    }
   }
 
   .dark .content blockquote,

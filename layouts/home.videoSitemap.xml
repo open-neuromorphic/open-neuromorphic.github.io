@@ -2,10 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   {{- $pastEvents := (partialCached "logic/get-event-collections.html" .).past_all -}}
-
+  {{- $seen := dict -}}
   {{- $videoPages := slice -}}
+
   {{- range $pastEvents -}}
-    {{- if and .Params.video (ne .Params.video "") -}}
+    {{- if and .Params.video (ne .Params.video "") (not .Params.noindex) (not (isset $seen .RelPermalink)) -}}
+      {{- $seen = merge $seen (dict .RelPermalink true) -}}
+      {{- $videoPages = $videoPages | append . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- range (where site.RegularPages "Type" "community-resources").ByDate.Reverse -}}
+    {{- if and .Params.video (ne .Params.video "") (not .Params.noindex) (not (isset $seen .RelPermalink)) -}}
+      {{- $seen = merge $seen (dict .RelPermalink true) -}}
       {{- $videoPages = $videoPages | append . -}}
     {{- end -}}
   {{- end -}}
@@ -21,7 +30,7 @@
         <video:description>{{ .Description | default (.Summary | plainify) | default .Title | plainify }}</video:description>
         <video:player_loc>https://www.youtube.com/embed/{{ .Params.video }}</video:player_loc>
         {{- if and .Date (not .Date.IsZero) -}}
-          <video:publication_date>{{ .Date.Format "2006-01-02T15:04:05-07:00" }}</video:publication_date>
+          <video:publication_date>{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}</video:publication_date>
         {{- end -}}
         <video:uploader info="{{ site.Home.Permalink }}">{{ site.Title }}</video:uploader>
         <video:live>no</video:live>

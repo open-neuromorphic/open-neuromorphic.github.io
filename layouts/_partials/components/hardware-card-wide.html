@@ -7,14 +7,14 @@
   <div class="flex flex-col sm:flex-row items-start gap-5">
 
     <div class="flex-shrink-0 w-full sm:w-32 md:w-40 text-center">
-      {{ $imgUrl := "" }}
+      {{ $img := dict "found" false }}
       {{ with $item.Params.image }}
-        {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "320x320 Lanczos") }}
-        {{ if $img.found }}{{ $imgUrl = $img.url }}{{ end }}
+        {{ $img = partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "320x320 webp Lanczos") }}
       {{ end }}
 
-      {{ if $imgUrl }}
-        <img src="{{ $imgUrl }}" alt="Image of {{ $item.Title }}" class="w-full h-auto aspect-square object-cover rounded-md">
+      {{ if $img.found }}
+        {{ $isSvg := and $img.processed (eq (lower (path.Ext $img.processed.Name)) ".svg") }}
+        <img src="{{ $img.url }}" alt="Image of {{ $item.Title }}" loading="lazy" decoding="async"{{ if and $img.processed (not $isSvg) }} width="{{ $img.processed.Width }}" height="{{ $img.processed.Height }}"{{ end }} class="w-full h-auto aspect-square object-cover rounded-md">
       {{ else }}
         <div class="w-full h-32 bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center rounded-md">
           {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-4xl text-gray-400") }}

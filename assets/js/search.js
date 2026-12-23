@@ -8,7 +8,7 @@
   const searchResults = document.getElementById('search-results');
   const searchPlaceholder = document.getElementById('search-placeholder');
 
-  if (!searchModal) return;
+  if (!searchModal || !searchResults) return;
 
   const fuseJSSrc = searchModal.dataset.fuseJsSrc || window.fuseJSSrc;
   const searchIndexURL = searchModal.dataset.searchIndexUrl || window.searchIndexURL;
@@ -18,31 +18,65 @@
   let isFuseInitialized = false;
   let initPromise = null;
   let debounceTimer;
-
-  const escapeHtml = (str) => {
-    if (str == null) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  };
+  let previousFocus = null;
+  let activeResultIndex = -1;
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
       script.onload = resolve;
-      script.onerror = reject;
+      script.onerror = () => reject(new Error('Failed to load ' + src));
       document.head.appendChild(script);
     });
   }
 
+  function showStatusMessage(message) {
+    searchResults.textContent = '';
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'text-center text-gray-500 py-4';
+    msgDiv.textContent = message;
+    searchResults.appendChild(msgDiv);
+  }
+
+  function resetResults() {
+    activeResultIndex = -1;
+    if (searchInput) searchInput.removeAttribute('aria-activedescendant');
+    searchResults.textContent = '';
+    if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
+  }
+
+  function appendHighlightedText(parent, text, indices) {
+    if (!text) return;
+    if (!indices || indices.length === 0) {
+      parent.appendChild(document.createTextNode(text));
+      return;
+    }
+    const sortedIndices = [...indices].sort((a, b) => a[0] - b[0]);
+    const frag = document.createDocumentFragment();
+    let lastIndex = 0;
+    sortedIndices.forEach(([start, end]) => {
+      if (start > lastIndex) {
+        frag.appendChild(document.createTextNode(text.substring(lastIndex, start)));
+      }
+      const matchStart = Math.max(lastIndex, start);
+      if (end >= matchStart) {
+        const mark = document.createElement('mark');
+        mark.className = 'bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5';
+        mark.textContent = text.substring(matchStart, end + 1);
+        frag.appendChild(mark);
+        lastIndex = end + 1;
+      }
+    });
+    if (lastIndex < text.length) {
+      frag.appendChild(document.createTextNode(text.substring(lastIndex)));
+    }
+    parent.appendChild(frag);
+  }
+
   function runSearch(query) {
     if (query.length < 2) {
-      searchResults.innerHTML = '';
-      if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
+      resetResults();
       return;
     }
 
@@ -60,21 +94,26 @@
 
     initPromise = (async () => {
       try {
+        if (!searchIndexURL) {
+          throw new Error('Search index URL not provided');
+        }
+        const tasks = [
+          fetch(searchIndexURL).then((response) => {
+            if (!response.ok) {
+              throw new Error('Search index not found at ' + searchIndexURL);
+            }
+            return response.json();
+          })
+        ];
         if (typeof Fuse === 'undefined') {
           if (!fuseJSSrc) {
             throw new Error('Fuse.js library source URL not provided');
           }
-          await loadScript(fuseJSSrc);
+          tasks.push(loadScript(fuseJSSrc));
         }
 
-        if (!searchIndexURL) {
-          throw new Error('Search index URL not provided');
-        }
-        const response = await fetch(searchIndexURL);
-        if (!response.ok) {
-          throw new Error('Search index not found at ' + searchIndexURL);
-        }
-        searchData = await response.json();
+        const [loadedData] = await Promise.all(tasks);
+        searchData = loadedData;
         const options = {
           keys: [
             { name: 'title', weight: 1.0 },
@@ -108,6 +147,9 @@
       } catch (e) {
         initPromise = null;
         console.error('Failed to initialize Fuse.js:', e);
+        if (!searchModal.classList.contains('hidden')) {
+          showStatusMessage('Search is temporarily unavailable. Please try again.');
+        }
       }
     })();
 
@@ -115,23 +157,40 @@
   }
 
   const showModal = () => {
+    previousFocus = document.activeElement;
     searchModal.classList.remove('hidden');
     searchModal.classList.add('flex');
-    searchInput.focus();
+    if (searchInput) searchInput.focus();
     document.body.style.overflow = 'hidden';
     initFuse();
   };
 
   const hideModal = () => {
+    clearTimeout(debounceTimer);
     searchModal.classList.add('hidden');
     searchModal.classList.remove('flex');
-    searchInput.value = '';
-    searchResults.innerHTML = '';
-    if (searchPlaceholder) {
-      searchResults.appendChild(searchPlaceholder);
-    }
+    if (searchInput) searchInput.value = '';
+    resetResults();
     document.body.style.overflow = '';
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
+    previousFocus = null;
   };
+
+  function updateActiveResult(links, nextIndex) {
+    if (!links.length) return;
+    links.forEach((link) => {
+      link.parentElement.classList.remove('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+      link.setAttribute('aria-selected', 'false');
+    });
+    activeResultIndex = (nextIndex + links.length) % links.length;
+    const activeLink = links[activeResultIndex];
+    activeLink.parentElement.classList.add('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+    activeLink.setAttribute('aria-selected', 'true');
+    if (searchInput && activeLink.id) searchInput.setAttribute('aria-activedescendant', activeLink.id);
+    activeLink.scrollIntoView({ block: 'nearest' });
+  }
 
   searchTriggers.forEach(trigger => {
     trigger.addEventListener('click', (e) => {
@@ -149,12 +208,41 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !searchModal.classList.contains('hidden')) {
+    const isOpen = !searchModal.classList.contains('hidden');
+    if (e.key === 'Escape' && isOpen) {
       hideModal();
+      return;
     }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      showModal();
+      if (isOpen) {
+        hideModal();
+      } else {
+        showModal();
+      }
+      return;
+    }
+    if (!isOpen) return;
+    if (e.key === 'Tab') {
+      const fs = Array.from(searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'));
+      if (fs.length) {
+        const first = fs[0], last = fs[fs.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    const links = Array.from(searchResults.querySelectorAll('a[href]'));
+    if (!links.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActiveResult(links, activeResultIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActiveResult(links, activeResultIndex <= 0 ? links.length - 1 : activeResultIndex - 1);
+    } else if (e.key === 'Enter' && activeResultIndex >= 0 && links[activeResultIndex]) {
+      e.preventDefault();
+      links[activeResultIndex].click();
     }
   });
 
@@ -164,12 +252,11 @@
       debounceTimer = setTimeout(() => {
         const query = searchInput.value.trim();
         if (query.length < 2) {
-          searchResults.innerHTML = '';
-          if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
+          resetResults();
           return;
         }
         if (!isFuseInitialized) {
-          searchResults.innerHTML = '<div class="text-center text-gray-500 py-4">Initializing search...</div>';
+          showStatusMessage('Initializing search...');
           initFuse();
           return;
         }
@@ -179,33 +266,41 @@
   }
 
   function renderResults(results, query) {
-    searchResults.innerHTML = '';
+    activeResultIndex = -1;
+    searchResults.textContent = '';
     if (results.length === 0) {
-      const noResultsDiv = document.createElement('div');
-      noResultsDiv.className = 'text-center text-gray-500 py-4';
-      noResultsDiv.textContent = `No results found for "${query}"`;
-      searchResults.appendChild(noResultsDiv);
+      showStatusMessage(`No results found for "${query}"`);
       return;
     }
 
     const resultList = document.createElement('ul');
+    resultList.setAttribute('role', 'listbox');
     resultList.className = 'divide-y divide-border dark:divide-darkmode-border';
 
-    results.forEach(({ item, matches = [] }) => {
+    results.forEach(({ item, matches = [] }, idx) => {
       const li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
       li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
 
-      const titleMatch = matches.find(m => m.key === 'title');
-      const titleHtml = titleMatch && titleMatch.indices.length > 0
-        ? highlight(item.title, titleMatch.indices)
-        : escapeHtml(item.title);
+      const linkEl = document.createElement('a');
+      linkEl.id = `search-result-${idx}`;
+      linkEl.setAttribute('role', 'option');
+      linkEl.setAttribute('aria-selected', 'false');
+      linkEl.href = item.permalink || '#';
+      linkEl.className = 'block';
 
+      const headingEl = document.createElement('h4');
+      headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
+      const titleMatch = matches.find(m => m.key === 'title');
+      appendHighlightedText(headingEl, item.title || '', titleMatch ? titleMatch.indices : []);
+
+      const descEl = document.createElement('p');
+      descEl.className = 'text-sm text-text dark:text-darkmode-text mt-1';
       const rawDescription = item.description || (item.content ? item.content.substring(0, 150) + '...' : '');
       const descriptionMatch = matches.find(m => m.key === 'description');
-      let descriptionHtml;
 
       if (descriptionMatch && descriptionMatch.indices.length > 0) {
-        descriptionHtml = highlight(rawDescription, descriptionMatch.indices);
+        appendHighlightedText(descEl, rawDescription, descriptionMatch.indices);
       } else {
         const contentMatch = matches.find(m => m.key === 'content');
         if (contentMatch && contentMatch.indices.length > 0 && item.content) {
@@ -218,23 +313,13 @@
             .map(([i, j]) => [i - start, j - start])
             .filter(([i, j]) => j >= 0 && i < snippet.length)
             .map(([i, j]) => [Math.max(0, i), Math.min(snippet.length - 1, j)]);
-          descriptionHtml = (start > 0 ? '...' : '') + highlight(snippet, adjustedIndices) + (end < item.content.length ? '...' : '');
+          if (start > 0) descEl.appendChild(document.createTextNode('...'));
+          appendHighlightedText(descEl, snippet, adjustedIndices);
+          if (end < item.content.length) descEl.appendChild(document.createTextNode('...'));
         } else {
-          descriptionHtml = escapeHtml(rawDescription);
+          descEl.textContent = rawDescription;
         }
       }
-
-      const linkEl = document.createElement('a');
-      linkEl.href = item.permalink || '#';
-      linkEl.className = 'block';
-
-      const headingEl = document.createElement('h4');
-      headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
-      headingEl.innerHTML = titleHtml;
-
-      const descEl = document.createElement('p');
-      descEl.className = 'text-sm text-text dark:text-darkmode-text mt-1';
-      descEl.innerHTML = descriptionHtml;
 
       linkEl.appendChild(headingEl);
       linkEl.appendChild(descEl);
@@ -242,26 +327,5 @@
       resultList.appendChild(li);
     });
     searchResults.appendChild(resultList);
-  }
-
-  function highlight(text, indices) {
-    if (!text) return '';
-    const sortedIndices = [...indices].sort((a, b) => a[0] - b[0]);
-    let result = '';
-    let lastIndex = 0;
-    sortedIndices.forEach(([start, end]) => {
-      if (start > lastIndex) {
-        result += escapeHtml(text.substring(lastIndex, start));
-      }
-      const matchStart = Math.max(lastIndex, start);
-      if (end >= matchStart) {
-        result += `<mark class="bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5">${escapeHtml(text.substring(matchStart, end + 1))}</mark>`;
-        lastIndex = end + 1;
-      }
-    });
-    if (lastIndex < text.length) {
-      result += escapeHtml(text.substring(lastIndex));
-    }
-    return result;
   }
 })();

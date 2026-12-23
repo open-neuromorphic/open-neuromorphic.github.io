@@ -32,15 +32,7 @@
     return el;
   };
 
-  const isVisible = (el) => {
-    if (!el) return false;
-    const style = window.getComputedStyle(el);
-    return (
-      style.display !== "none" &&
-      style.visibility !== "hidden" &&
-      el.getClientRects().length > 0
-    );
-  };
+  const isVisible = (el) => Boolean(el && el.getClientRects().length > 0);
 
   const initTocScrollspy = () => {
     const navs = Array.from(document.querySelectorAll("aside nav#TableOfContents"));
@@ -121,15 +113,17 @@
       }
     };
 
+    const headerEl = document.querySelector("header");
+    const filterPanelEl = document.querySelector(".filter-panel-glow");
+    const filterTop = filterPanelEl
+      ? (parseFloat(window.getComputedStyle(filterPanelEl).top) || 96) : 96;
+
     const getTriggerY = () => {
-      const header = document.querySelector("header");
-      const headerHeight = header ? header.getBoundingClientRect().height : 80;
-      const filterPanel = document.querySelector(".filter-panel-glow");
-      if (filterPanel && isVisible(filterPanel)) {
-        const stickyTop = parseFloat(window.getComputedStyle(filterPanel).top) || 96;
-        return Math.max(headerHeight + 48, stickyTop + filterPanel.offsetHeight + 40);
+      const h = headerEl ? headerEl.getBoundingClientRect().height : 80;
+      if (filterPanelEl && isVisible(filterPanelEl)) {
+        return Math.max(h + 48, filterTop + filterPanelEl.offsetHeight + 40);
       }
-      return headerHeight + 48;
+      return h + 48;
     };
 
     const updateAll = () => {

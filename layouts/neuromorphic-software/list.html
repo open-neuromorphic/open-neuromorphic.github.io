@@ -1,6 +1,8 @@
 {{ define "main" }}
   {{ partial "page-header" . }}
   {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
+  {{ $sw := partialCached "logic/get-software-index.html" . }}
+  {{ $currentRel := .RelPermalink }}
 
   <section class="section pt-8">
     <div class="container">
@@ -11,6 +13,27 @@
               {{ . }}
             </div>
           {{ end }}
+
+          <nav aria-label="Software categories" class="lg:hidden mb-6 flex flex-wrap items-center gap-2">
+            {{ with $sw.main_page }}
+              {{ $isAllActive := eq $currentRel .RelPermalink }}
+              <a href="{{ .RelPermalink }}" class="!no-underline inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors {{ if $isAllActive }}border-indigo-600 bg-indigo-600 text-white dark:border-darkmode-primary dark:bg-darkmode-primary dark:text-gray-950{{ else }}border-border bg-theme-light text-gray-700 hover:border-primary dark:border-white/15 dark:bg-darkmode-theme-light dark:text-gray-200{{ end }}">
+                <span>All Software</span>
+                <span class="opacity-80">({{ len $sw.all }})</span>
+              </a>
+            {{ end }}
+            {{ range $sw.categories }}
+              {{ $catCount := .count }}
+              {{ with .landing_page }}
+                {{ $isCatActive := eq $currentRel .RelPermalink }}
+                <a href="{{ .RelPermalink }}" class="!no-underline inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors {{ if $isCatActive }}border-indigo-600 bg-indigo-600 text-white dark:border-darkmode-primary dark:bg-darkmode-primary dark:text-gray-950{{ else }}border-border bg-theme-light text-gray-700 hover:border-primary dark:border-white/15 dark:bg-darkmode-theme-light dark:text-gray-200{{ end }}">
+                  <span>{{ .LinkTitle }}</span>
+                  <span class="opacity-80">({{ $catCount }})</span>
+                </a>
+              {{ end }}
+            {{ end }}
+          </nav>
+
           {{ partial "components/software-list.html" . }}
         </div>
 

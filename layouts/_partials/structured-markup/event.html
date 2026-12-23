@@ -1,54 +1,51 @@
 {{/* INPUT CONTRACT
 . (Page) required — event Page (workshops, student-talks, or hacking-hours)
-OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
+OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
 */}}
 {{ $page_context := . }}
 {{ $schemaToReturn := dict }}
-{{ $og := partialCached "logic/get-og-assets.html" $page_context $page_context.RelPermalink }}
-{{ $imageUrls := $og.urls }}
-
-{{ if not $imageUrls }}
-  {{ with $page_context.Params.image }}
-    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
-    {{ if $resolved.found }}
-      {{ $imageUrls = slice $resolved.permalink }}
-    {{ else }}
-      {{ $imageUrls = slice (. | absURL) }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-{{ if not $imageUrls }}
-  {{ with site.Params.metadata.image }}
-    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
-    {{ if $resolved.found }}
-      {{ $imageUrls = slice $resolved.permalink }}
-    {{ else }}
-      {{ $imageUrls = slice (strings.TrimPrefix "/" . | absURL) }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ $logoResolved := partial "helpers/resolve-image.html" (dict "src" "images/ONM-logo.png") }}
-{{ if not $logoResolved.found }}
-  {{ $logoResolved = partial "helpers/resolve-image.html" (dict "src" (site.Params.logo | default "images/logo.png")) }}
-{{ end }}
-{{ $logoUrl := cond $logoResolved.found $logoResolved.permalink ("images/logo.png" | absURL) }}
-{{ $publisher := dict "@type" "Organization" "name" "Open Neuromorphic" "logo" (dict "@type" "ImageObject" "url" $logoUrl) }}
+{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
+{{ $pub := partialCached "structured-markup/publisher.html" . }}
+{{ $cacheKey := cond (ne $page_context.RelPermalink "") $page_context.RelPermalink $page_context.Title }}
+{{ $times := partialCached "logic/get-event-times.html" $page_context $cacheKey }}
 
 {{ $authorsLD := slice }}
 {{ with $page_context.Params.author }}
   {{ $authorsLD = partial "structured-markup/person-list.html" . }}
 {{ end }}
 
-{{ if .Params.video }}
+{{ if $times.is_upcoming }}
+  {{ $eventUrl := $page_context.Params.upcoming_url | default "" }}
+  {{ if and (not $eventUrl) $page_context.Params.video }}
+    {{ $eventUrl = printf "https://www.youtube.com/watch?v=%s" $page_context.Params.video }}
+  {{ end }}
+  {{ if not $eventUrl }}{{ $eventUrl = partial "helpers/site-link.html" "youtube_channel" }}{{ end }}
+  {{ $eventLD := dict
+    "@context" "https://schema.org"
+    "@type" "Event"
+    "name" $page_context.Title
+    "description" $page_context.Description
+    "url" $page_context.Permalink
+    "image" $imageUrls
+    "startDate" ($times.start.Format "2006-01-02T15:04:05Z07:00")
+    "endDate" ($times.end.Format "2006-01-02T15:04:05Z07:00")
+    "eventAttendanceMode" "https://schema.org/OnlineEventAttendanceMode"
+    "eventStatus" "https://schema.org/EventScheduled"
+    "location" (dict "@type" "VirtualLocation" "url" $eventUrl)
+    "organizer" $pub.publisher
+  }}
+  {{ if gt (len $authorsLD) 0 }}{{ $eventLD = merge $eventLD (dict "performer" $authorsLD) }}{{ end }}
+  {{ $schemaToReturn = $eventLD }}
+{{ else if .Params.video }}
   {{ $videoLD := dict
     "@context" "https://schema.org"
     "@type" "VideoObject"
     "name" $page_context.Title
     "description" $page_context.Description
     "thumbnailUrl" $imageUrls
+    "contentUrl" (printf "https://www.youtube.com/watch?v=%s" .Params.video)
     "embedUrl" (printf "https://www.youtube.com/embed/%s" .Params.video)
-    "publisher" $publisher
+    "publisher" $pub.publisher
   }}
   {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
     {{ $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
@@ -62,7 +59,9 @@ OUTPUT: dict — Schema.org VideoObject or Article JSON-LD payload
     "headline" $page_context.Title
     "image" $imageUrls
     "description" $page_context.Description
-    "publisher" $publisher
+    "url" $page_context.Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
+    "publisher" $pub.publisher
   }}
   {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
     {{ $articleLD = merge $articleLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}

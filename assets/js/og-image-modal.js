@@ -7,14 +7,24 @@
     const closeBtn = document.getElementById('og-modal-close');
     if (!modal || !modalContent || !closeBtn) return;
 
+    let previousFocus = null;
+
     const showModal = () => {
+      previousFocus = document.activeElement;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
     };
 
     const hideModal = () => {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+      previousFocus = null;
     };
 
     closeBtn.addEventListener('click', hideModal);
@@ -24,8 +34,15 @@
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-        hideModal();
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') { hideModal(); return; }
+      if (e.key === 'Tab') {
+        const fs = Array.from(modal.querySelectorAll('a[href], button:not([disabled])'));
+        if (fs.length) {
+          const first = fs[0], last = fs[fs.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
       }
     });
 

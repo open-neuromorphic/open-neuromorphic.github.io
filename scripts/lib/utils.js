@@ -49,15 +49,42 @@ async function findMarkdownFiles(dir) {
   return files;
 }
 
-async function fetchGithubAPI(url, token) {
-  const headers = { Accept: 'application/vnd.github.v3+json' };
-  if (token) headers.Authorization = `token ${token}`;
-  const response = await fetch(url, { headers });
-  if (!response.ok) {
-    if (response.status === 404) return null;
-    throw new Error(`API fetch failed: ${response.status} ${response.statusText}`);
+async function runWithConcurrency(items, limit, worker) {
+  let index = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) await worker(items[index++]);
+  });
+  await Promise.all(runners);
+}
+
+async function fetchGithubAPI(url, token, { maxRetries = 2 } = {}) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'open-neuromorphic-site-bot',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+      if (res.ok) return res.json();
+      if (res.status === 404) return null;
+      const rl = res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0');
+      if (rl) {
+        const err = new Error(`GitHub API rate limited: ${res.status} ${res.statusText}`);
+        err.isRateLimit = true; err.status = res.status; throw err;
+      }
+      if (res.status >= 500 && attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 500 * (attempt + 1))); continue;
+      }
+      const err = new Error(`API fetch failed: ${res.status} ${res.statusText}`);
+      err.status = res.status; throw err;
+    } catch (err) {
+      if (err.isRateLimit || (err.status && err.status < 500) || attempt >= maxRetries) throw err;
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
   }
-  return response.json();
+  return null;
 }
 
 function parseFrontMatter(raw) {
@@ -155,6 +182,7 @@ module.exports = {
   findFilesWithExt,
   findMarkdownFiles,
   fetchGithubAPI,
+  runWithConcurrency,
   parseFrontMatter,
   getCascadedType,
   loadContributors,

@@ -3,36 +3,18 @@
 OUTPUT: dict — Schema.org BlogPosting JSON-LD payload
 */}}
 {{ $page_context := . }}
-{{ $og := partialCached "logic/get-og-assets.html" $page_context $page_context.RelPermalink }}
-{{ $imageUrls := $og.urls }}
-
-{{ if not $imageUrls }}
-  {{ with .Params.image }}
-    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
-    {{ if $resolved.found }}
-      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
-    {{ else }}
-      {{ $imageUrls = $imageUrls | append (. | absURL) }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ if not $imageUrls }}
-  {{ with site.Params.metadata.image }}
-    {{ $resolved := partial "helpers/resolve-image.html" (dict "src" .) }}
-    {{ if $resolved.found }}
-      {{ $imageUrls = $imageUrls | append $resolved.permalink }}
-    {{ else }}
-      {{ $imageUrls = $imageUrls | append (strings.TrimPrefix "/" . | absURL) }}
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{ $imageUrls := partial "structured-markup/resolve-images.html" $page_context }}
+{{ $pub := partialCached "structured-markup/publisher.html" . }}
 
 {{ $blogLD := dict
   "@context" "https://schema.org"
   "@type" "BlogPosting"
   "headline" $page_context.Title
+  "description" $page_context.Description
+  "url" $page_context.Permalink
+  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page_context.Permalink)
   "image" $imageUrls
+  "publisher" $pub.publisher
 }}
 {{ if and $page_context.Date (not $page_context.Date.IsZero) }}
   {{ $blogLD = merge $blogLD (dict "datePublished" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}

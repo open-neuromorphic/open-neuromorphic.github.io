@@ -1,0 +1,16 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached Schema.org Organization publisher payload with logo URL
+OUTPUT: dict — publisher (Organization dict), logo_url (string)
+*/ -}}
+{{- $logoResolved := partial "helpers/resolve-image.html" (dict "src" "images/ONM-logo.png") -}}
+{{- if not $logoResolved.found -}}
+  {{- $logoResolved = partial "helpers/resolve-image.html" (dict "src" (site.Params.logo | default "images/logo.png")) -}}
+{{- end -}}
+{{- $logoUrl := cond $logoResolved.found $logoResolved.permalink ("images/logo.png" | absURL) -}}
+{{- $publisher := dict
+  "@type" "Organization"
+  "name" site.Title
+  "url" site.BaseURL
+  "logo" (dict "@type" "ImageObject" "url" $logoUrl)
+-}}
+{{- return (dict "publisher" $publisher "logo_url" $logoUrl) -}}

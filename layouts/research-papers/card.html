@@ -3,7 +3,7 @@
     <div class="flex flex-col h-full">
         <div class="flex justify-between items-start mb-2">
             <h3 class="text-xl font-bold text-dark dark:text-darkmode-dark pr-4"><a href="{{ $paper.RelPermalink }}">{{ $paper.Title }}</a></h3>
-            <span class="flex-shrink-0 text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 px-2.5 py-1 rounded-full">{{ $paper.Date.Format "Jan 2006" }}</span>
+            {{ if and $paper.Date (not $paper.Date.IsZero) }}<span class="flex-shrink-0 text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 px-2.5 py-1 rounded-full">{{ $paper.Date.Format "Jan 2006" }}</span>{{ end }}
         </div>
         <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
             By {{ partial "components/author-links.html" $paper }}

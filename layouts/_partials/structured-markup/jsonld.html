@@ -8,6 +8,16 @@
   {{ with partial "structured-markup/homepage.html" . }}
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}
+  {{ $pub := partialCached "structured-markup/publisher.html" . }}
+  {{ $jsonLDs = $jsonLDs | append (dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" site.Title
+    "url" site.BaseURL
+    "description" site.Params.metadata.description
+    "inLanguage" (site.Language.Locale | default "en-US")
+    "publisher" $pub.publisher
+  ) }}
 {{ else if .IsPage }}
   {{ if isset $eventsIndex.by_permalink .RelPermalink }}
     {{ with partial "structured-markup/event.html" . }}
@@ -25,10 +35,18 @@
     {{ with partial "structured-markup/software.html" . }}
       {{ $jsonLDs = $jsonLDs | append . }}
     {{ end }}
+  {{ else if eq .Type "neuromorphic-hardware" }}
+    {{ with partial "structured-markup/hardware.html" . }}
+      {{ $jsonLDs = $jsonLDs | append . }}
+    {{ end }}
+  {{ else if eq .Type "research-papers" }}
+    {{ with partial "structured-markup/research-paper.html" . }}
+      {{ $jsonLDs = $jsonLDs | append . }}
+    {{ end }}
   {{ end }}
 {{ end }}
 
-{{ if not .IsHome }}
+{{ if and (not .IsHome) (ne .Kind "404") }}
   {{ with partial "structured-markup/breadcrumb.html" . }}
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}

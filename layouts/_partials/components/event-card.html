@@ -24,10 +24,11 @@ image_size (string) optional — default "500x"
     {{ else }}
       <a href="{{ $ctx.RelPermalink }}" class="{{ $base_class }}__image-link relative block group">
         {{ if $thumb.resource }}
-          {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Resize" "size" (printf "%s Lanczos" $image_size)) }}
-          <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" class="{{ $base_class }}__image w-full object-cover rounded">
+          {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Resize" "size" (printf "%s webp Lanczos" $image_size)) }}
+          {{ $isSvg := and $img.processed (eq (lower (path.Ext $img.processed.Name)) ".svg") }}
+          <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async"{{ if and $img.processed (not $isSvg) }} width="{{ $img.processed.Width }}" height="{{ $img.processed.Height }}"{{ end }} class="{{ $base_class }}__image w-full object-cover rounded">
         {{ else if $thumb.url }}
-          <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" class="{{ $base_class }}__image w-full object-cover rounded">
+          <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async" class="{{ $base_class }}__image w-full object-cover rounded">
         {{ end }}
         {{ if $video_id }}
           {{ partial "components/video-play-overlay.html" (dict "rounding_class" "rounded") }}
@@ -41,8 +42,8 @@ image_size (string) optional — default "500x"
       <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
     </h4>
     <ul class="{{ $base_class }}__meta-list">
-      <li class="{{ $base_class }}__meta-item inline-flex items-center">
-        {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2") }}{{ partial "components/author-links.html" $ctx }}
+      <li class="{{ $base_class }}__meta-item inline-flex items-start">
+        {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2 mt-0.5 flex-shrink-0") }}<span>{{ partial "components/author-links.html" $ctx }}</span>
       </li>
       {{ if and $displayDate (not $displayDate.IsZero) }}
         <li class="{{ $base_class }}__meta-item inline-flex items-center">
