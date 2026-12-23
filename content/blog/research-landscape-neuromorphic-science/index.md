@@ -236,7 +236,7 @@ These communities don't necessarily disagree about the value of neuromorphic res
 > When people call neuromorphic research a "niche field," they are usually looking at only one of these islands, most often the silicon-native one, and missing that the label spans an archipelago of independently converging sciences, each with its own community, tools, and open questions.
 
 {{< image
-src="neuromorphic-archipelago-bridges.jpg"
+src="neuromorphic-archipelago-bridges.png"
 alt="Network-cartography diagram showing six partially independent research communities—Silicon-Native, Bottom-Up Physics, Ultrafast Optical, Spiking ML and NeuroAI, Top-Down Cognitive, and Biohybrid—connected by four interdisciplinary bridges: physical reservoir computing, neuromorphic learning hardware, embodied neuromorphic systems, and biohybrid systems."
 caption="Researchers under the 'neuromorphic' label often work in partially separate communities with distinct priorities, yet active cross-disciplinary bridges already link physics, hardware, algorithms, and biology across them."
 position="center"
