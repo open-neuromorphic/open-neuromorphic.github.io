@@ -121,10 +121,10 @@
         const options = {
           keys: [
             { name: 'title', weight: 1.0 },
+            { name: 'tags', weight: 0.5 },
             { name: 'description', weight: 0.4 },
-            { name: 'content', weight: 0.2 },
-            { name: 'tags', weight: 0.4 },
-            { name: 'categories', weight: 0.4 }
+            { name: 'section_label', weight: 0.3 },
+            { name: 'content', weight: 0.2 }
           ],
           includeMatches: true,
           minMatchCharLength: 2,
@@ -209,7 +209,7 @@
     });
   });
 
-  if (searchClose) searchClose.addEventListener('click', hideModal);
+  if (searchClose) searchClose.addEventListener('click', () => hideModal());
 
   searchModal.addEventListener('click', (e) => {
     if (e.target === searchModal) {
@@ -328,7 +328,17 @@
         }
       }
 
-      linkEl.appendChild(headingEl);
+      const headerRow = document.createElement('div');
+      headerRow.className = 'flex items-center justify-between gap-3';
+      headerRow.appendChild(headingEl);
+      if (item.section_label) {
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'flex-shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full '
+          + 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200';
+        badgeEl.textContent = item.section_label;
+        headerRow.appendChild(badgeEl);
+      }
+      linkEl.appendChild(headerRow);
       linkEl.appendChild(descEl);
       li.appendChild(linkEl);
       resultList.appendChild(li);

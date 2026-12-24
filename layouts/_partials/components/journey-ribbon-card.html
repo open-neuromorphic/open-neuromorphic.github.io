@@ -49,7 +49,7 @@
       <p class="journey-ribbon-contributor">
         {{ $ribbon.contributor_text_prefix -}}
         {{- if $contributor_page_resource -}}
-          <a href="{{ $contributor_page_resource.RelPermalink }}">{{ $ribbon.primary_contributor_name }}</a>
+          <a href="{{ $contributor_page_resource.RelPermalink }}" class="styled-link">{{ $ribbon.primary_contributor_name }}</a>
         {{- else -}}
           {{- $ribbon.primary_contributor_name -}}
         {{- end -}}

@@ -4,8 +4,8 @@
 
   <section class="section pt-8">
     <div class="container">
-      <div class="row gx-5 lg:items-stretch">
-        <div class="lg:col-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+        <div class="lg:col-span-8 min-w-0">
           {{ with .Content }}
             <div class="content mb-8">
               {{ . }}
@@ -17,7 +17,7 @@
           {{ partial "components/software-list.html" . }}
         </div>
 
-        <aside class="lg:col-4 mt-10 lg:mt-0">
+        <aside class="lg:col-span-4 mt-10 lg:mt-0">
           <div class="mb-6">
             {{ partial "components/og-preview.html" . }}
           </div>

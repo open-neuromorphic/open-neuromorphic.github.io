@@ -30,8 +30,8 @@ years    (slice) optional — ordered timeline year strings
       {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap items-center gap-2 mb-6") }}
     {{ end }}
 
-    <div class="{{ if $hasSidebarRail }}row lg:items-stretch{{ else }}max-w-4xl{{ end }}">
-      <div class="{{ if $hasSidebarRail }}lg:col-8{{ end }}">
+    <div class="{{ if $hasSidebarRail }}grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch{{ else }}max-w-4xl{{ end }}">
+      <div class="{{ if $hasSidebarRail }}lg:col-span-8 min-w-0{{ end }}">
         <div class="contributor-timeline">
           {{ $currentYear := "" }}
           {{ range $item := $sortedTimelineItems }}
@@ -79,16 +79,16 @@ years    (slice) optional — ordered timeline year strings
       </div>
 
       {{ if $hasSidebarRail }}
-        <aside class="lg:col-4 hidden lg:block">
+        <aside class="lg:col-span-4 hidden lg:block">
           <div class="sticky top-24 space-y-6">
             {{ if gt (len $timelineFilters) 1 }}
-              <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+              <div class="content-panel p-5">
                 <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Filter by Type</h3>
                 {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap gap-2") }}
               </div>
             {{ end }}
             {{ if gt (len $timelineYears) 1 }}
-              <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+              <div class="content-panel p-5">
                 <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Jump to Year</h3>
                 {{ partial "components/contrib-feed-controls.html" (dict "mode" "years" "years" $timelineYears "wrap_class" "flex flex-wrap gap-2" "year_class" "px-3 py-1") }}
               </div>

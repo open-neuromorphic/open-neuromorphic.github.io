@@ -25,9 +25,5 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCookieConsent);
-  } else {
-    initCookieConsent();
-  }
+  if (window.ONM) window.ONM.onReady(initCookieConsent);
 })();

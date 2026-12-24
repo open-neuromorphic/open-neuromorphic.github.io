@@ -123,7 +123,7 @@
       closeBtn.className = "lb-close";
       closeBtn.setAttribute("aria-label", "Close image preview");
       closeBtn.textContent = "\u00d7";
-      closeBtn.addEventListener("click", closeModal);
+      closeBtn.addEventListener("click", () => closeModal());
 
       prevBtn = document.createElement("button");
       prevBtn.type = "button";

@@ -3,8 +3,8 @@
 {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
 <section class="section pt-6">
   <div class="container">
-    <div class="row lg:items-stretch">
-      <article class="{{ if $showToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+      <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0">
         {{ $image := .Params.image }}
         {{ if $image }}
         <div class="mb-6">
@@ -38,11 +38,9 @@
     {{ with partial "logic/get-related-blog.html" (dict "ctx" . "limit" 3) }}
     <div class="section pb-0">
       <h2 class="h3 mb-6 text-center">Related Posts</h2>
-      <div class="row">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {{ range . }}
-        <div class="lg:col-4">
           {{ partial "components/blog-card.html" . }}
-        </div>
         {{ end }}
       </div>
     </div>

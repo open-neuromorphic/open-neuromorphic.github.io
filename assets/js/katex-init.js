@@ -20,9 +20,5 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initKatex);
-  } else {
-    initKatex();
-  }
+  if (window.ONM) window.ONM.onReady(initKatex);
 })();

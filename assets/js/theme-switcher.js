@@ -32,9 +32,5 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initThemeSwitcher);
-  } else {
-    initThemeSwitcher();
-  }
+  if (window.ONM) window.ONM.onReady(initThemeSwitcher);
 })();

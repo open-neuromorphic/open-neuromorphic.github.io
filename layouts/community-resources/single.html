@@ -2,9 +2,9 @@
   {{ partial "page-header.html" . }}
   <section class="section pt-6">
     <div class="container">
-      <div class="row lg:gx-8 lg:items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
 
-        <div class="lg:col-8">
+        <div class="lg:col-span-8 min-w-0">
           {{ if .Params.video }}
             <div class="mb-6">
               <div class="rounded-lg overflow-hidden shadow-lg">
@@ -71,7 +71,7 @@
           {{ end }}
         </div>
 
-        <aside class="lg:col-4 mt-8 lg:mt-0">
+        <aside class="lg:col-span-4 mt-8 lg:mt-0">
           <div class="sticky top-24">
             <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
               {{ with .Params.image }}

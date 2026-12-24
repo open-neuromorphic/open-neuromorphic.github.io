@@ -32,7 +32,7 @@
     };
     if (window.ONM) window.ONM.registerModal('og-image', () => hideModal(false));
 
-    closeBtn.addEventListener('click', hideModal);
+    closeBtn.addEventListener('click', () => hideModal());
     modal.addEventListener('click', (e) => {
       if (e.target === modal) {
         hideModal();

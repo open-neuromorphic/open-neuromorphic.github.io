@@ -410,7 +410,7 @@
 }
 
 .content-panel {
-  @apply bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md;
+  @apply bg-theme-light dark:bg-darkmode-theme-light rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm;
 }
 
 .support-badge {

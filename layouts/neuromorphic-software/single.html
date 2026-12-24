@@ -3,8 +3,8 @@
 {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
 <section class="section pt-6">
   <div class="container">
-    <div class="row lg:gx-8 lg:items-stretch">
-      <div class="lg:col-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+      <div class="lg:col-span-8 min-w-0">
         <article class="content mb-10">
           {{ .Content }}
         </article>
@@ -32,7 +32,7 @@
         </div>
       </div>
 
-      <aside class="lg:col-4 mt-8 lg:mt-0 hidden lg:block">
+      <aside class="lg:col-span-4 mt-8 lg:mt-0 hidden lg:block">
         <div class="pb-4">
           {{ partial "components/og-preview.html" . }}
         </div>

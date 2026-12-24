@@ -54,9 +54,5 @@
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', localizeTimes);
-  } else {
-    localizeTimes();
-  }
+  if (window.ONM) window.ONM.onReady(localizeTimes);
 })();

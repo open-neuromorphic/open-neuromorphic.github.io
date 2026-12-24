@@ -154,24 +154,6 @@ main {
       margin-left: auto;
       margin-right: auto;
     }
-    &.img-left {
-      display: block;
-      margin-left: 0;
-      margin-right: auto;
-    }
-    &.img-right {
-      display: block;
-      margin-left: auto;
-      margin-right: 0;
-    }
-    &.img-float-left {
-      float: left;
-      margin-right: 1.5rem;
-    }
-    &.img-float-right {
-      float: right;
-      margin-left: 1.5rem;
-    }
   }
 
   figure {
@@ -184,22 +166,6 @@ main {
     &.img-center {
       display: block;
       text-align: center;
-    }
-    &.img-left {
-      display: block;
-      text-align: left;
-    }
-    &.img-right {
-      display: block;
-      text-align: right;
-    }
-    &.img-float-left {
-      float: left;
-      margin-right: 1.5rem;
-    }
-    &.img-float-right {
-      float: right;
-      margin-left: 1.5rem;
     }
   }
 
@@ -237,7 +203,7 @@ main {
   }
 
   .btn {
-    @apply no-underline #{!important};
+    @apply no-underline;
   }
 }
 

@@ -1,0 +1,74 @@
+{{- /* INPUT CONTRACT
+ctx      (Page)   required — Hugo Page context
+src      (string) required — bundle filename, assets/ path, static/ path, or URL
+caption  (string) optional — Markdown/HTML caption string
+alt      (string) optional — alt text override (defaults to plainified caption)
+title    (string) optional — lightbox data-title override
+position (string) optional — alignment ("center" -> .img-center)
+size     (string) optional — Hugo imaging spec (overrides width/height)
+width    (string) optional — width value (px/x stripped)
+height   (string) optional — height value (px/x stripped)
+command  (string) optional — "resize" | "fit" | "fill" | "crop", default "resize"
+class    (string) optional — CSS classes applied to <img>
+webp     (any)    optional — passed through to image.html
+zoomable (any)    optional — "true" wraps image in lightbox link
+max_size (int)    optional — max raster lightbox dimension, default 1600
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $src := .src | default "" -}}
+{{- $caption := .caption | default "" -}}
+{{- $captionHtml := "" -}}
+{{- if $caption -}}
+  {{- $captionHtml = $ctx.RenderString (dict "display" "inline") $caption -}}
+{{- end -}}
+{{- $alt := .alt | default ($captionHtml | plainify) -}}
+{{- $title := .title | default "" -}}
+{{- $position := lower (.position | default "") -}}
+{{- $size := strings.TrimSpace (.size | default "") -}}
+{{- $width := replace (replace (.width | default "") "px" "") "x" "" -}}
+{{- $height := replace (replace (.height | default "") "px" "") "x" "" -}}
+{{- if and (not $size) (or $width $height) -}}
+  {{- $size = printf "%sx%s" $width $height -}}
+{{- end -}}
+{{- $command := lower (.command | default "resize") -}}
+{{- $zoomable := eq (lower (printf "%v" (.zoomable | default "false"))) "true" -}}
+{{- $maxSize := int (.max_size | default 1600) -}}
+{{- $posClass := cond (ne $position "") (printf "img-%s" $position) "" -}}
+
+{{- $imgClass := .class | default "" -}}
+{{- if and (not $caption) (not $zoomable) $posClass -}}
+  {{- $imgClass = strings.TrimSpace (printf "%s %s" $imgClass $posClass) -}}
+{{- end -}}
+
+{{- $rendered := partial "image.html" (dict
+  "src" $src "alt" $alt "ctx" $ctx "command" $command "size" $size "class" $imgClass "webp" .webp
+) -}}
+
+{{- $wrapLink := false -}}
+{{- $lbUrl := "" -}}
+{{- if $zoomable -}}
+  {{- $lb := partial "helpers/resolve-lightbox-image.html" (dict "src" $src "ctx" $ctx "max_size" $maxSize) -}}
+  {{- if $lb.found -}}
+    {{- $wrapLink = true -}}
+    {{- $lbUrl = $lb.url -}}
+  {{- end -}}
+{{- end -}}
+{{- $linkClass := "glightbox lb-trigger no-underline not-prose inline-block" -}}
+{{- if and (not $caption) $posClass -}}
+  {{- $linkClass = printf "%s %s" $linkClass $posClass -}}
+{{- end -}}
+
+{{- if $caption -}}
+<figure{{ with $posClass }} class="{{ . }}"{{ end }}>
+  {{- if $wrapLink -}}
+  <a href="{{ $lbUrl }}" class="{{ $linkClass }}" data-gallery="page-gallery" data-type="image"{{ with $title }} data-title="{{ . }}"{{ end }}>{{- $rendered -}}</a>
+  {{- else -}}
+  {{- $rendered -}}
+  {{- end -}}
+  <figcaption>{{ $captionHtml }}</figcaption>
+</figure>
+{{- else if $wrapLink -}}
+<a href="{{ $lbUrl }}" class="{{ $linkClass }}" data-gallery="page-gallery" data-type="image"{{ with $title }} data-title="{{ . }}"{{ end }}>{{- $rendered -}}</a>
+{{- else -}}
+{{- $rendered -}}
+{{- end -}}

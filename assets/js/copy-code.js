@@ -34,9 +34,5 @@
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCopyCodeButtons);
-  } else {
-    initCopyCodeButtons();
-  }
+  if (window.ONM) window.ONM.onReady(initCopyCodeButtons);
 })();

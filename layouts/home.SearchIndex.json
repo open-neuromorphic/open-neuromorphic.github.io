@@ -1,50 +1,103 @@
 {{- $index := slice -}}
+{{- $sw := partialCached "logic/get-software-index.html" . -}}
 {{- $searchableSections := site.Params.search.include_sections | default (slice "blog") -}}
 {{- range where site.Pages "Kind" "in" (slice "page" "section" "home") -}}
-{{- if and (ne .Params.draft true) (ne .Params.exclude_sitemap true) -}}
+{{- if and (ne .Params.draft true) (ne .Params.exclude_sitemap true) (ne .Params.noindex true) -}}
 {{- $isSearchable := false -}}
 {{- if .IsHome -}}
-{{- $isSearchable = true -}}
+  {{- $isSearchable = true -}}
 {{- else if .File -}}
-{{- $normalizedPath := replace .File.Path "\\" "/" -}}
-{{- range $searchableSections -}}
-{{- $sec := strings.TrimSuffix "/" . -}}
-{{- if or (eq $normalizedPath $sec) (hasPrefix $normalizedPath (printf "%s/" $sec)) -}}
-{{- $isSearchable = true -}}
-{{- break -}}
-{{- end -}}
-{{- end -}}
+  {{- $normalizedPath := replace .File.Path "\\" "/" -}}
+  {{- range $searchableSections -}}
+    {{- $sec := strings.TrimSuffix "/" . -}}
+    {{- if or (eq $normalizedPath $sec) (hasPrefix $normalizedPath (printf "%s/" $sec)) -}}
+      {{- $isSearchable = true -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
 
 {{- if $isSearchable -}}
-{{- $pathSegments := split (strings.TrimSuffix "/" .RelPermalink) "/" -}}
-{{- $priority := len $pathSegments -}}
-{{- if .IsHome }}{{ $priority = 0 }}{{ end -}}
-{{- $plain := .Plain | replaceRE "\\s+" " " | strings.TrimSpace | truncate 2000 -}}
-{{- $desc := .Params.bio_summary | default .Description -}}
-{{- if or .Params.role .Params.affiliation -}}
-  {{- $metaParts := slice -}}
-  {{- with .Params.role -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
-  {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
-  {{- $metaPrefix := delimit $metaParts " · " -}}
-  {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $metaPrefix $desc) $metaPrefix -}}
-{{- end -}}
-{{- $tags := partial "helpers/to-slice.html" .Params.tags -}}
-{{- with .Params.expertise -}}
-  {{- range (partial "helpers/to-slice.html" .) -}}
-    {{- if not (in $tags .) -}}{{- $tags = $tags | append . -}}{{- end -}}
+  {{- $pathSegments := split (strings.TrimSuffix "/" .RelPermalink) "/" -}}
+  {{- $priority := cond .IsHome 0 (len $pathSegments) -}}
+
+  {{- $sectionLabel := "" -}}
+  {{- if .IsHome -}}
+    {{- $sectionLabel = "Home" -}}
+  {{- else if eq (lower .Type) "neuromorphic-software" -}}
+    {{- $sectionLabel = cond .IsSection "Software Guide" "Software" -}}
+  {{- else if eq (lower .Type) "neuromorphic-hardware" -}}
+    {{- $sectionLabel = cond .IsSection "Hardware Guide" "Hardware" -}}
+  {{- else if eq (lower .Type) "contributors" -}}
+    {{- $sectionLabel = cond .IsSection "Contributors" "Contributor" -}}
+  {{- else if eq (lower .Type) "initiatives" -}}
+    {{- $sectionLabel = cond .IsSection "Initiatives" "Initiative" -}}
+  {{- else if eq (lower .Type) "volunteer-opportunities" -}}
+    {{- $sectionLabel = cond .IsSection "Volunteer" "Volunteer Role" -}}
+  {{- else if eq (lower .Type) "research" -}}
+    {{- $sectionLabel = "ONR Research" -}}
+  {{- else if eq .Section "about" -}}
+    {{- $sectionLabel = "About" -}}
+  {{- else if eq .Section "getting-involved" -}}
+    {{- $sectionLabel = "Getting Involved" -}}
+  {{- else -}}
+    {{- $ctl := partial "helpers/content-type-label.html" . -}}
+    {{- $sectionLabel = cond .IsSection ($ctl.plural | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
   {{- end -}}
-{{- end -}}
-{{- $index = $index | append (dict
-"title" .Title
-"description" $desc
-"permalink" .RelPermalink
-"tags" $tags
-"categories" .Params.categories
-"content" $plain
-"priority" $priority
-)
--}}
+
+  {{- $rawText := .Plain -}}
+  {{- with (partial "helpers/to-slice.html" .Params.summary_points) -}}
+    {{- $rawText = printf "%s %s" $rawText (delimit . " ") -}}
+  {{- end -}}
+  {{- $plain := $rawText | replaceRE "\\s+" " " | strings.TrimSpace | truncate 2000 -}}
+
+  {{- $desc := .Params.bio_summary | default .Description -}}
+  {{- if or .Params.role .Params.affiliation -}}
+    {{- $metaParts := slice -}}
+    {{- with .Params.role -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+    {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+    {{- $metaPrefix := delimit $metaParts " · " -}}
+    {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $metaPrefix $desc) $metaPrefix -}}
+  {{- end -}}
+
+  {{- $tags := slice -}}
+  {{- range (slice .Params.tags .Params.expertise .Params.expertise_tags .Params.experience_tags .Params.field_of_application_tags .Params.software_tags .Params.hardware_tags .Params.initiative_tags) -}}
+    {{- range (partial "helpers/to-slice.html" .) -}}
+      {{- $tags = $tags | append (string .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with (index $sw.by_permalink .RelPermalink) -}}
+    {{- range .categories -}}
+      {{- with (index $sw.by_category_meta .) -}}{{- $tags = $tags | append .link_title -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range (slice .Params.language .Params.dependencies .Params.field_of_application) -}}
+    {{- with . -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
+  {{- end -}}
+  {{- if and .Params.organization (reflect.IsMap .Params.organization) -}}
+    {{- with .Params.organization.org_name -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
+  {{- end -}}
+  {{- if and .Params.product (reflect.IsMap .Params.product) -}}
+    {{- with .Params.product.chip_type -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
+    {{- with .Params.product.software -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
+  {{- end -}}
+  {{- range (slice .Params.author .Params.maintainer) -}}
+    {{- range (partial "helpers/to-slice.html" .) -}}
+      {{- $c := partial "helpers/resolve-contributor.html" (string .) -}}
+      {{- if $c.name -}}{{- $tags = $tags | append $c.name -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $tags = $tags | uniq -}}
+
+  {{- $index = $index | append (dict
+    "title" .Title
+    "description" $desc
+    "permalink" .RelPermalink
+    "section_label" $sectionLabel
+    "tags" $tags
+    "content" $plain
+    "priority" $priority
+  ) -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}

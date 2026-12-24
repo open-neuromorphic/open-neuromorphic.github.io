@@ -4,7 +4,7 @@ class    (string) optional — CSS class applied to each anchor link
 fallback (string) optional — text rendered when people is empty
 */ -}}
 {{- $people := partial "helpers/to-slice.html" .people -}}
-{{- $class := .class | default "" -}}
+{{- $class := .class | default "styled-link" -}}
 {{- $fallback := .fallback | default "" -}}
 {{- $count := len $people -}}
 {{- if gt $count 0 -}}

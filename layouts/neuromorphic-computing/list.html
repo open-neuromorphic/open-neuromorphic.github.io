@@ -13,13 +13,12 @@
       ) }}
     </div>
 
-    <div class="content text-center mb-12 prose dark:prose-invert max-w-none">
+    <div class="content text-center mb-12">
       {{ .Content }}
     </div>
 
-    <div class="row gx-5 gy-8 mb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
       {{ range .Params.sections }}
-      <div class="{{ .column }}">
         {{ partial "components/guide-card.html" (dict
         "title" .title
         "url" .url
@@ -29,7 +28,6 @@
         "cta_text" .cta_text
         "ctx" $.Page
         )}}
-      </div>
       {{ end }}
     </div>
 
@@ -51,11 +49,9 @@
     <div class="mb-0">
       <h3 class="section-title text-3xl font-semibold mb-3">Blog</h3>
       <p class="section-subtitle text-lg text-gray-600 dark:text-gray-400 mb-8 mx-auto">Stay informed with our latest articles, tutorials, and community updates.</p>
-      <div class="row">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
         {{ range first 3 (partialCached "logic/get-blog-posts.html" .) }}
-        <div class="md:col-6 lg:col-4 mb-14">
           {{ partial "components/blog-card.html" . }}
-        </div>
         {{ end }}
       </div>
       {{ with site.GetPage "blog" }}

@@ -26,7 +26,7 @@
     {{ $lb := partial "helpers/resolve-lightbox-image.html" (dict "src" $mobileImage "ctx" $page) }}
     {{ $rendered := partial "image.html" (dict "src" $mobileImage "ctx" $page "alt" $alt) }}
     {{ if $lb.found }}
-      <a href="{{ $lb.url }}" class="glightbox lb-trigger no-style no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
+      <a href="{{ $lb.url }}" class="glightbox lb-trigger no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
         {{- $rendered -}}
       </a>
     {{ else }}

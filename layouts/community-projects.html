@@ -10,8 +10,8 @@
 
   <section class="section pt-6">
     <div class="container">
-      <div class="row lg:items-stretch">
-        <article class="lg:col-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+        <article class="lg:col-span-8 min-w-0">
           <div class="content mb-12">
             {{ .Content }}
           </div>
@@ -64,13 +64,13 @@
           </div>
         </article>
 
-        <aside class="lg:col-4 hidden lg:block">
+        <aside class="lg:col-span-4 hidden lg:block">
           <div class="mb-6">
             {{ partial "components/og-preview.html" . }}
           </div>
           <div class="sticky top-24 space-y-6">
             {{ if $projectsWithIssues }}
-              <div class="p-5 content-panel rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+              <div class="p-5 content-panel">
                 <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark">ONM Mission Board</h3>
                 <div id="tableOfContentContainer" class="mt-3 max-h-[calc(100vh-20rem)] overflow-y-auto pr-1">
                   <nav id="TableOfContents">

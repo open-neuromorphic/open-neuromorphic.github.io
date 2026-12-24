@@ -41,6 +41,9 @@
 {{ if .HasShortcode "chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
 {{ end }}
+{{ if .Params.math }}
+{{ partialCached "helpers/page-script.html" "js/katex-init.js" "js/katex-init.js" }}
+{{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>
 </html>

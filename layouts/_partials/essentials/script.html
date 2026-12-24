@@ -23,7 +23,6 @@
 {{ $scripts = $scripts | append (resources.Get "js/theme-switcher.js") }}
 {{ $scripts = $scripts | append (resources.Get "js/cookie-consent.js") }}
 {{ $scripts = $scripts | append (resources.Get "js/lightbox-init.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/katex-init.js") }}
 
 {{ $concatenatedScripts := $scripts | resources.Concat "js/script.js" }}
 {{ if hugo.IsProduction }}

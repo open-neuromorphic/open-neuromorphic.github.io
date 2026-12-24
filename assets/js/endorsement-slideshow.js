@@ -34,9 +34,5 @@
     }, 7000);
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEndorsementSlideshow);
-  } else {
-    initEndorsementSlideshow();
-  }
+  if (window.ONM) window.ONM.onReady(initEndorsementSlideshow);
 })();

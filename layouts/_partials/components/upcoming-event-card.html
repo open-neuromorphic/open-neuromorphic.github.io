@@ -6,7 +6,7 @@ variant (string) optional — "wide" | "grid", default "grid"
 {{ $isWide := eq (.variant | default "grid") "wide" }}
 {{ $ui := cond $isWide
   (dict
-    "col" "lg:col-8 md:col-10 mb-8 flex w-full"
+    "col" "w-full flex"
     "card_pad" "p-6 pb-4 md:p-8 md:pb-5"
     "body_layout" "flex flex-col md:flex-row gap-6 md:gap-8 flex-grow"
     "main_col" "flex-grow flex flex-col justify-center md:w-2/3"
@@ -23,7 +23,7 @@ variant (string) optional — "wide" | "grid", default "grid"
     "cal_text" "text-sm md:text-base font-bold"
   )
   (dict
-    "col" "md:col-6 lg:col-4 mb-8 flex"
+    "col" "flex"
     "card_pad" "p-5 pb-4"
     "body_layout" "flex flex-col flex-grow"
     "main_col" "flex flex-col flex-grow"

@@ -14,9 +14,9 @@
   <div class="flex-1">
     {{ if .org_website }}
     {{ if .group_name }}
-    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener">{{ .group_name }} at {{ .org_name }}</a></p>
+    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener" class="styled-link">{{ .group_name }} at {{ .org_name }}</a></p>
     {{ else }}
-    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener">{{ .org_name }}</a></p>
+    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener" class="styled-link">{{ .org_name }}</a></p>
     {{ end }}
     {{ else }}
     {{ if .group_name }}

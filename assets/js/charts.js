@@ -59,9 +59,5 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCharts);
-  } else {
-    initCharts();
-  }
+  if (window.ONM) window.ONM.onReady(initCharts);
 })();

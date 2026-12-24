@@ -236,9 +236,5 @@
     }, BUBBLE_INTERVAL);
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initContributionBubbles);
-  } else {
-    initContributionBubbles();
-  }
+  if (window.ONM) window.ONM.onReady(initContributionBubbles);
 })();
