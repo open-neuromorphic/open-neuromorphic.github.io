@@ -5,6 +5,7 @@ const path = require('path');
 const { findFilesWithExt, parseFrontMatter, getCascadedType, toPosixRel } = require('../utils');
 
 const VALID_INITIATIVE_STATUSES = new Set(['active', 'paused', 'completed', 'foundational']);
+const VALID_GOVERNANCE_SOURCES = new Set(['core_leadership_team', 'founders']);
 const CONTRIBUTOR_STRING_FIELDS = ['role', 'affiliation', 'bio_summary', 'location', 'pronouns', 'highlight_quote'];
 const CONTRIBUTOR_BOOL_FIELDS = ['hide_avatar', 'hide_from_directory'];
 const DEPRECATED_FRONTMATTER_KEYS = [
@@ -191,6 +192,15 @@ async function auditContentFiles({
       }
       if ('status' in fm && fm.status != null && !VALID_INITIATIVE_STATUSES.has(String(fm.status).trim())) {
         taxonomyErrors.push([rel, `invalid initiative status ${JSON.stringify(fm.status)}`]);
+      }
+      if ('governance_source' in fm && fm.governance_source != null) {
+        const gs = String(fm.governance_source).trim();
+        if (!VALID_GOVERNANCE_SOURCES.has(gs)) {
+          taxonomyErrors.push([rel, `invalid governance_source ${JSON.stringify(fm.governance_source)}`]);
+        }
+        if (Array.isArray(fm.contributors) && fm.contributors.length > 0) {
+          taxonomyErrors.push([rel, 'initiatives using governance_source must not duplicate contributors']);
+        }
       }
       if ('stewardship_target' in fm && fm.stewardship_target != null && String(fm.stewardship_target).trim() !== '') {
         stewardshipTargets.push([rel, String(fm.stewardship_target).trim()]);

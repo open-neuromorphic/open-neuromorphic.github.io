@@ -61,8 +61,8 @@ title (string) optional — override title, default "About the Author(s)"
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1.5 mt-3 text-xs text-gray-600 dark:text-gray-400">
               {{ range $act := $activeInit }}
                 <span>
-                  <span class="font-semibold text-gray-700 dark:text-gray-300">{{ cond (and (ne $act.Role "") (ne $act.Role "Author")) $act.Role "Active" }}:</span>
-                  <a href="{{ $act.Page.RelPermalink }}" class="styled-link">{{ $act.Page.Title }}</a>
+                  <span class="font-semibold text-gray-700 dark:text-gray-300">{{ cond (and (ne $act.role "") (ne $act.role "Author")) $act.role "Active" }}:</span>
+                  <a href="{{ $act.page.RelPermalink }}" class="styled-link">{{ $act.page.Title }}</a>
                 </span>
               {{ end }}
               {{ if gt (len $maintainedSw) 0 }}

@@ -5,229 +5,13 @@
   {{ $activeInitiatives := $entry.active_initiatives | default slice }}
   {{ $maintainedSoftware := $entry.maintained_software | default slice }}
   {{ $sortedTimelineItems := $entry.timeline | default slice }}
-  {{ $timelineFilters := $entry.timeline_filters | default slice }}
-  {{ $timelineYears := $entry.timeline_years | default slice }}
-  {{ $profileBadges := $entry.profile_badges | default slice }}
-  {{ $footprint := $entry.footprint | default (dict "software" slice "hardware" slice "topics" slice) }}
-  {{ $highlights := $entry.highlights | default slice }}
 
-  {{ $socialLabelMap := dict
-    "linkedin" "LinkedIn"
-    "github" "GitHub"
-    "gitlab" "GitLab"
-    "scholar" "Google Scholar"
-    "google-scholar" "Google Scholar"
-    "website" "Website"
-    "orcid" "ORCID"
-    "x-twitter" "X / Twitter"
-    "twitter" "Twitter"
-  }}
-
-  <section class="from-body to-theme-light dark:from-darkmode-body dark:to-darkmode-theme-light bg-gradient-to-b py-6">
-    <div class="container">
-      <div class="flex flex-wrap items-center justify-between gap-y-2 mb-5">
-        {{ partial "components/breadcrumb.html" (dict "ctx" .) }}
-        {{ partial "components/edit-page-link.html" . }}
-      </div>
-
-      <div class="content-panel p-6 md:p-8 rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-sm">
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8 text-center md:text-left">
-          <div class="flex-shrink-0">
-            {{ partial "components/avatar.html" (dict
-              "contrib" (dict "page" .)
-              "name" .Title
-              "fill" "300x300 Smart Lanczos"
-              "class" "w-28 h-28 md:w-36 md:h-36 border-4 border-white dark:border-darkmode-theme-dark shadow-md"
-              "icon_class" "text-5xl text-gray-400 dark:text-gray-500"
-              "initials_class" "text-3xl md:text-4xl font-bold"
-              "title" ""
-            ) }}
-          </div>
-
-          <div class="flex-1 min-w-0 w-full">
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-              <h1 class="mb-0">{{ .Title }}</h1>
-              {{ with .Params.pronouns }}
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-300">
-                  {{ . }}
-                </span>
-              {{ end }}
-              {{ if $profileBadges }}
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                  {{ range $b := $profileBadges }}
-                    {{ partial "components/badge-pill.html" (dict "label" $b.label "tone" $b.tone "class" "px-3 py-1 text-xs") }}
-                  {{ end }}
-                </div>
-              {{ end }}
-            </div>
-
-            {{ $roleAffParts := slice }}
-            {{ with .Params.role }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
-            {{ with .Params.affiliation }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
-            {{ if or (gt (len $roleAffParts) 0) .Params.location }}
-              <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 mt-1.5 text-sm md:text-base font-medium text-gray-600 dark:text-gray-300">
-                {{ with $roleAffParts }}
-                  <span>{{ delimit . " · " }}</span>
-                {{ end }}
-                {{ with .Params.location }}
-                  <span class="inline-flex items-center gap-1 text-xs md:text-sm text-gray-500 dark:text-gray-400">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" "w-3.5 h-3.5") }}
-                    <span>{{ . }}</span>
-                  </span>
-                {{ end }}
-              </div>
-            {{ end }}
-
-            {{ with .Params.social }}
-              <ul class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mt-4">
-                {{ range . }}
-                  {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
-                  {{ $rawTitle := lower (.title | default $iconData.name) }}
-                  {{ $label := index $socialLabelMap $rawTitle | default ($rawTitle | humanize | title) }}
-                  <li>
-                    <a href="{{ .link | safeURL }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       aria-label="{{ $label }}"
-                       title="{{ $label }}"
-                       class="!no-underline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-body text-text hover:border-primary hover:bg-primary hover:text-white dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light dark:hover:border-darkmode-primary dark:hover:bg-darkmode-primary dark:hover:text-gray-950 transition-colors">
-                      {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "w-3.5 h-3.5 flex-shrink-0") }}
-                      <span>{{ $label }}</span>
-                    </a>
-                  </li>
-                {{ end }}
-              </ul>
-            {{ end }}
-
-            {{ with .Params.highlight_quote }}
-              <blockquote class="mt-4 pl-3.5 border-l-4 border-primary dark:border-darkmode-primary text-sm italic text-gray-600 dark:text-gray-300 max-w-2xl text-left mx-auto md:mx-0">
-                "{{ . }}"
-              </blockquote>
-            {{ end }}
-
-            {{ $bodyText := strings.TrimSpace (.Content | plainify) }}
-            {{ $bioSummary := strings.TrimSpace (.Params.bio_summary | default "") }}
-            {{ $isLongBio := or (and (ne $bioSummary "") (gt (len $bodyText) 450)) (and (eq $bioSummary "") (gt (len $bodyText) 900)) }}
-            {{ $leadBio := cond (ne $bioSummary "") $bioSummary (.Description | default "") }}
-            {{ if $isLongBio }}
-              {{ with $leadBio }}
-                <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ . }}</p>
-              {{ end }}
-              <details class="mt-3 max-w-3xl text-left group">
-                <summary class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-darkmode-primary cursor-pointer select-none list-none hover:underline">
-                  <span>Read full biography</span>
-                  {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "w-3 h-3 transition-transform duration-200 group-open:rotate-180") }}
-                </summary>
-                <div class="content prose prose-sm md:prose-base dark:prose-invert max-w-3xl mt-3 text-left text-text dark:text-darkmode-text">
-                  {{ .Content }}
-                </div>
-              </details>
-            {{ else if gt (len $bodyText) 0 }}
-              <div class="content prose prose-sm md:prose-base dark:prose-invert max-w-3xl mt-5 text-left text-text dark:text-darkmode-text">
-                {{ .Content }}
-              </div>
-            {{ else if ne $leadBio "" }}
-              <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ $leadBio }}</p>
-            {{ end }}
-
-            {{ if or $activeInitiatives $maintainedSoftware $sortedTimelineItems }}
-              <div class="mt-6 pt-4 border-t border-border dark:border-white/10 flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs">
-                {{ if gt (len $activeInitiatives) 0 }}
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-                    {{ len $activeInitiatives }} Active {{ cond (eq (len $activeInitiatives) 1) "Role" "Roles" }}
-                  </span>
-                {{ end }}
-                {{ if gt (len $maintainedSoftware) 0 }}
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
-                    {{ len $maintainedSoftware }} Maintained {{ cond (eq (len $maintainedSoftware) 1) "Tool" "Tools" }}
-                  </span>
-                {{ end }}
-                {{ range $timelineFilters }}
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md font-medium bg-gray-100 text-gray-700 dark:bg-white/[0.08] dark:text-gray-200">
-                    {{ .label }}: {{ .count }}
-                  </span>
-                {{ end }}
-              </div>
-            {{ end }}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  {{ partial "contributors/profile-hero.html" (dict "ctx" . "entry" $entry) }}
 
   <section class="section pt-8 pb-16">
     <div class="container space-y-12">
-      {{ $fpTopics := $footprint.topics | default slice }}
-      {{ $fpSw := $footprint.software | default slice }}
-      {{ $fpHw := $footprint.hardware | default slice }}
-      {{ if or (gt (len $fpTopics) 0) (gt (len $fpSw) 0) (gt (len $fpHw) 0) }}
-        <div class="content-panel p-5 md:p-6 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm space-y-3">
-          <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-1">Technical Footprint &amp; Domains</h2>
-          {{ if gt (len $fpTopics) 0 }}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Focus Areas:</span>
-              {{ range $fpTopics }}
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-white/[0.08] dark:text-gray-200">
-                  {{ . }}
-                </span>
-              {{ end }}
-            </div>
-          {{ end }}
-          {{ if gt (len $fpSw) 0 }}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Software:</span>
-              {{ range $fpSw }}
-                <a href="{{ .RelPermalink }}" class="!no-underline inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:text-indigo-200 dark:hover:bg-indigo-800 transition-colors">
-                  {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-3 h-3") }}
-                  <span>{{ .Title }}</span>
-                </a>
-              {{ end }}
-            </div>
-          {{ end }}
-          {{ if gt (len $fpHw) 0 }}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Hardware:</span>
-              {{ range $fpHw }}
-                <a href="{{ .RelPermalink }}" class="!no-underline inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 hover:bg-purple-200 dark:bg-purple-900/60 dark:text-purple-200 dark:hover:bg-purple-800 transition-colors">
-                  {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-3 h-3") }}
-                  <span>{{ .Params.product_name | default .Title }}</span>
-                </a>
-              {{ end }}
-            </div>
-          {{ end }}
-        </div>
-      {{ end }}
-
-      {{ if gt (len $highlights) 0 }}
-        <div>
-          <h2 class="text-2xl md:text-3xl font-semibold mb-5 border-b-2 border-border dark:border-darkmode-border pb-2 flex items-center gap-2.5">
-            {{ partial "icon.html" (dict "style" "solid" "name" "award" "class" "w-6 h-6 text-primary dark:text-darkmode-primary") }}
-            <span>Highlights</span>
-          </h2>
-          <div class="grid md:grid-cols-2 {{ if eq (len $highlights) 2 }}lg:grid-cols-2{{ else }}lg:grid-cols-3{{ end }} gap-5">
-            {{ range $hl := $highlights }}
-              <div class="p-5 h-full flex flex-col card-surface-interactive">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  {{ partial "components/badge-pill.html" (dict "label" $hl.badge "tone" $hl.tone "class" "px-2.5 py-0.5 text-xs") }}
-                  {{ with $hl.subtitle }}
-                    <span class="text-xs text-gray-500 dark:text-gray-400 text-right">{{ . }}</span>
-                  {{ end }}
-                </div>
-                <h3 class="text-lg font-semibold leading-snug mb-2">
-                  <a href="{{ $hl.url }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $hl.title }}</a>
-                </h3>
-                {{ with $hl.description }}
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 flex-grow line-clamp-3">{{ . }}</p>
-                {{ end }}
-                <a href="{{ $hl.url }}" class="!no-underline hover:!underline text-xs font-semibold text-primary dark:text-darkmode-primary mt-auto inline-flex items-center gap-1">
-                  <span>Explore</span>
-                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
-                </a>
-              </div>
-            {{ end }}
-          </div>
-        </div>
-      {{ end }}
+      {{ partial "contributors/footprint.html" $entry.footprint }}
+      {{ partial "contributors/highlights.html" $entry.highlights }}
 
       {{ if $activeInitiatives }}
         <div>
@@ -237,25 +21,20 @@
               <div class="p-6 h-full flex flex-col card-surface-interactive">
                 <div class="flex items-start justify-between gap-2 mb-2">
                   <h3 class="text-xl font-semibold leading-snug">
-                    <a href="{{ $act.Page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
-                      {{ $act.Page.Title }}
-                    </a>
+                    <a href="{{ $act.page.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ $act.page.Title }}</a>
                   </h3>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 whitespace-nowrap flex-shrink-0">
-                    Active
-                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 whitespace-nowrap flex-shrink-0">Active</span>
                 </div>
                 <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {{ if and $act.Role (ne $act.Role "Author") }}
-                    {{ $act.Role }}
-                    <span class="text-gray-400 dark:text-gray-500 mx-1">·</span>
+                  {{ if and $act.role (ne $act.role "Author") }}
+                    {{ $act.role }}<span class="text-gray-400 dark:text-gray-500 mx-1">·</span>
                   {{ end }}
-                  <span class="text-gray-500 dark:text-gray-400">{{ $act.Tenure }}</span>
+                  <span class="text-gray-500 dark:text-gray-400">{{ $act.tenure }}</span>
                 </p>
-                {{ with $act.Page.Description }}
+                {{ with $act.page.Description }}
                   <p class="mb-3 text-sm text-text dark:text-darkmode-text flex-grow">{{ . | truncate 140 }}</p>
                 {{ end }}
-                <a href="{{ $act.Page.RelPermalink }}" class="text-sm font-semibold text-primary dark:text-darkmode-primary hover:underline mt-auto inline-flex items-center gap-1">
+                <a href="{{ $act.page.RelPermalink }}" class="text-sm font-semibold text-primary dark:text-darkmode-primary hover:underline mt-auto inline-flex items-center gap-1">
                   <span>View Details</span>
                   {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
                 </a>
@@ -273,18 +52,12 @@
               <div class="p-5 flex flex-col card-surface-interactive">
                 <div class="flex items-start justify-between gap-3 mb-2">
                   <h3 class="text-lg font-semibold leading-snug">
-                    <a href="{{ .page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">
-                      {{ .page.Title }}
-                    </a>
+                    <a href="{{ .page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
                   </h3>
                   <div class="flex-shrink-0">
                     {{ partial "software/stars-badge.html" (dict
-                      "is_github" .is_github
-                      "is_gitlab" .is_gitlab
-                      "repo_path" .repo_path
-                      "stars" .stars
-                      "has_stars" .has_stars
-                      "repo_url" .repo_url
+                      "is_github" .is_github "is_gitlab" .is_gitlab "repo_path" .repo_path
+                      "stars" .stars "has_stars" .has_stars "repo_url" .repo_url
                     ) }}
                   </div>
                 </div>
@@ -297,103 +70,11 @@
         </div>
       {{ end }}
 
-      {{ if $sortedTimelineItems }}
-        {{ $hasSidebarRail := ge (len $sortedTimelineItems) 5 }}
-        <div id="contrib-feed-section">
-          <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6 border-b-2 border-border dark:border-darkmode-border pb-2">
-            <h2 class="text-2xl md:text-3xl font-semibold">Contributions Feed</h2>
-            <span id="contrib-feed-count" aria-live="polite" class="text-sm text-gray-500 dark:text-gray-400">
-              {{ len $sortedTimelineItems }} {{ cond (eq (len $sortedTimelineItems) 1) "entry" "entries" }}
-            </span>
-          </div>
-
-          {{ if $hasSidebarRail }}
-            <div class="lg:hidden mb-6 space-y-3">
-              {{ if gt (len $timelineFilters) 1 }}
-                {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems)) }}
-              {{ end }}
-              {{ if gt (len $timelineYears) 1 }}
-                {{ partial "components/contrib-feed-controls.html" (dict "mode" "years" "years" $timelineYears "show_label" true) }}
-              {{ end }}
-            </div>
-          {{ else if gt (len $timelineFilters) 1 }}
-            {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap items-center gap-2 mb-6") }}
-          {{ end }}
-
-          <div class="{{ if $hasSidebarRail }}row lg:items-stretch{{ else }}max-w-4xl{{ end }}">
-            <div class="{{ if $hasSidebarRail }}lg:col-8{{ end }}">
-              <div class="contributor-timeline">
-                {{ $currentYear := "" }}
-                {{ range $item := $sortedTimelineItems }}
-                  {{ $fKey := $item.FilterKey | default ($item.BadgeLabel | urlize) }}
-                  {{ if ne $item.Year $currentYear }}
-                    <div id="contrib-year-{{ $item.Year }}" class="timeline-year" data-timeline-year="{{ $item.Year }}">
-                      <span>{{ $item.Year }}</span>
-                    </div>
-                    {{ $currentYear = $item.Year }}
-                  {{ end }}
-
-                  <div class="timeline-item" data-contrib-type="{{ $fKey }}" data-contrib-year="{{ $item.Year }}">
-                    <div class="timeline-item-content">
-                      <div class="flex justify-between items-start gap-4">
-                        <div>
-                          <h3 class="text-xl font-semibold mb-1">
-                            <a href="{{ $item.Page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $item.Page.Title }}</a>
-                          </h3>
-
-                          <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ if $item.IsHistoricalInitiative }}
-                              {{ $item.Period }}
-                            {{ else }}
-                              {{ $item.Page.Date.Format "January 2" }}
-                            {{ end }}
-                          </p>
-
-                          {{ if and $item.Role (ne $item.Role "Author") (or (ne $item.Role "Contributor") $item.IsHistoricalInitiative) }}
-                            <p class="text-xs text-primary dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.Role }}</p>
-                          {{ end }}
-                        </div>
-                        {{ $badgeClasses := "timeline-item-badge flex-shrink-0" }}
-                        {{ if eq $item.BadgeTone "foundational" }}
-                          {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-amber-100 !text-amber-800 dark:!bg-amber-900/50 dark:!text-amber-200" }}
-                        {{ else if eq $item.BadgeTone "historical" }}
-                          {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-slate-200 !text-slate-700 dark:!bg-slate-700 dark:!text-slate-200" }}
-                        {{ end }}
-                        <span class="{{ $badgeClasses }}">
-                          {{ $item.BadgeLabel }}
-                        </span>
-                      </div>
-                      {{ if $item.Page.Description }}
-                        <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ $item.Page.Description }}</p>
-                      {{ end }}
-                    </div>
-                  </div>
-                {{ end }}
-              </div>
-            </div>
-
-            {{ if $hasSidebarRail }}
-              <aside class="lg:col-4 hidden lg:block">
-                <div class="sticky top-24 space-y-6">
-                  {{ if gt (len $timelineFilters) 1 }}
-                    <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
-                      <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Filter by Type</h3>
-                      {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap gap-2") }}
-                    </div>
-                  {{ end }}
-
-                  {{ if gt (len $timelineYears) 1 }}
-                    <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
-                      <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Jump to Year</h3>
-                      {{ partial "components/contrib-feed-controls.html" (dict "mode" "years" "years" $timelineYears "wrap_class" "flex flex-wrap gap-2" "year_class" "px-3 py-1") }}
-                    </div>
-                  {{ end }}
-                </div>
-              </aside>
-            {{ end }}
-          </div>
-        </div>
-      {{ end }}
+      {{ partial "contributors/contributions-feed.html" (dict
+        "timeline" $sortedTimelineItems
+        "filters" ($entry.timeline_filters | default slice)
+        "years" ($entry.timeline_years | default slice)
+      ) }}
 
       {{ if not (or $activeInitiatives $maintainedSoftware $sortedTimelineItems) }}
         <div class="p-6 rounded-xl bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-white/10 shadow-sm text-center">

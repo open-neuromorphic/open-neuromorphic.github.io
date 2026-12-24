@@ -12,7 +12,7 @@
       {{ $paused_initiatives := slice }}
       {{ $legacy_initiatives := slice }}
       {{ range $all_initiatives }}
-        {{ $status := partial "logic/get-initiative-status.html" . }}
+        {{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
         {{ if $status.is_ended }}
           {{ $legacy_initiatives = $legacy_initiatives | append . }}
         {{ else if $status.is_paused }}

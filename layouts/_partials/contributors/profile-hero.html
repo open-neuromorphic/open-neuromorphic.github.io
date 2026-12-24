@@ -1,0 +1,145 @@
+{{/* INPUT CONTRACT
+ctx   (Page) required — contributor profile Page
+entry (dict) required — contributor summary entry from logic/get-contributor-summaries.html
+*/}}
+{{ $ctx := .ctx }}
+{{ $entry := .entry | default dict }}
+{{ $activeInitiatives := $entry.active_initiatives | default slice }}
+{{ $maintainedSoftware := $entry.maintained_software | default slice }}
+{{ $timeline := $entry.timeline | default slice }}
+{{ $timelineFilters := $entry.timeline_filters | default slice }}
+{{ $profileBadges := $entry.profile_badges | default slice }}
+
+{{ $socialLabelMap := dict
+  "linkedin" "LinkedIn" "github" "GitHub" "gitlab" "GitLab"
+  "scholar" "Google Scholar" "google-scholar" "Google Scholar"
+  "website" "Website" "orcid" "ORCID" "x-twitter" "X / Twitter" "twitter" "Twitter"
+}}
+
+<section class="from-body to-theme-light dark:from-darkmode-body dark:to-darkmode-theme-light bg-gradient-to-b py-6">
+  <div class="container">
+    <div class="flex flex-wrap items-center justify-between gap-y-2 mb-5">
+      {{ partial "components/breadcrumb.html" (dict "ctx" $ctx) }}
+      {{ partial "components/edit-page-link.html" $ctx }}
+    </div>
+
+    <div class="content-panel p-6 md:p-8 rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8 text-center md:text-left">
+        <div class="flex-shrink-0">
+          {{ partial "components/avatar.html" (dict
+            "contrib" (dict "page" $ctx)
+            "name" $ctx.Title
+            "fill" "300x300 Smart Lanczos"
+            "class" "w-28 h-28 md:w-36 md:h-36 border-4 border-white dark:border-darkmode-theme-dark shadow-md"
+            "icon_class" "text-5xl text-gray-400 dark:text-gray-500"
+            "initials_class" "text-3xl md:text-4xl font-bold"
+            "title" ""
+          ) }}
+        </div>
+
+        <div class="flex-1 min-w-0 w-full">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+            <h1 class="mb-0">{{ $ctx.Title }}</h1>
+            {{ with $ctx.Params.pronouns }}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-300">{{ . }}</span>
+            {{ end }}
+            {{ if $profileBadges }}
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                {{ range $b := $profileBadges }}
+                  {{ partial "components/badge-pill.html" (dict "label" $b.label "tone" $b.tone "class" "px-3 py-1 text-xs") }}
+                {{ end }}
+              </div>
+            {{ end }}
+          </div>
+
+          {{ $roleAffParts := slice }}
+          {{ with $ctx.Params.role }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
+          {{ with $ctx.Params.affiliation }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
+          {{ if or (gt (len $roleAffParts) 0) $ctx.Params.location }}
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 mt-1.5 text-sm md:text-base font-medium text-gray-600 dark:text-gray-300">
+              {{ with $roleAffParts }}<span>{{ delimit . " · " }}</span>{{ end }}
+              {{ with $ctx.Params.location }}
+                <span class="inline-flex items-center gap-1 text-xs md:text-sm text-gray-500 dark:text-gray-400">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" "w-3.5 h-3.5") }}
+                  <span>{{ . }}</span>
+                </span>
+              {{ end }}
+            </div>
+          {{ end }}
+
+          {{ with $ctx.Params.social }}
+            <ul class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mt-4">
+              {{ range . }}
+                {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
+                {{ $rawTitle := lower (.title | default $iconData.name) }}
+                {{ $label := index $socialLabelMap $rawTitle | default ($rawTitle | humanize | title) }}
+                <li>
+                  <a href="{{ .link | safeURL }}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     aria-label="{{ $label }}"
+                     title="{{ $label }}"
+                     class="!no-underline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-body text-text hover:border-primary hover:bg-primary hover:text-white dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light dark:hover:border-darkmode-primary dark:hover:bg-darkmode-primary dark:hover:text-gray-950 transition-colors">
+                    {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "w-3.5 h-3.5 flex-shrink-0") }}
+                    <span>{{ $label }}</span>
+                  </a>
+                </li>
+              {{ end }}
+            </ul>
+          {{ end }}
+
+          {{ with $ctx.Params.highlight_quote }}
+            <blockquote class="mt-4 pl-3.5 border-l-4 border-primary dark:border-darkmode-primary text-sm italic text-gray-600 dark:text-gray-300 max-w-2xl text-left mx-auto md:mx-0">
+              "{{ . }}"
+            </blockquote>
+          {{ end }}
+
+          {{ $bodyText := strings.TrimSpace ($ctx.Content | plainify) }}
+          {{ $bioSummary := strings.TrimSpace ($ctx.Params.bio_summary | default "") }}
+          {{ $isLongBio := or (and (ne $bioSummary "") (gt (len $bodyText) 450)) (and (eq $bioSummary "") (gt (len $bodyText) 900)) }}
+          {{ $leadBio := cond (ne $bioSummary "") $bioSummary ($ctx.Description | default "") }}
+          {{ if $isLongBio }}
+            {{ with $leadBio }}
+              <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ . }}</p>
+            {{ end }}
+            <details class="mt-3 max-w-3xl text-left group">
+              <summary class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-darkmode-primary cursor-pointer select-none list-none hover:underline">
+                <span>Read full biography</span>
+                {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "w-3 h-3 transition-transform duration-200 group-open:rotate-180") }}
+              </summary>
+              <div class="content prose prose-sm md:prose-base dark:prose-invert max-w-3xl mt-3 text-left text-text dark:text-darkmode-text">
+                {{ $ctx.Content }}
+              </div>
+            </details>
+          {{ else if gt (len $bodyText) 0 }}
+            <div class="content prose prose-sm md:prose-base dark:prose-invert max-w-3xl mt-5 text-left text-text dark:text-darkmode-text">
+              {{ $ctx.Content }}
+            </div>
+          {{ else if ne $leadBio "" }}
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ $leadBio }}</p>
+          {{ end }}
+
+          {{ if or $activeInitiatives $maintainedSoftware $timeline }}
+            <div class="mt-6 pt-4 border-t border-border dark:border-white/10 flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs">
+              {{ if gt (len $activeInitiatives) 0 }}
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                  {{ len $activeInitiatives }} Active {{ cond (eq (len $activeInitiatives) 1) "Role" "Roles" }}
+                </span>
+              {{ end }}
+              {{ if gt (len $maintainedSoftware) 0 }}
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+                  {{ len $maintainedSoftware }} Maintained {{ cond (eq (len $maintainedSoftware) 1) "Tool" "Tools" }}
+                </span>
+              {{ end }}
+              {{ range $timelineFilters }}
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md font-medium bg-gray-100 text-gray-700 dark:bg-white/[0.08] dark:text-gray-200">
+                  {{ .label }}: {{ .count }}
+                </span>
+              {{ end }}
+            </div>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

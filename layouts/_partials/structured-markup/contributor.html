@@ -16,17 +16,9 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 
 {{ $slug := partial "helpers/page-slug.html" $page_context }}
 
-{{ $activity := partialCached "logic/get-contributor-activity.html" . }}
 {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
-{{ $entry := index $summaries.by_slug $slug }}
-{{ $contributions := index $activity.by_slug $slug | default slice }}
-{{ $authoredPermalinks := slice }}
-{{ range $contributions }}
-  {{ if and (eq .Role "Author") (ne (lower .Page.Type) "initiatives") (not .IsStewardship) (not (in $authoredPermalinks .Page.RelPermalink)) }}
-    {{ $authoredPermalinks = $authoredPermalinks | append .Page.RelPermalink }}
-  {{ end }}
-{{ end }}
-{{ $postCount := len $authoredPermalinks }}
+{{ $entry := index $summaries.by_slug $slug | default dict }}
+{{ $postCount := $entry.authored_count | default 0 }}
 
 {{ $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description }}
 {{ $mainEntity := dict

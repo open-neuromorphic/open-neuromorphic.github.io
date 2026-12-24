@@ -22,7 +22,7 @@
 
 ## Contributor, Governance & Initiative Schema
 
-* **Canonical Governance (`data/governance.toml`)**: Single source of truth for `core_leadership_team`, `past_leadership_terms`, `voting_members`, and `founders` consumed by `display-*` shortcodes and contributor indexing (`is_governance = true` on Voting Members and Core Leadership officers; `Founding Advisor` remains a foundational recognition badge without governance classification).
+* **Canonical Governance (`data/governance.toml`)**: Single source of truth for `core_leadership_team`, `past_leadership_terms`, `voting_members`, and `founders`. Consumed by `display-*` shortcodes, `helpers/get-initiative-contributors.html` (via `governance_source` on governance initiatives without duplicating `contributors:`), and contributor indexing (`is_governance = true` on Voting Members and Core Leadership officers; `Founding Advisor` remains foundational).
 * **Contributor Profiles (`content/contributors/<slug>/index.md`)**: Support optional structured `role`, `affiliation`, `bio_summary`, `expertise`, and `lastmod` fields rendered on profile/directory cards and emitted in Schema.org `Person` JSON-LD (`structured-markup/contributor.html`) and `home.SearchIndex.json`.
 * **Initiatives & Stewardship Sections**: Use explicit `status` (`active` | `paused` | `completed` | `foundational`), optional `profile_badge`, optional `stewardship_target`, and date-bounded `contributors` entries (`slug`/`name`, `role`, `since`, `until`, `active`).
 * **Event Attribution**: Featured speakers/presenters live in `author`, while event hosts and stream/media coordinators live in `production_credits` (`role: "Host"`, `"Media Operations"`, etc.).
@@ -57,6 +57,7 @@
 * `parse-fa-class.html`: Splits Font Awesome class strings into `(style, name)` for `icon.html`.
 * `get-event-hosts.html`: Extracts deduplicated host credits from `production_credits` excluding featured authors.
 * `format-tenure.html`: Formats date-bounded `since`/`until` spans and active tenure labels.
+* `get-initiative-contributors.html`: Resolves initiative contributors from `governance_source` (`data/governance.toml`) or `Params.contributors`.
 * `content-type-label.html`: Resolves singular/plural badge labels for events, blog posts, resources, and papers.
 * `katex.html`: Emits KaTeX stylesheet and deferred auto-render scripts when `math: true`.
 
@@ -67,8 +68,8 @@
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
 * `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-index.html` (`partialCached`): Indexes contributor profiles (`by_slug`, `by_title`) for `resolve-contributor.html` and summary lookups.
-* `get-contributor-activity.html` (`partialCached`): Indexes authored content, date-bounded initiatives, stewardship sections, production credits, and governance voting members by contributor slug.
-* `get-contributor-summaries.html` (`partialCached`): Precomputes the unified directory, spotlights, voting members, and per-slug `active_initiatives`, `maintained_software`, `timeline`, and `profile_badges` (`by_slug`, `directory`, `directory_counts`, `recent_spotlights`, `voting_members`, `years_desc`).
+* `get-contributor-activity.html` (`partialCached`): Indexes range-based `snake_case` role records (`roles_by_slug` via `get-initiative-status.html`), deliverables (`deliverables_by_slug`), software maintainership, technical tags, and voting-member badges.
+* `get-contributor-summaries.html` (`partialCached`): Precomputes the unified directory, spotlights, voting members, and `snake_case` per-slug summaries (`active_initiatives`, `maintained_software`, `timeline`, `profile_badges`, `footprint`, `highlights`, `authored_count`). Profile UI is decomposed under `layouts/_partials/contributors/`.
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).
 * `get-mission-board.html` (`partialCached`): Merges `data/community_projects.toml` and `data/fetched_issues`.
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.
