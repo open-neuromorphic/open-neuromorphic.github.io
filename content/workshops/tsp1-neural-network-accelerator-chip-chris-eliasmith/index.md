@@ -2,7 +2,6 @@
 title: "The TSP1 Neural Network Accelerator Chip: Advancing Brain-Inspired Computing"
 author:
   - "chris-eliasmith"
-  - "danny-rosen"
 date: 2025-11-11
 start_datetime: "2025-11-11T08:00:00-05:00"
 end_datetime: "2025-11-11T09:00:00-05:00"
@@ -31,6 +30,11 @@ summary_points:
   - "Modeled after hippocamal time cells, LMUs optimally compress temporal information into continuous dynamics using linear and non-linear layers."
   - "LMUs achieve state-of-the-art performance on time-series tasks (NLP, RF classification, speech) using ~60% fewer parameters than LSTMs or Transformers."
   - "The TSP1 executes these streaming models without instruction fetch cycles, performing real-time Automatic Speech Recognition (ASR) at approximately 35 milliwatts."
+production_credits:
+  - name: "danny-rosen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 The current trajectory of artificial intelligence is bound by a severe compute and memory bottleneck: running massive Transformer models requires data center-scale energy. Pushing complex inference to the edge—enabling low-latency, privacy-preserving, and always-available AI in smart glasses, robotics, and wearables—requires fundamentally rethinking how temporal data is processed. The Time Series Processor 1 (TSP1) from Applied Brain Research addresses this by completely departing from standard hardware architectures, instead executing highly efficient, brain-inspired State Space Models natively on silicon.

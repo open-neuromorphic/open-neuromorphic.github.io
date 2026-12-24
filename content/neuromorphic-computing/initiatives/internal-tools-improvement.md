@@ -1,13 +1,18 @@
 ---
 title: "Internal Tools Improvement"
 description: "Enhancing and streamlining the internal tools and platforms used by the ONM community to improve collaboration and efficiency."
-author: 
-- "danny-rosen"
 date: 2025-01-05
 draft: false
-legacy: false
+date_end: "2026-02-08"
 type: initiatives
 # image: "images/initiatives/internal-tools-banner.png" # Optional
+status: "completed"
+contributors:
+  - slug: "danny-rosen"
+    role: "Lead"
+    since: "2025-01-05"
+    until: "2026-02-08"
+    active: false
 ---
 
 The "Internal Tools Improvement" initiative, led by Daniel Rosen, focuses on optimizing the digital infrastructure that supports the Open Neuromorphic community.

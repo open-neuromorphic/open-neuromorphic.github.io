@@ -1,1 +1,6 @@
-{{ partial "components/person-grid.html" (dict "people" .Page.Params.core_leadership_team "role_default" "Core Leadership Team") }}
+{{ $members := hugo.Data.governance.core_leadership_team | default .Page.Params.core_leadership_team }}
+{{ $normalized := slice }}
+{{ range $members }}
+  {{ $normalized = $normalized | append (dict "name" .name "role" .role "contributor_slug" (.slug | default .contributor_slug)) }}
+{{ end }}
+{{ partial "components/person-grid.html" (dict "people" $normalized "role_default" "Core Leadership Team") }}

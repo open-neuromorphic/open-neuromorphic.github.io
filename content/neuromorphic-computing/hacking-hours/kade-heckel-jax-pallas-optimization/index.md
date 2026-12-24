@@ -2,7 +2,6 @@
 title: 'Kade Heckel: Optimizing GPU/TPU code with JAX and Pallas'
 author:
   - "kade-heckel"
-  - "jens-e-pedersen"
 date: 2024-10-15T00:00:00.000Z
 description: "Discover how optimizing recurrent SNN loops with JAX's scan operation yields a 5x speedup over unrolled functions without needing low-level Pallas code."
 video: pRqRYcjufjA
@@ -24,6 +23,11 @@ summary_points:
   - "JAX's automatic XLA compilation often fuses simple element-wise surrogate gradient operations as efficiently as hand-written lower-level code."
   - "Pallas provides hardware-aware memory mutability for custom TPU (Mosaic) and GPU (Triton) targets, but restricts compatibility with higher-level JAX bindings."
   - "High-performance SNN inference is best achieved by batch-applying linear layers before running stateful neuron dynamics sequentially."
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 In this Hacking Hour, Kade Heckel—creator of the JAX-based spiking neural network library "Spyx"—walks through live code optimizations for running SNN workloads efficiently on hardware accelerators. By diving into the differences between JAX's native functional tracing and the newer, lower-level Pallas kernel language, the session explores the real-world performance bottlenecks of training recurrent neuromorphic models and how standard compilation tricks can resolve them.

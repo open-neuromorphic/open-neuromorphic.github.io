@@ -21,23 +21,54 @@ function escapeHtml(str) {
   return (str || "").toString().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
 
+function getInitials(name) {
+  const cleaned = String(name || '').replace(/^(?:dr|prof|mr|ms|mrs)\.?\s+/i, '').trim();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '?';
+  const first = Array.from(words[0])[0] || '';
+  const last = words.length > 1 ? (Array.from(words[words.length - 1])[0] || '') : '';
+  return (first + last).toUpperCase();
+}
+
 function buildSpeakerHtml(speakers, isYoutube) {
   const withPhotos = speakers.filter(s => s.imageUri);
   const withoutPhotos = speakers.filter(s => !s.imageUri);
 
   if (!isYoutube) {
-    return speakers.map(s => `<div class="speaker-item">${s.imageUri ? `<img src="${s.imageUri}" class="speaker-img" />` : ''}<div class="speaker-name">${escapeHtml(s.name)}</div></div>`).join('');
+    return speakers.map((s) => {
+      const avatarHtml = s.imageUri
+        ? `<img src="${s.imageUri}" class="speaker-img" />`
+        : `<div class="speaker-img speaker-avatar-fallback">${escapeHtml(getInitials(s.name))}</div>`;
+      const pill = s.isHost
+        ? `<span class="speaker-role-pill">${escapeHtml(s.role || 'Host')}</span>`
+        : '';
+      return `<div class="speaker-item"><div class="speaker-avatar-wrap">${avatarHtml}${pill}</div><div class="speaker-name">${escapeHtml(s.name)}</div></div>`;
+    }).join('');
   }
 
-  let size = withPhotos.length > 6 ? '110px' : withPhotos.length > 4 ? '130px' : '160px';
-  let font = withPhotos.length > 6 ? '18px' : withPhotos.length > 4 ? '20px' : '24px';
+  const count = withPhotos.length;
+  let size = '160px', font = '24px', gap = '25px', pad = '48px';
+  if (count >= 10) { size = '84px'; font = '15px'; gap = '10px'; pad = '18px'; }
+  else if (count >= 8) { size = '96px'; font = '16px'; gap = '12px'; pad = '20px'; }
+  else if (count === 7) { size = '112px'; font = '18px'; gap = '14px'; pad = '24px'; }
+  else if (count >= 5) { size = '130px'; font = '20px'; gap = '18px'; pad = '32px'; }
 
-  let html = `<div class="speakers-container" style="gap: ${withPhotos.length > 4 ? '15px' : '25px'};">`;
-  html += withPhotos.map(s => `<div class="speaker-item"><img src="${s.imageUri}" class="speaker-img" style="width: ${size}; height: ${size};"/><div class="speaker-name" style="font-size: ${font};">${escapeHtml(s.name)}</div></div>`).join('');
-  html += `</div>`;
+  let html = '';
+  if (count > 0) {
+    html += `<div class="speakers-container" style="gap: ${gap};">`;
+    html += withPhotos.map((s) => {
+      const pill = s.isHost
+        ? `<span class="speaker-role-pill">${escapeHtml(s.role || 'Host')}</span>`
+        : '';
+      return `<div class="speaker-item" style="min-width: ${size}; max-width: calc(${size} + ${pad});"><div class="speaker-avatar-wrap"><img src="${s.imageUri}" class="speaker-img" style="width: ${size}; height: ${size};" />${pill}</div><div class="speaker-name" style="font-size: ${font};">${escapeHtml(s.name)}</div></div>`;
+    }).join('');
+    html += `</div>`;
+  }
 
   if (withoutPhotos.length > 0) {
-    html += `<div class="speakers-without-photos"><h3 class="other-speakers-title">${withPhotos.length > 0 ? 'With' : 'Speakers'}:</h3><ul class="other-speakers-list">${withoutPhotos.map(s => `<li>${escapeHtml(s.name)}</li>`).join('')}</ul></div>`;
+    const allAreHosts = withoutPhotos.every(s => s.isHost);
+    const heading = allAreHosts ? 'Hosted by' : (count > 0 ? 'With' : 'Speakers');
+    html += `<div class="speakers-without-photos"><h3 class="other-speakers-title">${heading}:</h3><ul class="other-speakers-list">${withoutPhotos.map(s => `<li>${escapeHtml(s.name)}${s.isHost && !allAreHosts ? ` (${escapeHtml(s.role || 'Host')})` : ''}</li>`).join('')}</ul></div>`;
   }
   return html;
 }
@@ -106,9 +137,7 @@ async function generateImages() {
     const normalizedKey = isAbsolute(staleKey) ? toRelKey(staleKey) : staleKey;
     const diskPath = isAbsolute(staleKey) ? staleKey : join(PROJECT_ROOT, staleKey);
     if (!(normalizedKey in newCache) && (await pathExists(diskPath))) {
-      try {
-        await unlink(diskPath);
-      } catch (e) {}
+      try { await unlink(diskPath); } catch (e) {}
     }
   }
 

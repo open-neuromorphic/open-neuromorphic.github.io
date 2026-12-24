@@ -17,24 +17,47 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 {{ $slug := partial "helpers/page-slug.html" $page_context }}
 
 {{ $activity := partialCached "logic/get-contributor-activity.html" . }}
+{{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
+{{ $entry := index $summaries.by_slug $slug }}
 {{ $contributions := index $activity.by_slug $slug | default slice }}
 {{ $authoredPermalinks := slice }}
 {{ range $contributions }}
-  {{ if and (eq .Role "Author") (not (in $authoredPermalinks .Page.RelPermalink)) }}
+  {{ if and (eq .Role "Author") (ne (lower .Page.Type) "initiatives") (not .IsStewardship) (not (in $authoredPermalinks .Page.RelPermalink)) }}
     {{ $authoredPermalinks = $authoredPermalinks | append .Page.RelPermalink }}
   {{ end }}
 {{ end }}
 {{ $postCount := len $authoredPermalinks }}
 
+{{ $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description }}
 {{ $mainEntity := dict
   "@type" "Person"
   "name" $page_context.Title
-  "description" ($page_context.Content | plainify | truncate 250)
+  "description" $desc
   "identifier" $slug
 }}
 
-{{ with $page_context.Params.image }}
-  {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
+{{ with $page_context.Params.role }}
+  {{ $mainEntity = merge $mainEntity (dict "jobTitle" .) }}
+{{ end }}
+
+{{ with $page_context.Params.affiliation }}
+  {{ $mainEntity = merge $mainEntity (dict "affiliation" (dict "@type" "Organization" "name" .)) }}
+{{ end }}
+
+{{ with $page_context.Params.location }}
+  {{ $mainEntity = merge $mainEntity (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
+{{ end }}
+
+{{ $knowsAbout := partial "helpers/to-slice.html" $page_context.Params.expertise }}
+{{ if and (eq (len $knowsAbout) 0) $entry $entry.footprint $entry.footprint.topics }}
+  {{ $knowsAbout = $entry.footprint.topics }}
+{{ end }}
+{{ if gt (len $knowsAbout) 0 }}
+  {{ $mainEntity = merge $mainEntity (dict "knowsAbout" $knowsAbout) }}
+{{ end }}
+
+{{ if and $page_context.Params.image (ne $page_context.Params.hide_avatar true) }}
+  {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" $page_context.Params.image "ctx" $page_context) }}
   {{ if $resolvedImg.found }}
     {{ $mainEntity = merge $mainEntity (dict "image" $resolvedImg.permalink) }}
   {{ end }}

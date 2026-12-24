@@ -2,7 +2,6 @@
 title: "Building Neuromorphic Applications Using Talamo"
 author:
   - "george-vathakkattil-joseph"
-  - "fabrizio-ottati"
 date: 2023-10-23
 video: DN-b8Ra_mD4
 image: workshop-thumbnail-default.png
@@ -17,6 +16,11 @@ summary_points:
   - "Innatera's mixed-signal spiking processors target sub-milliwatt, close-to-sensor processing for time-series data."
   - "The Talamo SDK enables end-to-end deployment, integrating custom PyTorch pipelines with hardware compilation."
   - "Analog computing benefits are amplified by SNNs, combining high dynamic range with digital robustness."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 George Vathakkattil Joseph, Product Architect at Innatera, breaks down the Talamo SDK—a software stack designed to bridge the gap between spiking neural network (SNN) development and deployment on mixed-signal neuromorphic hardware. The session covers how developers can transition from standard PyTorch environments to fully optimized edge AI pipelines operating close to the sensor.

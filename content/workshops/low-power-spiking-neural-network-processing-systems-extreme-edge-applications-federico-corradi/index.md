@@ -2,8 +2,6 @@
 title: "Low-power Spiking Neural Network Processing Systems for Extreme-Edge Applications"
 author:
   - "federico-corradi"
-  - "gregor-lenz"
-  - "fabrizio-ottati"
 date: 2023-06-08
 description: "The Microbrain architecture combines asynchronous processing and Forward Propagation Through Time (FPTT) to train 6.2-million-neuron SNNs."
 video: xiYUVzdwDIA
@@ -27,6 +25,11 @@ summary_points:
   - "In biomedical trials (ECG feature extraction), the architecture operated at under 50 microwatts while maintaining sub-millisecond precision."
   - "To overcome the memory explosions of training asynchronous SNNs, the team utilized Forward Propagation Through Time (FPTT)."
   - "FPTT optimizes an instantaneous risk function, allowing researchers to successfully train a deep SNN backbone of 6.2 million neurons for object detection."
+production_credits:
+  - name: "gregor-lenz"
+    role: "Host"
+  - name: "fabrizio-ottati"
+    role: "Host"
 ---
 
 Delivering real-time, ultra-low-power artificial intelligence to the extreme edge remains one of the most pressing challenges in computing. While traditional Deep Neural Network (DNN) accelerators focus on minimizing memory access through novel architectures, true edge autonomy—such as insertable biomedical devices or always-on radar gesture recognition—demands micro-watt power budgets. Approaching this challenge through brain-inspired, event-driven Spiking Neural Networks (SNNs) requires rethinking both the silicon architecture and the algorithmic methods used to train them.

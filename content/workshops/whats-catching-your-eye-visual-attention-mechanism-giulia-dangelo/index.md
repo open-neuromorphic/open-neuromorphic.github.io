@@ -2,9 +2,6 @@
 title: What's Catching Your Eye? The Visual Attention Mechanism
 author:
   - "giulia-dangelo"
-  - "fabrizio-ottati"
-  - "gregor-lenz"
-  - "cameron-barker"
 date: 2023-09-26
 description: "A bio-inspired visual attention model leverages event cameras and SpiNNaker neuromorphic hardware to give robotic agents low-latency, depth-aware object focus."
 video: vwT_3bNNStg
@@ -18,6 +15,15 @@ summary_points:
   - "Visual attention models for robotics must operate with low latency and power while ignoring background clutter."
   - "A bio-inspired approach combines intensity, depth, and motion channels from event cameras to identify proto-objects."
   - "Implementing attention filters on neuromorphic hardware like SpiNNaker drastically reduces processing latency compared to GPUs."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
+  - name: "gregor-lenz"
+    role: "Host"
+  - name: "cameron-barker"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 In this session, Giulia D'Angelo explores how biologically inspired visual attention mechanisms can be applied to robotic perception. Using the iCub humanoid robot equipped with event-driven cameras, the research demonstrates how a complex interplay of bottom-up sensory processing and top-down filtering allows an agent to parse dynamic environments without being overwhelmed by irrelevant data.

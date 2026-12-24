@@ -9,14 +9,21 @@
       <h4 class="text-xl font-semibold mb-1.5">
         <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
       </h4>
-      <ul class="news-meta text-xs text-gray-500 dark:text-gray-400 mb-2 flex flex-wrap items-center leading-tight">
+      <ul class="news-meta text-xs text-gray-500 dark:text-gray-400 mb-2 flex flex-wrap items-center gap-y-1 leading-tight">
         <li class="mr-3 flex items-center">
           {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-1.5") }}
           <span>{{ .Date.Format "January 2, 2006" }}</span>
         </li>
         {{ if .Params.author }}
-          <li class="flex items-center">
-            {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-1.5") }}
+          <li class="flex items-center gap-2">
+            {{ partial "components/avatar-stack.html" (dict
+              "people" .Params.author
+              "fill" "48x48 Lanczos"
+              "stack_class" "flex flex-shrink-0 -space-x-1.5"
+              "avatar_class" "w-5 h-5 border border-white dark:border-darkmode-theme-light"
+              "hide_empty" true
+              "max" 3
+            ) }}
             <span>By {{ partial "components/author-links.html" . }}</span>
           </li>
         {{ end }}

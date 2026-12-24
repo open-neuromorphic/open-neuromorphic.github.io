@@ -2,7 +2,6 @@
 title: "Hands-On with Nengo Applied Brain Research"
 author:
   - "trevor-bekolay"
-  - "gregor-lenz"
 description: "The Neural Engineering Framework and Nengo's core Python objects accurately translate high-level algorithmic intentions into functional spiking neural network models."
 date: 2023-01-26
 video: sgu9l_bqAHM
@@ -17,6 +16,9 @@ summary_points:
   - "The Neural Engineering Framework (NEF) represents mathematical vectors via the distributed activity of neural populations."
   - "Nodes allow arbitrary Python functions to route non-neural signals or external data directly into spiking networks."
   - "Nengo translates high-level functions (like multiplication or oscillators) by calculating optimal decoding weights."
+production_credits:
+  - name: "gregor-lenz"
+    role: "Host"
 ---
 
 Nengo is a highly flexible neural simulator designed to build functional, large-scale brain models and deploy them to neuromorphic hardware. Rather than relying exclusively on backpropagation to train networks from scratch, Nengo utilizes the Neural Engineering Framework (NEF) to analytically compile high-level algorithms—such as motor control loops or dynamic oscillators—directly into spiking neural architectures. In this session, Trevor Bekolay walks through the core objects and architectural philosophy that allow Nengo to bridge cognitive modeling with practical robotics.

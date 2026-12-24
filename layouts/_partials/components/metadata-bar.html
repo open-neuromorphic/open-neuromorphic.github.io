@@ -14,9 +14,29 @@ type (string) optional — "general" | "blog" | "event", default "general"
   {{ $is_upcoming = $times.is_upcoming }}
 {{ end }}
 
+{{ $hostCredits := slice }}
+{{ if eq $type "event" }}
+  {{ $authorKeys := slice }}
+  {{ range (partial "helpers/to-slice.html" $ctx.Params.author) }}
+    {{ $ac := partial "helpers/resolve-contributor.html" . }}
+    {{ $authorKeys = $authorKeys | append ($ac.slug | default (lower $ac.name)) }}
+  {{ end }}
+  {{ $seenHostKeys := slice }}
+  {{ range ($ctx.Params.production_credits | default slice) }}
+    {{ if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) }}
+      {{ $hc := partial "helpers/resolve-contributor.html" .name }}
+      {{ $hKey := $hc.slug | default (lower $hc.name) }}
+      {{ if and (not (in $authorKeys $hKey)) (not (in $seenHostKeys $hKey)) }}
+        {{ $seenHostKeys = $seenHostKeys | append $hKey }}
+        {{ $hostCredits = $hostCredits | append .name }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
 {{ $displayDate := cond $is_upcoming $times.start $ctx.Date }}
 {{ $hasDate := and $displayDate (not $displayDate.IsZero) }}
-{{ $hasInfo := or $ctx.Params.author $hasDate }}
+{{ $hasInfo := or $ctx.Params.author (gt (len $hostCredits) 0) $hasDate }}
 {{ $hasButtons := false }}
 {{ if eq $type "event" }}
   {{ $hasButtons = or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper $ctx.Params.video $is_upcoming }}
@@ -26,7 +46,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
   <div class="metadata-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-6 py-0">
     <div class="info-items flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
       {{ with $ctx.Params.author }}
-        <div class="author-item flex items-center">
+        <div class="author-item flex flex-wrap items-center gap-y-1">
           {{ partial "components/avatar-stack.html" (dict
             "people" .
             "fill" "64x64"
@@ -34,8 +54,20 @@ type (string) optional — "general" | "blog" | "event", default "general"
             "avatar_class" "h-8 w-8 border-2 border-white dark:border-darkmode-body"
             "icon_class" "text-base text-gray-400"
           ) }}
-          <span>By {{ partial "components/author-links.html" $ctx }}</span>
+          <span>
+            By {{ partial "components/author-links.html" $ctx }}
+            {{ if gt (len $hostCredits) 0 }}
+              <span class="mx-1.5 text-gray-400">·</span>
+              <span>Hosted by {{ partial "components/person-links.html" (dict "people" $hostCredits) }}</span>
+            {{ end }}
+          </span>
         </div>
+      {{ else }}
+        {{ if gt (len $hostCredits) 0 }}
+          <div class="author-item flex items-center">
+            <span>Hosted by {{ partial "components/person-links.html" (dict "people" $hostCredits) }}</span>
+          </div>
+        {{ end }}
       {{ end }}
 
       {{ if $hasDate }}

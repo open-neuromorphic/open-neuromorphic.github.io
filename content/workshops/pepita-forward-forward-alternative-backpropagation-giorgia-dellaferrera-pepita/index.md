@@ -2,7 +2,6 @@
 title: "PEPITA - A Forward-Forward Alternative to Backpropagation"
 author:
   - "giorgia-dellaferrera"
-  - "jason-eshraghian"
 date: 2023-02-14
 description: "PEPITA is a biologically plausible learning algorithm that replaces backpropagation with a dual forward-pass mechanism utilizing error-modulated network inputs."
 video: RKgdUrCun5w
@@ -19,6 +18,9 @@ summary_points:
   - The algorithm circumvents the weight transport problem by utilizing two distinct forward passes.
   - Weight updates are calculated locally by measuring the difference between a clean forward pass and a modulated forward pass.
   - The input is modulated by injecting a small, random projection of the output error back into the input layer.
+production_credits:
+  - name: "jason-eshraghian"
+    role: "Host"
 ---
 
 Backpropagation has driven the success of modern deep learning, but its mechanics are fundamentally incompatible with biological brains. It requires reciprocal weight symmetry, freezes neural activity during backward passes, and demands non-local error transport. This session introduces PEPITA (Present the Error to Perturb the Input To modulate the Activity), a forward-learning algorithm that completely discards the backward pass. By utilizing a dual forward-pass structure, PEPITA solves the major biological un-plausibility constraints of backpropagation while maintaining competitive task performance.

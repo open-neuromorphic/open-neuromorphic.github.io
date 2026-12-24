@@ -2,7 +2,6 @@
 title: "Tonic: Building the PyTorch Vision of Neuromorphic Data Loading"
 author:
   - "gregor-lenz"
-  - "jens-e-pedersen"
 date: 2025-09-29
 start_datetime: "2025-09-29T20:00:00+02:00"
 end_datetime: "2025-09-29T21:30:00+02:00"
@@ -19,6 +18,11 @@ summary_points:
   - "Parallel data loading and intermediate caching mechanisms ensure that data retrieval and transformation do not bottleneck GPU training speeds."
   - "Tonic supports multimodal datasets and integrates directly with the PyTorch ecosystem, accelerating event-based vision model development."
 description: "The Tonic library standardizes event-based data loading and transformation, providing a PyTorch-compatible pipeline that accelerates SNN model training."
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Unlike standard computer vision datasets with static image frames, neuromorphic systems generate dynamic, event-based streams that require specialized handling. Tonic bridges this tooling gap by providing a PyTorch-compatible interface designed specifically for event-based data, allowing researchers to load, transform, and batch neuromorphic datasets without building custom, slow data-loading pipelines from scratch.

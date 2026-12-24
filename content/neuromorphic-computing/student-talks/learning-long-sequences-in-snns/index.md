@@ -23,6 +23,9 @@ summary_points:
   - "Standard spiking activations suffer from gradient saturation, but a Gated Spiking Unit (GSU) bypasses this issue using non-saturating identity functions."
   - "Combining SSMs and SNNs enables the model to outperform Transformers on long-sequence benchmarks like the Long-Range Arena."
   - "The model replaces dense vector-matrix multiplications with ternary operations to maintain energy efficiency without sacrificing accuracy."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Traditional Spiking Neural Networks (SNNs) and Recurrent Neural Networks (RNNs) suffer from iterative simulation bottlenecks, preventing them from leveraging GPU parallelism for long-sequence tasks. In this session, PhD student Matei Stan outlines a novel approach combining SNNs with structured State Space Models (SSMs). By substituting continuous nonlinearities in SSMs with spiking activations and utilizing a custom "Gated Spiking Unit" (GSU), the resulting architecture successfully trains in parallel while maintaining sparse, energy-efficient inference, outperforming standard Transformers on long-range dependency benchmarks.

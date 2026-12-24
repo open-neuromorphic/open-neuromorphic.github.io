@@ -1,14 +1,23 @@
 ---
 title: "Social Media Engagement"
 description: "Curating and sharing ONM news, workshop announcements, blog posts, and relevant neuromorphic content across our social media platforms (e.g., Twitter, LinkedIn) to broaden our reach and engage with the wider community."
-author: 
-- "giulia-dangelo"
-- "marcos-ordonez"
 date: 2023-01-03
 type: initiatives
-legacy: false
 draft: false
 # image: "images/initiatives/social-media-banner.png" # Optional
+status: "paused"
+last_active_year: 2025
+contributors:
+  - slug: "giulia-dangelo"
+    role: "Social Media Coordinator"
+    since: "2023-01-01"
+    until: "2025-12-31"
+    active: false
+  - slug: "marcos-ordonez"
+    role: "Social Media Helper"
+    since: "2025-01-01"
+    until: "2025-12-31"
+    active: false
 ---
 
 Led by Giulia D'Angelo, the "Social Media Engagement" initiative aims to expand Open Neuromorphic's reach and foster a dynamic online community through various social media channels.

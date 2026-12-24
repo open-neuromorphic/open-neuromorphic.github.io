@@ -18,13 +18,20 @@
 | `volunteer-opportunities` | `content/volunteer-opportunities/` | `archetypes/volunteer-opportunities.md` | Section `volunteer-opportunities` | `layouts/volunteer-opportunities/list.html`, `single.html` |
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
 
+## Contributor, Governance & Initiative Schema
+
+* **Canonical Governance (`data/governance.toml`)**: Single source of truth for `core_leadership_team`, `past_leadership_terms`, `voting_members`, and `founders` consumed by `display-*` shortcodes and contributor indexing (`is_governance = true` on Voting Members and Core Leadership officers; `Founding Advisor` remains a foundational recognition badge without governance classification).
+* **Contributor Profiles (`content/contributors/<slug>/index.md`)**: Support optional structured `role`, `affiliation`, `bio_summary`, `expertise`, and `lastmod` fields rendered on profile/directory cards and emitted in Schema.org `Person` JSON-LD (`structured-markup/contributor.html`) and `home.SearchIndex.json`.
+* **Initiatives & Stewardship Sections**: Use explicit `status` (`active` | `paused` | `completed` | `foundational`), optional `profile_badge`, optional `stewardship_target`, and date-bounded `contributors` entries (`slug`/`name`, `role`, `since`, `until`, `active`).
+* **Event Attribution**: Featured speakers/presenters live in `author`, while event hosts and stream/media coordinators live in `production_credits` (`role: "Host"`, `"Media Operations"`, etc.).
+
 ## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/scss/`)
 
 * **Single source of design tokens**: `data/theme.json` defines light/dark colors and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `layouts/_partials/essentials/head.html` injects `--color-primary`, `--color-secondary`, and `--color-accent` CSS custom properties for runtime light/dark switching.
-* **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs) are never purged.
+* **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs, contributor filters) are never purged.
 * **9-file layered SCSS (`assets/scss/main.scss`)**:
   * `@layer base`: `_fonts.scss` (self-hosted Inter & Roboto Slab), `_base.scss` (element defaults, scroll behavior, headings).
-  * `@layer components`: `_components.scss` (`.section`, `.container`, `.content` prose/tables/blockquotes/images), `_buttons.scss`, `_navigation.scss` (navbar, dropdowns, `.mega-menu`, `.mobile-nav-*`, `.footer-*`), `_cards.scss` (`.card-surface*`, `.date-badge`, `.author-card*`, `.event-card*`, `.involvement-card`, `.link-card`, `.news-card`, `.journey-ribbon-*`), `_features.scss` (`.hero-section`, `.community-partners-section`, `.contributor-timeline`, `.og-preview-*`, `.cookie-box`, `.filter-panel-glow`, `.support-badge`, etc.).
+  * `@layer components`: `_components.scss` (`.section`, `.container`, `.content` prose/tables/blockquotes/images, `.contributor-socials`), `_buttons.scss`, `_navigation.scss` (navbar, dropdowns, `.mega-menu`, `.mobile-nav-*`, `.footer-*`), `_cards.scss` (`.card-surface*`, `.date-badge`, `.author-card*`, `.event-card*`, `.involvement-card`, `.link-card`, `.news-card`, `.journey-ribbon-*`), `_features.scss` (`.hero-section`, `.community-partners-section`, `.contributor-timeline`, `.contrib-filter-btn`, `.og-preview-*`, `.cookie-box`, `.filter-panel-glow`, `.support-badge`, etc.).
   * Unlayered typography rules: `_typography.scss` (`.gradient-text`, `nav#TableOfContents` / `nav.sidebar-nav`, scoped link underline styles, image attribution captions).
 * **Theme override stylesheets (`layouts/_partials/essentials/style.html`)**: `buttons-theme.scss`, `links-theme.scss` (compiled alongside `main.scss`).
 
@@ -55,8 +62,8 @@
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
 * `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-index.html` (`partialCached`): Indexes contributor profiles (`by_slug`, `by_title`) for `resolve-contributor.html` and summary lookups.
-* `get-contributor-activity.html` (`partialCached`): Indexes authored content, initiatives, and production credits by contributor slug and year.
-* `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, sorted contributor badge/initiative summaries (`years_desc`, `by_year`) and per-slug `initiatives` / `timeline` slices (`by_slug`).
+* `get-contributor-activity.html` (`partialCached`): Indexes authored content, date-bounded initiatives, stewardship sections, production credits, and governance voting members by contributor slug and year.
+* `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, unified directory, and per-slug `active_initiatives`, `maintained_software`, `timeline`, and `profile_badges` (`by_slug`, `directory`, `directory_counts`, `by_year`, `years_desc`).
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).
 * `get-mission-board.html` (`partialCached`): Merges `data/community_projects.toml` and `data/fetched_issues`.
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.
