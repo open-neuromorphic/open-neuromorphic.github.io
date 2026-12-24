@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-2'
 type: neuromorphic-hardware
+org_slug: "heidelberg-university"
 image: brainscales-2.jpg
 organization:
   group_name: null

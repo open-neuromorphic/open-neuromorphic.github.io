@@ -22,14 +22,12 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD payload
 ) -}}
 {{- $hardwareLD = merge $hardwareLD (dict "about" $about) -}}
 
-{{- with $page_context.Params.organization -}}
-  {{- with .org_name -}}
-    {{- $org := dict "@type" "Organization" "name" . -}}
-    {{- with $page_context.Params.organization.org_website -}}
-      {{- $org = merge $org (dict "url" .) -}}
-    {{- end -}}
-    {{- $hardwareLD = merge $hardwareLD (dict "mentions" $org) -}}
-  {{- end -}}
+{{- $resolvedOrg := partial "helpers/resolve-organization.html" (dict "slug" ($page_context.Params.org_slug | default "") "page_org" $page_context.Params.organization) -}}
+{{- if $resolvedOrg.name -}}
+  {{- $org := dict "@type" "Organization" "name" $resolvedOrg.name -}}
+  {{- with $resolvedOrg.website -}}{{- $org = merge $org (dict "url" .) -}}{{- end -}}
+  {{- if gt (len $resolvedOrg.same_as) 0 -}}{{- $org = merge $org (dict "sameAs" $resolvedOrg.same_as) -}}{{- end -}}
+  {{- $hardwareLD = merge $hardwareLD (dict "mentions" $org) -}}
 {{- end -}}
 
 {{- return $hardwareLD -}}

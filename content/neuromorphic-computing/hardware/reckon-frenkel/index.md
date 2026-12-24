@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ReckOn'
 type: neuromorphic-hardware
+org_slug: "charlotte-frenkel"
 image: reckon.png
 organization:
   group_name: null

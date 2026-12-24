@@ -74,8 +74,10 @@
   {{- range (slice .Params.language .Params.dependencies .Params.field_of_application) -}}
     {{- with . -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
   {{- end -}}
-  {{- if and .Params.organization (reflect.IsMap .Params.organization) -}}
-    {{- with .Params.organization.org_name -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
+  {{- if or .Params.org_slug (and .Params.organization (reflect.IsMap .Params.organization)) -}}
+    {{- $pageOrg := cond (and .Params.organization (reflect.IsMap .Params.organization)) .Params.organization nil -}}
+    {{- $orgInfo := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" $pageOrg) -}}
+    {{- with $orgInfo.name -}}{{- $tags = $tags | append (string .) -}}{{- end -}}
   {{- end -}}
   {{- if and .Params.product (reflect.IsMap .Params.product) -}}
     {{- with .Params.product.chip_type -}}{{- $tags = $tags | append (string .) -}}{{- end -}}

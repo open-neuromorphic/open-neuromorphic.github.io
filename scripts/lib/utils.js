@@ -241,6 +241,58 @@ async function loadContributors(contentRoot) {
   return { slugs, titleToSlug, byKey, profiles };
 }
 
+function extractGithubRepoPath(urlStr) {
+  if (!urlStr) return null;
+  try {
+    const parsed = new URL(String(urlStr).trim());
+    if (parsed.hostname === 'github.com' || parsed.hostname === 'www.github.com') {
+      const repoPath = parsed.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
+      if (repoPath.split('/').length === 2) return repoPath;
+    }
+  } catch {}
+  return null;
+}
+
+async function loadOrganizations(root) {
+  const slugs = new Set();
+  const bySlug = new Map();
+  const byName = new Map();
+  const all = [];
+  const filePath = join(root, 'data', 'organizations.toml');
+  if (await pathExists(filePath)) {
+    const parsed = toml.parse(await readFile(filePath, 'utf8'));
+    for (const org of parsed.organizations || []) {
+      if (!org || !org.slug || !org.name) continue;
+      const slug = String(org.slug).trim();
+      const name = String(org.name).trim();
+      slugs.add(slug);
+      bySlug.set(slug, org);
+      byName.set(name.toLowerCase(), org);
+      for (const alias of Array.isArray(org.aliases) ? org.aliases : []) {
+        if (typeof alias === 'string' && alias.trim()) byName.set(alias.trim().toLowerCase(), org);
+      }
+      all.push(org);
+    }
+  }
+  return { slugs, bySlug, byName, all };
+}
+
+async function loadSoftwareRepos(contentRoot) {
+  const repos = new Map();
+  const swDir = join(contentRoot, 'neuromorphic-computing', 'software');
+  if (!(await pathExists(swDir))) return repos;
+  for (const mdPath of await findMarkdownFiles(swDir)) {
+    if (mdPath.endsWith('_index.md')) continue;
+    try {
+      const fm = parseFrontMatter(await readFile(mdPath, 'utf8'));
+      if (fm.draft || !fm.source_code) continue;
+      const repoPath = extractGithubRepoPath(fm.source_code);
+      if (repoPath) repos.set(dirname(mdPath).split(sep).pop(), repoPath);
+    } catch {}
+  }
+  return repos;
+}
+
 module.exports = {
   TZ_IANA_MAP,
   toPosixRel,
@@ -254,4 +306,7 @@ module.exports = {
   loadContributors,
   loadEventTypes,
   extractPersonRefsFromFrontMatter,
+  extractGithubRepoPath,
+  loadOrganizations,
+  loadSoftwareRepos,
 };

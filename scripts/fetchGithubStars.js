@@ -8,6 +8,7 @@ const {
   fetchGithubAPI,
   parseFrontMatter,
   runWithConcurrency,
+  extractGithubRepoPath,
 } = require('./lib/utils');
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'neuromorphic-computing', 'software');
@@ -28,13 +29,8 @@ async function fetchStars() {
     try {
       const fm = parseFrontMatter(await fs.readFile(file, 'utf8'));
       if (fm.draft || !fm.source_code) continue;
-      const parsedUrl = new URL(fm.source_code);
-      if (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'www.github.com') {
-        const repoPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
-        if (repoPath.split('/').length === 2) {
-          repoMap.set(repoPath.toLowerCase(), repoPath);
-        }
-      }
+      const repoPath = extractGithubRepoPath(fm.source_code);
+      if (repoPath) repoMap.set(repoPath.toLowerCase(), repoPath);
     } catch (e) {
       console.warn(`Warning: failed parsing source_code in ${file}: ${e.message}`);
     }

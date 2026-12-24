@@ -1,6 +1,7 @@
 ---
 description: 'Learn about INI''s neuromorphic hardware: ROLLS'
 type: neuromorphic-hardware
+org_slug: "ini"
 image: rolls.jpg
 organization:
   group_name: null

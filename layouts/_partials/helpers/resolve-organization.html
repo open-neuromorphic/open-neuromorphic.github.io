@@ -1,0 +1,48 @@
+{{- /* INPUT CONTRACT
+slug     (string) optional — canonical organization slug in data/organizations.toml
+name     (string) optional — organization display name or alias
+page_org (dict)   optional — hardware page Params.organization map for local overrides
+OUTPUT: dict — found, slug, name, website, kind, group_name, org_logo, product_page_link, linkedin, twitter, wikipedia, same_as
+*/ -}}
+{{- $idx := partialCached "logic/get-organization-index.html" . -}}
+{{- $pageOrg := .page_org | default dict -}}
+{{- $slug := strings.TrimSpace (string (.slug | default "")) -}}
+{{- $name := strings.TrimSpace (string (.name | default ($pageOrg.org_name | default ""))) -}}
+{{- $canon := dict -}}
+
+{{- if $slug -}}
+  {{- with index $idx.by_slug $slug -}}{{- $canon = . -}}{{- end -}}
+{{- end -}}
+{{- if and (not $canon.slug) $name -}}
+  {{- with index $idx.by_name (lower $name) -}}
+    {{- $canon = . -}}
+  {{- else -}}
+    {{- with index $idx.by_slug ($name | urlize) -}}{{- $canon = . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $social := $pageOrg.social_media_links | default dict -}}
+{{- $finalName := ($pageOrg.org_name | default $canon.name | default $name) -}}
+{{- $website := ($pageOrg.org_website | default $canon.website | default "") -}}
+{{- $linkedin := ($social.linkedin | default $canon.linkedin | default "") -}}
+{{- $twitter := ($social.twitter | default $canon.twitter | default "") -}}
+{{- $wikipedia := ($social.wikipedia | default $canon.wikipedia | default "") -}}
+{{- $sameAs := slice -}}
+{{- range (slice $linkedin $twitter $wikipedia) -}}
+  {{- if . -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "found" (ne ($canon.slug | default "") "")
+  "slug" ($canon.slug | default $slug)
+  "name" $finalName
+  "website" $website
+  "kind" ($canon.kind | default "")
+  "group_name" ($pageOrg.group_name | default "")
+  "org_logo" ($pageOrg.org_logo | default "")
+  "product_page_link" ($pageOrg.product_page_link | default "")
+  "linkedin" $linkedin
+  "twitter" $twitter
+  "wikipedia" $wikipedia
+  "same_as" $sameAs
+) -}}

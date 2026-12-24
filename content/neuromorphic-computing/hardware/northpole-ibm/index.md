@@ -4,6 +4,7 @@ description: >-
   off-chip memory by intertwining compute with memory on-chip for
   state-of-the-art energy efficiency.
 type: neuromorphic-hardware
+org_slug: "ibm"
 image: northpole.png
 organization:
   group_name: Brain-Inspired Computing Group

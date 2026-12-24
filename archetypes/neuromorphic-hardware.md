@@ -5,6 +5,7 @@ description: "Explore [Hardware Name] by [Manufacturer], a neuromorphic chip des
 image: "hardware-image.png"
 draft: true
 type: "neuromorphic-hardware"
+# org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml
 
 organization:
   group_name: "Optional Research Group Name"

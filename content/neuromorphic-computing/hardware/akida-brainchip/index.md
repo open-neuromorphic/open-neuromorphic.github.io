@@ -1,6 +1,7 @@
 ---
 description: 'Learn about BrainChip''s neuromorphic hardware: Akida'
 type: neuromorphic-hardware
+org_slug: "brainchip"
 image: akida.png
 organization:
   group_name: null

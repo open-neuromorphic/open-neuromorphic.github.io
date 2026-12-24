@@ -136,6 +136,67 @@ async function auditParamsLinks(root) {
   return REQUIRED_SITE_LINKS.filter((k) => !String(links[k] || '').trim());
 }
 
+const VALID_ORG_KINDS = new Set(['company', 'university', 'research-lab', 'community', 'government', 'nonprofit']);
+
+async function auditOrganizationsData(root) {
+  const errors = [];
+  const orgFile = path.join(root, 'data/organizations.toml');
+  if (!(await pathExists(orgFile))) return errors;
+  const parsed = toml.parse(await fs.readFile(orgFile, 'utf8'));
+  const seen = new Set();
+  for (const [idx, org] of (parsed.organizations || []).entries()) {
+    if (!org || typeof org !== 'object') {
+      errors.push(['data/organizations.toml', `organizations[${idx}] must be an object`]);
+      continue;
+    }
+    const slug = String(org.slug || '').trim();
+    const name = String(org.name || '').trim();
+    if (!slug || !name) {
+      errors.push(['data/organizations.toml', `organizations[${idx}] requires slug and name`]);
+      continue;
+    }
+    if (seen.has(slug)) errors.push(['data/organizations.toml', `duplicate organization slug ${JSON.stringify(slug)}`]);
+    seen.add(slug);
+    if (org.kind && !VALID_ORG_KINDS.has(String(org.kind).trim())) {
+      errors.push(['data/organizations.toml', `invalid kind ${JSON.stringify(org.kind)} on ${slug}`]);
+    }
+  }
+  return errors;
+}
+
+async function auditSupportersAndProjectsData(root, softwareSlugs, orgSlugs) {
+  const errors = [];
+  const supFile = path.join(root, 'data/supporters.toml');
+  if (await pathExists(supFile)) {
+    const parsed = toml.parse(await fs.readFile(supFile, 'utf8'));
+    for (const [tier, list] of Object.entries(parsed)) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        if (item.slug && !softwareSlugs.has(item.slug)) {
+          errors.push(['data/supporters.toml', `${tier} unknown software slug ${JSON.stringify(item.slug)}`]);
+        }
+        if (item.org_slug && !orgSlugs.has(item.org_slug)) {
+          errors.push(['data/supporters.toml', `${tier} unknown org_slug ${JSON.stringify(item.org_slug)}`]);
+        }
+        if (item.hero_display && item.hero_display.slug && !softwareSlugs.has(item.hero_display.slug)) {
+          errors.push(['data/supporters.toml', `${tier} unknown hero_display.slug ${JSON.stringify(item.hero_display.slug)}`]);
+        }
+      }
+    }
+  }
+  const projFile = path.join(root, 'data/community_projects.toml');
+  if (await pathExists(projFile)) {
+    const parsed = toml.parse(await fs.readFile(projFile, 'utf8'));
+    for (const proj of parsed.projects || []) {
+      if (proj && proj.slug && !softwareSlugs.has(proj.slug)) {
+        errors.push(['data/community_projects.toml', `unknown software slug ${JSON.stringify(proj.slug)}`]);
+      }
+    }
+  }
+  return errors;
+}
+
 async function auditThemeConfig(root) {
   const errors = [];
   const themeFile = path.join(root, 'data/theme.json');
@@ -171,6 +232,8 @@ module.exports = {
   auditGovernanceData,
   auditTownHallsData,
   loadTomlPeopleRefs,
+  auditOrganizationsData,
+  auditSupportersAndProjectsData,
   auditParamsLinks,
   auditThemeConfig,
 };

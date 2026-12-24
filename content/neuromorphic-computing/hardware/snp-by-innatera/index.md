@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Innatera''s neuromorphic hardware: Spiking Neural Processor T1'
 type: neuromorphic-hardware
+org_slug: "innatera"
 image: snp.png
 organization:
   group_name: null

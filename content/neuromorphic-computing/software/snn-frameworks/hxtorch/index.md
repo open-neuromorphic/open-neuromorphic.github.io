@@ -1,6 +1,7 @@
 ---
 title: hxtorch
 type: neuromorphic-software
+org_slug: "electronic-visions-group"
 description: >-
   Training spiking neural networks with BrainScaleS-2 hardware-in-the-loop
   support based on PyTorch.

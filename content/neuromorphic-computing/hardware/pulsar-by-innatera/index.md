@@ -5,6 +5,7 @@ description: >-
   microcontroller for sensing at the edge, offering real-time intelligence at
   microwatt power levels.
 type: neuromorphic-hardware
+org_slug: "innatera"
 image: pulsar.png
 organization:
   group_name: null

@@ -2,11 +2,13 @@
 
 require('dotenv').config();
 const path = require('path');
-const { findFilesWithExt, loadContributors } = require('./lib/utils');
+const { findFilesWithExt, loadContributors, loadOrganizations } = require('./lib/utils');
 const {
   auditConfigAndDataLinks,
   auditGovernanceData,
   auditTownHallsData,
+  auditOrganizationsData,
+  auditSupportersAndProjectsData,
   auditParamsLinks,
   auditThemeConfig,
 } = require('./lib/validators/configAndData');
@@ -32,6 +34,7 @@ const ASSETS_SCSS = path.join(ROOT, 'assets', 'scss');
 async function main() {
   const strict = process.argv.includes('--strict');
   const { slugs, titleToSlug } = await loadContributors(CONTENT);
+  const orgIndex = await loadOrganizations(ROOT);
 
   const softwareDir = path.join(CONTENT, 'neuromorphic-computing/software');
   const { categorySlugs: validSwCats, softwareSlugs, errors: layoutErrors } =
@@ -46,6 +49,7 @@ async function main() {
     if (typeof rawPerson !== 'string') return;
     const clean = rawPerson.trim();
     if (!clean || slugs.has(clean)) return;
+    if (orgIndex.slugs.has(clean) || orgIndex.byName.has(clean.toLowerCase())) return;
     if (titleToSlug.has(clean.toLowerCase())) {
       nameRefs.push([srcRel, field, clean, titleToSlug.get(clean.toLowerCase())]);
     } else {
@@ -60,11 +64,14 @@ async function main() {
     softwareSlugs,
     hardwareSlugs,
     initiativeSlugs,
+    orgSlugs: orgIndex.slugs,
     recordPersonRef,
   });
 
   const taxonomyErrors = [...layoutErrors, ...contentAudit.taxonomyErrors];
   taxonomyErrors.push(...(await auditGovernanceData(ROOT, recordPersonRef)));
+  taxonomyErrors.push(...(await auditOrganizationsData(ROOT)));
+  taxonomyErrors.push(...(await auditSupportersAndProjectsData(ROOT, softwareSlugs, orgIndex.slugs)));
   await auditTownHallsData(ROOT, recordPersonRef);
 
   const brokenDataLinks = await auditConfigAndDataLinks(ROOT, contentAudit.validPaths);
@@ -80,7 +87,7 @@ async function main() {
   const templateErrors = await auditLayouts(ROOT, PARTIALS, layoutFiles);
   const assetErrors = await auditAssets(ROOT, ASSETS_JS, ASSETS_SCSS);
 
-  console.log(`Contributors indexed: ${slugs.size}`);
+  console.log(`Contributors indexed: ${slugs.size}, organizations indexed: ${orgIndex.slugs.size}`);
   console.log(`Software categories indexed: ${validSwCats.size}, software tools indexed: ${softwareSlugs.size}`);
   console.log(`Malformed front matter files: ${contentAudit.malformedFrontmatter.length}`);
   for (const [rel, msg] of contentAudit.malformedFrontmatter.slice(0, 10)) console.log(`  - ${rel}: ${msg}`);

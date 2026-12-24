@@ -6,6 +6,7 @@ description: >-
   sub-milliwatt power with sub-millisecond latency.
 image: ada.png
 type: neuromorphic-hardware
+org_slug: "neucom"
 organization:
   group_name: null
   org_logo: neucom.png

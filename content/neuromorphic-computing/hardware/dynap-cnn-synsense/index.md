@@ -1,6 +1,7 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: DynapCNN'
 type: neuromorphic-hardware
+org_slug: "synsense"
 image: dynapcnn.png
 organization:
   group_name: null

@@ -6,6 +6,7 @@ description: >-
   applications featuring state-space network processing for real-time speech
   recognition
 type: neuromorphic-hardware
+org_slug: "applied-brain-research"
 image: tsp1.png
 organization:
   group_name: null

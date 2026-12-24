@@ -1,6 +1,7 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: Speck'
 type: neuromorphic-hardware
+org_slug: "synsense"
 image: speck.jpg
 organization:
   group_name: null

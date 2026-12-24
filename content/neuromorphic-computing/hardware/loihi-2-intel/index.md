@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Intel''s neuromorphic hardware: Loihi 2'
 type: neuromorphic-hardware
+org_slug: "intel"
 image: loihi2.png
 organization:
   group_name: null

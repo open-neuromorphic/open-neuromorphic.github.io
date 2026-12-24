@@ -1,6 +1,7 @@
 ---
 description: RISC-V based digital neuromorphic processor
 type: neuromorphic-hardware
+org_slug: "imec"
 image: seneca.png
 organization:
   group_name: null

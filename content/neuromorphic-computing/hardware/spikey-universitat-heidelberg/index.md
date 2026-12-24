@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Heidelberg University''s neuromorphic hardware: Spikey'
 type: neuromorphic-hardware
+org_slug: "heidelberg-university"
 image: spikey_cut.jpg
 organization:
   group_name: null

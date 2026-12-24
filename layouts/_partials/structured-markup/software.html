@@ -50,5 +50,13 @@ OUTPUT: dict — Schema.org SoftwareSourceCode/SoftwareApplication JSON-LD paylo
     {{ $softwareLD = merge $softwareLD (dict "author" $authorValue) }}
   {{ end }}
 {{ end }}
+{{ with $page_context.Params.org_slug }}
+  {{ $org := partial "helpers/resolve-organization.html" (dict "slug" .) }}
+  {{ if $org.found }}
+    {{ $pubOrg := dict "@type" "Organization" "name" $org.name }}
+    {{ with $org.website }}{{ $pubOrg = merge $pubOrg (dict "url" .) }}{{ end }}
+    {{ $softwareLD = merge $softwareLD (dict "publisher" $pubOrg) }}
+  {{ end }}
+{{ end }}
 
 {{ return $softwareLD }}

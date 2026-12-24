@@ -1,6 +1,7 @@
 ---
 description: 'Learn about IBM''s neuromorphic hardware: TrueNorth'
 type: neuromorphic-hardware
+org_slug: "ibm"
 image: truenorth.jpg
 organization:
   group_name: null

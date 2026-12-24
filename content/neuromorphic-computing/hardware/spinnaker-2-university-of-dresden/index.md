@@ -1,6 +1,7 @@
 ---
 description: 'Learn about TU Dresden''s neuromorphic hardware: SpiNNaker2'
 type: neuromorphic-hardware
+org_slug: "technische-universitat-dresden"
 image: spinnaker.jpg
 organization:
   group_name: null

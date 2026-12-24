@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Institute of Neuroinformatics''s neuromorphic hardware: DYNAP-SE2'
 type: neuromorphic-hardware
+org_slug: "institute-of-neuroinformatics"
 image: dynap-se2.jpg
 organization:
   group_name: Neuromorphic Cognitive Systems

@@ -9,6 +9,7 @@ const {
   parseFrontMatter,
   toPosixRel,
   loadContributors,
+  loadOrganizations,
   extractPersonRefsFromFrontMatter,
 } = require('./lib/utils');
 const { loadTomlPeopleRefs } = require('./lib/validators/configAndData');
@@ -67,6 +68,7 @@ async function main() {
   const todayIso = new Date().toISOString().slice(0, 10);
   const { declared: registeredIcons } = await loadDeclaredIcons(ROOT);
   const { profiles, titleToSlug } = await loadContributors(CONTENT);
+  const orgIndex = await loadOrganizations(ROOT);
 
   const activityDates = new Map(Array.from(profiles.keys(), (s) => [s, []]));
   const activityCounts = new Map(Array.from(profiles.keys(), (s) => [s, 0]));
@@ -79,7 +81,7 @@ async function main() {
     if (slug) {
       activityCounts.set(slug, (activityCounts.get(slug) || 0) + 1);
       if (pageDate) activityDates.get(slug).push(pageDate);
-    } else {
+    } else if (!orgIndex.slugs.has(key) && !orgIndex.byName.has(key.toLowerCase())) {
       unprofiled.set(key, (unprofiled.get(key) || 0) + 1);
     }
   };

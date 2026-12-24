@@ -117,6 +117,7 @@ async function auditContentFiles({
   softwareSlugs,
   hardwareSlugs,
   initiativeSlugs,
+  orgSlugs = new Set(),
   recordPersonRef,
 }) {
   const mdFiles = (await findFilesWithExt(contentDir, ['.md'])).sort();
@@ -180,6 +181,12 @@ async function auditContentFiles({
     }
     if ('url' in fm) {
       taxonomyErrors.push([rel, "content entries must not set front-matter 'url' (use folder hierarchy or hugo.toml [[permalinks]])"]);
+    }
+    if ('org_slug' in fm && fm.org_slug != null && String(fm.org_slug).trim() !== '') {
+      const orgSlug = String(fm.org_slug).trim();
+      if (!orgSlugs.has(orgSlug)) {
+        taxonomyErrors.push([rel, `unknown org_slug ${JSON.stringify(orgSlug)} (not in data/organizations.toml)`]);
+      }
     }
 
     if (rel.startsWith('content/contributors/') && fileName === 'index.md') {

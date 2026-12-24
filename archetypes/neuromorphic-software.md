@@ -18,6 +18,7 @@ language: "Python"
 maintainer:
   - "contributor-slug" # Single slug or list of contributor slugs (or external names)
 # stars: 0 # Optional fallback star count for non-GitHub repositories
+# org_slug: "" # Optional canonical organization/lab slug from data/organizations.toml
 # hardware_tags: [] # Optional related hardware folder slugs
 draft: true
 ---

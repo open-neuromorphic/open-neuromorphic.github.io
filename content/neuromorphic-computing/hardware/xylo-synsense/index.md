@@ -1,6 +1,7 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: Xylo'
 type: neuromorphic-hardware
+org_slug: "synsense"
 image: xylo.png
 organization:
   group_name: null

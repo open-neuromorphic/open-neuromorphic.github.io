@@ -1,6 +1,7 @@
 ---
 title: "BrainCog"
 type: neuromorphic-software
+org_slug: "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences"
 description: Open-source SNN engine with documentation in English and Chinese.
 logo: braincog.png
 website: https://www.brain-cog.network/

@@ -6,10 +6,17 @@ OUTPUT: slice of Schema.org Person dicts
 {{- $res := slice -}}
 {{- range $people -}}
   {{- $contrib := partial "helpers/resolve-contributor.html" . -}}
-  {{- $personDict := dict "@type" "Person" "name" $contrib.name -}}
   {{- if $contrib.page -}}
-    {{- $personDict = merge $personDict (dict "url" $contrib.page.Permalink) -}}
+    {{- $res = $res | append (dict "@type" "Person" "name" $contrib.name "url" $contrib.page.Permalink) -}}
+  {{- else -}}
+    {{- $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) -}}
+    {{- if $org.found -}}
+      {{- $orgDict := dict "@type" "Organization" "name" $org.name -}}
+      {{- with $org.website -}}{{- $orgDict = merge $orgDict (dict "url" .) -}}{{- end -}}
+      {{- $res = $res | append $orgDict -}}
+    {{- else -}}
+      {{- $res = $res | append (dict "@type" "Person" "name" $contrib.name) -}}
+    {{- end -}}
   {{- end -}}
-  {{- $res = $res | append $personDict -}}
 {{- end -}}
 {{- return $res -}}

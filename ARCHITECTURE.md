@@ -26,6 +26,7 @@
 * **Contributor Profiles (`content/contributors/<slug>/index.md`)**: Support optional structured `role`, `affiliation`, `bio_summary`, `expertise`, and `lastmod` fields rendered on profile/directory cards and emitted in Schema.org `Person` JSON-LD (`structured-markup/contributor.html`) and `home.SearchIndex.json`.
 * **Initiatives & Stewardship Sections**: Use explicit `status` (`active` | `paused` | `completed` | `foundational`), optional `profile_badge`, optional `stewardship_target`, and date-bounded `contributors` entries (`slug`/`name`, `role`, `since`, `until`, `active`).
 * **Event Attribution**: Featured speakers/presenters live in `author`, while event hosts and stream/media coordinators live in `production_credits` (`role: "Host"`, `"Media Operations"`, etc.).
+* **Organization Entity Graph (`data/organizations.toml`)**: Canonical registry of hardware manufacturers, labs, universities, and sponsors resolved via `logic/get-organization-index.html` and `helpers/resolve-organization.html`. Hardware, software, and `data/supporters.toml` link via `org_slug` (and `data/supporters.toml` / `data/community_projects.toml` key software entries by `slug` instead of duplicating paths, logos, or repo URLs).
 
 ## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/scss/`)
 

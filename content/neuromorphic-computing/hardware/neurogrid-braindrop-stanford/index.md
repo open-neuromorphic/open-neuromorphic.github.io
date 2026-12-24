@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Stanford''s neuromorphic hardware: NeuroGrid (BrainDrop)'
 type: neuromorphic-hardware
+org_slug: "stanford"
 image: neurogrid.jpg
 organization:
   group_name: Brains in Silicon

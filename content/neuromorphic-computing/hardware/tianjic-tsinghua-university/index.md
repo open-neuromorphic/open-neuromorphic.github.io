@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Tsinghua University''s neuromorphic hardware: Tianjic'
 type: neuromorphic-hardware
+org_slug: "tsinghua-university"
 image: tianjic.jpg
 organization:
   group_name: null

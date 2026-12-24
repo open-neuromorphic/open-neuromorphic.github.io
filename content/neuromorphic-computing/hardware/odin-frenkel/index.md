@@ -1,6 +1,7 @@
 ---
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ODIN'
 type: neuromorphic-hardware
+org_slug: "charlotte-frenkel"
 image: odin.png
 organization:
   group_name: null

@@ -3,6 +3,7 @@ description: >-
   TEXEL is a mixed-signal neuromorphic research chip for on-chip learning and
   future BEOL memristive device integration.
 type: neuromorphic-hardware
+org_slug: "university-of-groningen"
 image: texel.png
 organization:
   group_name: Bio-Inspired Circuits and Systems Lab / CogniGron

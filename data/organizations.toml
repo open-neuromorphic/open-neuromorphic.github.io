@@ -1,0 +1,155 @@
+[[organizations]]
+slug = "applied-brain-research"
+name = "Applied Brain Research"
+kind = "research-lab"
+website = "https://www.appliedbrainresearch.com/"
+linkedin = "https://www.linkedin.com/company/applied-brain-research/"
+twitter = "https://x.com/abr_inc"
+
+[[organizations]]
+slug = "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences"
+name = "Brain-inspired Cognitive Intelligence Lab, Institute of Automation, Chinese Academy of Sciences"
+kind = "research-lab"
+
+[[organizations]]
+slug = "brainchip"
+name = "BrainChip"
+kind = "company"
+website = "https://brainchip.com/"
+linkedin = "https://www.linkedin.com/company/brainchip-holdings-limited/"
+twitter = "https://twitter.com/BrainChip_inc"
+wikipedia = "https://en.wikipedia.org/wiki/BrainChip"
+
+[[organizations]]
+slug = "capsize-llc"
+name = "Capsize LLC"
+kind = "company"
+
+[[organizations]]
+slug = "charlotte-frenkel"
+name = "Charlotte Frenkel"
+kind = "company"
+linkedin = "https://www.linkedin.com/in/cfrenkel/"
+twitter = "https://twitter.com/C_Frenkel/"
+
+[[organizations]]
+slug = "electronic-visions-group"
+name = "Electronic Visions Group"
+kind = "research-lab"
+
+[[organizations]]
+slug = "fmi-zenke-lab"
+name = "FMI Zenke Lab"
+kind = "research-lab"
+
+[[organizations]]
+slug = "heidelberg-university"
+name = "Heidelberg University"
+kind = "university"
+linkedin = "https://www.linkedin.com/company/ebrains-eu/"
+twitter = "https://twitter.com/ebrains_eu"
+
+[[organizations]]
+slug = "ibm"
+name = "IBM"
+kind = "company"
+website = "https://www.ibm.com/"
+linkedin = "https://www.linkedin.com/company/ibm/"
+wikipedia = "https://en.wikipedia.org/wiki/IBM_NorthPole"
+
+[[organizations]]
+slug = "imec"
+name = "imec"
+kind = "company"
+website = "https://www.imec-int.com/en/the-netherlands"
+linkedin = "https://www.linkedin.com/company/imec-the-netherlands"
+twitter = "https://twitter.com/imec_int"
+wikipedia = "https://en.wikipedia.org/wiki/IMEC"
+
+[[organizations]]
+slug = "ini"
+name = "INI"
+kind = "company"
+
+[[organizations]]
+slug = "innatera"
+name = "Innatera"
+kind = "company"
+website = "https://www.innatera.com/"
+linkedin = "https://www.linkedin.com/company/innatera/"
+
+[[organizations]]
+slug = "institute-of-neuroinformatics"
+name = "Institute of Neuroinformatics"
+kind = "research-lab"
+website = "https://www.ini.uzh.ch/en.html"
+linkedin = "https://www.linkedin.com/company/institute-of-neuroinformatics-uni-eth-zurich/"
+
+[[organizations]]
+slug = "intel"
+name = "Intel"
+kind = "company"
+website = "https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html"
+linkedin = "https://www.linkedin.com/company/intel-corporation/"
+twitter = "https://twitter.com/intel"
+wikipedia = "https://en.wikipedia.org/wiki/Cognitive_computer#Intel_Loihi_chip"
+
+[[organizations]]
+slug = "intel-nc-team"
+name = "Intel NC team"
+kind = "company"
+
+[[organizations]]
+slug = "neucom"
+name = "Neucom"
+kind = "company"
+website = "https://www.neucom.ai"
+linkedin = "https://www.linkedin.com/company/neucom-dk"
+
+[[organizations]]
+slug = "neural-adaptive-computing-laboratory-nac-lab"
+name = "Neural Adaptive Computing Laboratory (NAC Lab)"
+kind = "research-lab"
+
+[[organizations]]
+slug = "stanford"
+name = "Stanford"
+kind = "company"
+website = "https://web.stanford.edu/group/brainsinsilicon/"
+wikipedia = "https://en.wikipedia.org/wiki/Neurogrid"
+
+[[organizations]]
+slug = "synsense"
+name = "SynSense"
+kind = "company"
+website = "https://www.synsense.ai/"
+linkedin = "https://www.linkedin.com/company/synsense-neuromorphic/"
+twitter = "https://twitter.com/SynSenseNeuro"
+
+[[organizations]]
+slug = "technische-universitat-dresden"
+name = "Technische Universität Dresden"
+kind = "university"
+website = "https://tu-dresden.de/"
+wikipedia = "https://en.wikipedia.org/wiki/SpiNNaker"
+
+[[organizations]]
+slug = "tsinghua-university"
+name = "Tsinghua University"
+kind = "university"
+website = "https://www.tsinghua.edu.cn/en/index.htm"
+linkedin = "https://www.linkedin.com/school/tsinghua-university/"
+wikipedia = "https://en.wikipedia.org/wiki/Tsinghua_University"
+
+[[organizations]]
+slug = "uc-santa-cruz"
+name = "UC Santa Cruz"
+kind = "university"
+aliases = ["UCSC"]
+website = "https://www.ucsc.edu/"
+
+[[organizations]]
+slug = "university-of-groningen"
+name = "University of Groningen"
+kind = "university"
+website = "https://www.rug.nl/research/zernike/bio-inspired-circuits-and-systems/"
