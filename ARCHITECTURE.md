@@ -89,9 +89,9 @@
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
 * Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` focus-trap/modal helpers; global scripts concatenate in `essentials/script.html` while page-only scripts load via `helpers/page-script.html` and `block "scripts"`).
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, SCSS collision safety, theme tokens, decorative comments, and partial references).
-* Shared Node.js automation utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `findFilesWithExt`) live in `scripts/lib/utils.js`.
+* Shared Node.js automation utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `findFilesWithExt`, `toPosixRel`) live in `scripts/lib/utils.js`, with modular validation checks under `scripts/lib/validators/` shared by `scripts/validateContent.js` and `scripts/auditContributors.js`.
 * Run before committing:
-  * `python3 scripts/normalize_content.py` (add `--apply` to write front-matter fixes)
+  * `python3 scripts/normalize_content.py --check` (add `--apply` to write front-matter fixes)
   * `node scripts/validateContent.js --strict`
   * `hugo --gc --minify --cleanDestinationDir --printPathWarnings`
   * `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`

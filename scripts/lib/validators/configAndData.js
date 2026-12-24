@@ -1,0 +1,176 @@
+"use strict";
+
+const fs = require('fs/promises');
+const path = require('path');
+const toml = require('@iarna/toml');
+const { pathExists, toPosixRel } = require('../utils');
+
+const REQUIRED_SITE_LINKS = [
+  'github_repo',
+  'github_dev_content',
+  'github_edit_content',
+  'github_issues',
+  'github_new_issue',
+  'github_new_hardware',
+  'github_new_software',
+  'discord_invite',
+  'youtube_channel',
+  'contact_email',
+];
+
+function extractTomlLinksFromObject(node, keySet, found) {
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      extractTomlLinksFromObject(item, keySet, found);
+    }
+  } else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) {
+      if (keySet.has(k) && typeof v === 'string' && v.trim()) {
+        found.push(v.trim());
+      } else {
+        extractTomlLinksFromObject(v, keySet, found);
+      }
+    }
+  }
+}
+
+async function auditConfigAndDataLinks(root, validPaths) {
+  const targets = [
+    [path.join(root, 'data/event-types.toml'), ['section']],
+    [path.join(root, 'data/nav_sidebars.toml'), ['path']],
+    [path.join(root, 'data/homepage.toml'), ['cta_link', 'url', 'link']],
+    [path.join(root, 'data/supporters.toml'), ['page_path']],
+    [path.join(root, 'data/recurring_events.toml'), ['details_page_link']],
+    [path.join(root, 'config/_default/menus.en.toml'), ['url']],
+  ];
+  const taxonomyPrefixes = ['tags/', 'categories/', 'authors/'];
+  const broken = [];
+
+  for (const [filePath, keys] of targets) {
+    if (!(await pathExists(filePath))) continue;
+    const parsed = toml.parse(await fs.readFile(filePath, 'utf8'));
+    const links = [];
+    extractTomlLinksFromObject(parsed, new Set(keys), links);
+    for (const rawLink of links) {
+      if (/^(https?:\/\/|mailto:|tel:|#)/.test(rawLink)) continue;
+      const pathOnly = rawLink.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
+      if (validPaths.has(pathOnly)) continue;
+      if (taxonomyPrefixes.some((prefix) => pathOnly.startsWith(prefix))) continue;
+      broken.push([toPosixRel(root, filePath), rawLink]);
+    }
+  }
+  return broken;
+}
+
+async function auditGovernanceData(root, recordPersonRef) {
+  const errors = [];
+  const govFile = path.join(root, 'data/governance.toml');
+  if (!(await pathExists(govFile))) return errors;
+  const parsed = toml.parse(await fs.readFile(govFile, 'utf8'));
+  const checkEntry = (section, entry) => {
+    if (!entry || typeof entry !== 'object') {
+      errors.push(['data/governance.toml', `${section} entry must be an object`]);
+      return;
+    }
+    const ref = entry.slug || entry.name;
+    if (!ref) {
+      errors.push(['data/governance.toml', `${section} entry missing slug or name`]);
+    } else {
+      recordPersonRef('data/governance.toml', section, String(ref));
+    }
+    if (entry.since != null) {
+      const sDt = new Date(entry.since);
+      if (Number.isNaN(sDt.getTime())) {
+        errors.push(['data/governance.toml', `${section} invalid since ${JSON.stringify(entry.since)}`]);
+      } else if (entry.until != null) {
+        const uDt = new Date(entry.until);
+        if (Number.isNaN(uDt.getTime()) || uDt.getTime() < sDt.getTime()) {
+          errors.push(['data/governance.toml', `${section} invalid until ${JSON.stringify(entry.until)}`]);
+        }
+      }
+    }
+  };
+
+  for (const section of ['core_leadership_team', 'voting_members', 'founders']) {
+    for (const entry of parsed[section] || []) checkEntry(section, entry);
+  }
+  for (const term of parsed.past_leadership_terms || []) {
+    if (term.since != null && Number.isNaN(new Date(term.since).getTime())) {
+      errors.push(['data/governance.toml', `past_leadership_terms invalid since ${JSON.stringify(term.since)}`]);
+    }
+    if (term.until != null && Number.isNaN(new Date(term.until).getTime())) {
+      errors.push(['data/governance.toml', `past_leadership_terms invalid until ${JSON.stringify(term.until)}`]);
+    }
+    for (const officer of term.officers || []) {
+      checkEntry('past_leadership_terms.officers', officer);
+    }
+  }
+  return errors;
+}
+
+async function auditTownHallsData(root, recordPersonRef) {
+  const thFile = path.join(root, 'data/town_halls.toml');
+  if (!(await pathExists(thFile))) return;
+  const parsed = toml.parse(await fs.readFile(thFile, 'utf8'));
+  for (const ev of parsed.past_events || []) {
+    if (!ev || !Array.isArray(ev.participants)) continue;
+    for (const p of ev.participants) {
+      recordPersonRef('data/town_halls.toml', 'participants', String(p));
+    }
+  }
+}
+
+async function loadTomlPeopleRefs(root) {
+  const refs = [];
+  const collect = (_src, _field, ref) => refs.push(ref);
+  await auditGovernanceData(root, collect);
+  await auditTownHallsData(root, collect);
+  return refs;
+}
+
+async function auditParamsLinks(root) {
+  const paramsFile = path.join(root, 'config/_default/params.toml');
+  if (!(await pathExists(paramsFile))) return ['missing config/_default/params.toml'];
+  const parsed = toml.parse(await fs.readFile(paramsFile, 'utf8'));
+  const links = parsed && parsed.links && typeof parsed.links === 'object' ? parsed.links : {};
+  return REQUIRED_SITE_LINKS.filter((k) => !String(links[k] || '').trim());
+}
+
+async function auditThemeConfig(root) {
+  const errors = [];
+  const themeFile = path.join(root, 'data/theme.json');
+  if (!(await pathExists(themeFile))) return ['missing data/theme.json'];
+  const theme = JSON.parse(await fs.readFile(themeFile, 'utf8'));
+  const themeKeys = ['primary', 'secondary', 'accent', 'body', 'border', 'theme_light', 'theme_dark'];
+  const textKeys = ['default', 'dark', 'light'];
+
+  for (const mode of ['default', 'darkmode']) {
+    const section = theme && theme.colors && theme.colors[mode];
+    if (!section) {
+      errors.push(`theme.json missing colors.${mode}`);
+      continue;
+    }
+    for (const key of themeKeys) {
+      if (!String((section.theme_color || {})[key] || '').trim()) {
+        errors.push(`theme.json empty colors.${mode}.theme_color.${key}`);
+      }
+    }
+    for (const key of textKeys) {
+      if (!String((section.text_color || {})[key] || '').trim()) {
+        errors.push(`theme.json empty colors.${mode}.text_color.${key}`);
+      }
+    }
+  }
+  return errors;
+}
+
+module.exports = {
+  REQUIRED_SITE_LINKS,
+  extractTomlLinksFromObject,
+  auditConfigAndDataLinks,
+  auditGovernanceData,
+  auditTownHallsData,
+  loadTomlPeopleRefs,
+  auditParamsLinks,
+  auditThemeConfig,
+};

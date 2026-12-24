@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "hugo serve --buildFuture",
     "validate": "node scripts/validateContent.js --strict",
+    "audit-contributors": "node scripts/auditContributors.js",
     "hugo-build": "hugo --gc --minify --buildFuture --templateMetrics --templateMetricsHints --forceSyncStatic -e production",
     "build": "npm run validate && npm run fetch-stars && npm run update-mission-board && npm run og-images && npm run hugo-build",
     "build-preview": "npm run fetch-stars && npm run update-mission-board && npm run og-images && hugo server --disableFastRender --buildFuture --navigateToChanged --templateMetrics --templateMetricsHints  --forceSyncStatic -e production --minify",

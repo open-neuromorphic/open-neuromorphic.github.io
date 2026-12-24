@@ -1,9 +1,13 @@
 "use strict";
 
 const { stat, readdir, readFile } = require('fs/promises');
-const { join, dirname, resolve } = require('path');
+const { join, dirname, resolve, relative, sep } = require('path');
 const matter = require('gray-matter');
 const toml = require('@iarna/toml');
+
+function toPosixRel(root, targetPath) {
+  return relative(root, targetPath).split(sep).join('/');
+}
 
 async function pathExists(filePath) {
   try {
@@ -178,6 +182,7 @@ async function loadContributors(contentRoot) {
 }
 
 module.exports = {
+  toPosixRel,
   pathExists,
   findFilesWithExt,
   findMarkdownFiles,

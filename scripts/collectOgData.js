@@ -6,6 +6,7 @@ const { join, dirname, basename, sep } = require('path');
 const { readFile, mkdir, writeFile } = require('fs/promises');
 const mimeTypes = require('mime-types');
 const crypto = require('crypto');
+const toml = require('@iarna/toml');
 const {
   pathExists,
   findMarkdownFiles,
@@ -27,7 +28,7 @@ const OG_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'template.h
 const EVENT_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html');
 const YOUTUBE_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html');
 const HOMEPAGE_TITLE = "Advancing Neuromorphic Computing, Together.";
-const HOMEPAGE_DESCRIPTION = "Open Neuromorphic (ONM) is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.";
+const DEFAULT_HOMEPAGE_DESCRIPTION = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.";
 const SIZES = [
   { width: 1200, height: 630, suffix: '16x9' },
   { width: 1200, height: 900, suffix: '4x3' },
@@ -255,13 +256,24 @@ async function collectData() {
     pages: [],
   };
 
+  let homepageDescription = DEFAULT_HOMEPAGE_DESCRIPTION;
+  const paramsPath = join(PROJECT_ROOT, 'config', '_default', 'params.toml');
+  if (await pathExists(paramsPath)) {
+    try {
+      const parsedParams = toml.parse(await readFile(paramsPath, 'utf8'));
+      if (parsedParams && typeof parsedParams.homepageTitle === 'string' && parsedParams.homepageTitle.trim()) {
+        homepageDescription = parsedParams.homepageTitle.trim();
+      }
+    } catch {}
+  }
+
   const homepageOgDir = join(STATIC_DIR, 'images');
   await ensureDir(homepageOgDir);
   outputData.pages.push({
     title: HOMEPAGE_TITLE,
-    description: HOMEPAGE_DESCRIPTION,
+    description: homepageDescription,
     outputs: SIZES.map(s => ({ path: join(homepageOgDir, `og-image-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' })),
-    finalHash: createHash(createHash(HOMEPAGE_TITLE + HOMEPAGE_DESCRIPTION) + globalHash)
+    finalHash: createHash(createHash(HOMEPAGE_TITLE + homepageDescription) + globalHash)
   });
 
   const markdownFiles = await findMarkdownFiles(CONTENT_ROOT_DIR);
