@@ -417,10 +417,6 @@
   @apply bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300 border border-blue-400;
 }
 
-.meta-icon-img {
-  @apply inline h-[30px];
-}
-
 .section-title {
   @apply text-center mb-4;
 }
@@ -444,12 +440,6 @@ div.chart {
   margin-bottom: 1rem;
   overflow-x: auto;
   svg { display: inherit; }
-}
-
-.toc {
-  position: sticky;
-  top: 7rem;
-  align-self: start;
 }
 
 #tableOfContentContainer {

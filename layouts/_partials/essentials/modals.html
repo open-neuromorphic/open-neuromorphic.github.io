@@ -37,6 +37,5 @@
     </div>
   </div>
 </div>
-{{ $searchJS := resources.Get "js/search.js" | minify | fingerprint }}
-<script src="{{ $searchJS.RelPermalink }}" integrity="{{ $searchJS.Data.Integrity }}" defer></script>
+{{ partialCached "helpers/page-script.html" "js/search.js" "js/search.js" }}
 {{ end }}

@@ -38,5 +38,9 @@
 {{ partial "essentials/script.html" . }}
 {{ partial "essentials/modals.html" . }}
 {{ end }}
+{{ if .HasShortcode "chart" }}
+{{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
+{{ end }}
+{{ block "scripts" . }}{{ end }}
 </body>
 </html>

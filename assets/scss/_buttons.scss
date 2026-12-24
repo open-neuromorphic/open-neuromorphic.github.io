@@ -24,8 +24,7 @@
   border-radius: 0.5rem;
 }
 
-.btn.btn-primary,
-.btn.btn-new-primary {
+.btn.btn-primary {
   background-image: none;
   background-color: #4f46e5;
   border-color: #4f46e5;
@@ -34,9 +33,7 @@
 }
 
 .btn.btn-primary:hover,
-.btn.btn-new-primary:hover,
-.btn.btn-primary:focus-visible,
-.btn.btn-new-primary:focus-visible {
+.btn.btn-primary:focus-visible {
   background-image: none;
   background-color: #4338ca;
   border-color: #4338ca;
@@ -44,12 +41,11 @@
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
-.btn.btn-new-primary:hover {
+.btn.btn-primary:hover {
   transform: translateY(-1px);
 }
 
-.dark .btn.btn-primary,
-.dark .btn.btn-new-primary {
+.dark .btn.btn-primary {
   background-image: none;
   background-color: var(--color-primary);
   border-color: var(--color-primary);
@@ -58,9 +54,7 @@
 }
 
 .dark .btn.btn-primary:hover,
-.dark .btn.btn-new-primary:hover,
-.dark .btn.btn-primary:focus-visible,
-.dark .btn.btn-new-primary:focus-visible {
+.dark .btn.btn-primary:focus-visible {
   background-image: none;
   background-color: #a5b4fc;
   border-color: #a5b4fc;
@@ -68,8 +62,7 @@
   box-shadow: 0 4px 14px rgba(140, 158, 255, 0.25);
 }
 
-.btn.btn-outline-primary,
-.btn.btn-new-outline {
+.btn.btn-outline-primary {
   background-image: none;
   background-color: rgba(255, 255, 255, 0.9);
   border-color: rgba(79, 70, 229, 0.38);
@@ -77,17 +70,14 @@
 }
 
 .btn.btn-outline-primary:hover,
-.btn.btn-new-outline:hover,
-.btn.btn-outline-primary:focus-visible,
-.btn.btn-new-outline:focus-visible {
+.btn.btn-outline-primary:focus-visible {
   background-image: none;
   background-color: #eef2ff;
   border-color: #4f46e5;
   color: #3730a3;
 }
 
-.dark .btn.btn-outline-primary,
-.dark .btn.btn-new-outline {
+.dark .btn.btn-outline-primary {
   background-image: none;
   background-color: rgba(140, 158, 255, 0.08);
   border-color: rgba(140, 158, 255, 0.38);
@@ -95,9 +85,7 @@
 }
 
 .dark .btn.btn-outline-primary:hover,
-.dark .btn.btn-new-outline:hover,
-.dark .btn.btn-outline-primary:focus-visible,
-.dark .btn.btn-new-outline:focus-visible {
+.dark .btn.btn-outline-primary:focus-visible {
   background-image: none;
   background-color: rgba(140, 158, 255, 0.16);
   border-color: var(--color-primary);

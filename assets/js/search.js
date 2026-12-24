@@ -162,12 +162,7 @@
 
   const showModal = () => {
     if (!searchModal.classList.contains('hidden')) return;
-    const ogModal = document.getElementById('og-image-modal');
-    const ogClose = document.getElementById('og-modal-close');
-    if (ogModal && !ogModal.classList.contains('hidden') && ogClose) ogClose.click();
-    const lbClose = document.getElementById('lb-close');
-    const lbOverlay = document.getElementById('lb-overlay');
-    if (lbOverlay && lbOverlay.classList.contains('lb-open') && lbClose) lbClose.click();
+    if (window.ONM) window.ONM.closeOtherModals('search');
     previousFocus = document.activeElement;
     searchModal.classList.remove('hidden');
     searchModal.classList.add('flex');
@@ -177,7 +172,7 @@
     initFuse();
   };
 
-  const hideModal = () => {
+  const hideModal = (restoreFocus = true) => {
     if (searchModal.classList.contains('hidden')) return;
     clearTimeout(debounceTimer);
     searchModal.classList.add('hidden');
@@ -186,11 +181,12 @@
     if (searchInput) searchInput.value = '';
     resetResults();
     document.body.style.overflow = '';
-    if (previousFocus && typeof previousFocus.focus === 'function') {
+    if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === 'function') {
       previousFocus.focus();
     }
     previousFocus = null;
   };
+  if (window.ONM) window.ONM.registerModal('search', () => hideModal(false));
 
   function updateActiveResult(links, nextIndex) {
     if (!links.length) return;
@@ -238,15 +234,7 @@
     }
     if (!isOpen) return;
     if (e.key === 'Tab') {
-      const fs = Array.from(searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')).filter(
-        (el) => el.offsetParent !== null
-      );
-      if (fs.length) {
-        const first = fs[0], last = fs[fs.length - 1];
-        if (!searchModal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
+      if (window.ONM) window.ONM.trapFocus(searchModal, e, 'a[href], button:not([disabled]), input:not([disabled])');
       return;
     }
     const links = Array.from(searchResults.querySelectorAll('a[href]'));
@@ -349,9 +337,5 @@
   }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSearch);
-  } else {
-    initSearch();
-  }
+  if (window.ONM) window.ONM.onReady(initSearch);
 })();

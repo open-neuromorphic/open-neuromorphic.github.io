@@ -20,12 +20,12 @@
   {{ if or .website .source_code }}
   <div class="grid {{ if and .website .source_code }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
     {{ with .website }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}
     {{ with .source_code }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Source Code {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}

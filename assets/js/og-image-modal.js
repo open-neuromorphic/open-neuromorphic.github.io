@@ -10,12 +10,7 @@
     let previousFocus = null;
 
     const showModal = () => {
-      const searchModal = document.querySelector('[data-search-modal]');
-      const searchClose = document.querySelector('[data-search-close]');
-      if (searchModal && !searchModal.classList.contains('hidden') && searchClose) searchClose.click();
-      const lbClose = document.getElementById('lb-close');
-      const lbOverlay = document.getElementById('lb-overlay');
-      if (lbOverlay && lbOverlay.classList.contains('lb-open') && lbClose) lbClose.click();
+      if (window.ONM) window.ONM.closeOtherModals('og-image');
       if (modal.classList.contains('hidden')) previousFocus = document.activeElement;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -24,17 +19,18 @@
       closeBtn.focus();
     };
 
-    const hideModal = () => {
+    const hideModal = (restoreFocus = true) => {
       if (modal.classList.contains('hidden')) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
-      if (previousFocus && typeof previousFocus.focus === 'function') {
+      if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === 'function') {
         previousFocus.focus();
       }
       previousFocus = null;
     };
+    if (window.ONM) window.ONM.registerModal('og-image', () => hideModal(false));
 
     closeBtn.addEventListener('click', hideModal);
     modal.addEventListener('click', (e) => {
@@ -45,16 +41,8 @@
     document.addEventListener('keydown', (e) => {
       if (modal.classList.contains('hidden')) return;
       if (e.key === 'Escape') { hideModal(); return; }
-      if (e.key === 'Tab') {
-        const fs = Array.from(modal.querySelectorAll('a[href], button:not([disabled])')).filter(
-          (el) => el.offsetParent !== null
-        );
-        if (fs.length) {
-          const first = fs[0], last = fs[fs.length - 1];
-          if (!modal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        }
+      if (e.key === 'Tab' && window.ONM) {
+        window.ONM.trapFocus(modal, e, 'a[href], button:not([disabled])');
       }
     });
 
@@ -91,7 +79,7 @@
           const downloadLink = document.createElement('a');
           downloadLink.href = img.url || '#';
           downloadLink.download = img.filename || '';
-          downloadLink.className = 'btn btn-sm btn-new-primary';
+          downloadLink.className = 'btn btn-sm btn-primary';
           downloadLink.textContent = 'Download';
           btnWrap.appendChild(downloadLink);
 
@@ -119,9 +107,5 @@
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initOgImageModal);
-  } else {
-    initOgImageModal();
-  }
+  if (window.ONM) window.ONM.onReady(initOgImageModal);
 })();

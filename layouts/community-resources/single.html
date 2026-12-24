@@ -13,7 +13,7 @@
               {{ with .Params.website }}
                 {{ if in . "youtube.com" }}
                   <div class="text-center mt-4">
-                    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary">
+                    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary">
                       {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-2") }}
                       View YouTube Channel
                     </a>
@@ -87,7 +87,7 @@
 
               {{ with .Params.website }}
                 {{ $siteResolved := partial "helpers/resolve-link.html" (dict "url" . "ctx" $) }}
-                <a href="{{ $siteResolved.url }}"{{ if $siteResolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-new-primary w-full flex items-center justify-center">
+                <a href="{{ $siteResolved.url }}"{{ if $siteResolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-primary w-full flex items-center justify-center">
                   Visit Resource {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-2") }}
                 </a>
               {{ end }}

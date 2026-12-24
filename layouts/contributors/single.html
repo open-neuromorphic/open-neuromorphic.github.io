@@ -403,3 +403,6 @@
     </div>
   </section>
 {{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/contributor-filters.js" "js/contributor-filters.js" }}
+{{ end }}

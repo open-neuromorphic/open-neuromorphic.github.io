@@ -97,3 +97,6 @@
     </div>
   </section>
 {{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/mission-board-filters.js" "js/mission-board-filters.js" }}
+{{ end }}

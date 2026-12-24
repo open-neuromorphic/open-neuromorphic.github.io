@@ -34,11 +34,11 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-          <a href="{{ .RelPermalink }}#our-governance-core-leadership-team" class="btn btn-sm btn-new-outline inline-flex items-center gap-1.5 !no-underline">
+          <a href="{{ .RelPermalink }}#our-governance-core-leadership-team" class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5 !no-underline">
             <span>Core Leadership</span>
             {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
           </a>
-          <a href="{{ .RelPermalink }}#voting-members" class="btn btn-sm btn-new-outline inline-flex items-center gap-1.5 !no-underline">
+          <a href="{{ .RelPermalink }}#voting-members" class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5 !no-underline">
             <span>Voting Members</span>
             {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
           </a>
@@ -208,7 +208,7 @@
 
       <div id="contrib-empty-state" class="hidden mt-6 p-10 text-center content-panel rounded-xl border border-border dark:border-white/10">
         <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No contributors matched your current search or filter criteria.</p>
-        <button type="button" id="contrib-empty-reset" class="btn btn-sm btn-new-outline">Reset Filters</button>
+        <button type="button" id="contrib-empty-reset" class="btn btn-sm btn-outline-primary">Reset Filters</button>
       </div>
     </div>
 
@@ -223,4 +223,7 @@
     </div>
   </div>
 </section>
+{{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/contributor-filters.js" "js/contributor-filters.js" }}
 {{ end }}

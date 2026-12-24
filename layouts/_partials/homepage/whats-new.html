@@ -27,7 +27,7 @@
         {{ $workshopsPage := site.GetPage "workshops" }}
         {{ if and $workshopsPage (gt (len $sortedAllUpcomingEvents) 3) }}
           <div class="text-center mt-0">
-            <a href="{{ $workshopsPage.RelPermalink }}" class="btn btn-new-outline">View All Events</a>
+            <a href="{{ $workshopsPage.RelPermalink }}" class="btn btn-outline-primary">View All Events</a>
           </div>
         {{ end }}
       </div>

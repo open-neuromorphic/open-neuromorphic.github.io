@@ -33,7 +33,7 @@
   * `@layer base`: `_fonts.scss` (self-hosted Inter & Roboto Slab), `_base.scss` (element defaults, scroll behavior, headings).
   * `@layer components`: `_components.scss` (`.section`, `.container`, `.content` prose/tables/blockquotes/images, `.contributor-socials`), `_buttons.scss`, `_navigation.scss` (navbar, dropdowns, `.mega-menu`, `.mobile-nav-*`, `.footer-*`), `_cards.scss` (`.card-surface*`, `.date-badge`, `.author-card*`, `.event-card*`, `.involvement-card`, `.link-card`, `.news-card`, `.journey-ribbon-*`), `_features.scss` (`.hero-section`, `.community-partners-section`, `.contributor-timeline`, `.contrib-filter-btn`, `.og-preview-*`, `.cookie-box`, `.filter-panel-glow`, `.support-badge`, etc.).
   * Unlayered typography rules: `_typography.scss` (`.gradient-text`, `nav#TableOfContents` / `nav.sidebar-nav`, scoped link underline styles, image attribution captions).
-* **Theme override stylesheets (`layouts/_partials/essentials/style.html`)**: `buttons-theme.scss`, `links-theme.scss` (compiled alongside `main.scss`).
+* **Lightbox stylesheet (`layouts/_partials/essentials/style.html`)**: `lightbox.scss` (compiled alongside `main.scss`; prose links and blockquotes live in `_typography.scss` and `_components.scss`).
 
 ## Software Category Hierarchy
 
@@ -87,7 +87,7 @@
 * Use `hugo.Data` (never `site.Data` / `.Site.Data`).
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
-* Interactive behaviors live in `assets/js/` and are concatenated in `layouts/_partials/essentials/script.html` (avoid inline `<script>` / `<style>` in partials).
+* Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` focus-trap/modal helpers; global scripts concatenate in `essentials/script.html` while page-only scripts load via `helpers/page-script.html` and `block "scripts"`).
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, SCSS collision safety, theme tokens, decorative comments, and partial references).
 * Shared Node.js automation utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `findFilesWithExt`) live in `scripts/lib/utils.js`.
 * Run before committing:

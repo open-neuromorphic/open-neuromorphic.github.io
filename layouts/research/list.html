@@ -22,10 +22,10 @@
           <div class="text-center mt-12">
             <div class="flex flex-wrap justify-center gap-4">
               {{ with site.GetPage "neuromorphic-computing/research/papers" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-new-primary">View Full Research Registry</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-primary">View Full Research Registry</a>
               {{ end }}
               {{ with site.GetPage "tags/onr" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-new-outline">View all ONR Blog Posts</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-outline-primary">View all ONR Blog Posts</a>
               {{ end }}
             </div>
           </div>
@@ -66,4 +66,7 @@
     </div>
   </div>
 </section>
+{{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/endorsement-slideshow.js" "js/endorsement-slideshow.js" }}
 {{ end }}

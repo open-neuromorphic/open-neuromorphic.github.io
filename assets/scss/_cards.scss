@@ -63,12 +63,6 @@
   &__image {
     @apply w-full rounded mb-0;
   }
-  &__play-icon-overlay {
-    @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-40 group-hover:opacity-100 transition-opacity duration-300;
-    svg {
-      @apply h-12 w-12 text-gray-300;
-    }
-  }
   &__content-container {
     .event-card--wide & {
       @apply pl-0 lg:pl-4;
@@ -85,9 +79,6 @@
   }
   &__meta-item {
     @apply mr-4 inline-block;
-    i {
-      @apply mr-2;
-    }
   }
   &__description {
     .event-card--grid &,
@@ -111,9 +102,6 @@
   &__icon {
     @apply mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    i {
-      @apply text-3xl text-white;
-    }
   }
   &__title {
     @apply text-2xl font-bold text-dark dark:text-darkmode-dark mb-3;

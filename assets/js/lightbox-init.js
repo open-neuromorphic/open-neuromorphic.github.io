@@ -1,8 +1,6 @@
 (function () {
   "use strict";
 
-  const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
   const getCaptionFragment = (trigger) => {
     const frag = document.createDocumentFragment();
 
@@ -55,17 +53,18 @@
 
     const isOpen = () => Boolean(overlay && overlay.classList.contains("lb-open"));
 
-    const closeModal = () => {
+    const closeModal = (restoreFocus = true) => {
       if (!isOpen()) return;
       overlay.classList.remove("lb-open");
       overlay.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
       activeGallery = [];
-      if (previousFocus && typeof previousFocus.focus === "function") {
+      if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === "function") {
         previousFocus.focus();
       }
       previousFocus = null;
     };
+    if (window.ONM) window.ONM.registerModal("lightbox", () => closeModal(false));
 
     const renderSlide = (index) => {
       if (!activeGallery.length) return;
@@ -183,23 +182,8 @@
           renderSlide(activeIndex + 1);
           return;
         }
-        if (e.key === "Tab") {
-          const fs = Array.from(dialog.querySelectorAll(FOCUSABLE)).filter(
-            (el) => el.offsetParent !== null
-          );
-          if (!fs.length) return;
-          const first = fs[0];
-          const last = fs[fs.length - 1];
-          if (!dialog.contains(document.activeElement)) {
-            e.preventDefault();
-            (e.shiftKey ? last : first).focus();
-          } else if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
+        if (e.key === "Tab" && window.ONM) {
+          window.ONM.trapFocus(dialog, e);
         }
       });
 
@@ -214,16 +198,7 @@
       e.preventDefault();
       ensureModal();
 
-      const searchModal = document.querySelector("[data-search-modal]");
-      const searchClose = document.querySelector("[data-search-close]");
-      if (searchModal && !searchModal.classList.contains("hidden") && searchClose) {
-        searchClose.click();
-      }
-      const ogModal = document.getElementById("og-image-modal");
-      const ogClose = document.getElementById("og-modal-close");
-      if (ogModal && !ogModal.classList.contains("hidden") && ogClose) {
-        ogClose.click();
-      }
+      if (window.ONM) window.ONM.closeOtherModals("lightbox");
 
       const galleryName = trigger.getAttribute("data-gallery");
       if (galleryName) {
@@ -246,9 +221,5 @@
     });
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initLightbox);
-  } else {
-    initLightbox();
-  }
+  if (window.ONM) window.ONM.onReady(initLightbox);
 })();

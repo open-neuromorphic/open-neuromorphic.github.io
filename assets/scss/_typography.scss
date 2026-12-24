@@ -70,8 +70,8 @@ nav.sidebar-nav {
 
 .styled-link,
 .byline-link,
-.content :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *, .btn))),
-section a:not(
+.content :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *, .btn, .footnote-ref, .footnote-backref)),
+section :where(a:not(
   .breadcrumb-link-parent,
   .social-link-container,
   .btn,
@@ -84,8 +84,10 @@ section a:not(
   .supporter-card,
   .partner-logo-link,
   .next-article-card,
-  .event-card__image-link
-):not(.contributor-socials a):not(nav[aria-label="Pagination"] a):not(.author-card a):not(.contrib-spotlight-card a),
+  .event-card__image-link,
+  .footnote-ref,
+  .footnote-backref
+):not(.contributor-socials a):not(nav[aria-label="Pagination"] a):not(.author-card a):not(.contrib-spotlight-card a)),
 section a.social-link-container .social-link-text,
 .breadcrumb-link-text,
 .hardware-card-wide-link h3,
@@ -112,6 +114,140 @@ a.breadcrumb-link-parent {
 h1 a, h2 a, h3 a, h4 a, h5 a {
   text-decoration: none !important;
   font-weight: inherit !important;
+}
+
+@mixin prose-links {
+  .content,
+  .prose {
+    p,
+    blockquote,
+    td,
+    th,
+    figcaption,
+    > ul li,
+    > ol li {
+      a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) {
+        @content;
+      }
+    }
+  }
+
+  a.styled-link:not(.footnote-ref):not(.footnote-backref) {
+    @content;
+  }
+}
+
+@include prose-links {
+  color: #2e3268 !important;
+  border-bottom: 0;
+  background-image: none;
+  text-decoration-line: underline !important;
+  text-decoration-style: solid;
+  text-decoration-color: rgba(67, 56, 202, 0.72) !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 3px !important;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+
+  strong,
+  em,
+  code {
+    color: inherit !important;
+  }
+
+  &:hover {
+    color: #4338ca !important;
+    text-decoration-color: #4338ca !important;
+    text-decoration-thickness: 2px !important;
+  }
+}
+
+.dark {
+  @include prose-links {
+    color: #e2e6ff !important;
+    text-decoration-color: #a5b4fc !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 4px !important;
+
+    &:hover {
+      color: #c7d2fe !important;
+      text-decoration-color: #e0e7ff !important;
+    }
+  }
+
+  .link-card__title {
+    text-decoration-color: rgba(165, 180, 252, 0.85) !important;
+    text-decoration-thickness: 1.5px !important;
+    text-underline-offset: 4px !important;
+  }
+}
+
+.content,
+.prose {
+  sup[id*="fnref"],
+  sup:has(> a.footnote-ref) {
+    margin-left: 0.15em;
+  }
+
+  sup[id*="fnref"] + sup[id*="fnref"],
+  sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref) {
+    margin-left: 0 !important;
+
+    &::before {
+      content: ",";
+      margin-right: 0.16em;
+      font-size: 0.85em;
+      color: #6b7280;
+      text-decoration: none;
+      display: inline;
+    }
+  }
+
+  a.footnote-ref {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    color: #4338ca !important;
+    border-bottom: 0;
+    background-image: none;
+    text-decoration-line: none !important;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: #312e81 !important;
+      text-decoration-line: none !important;
+    }
+  }
+
+  a.footnote-backref {
+    margin-left: 0.25em;
+    color: #4338ca !important;
+    border-bottom: 0;
+    text-decoration-line: none !important;
+  }
+}
+
+.dark {
+  .content,
+  .prose {
+    sup[id*="fnref"] + sup[id*="fnref"]::before,
+    sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
+      color: #9ca3af;
+    }
+
+    a.footnote-ref {
+      color: var(--color-primary) !important;
+
+      &:hover {
+        color: #c7d2fe !important;
+      }
+    }
+
+    a.footnote-backref {
+      color: var(--color-primary) !important;
+    }
+  }
 }
 
 .image-attribution-caption {

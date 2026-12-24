@@ -18,3 +18,6 @@
     </div>
   </section>
 {{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/redirects.js" "js/redirects.js" }}
+{{ end }}

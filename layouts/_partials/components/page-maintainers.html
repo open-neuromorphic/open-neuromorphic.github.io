@@ -61,7 +61,7 @@
       <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
         {{ $prompt }}
       </p>
-      <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-new-outline w-full inline-flex items-center justify-center gap-2 !py-2 !px-3.5 !text-sm !no-underline">
+      <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary w-full inline-flex items-center justify-center gap-2 !py-2 !px-3.5 !text-sm !no-underline">
         {{ if eq .Type "neuromorphic-hardware" }}
         {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "width" "0.875rem" "height" "0.875rem") }}
         {{ else if eq .Type "neuromorphic-software" }}

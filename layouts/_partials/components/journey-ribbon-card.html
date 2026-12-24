@@ -69,7 +69,7 @@
     {{ if and $ribbon.cta_text $ribbon.cta_link }}
       {{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $ribbon.cta_link "ctx" $ctx) }}
       <div class="journey-ribbon-cta">
-        <a href="{{ $ctaResolved.url }}" class="btn btn-new-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
+        <a href="{{ $ctaResolved.url }}" class="btn btn-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
       </div>
     {{ end }}
     {{ if $ribbon.explore_links }}
