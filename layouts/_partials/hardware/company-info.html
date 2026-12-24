@@ -8,7 +8,7 @@
 <div class="company-info md:flex">
   {{ if .org_logo }}
   <div class="mr-6">
-    {{ partial "image" (dict "src" .org_logo "ctx" $page "alt" (.org_name | default $pageTitle) "class" "bg-white p-2 mb-6 rounded" "size" "250x") }}
+    {{ partial "image.html" (dict "src" .org_logo "ctx" $page "alt" (.org_name | default $pageTitle) "class" "bg-white p-2 mb-6 rounded" "size" "250x") }}
   </div>
   {{ end }}
   <div class="flex-1">

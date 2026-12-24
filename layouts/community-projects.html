@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
 
   {{ $board := partialCached "logic/get-mission-board.html" . }}
   {{ $projectsWithIssues := $board.with_issues }}

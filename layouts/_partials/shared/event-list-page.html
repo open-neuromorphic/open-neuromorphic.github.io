@@ -7,9 +7,6 @@
 
 {{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
 {{ $all_past_events_sorted := index $eventCols.past_by_type $typeKey | default slice }}
-{{ if and (not (isset $eventCols.past_by_type $typeKey)) (gt (len $ctx.RegularPages) 0) }}
-  {{ $all_past_events_sorted = partial "logic/get-past-events.html" $ctx.RegularPages }}
-{{ end }}
 
 {{ $featured_event := "" }}
 {{ if gt (len $all_past_events_sorted) 0 }}

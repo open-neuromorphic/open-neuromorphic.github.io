@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
 
 
   <section class="section pt-6">
@@ -11,7 +11,7 @@
             {{ $paginator := .Paginate .RegularPages 9 }}
             {{ range $paginator.Pages }}
               <div class="md:col-12 lg:col-4 mb-14">
-                {{ partial "components/blog-card" . }}
+                {{ partial "components/blog-card.html" . }}
               </div>
             {{ end }}
           </div>

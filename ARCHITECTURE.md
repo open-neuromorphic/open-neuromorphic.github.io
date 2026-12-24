@@ -53,6 +53,9 @@
 * `resolve-contributor.html`: Maps contributor slug or display name to `(page, name, slug, image_resource)`.
 * `resolve-thumbnail.html` & `resolve-og-image.html`: Resolves 16:9 event/page thumbnails `(resource, url, alt)` and absolute OG image URLs.
 * `parse-fa-class.html`: Splits Font Awesome class strings into `(style, name)` for `icon.html`.
+* `get-event-hosts.html`: Extracts deduplicated host credits from `production_credits` excluding featured authors.
+* `format-tenure.html`: Formats date-bounded `since`/`until` spans and active tenure labels.
+* `content-type-label.html`: Resolves singular/plural badge labels for events, blog posts, resources, and papers.
 * `katex.html`: Emits KaTeX stylesheet and deferred auto-render scripts when `math: true`.
 
 ## Cached Logic Partials (`layouts/_partials/logic/`)
@@ -68,7 +71,7 @@
 * `get-mission-board.html` (`partialCached`): Merges `data/community_projects.toml` and `data/fetched_issues`.
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.
 * `get-og-assets.html` (cached per page with `.RelPermalink`): Resolves `16x9`, `4x3`, `1x1`, and event `portrait` social assets.
-* `get-event-times.html`, `get-past-events.html`, `get-sorted-upcoming-events.html`, `get-next-occurrence-date.html`, `get-calendar-urls.html`: Event timing, filtering, and calendar export generation (`snake_case` dicts).
+* `get-event-times.html`, `get-sorted-upcoming-events.html`, `get-next-occurrence-date.html`, `get-calendar-urls.html`: Event timing, filtering, and calendar export generation (`snake_case` dicts).
 * `get-breadcrumbs.html`, `get-repo-info.html`: Navigation and repository star lookups.
 
 ## Partial Layout Organization (`layouts/_partials/`)

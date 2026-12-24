@@ -41,15 +41,7 @@ title (string) optional — override title, default "About the Author(s)"
               <a href="{{ $contrib.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
             </h3>
             {{ range $b := $badges }}
-              {{ $pillClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
-              {{ if eq $b.tone "primary" }}
-                {{ $pillClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
-              {{ else if eq $b.tone "foundational" }}
-                {{ $pillClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
-              {{ end }}
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $pillClass }}">
-                {{ $b.label }}
-              </span>
+              {{ partial "components/badge-pill.html" (dict "label" $b.label "tone" $b.tone) }}
             {{ end }}
           </div>
 

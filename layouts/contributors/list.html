@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
+{{ partial "page-header.html" . }}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
 {{- $counts := $summaries.directory_counts -}}
 {{- $spotlights := $summaries.recent_spotlights | default slice -}}
@@ -194,14 +194,12 @@
                data-search="{{ $item.search_text }}">
             {{- partial "components/author-card.html" (dict
               "ctx" $item.profile
-              "variant" "directory"
               "profile_badges" $item.profile_badges
               "initiatives_led" $item.active_initiatives
               "maintained_software" $item.maintained_software
               "contribution_badges" $item.badges
               "credit_count" $item.credit_count
               "past_role_count" $item.past_role_count
-              "total_contributions" $item.total
               "show_bio" true
             ) -}}
           </div>

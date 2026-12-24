@@ -5,34 +5,11 @@ type (string) optional — "general" | "blog" | "event", default "general"
 {{ $ctx := .ctx }}
 {{ $type := .type | default "general" }}
 
-{{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
-{{ $is_event := isset $eventsIndex.by_permalink $ctx.RelPermalink }}
-{{ $times := dict }}
-{{ $is_upcoming := false }}
-{{ if $is_event }}
-  {{ $times = partialCached "logic/get-event-times.html" $ctx (cond (ne $ctx.RelPermalink "") $ctx.RelPermalink $ctx.Title) }}
-  {{ $is_upcoming = $times.is_upcoming }}
-{{ end }}
+{{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
+{{ $times := index $eventCols.times_by_permalink $ctx.RelPermalink | default dict }}
+{{ $is_upcoming := $times.is_upcoming | default false }}
 
-{{ $hostCredits := slice }}
-{{ if eq $type "event" }}
-  {{ $authorKeys := slice }}
-  {{ range (partial "helpers/to-slice.html" $ctx.Params.author) }}
-    {{ $ac := partial "helpers/resolve-contributor.html" . }}
-    {{ $authorKeys = $authorKeys | append ($ac.slug | default (lower $ac.name)) }}
-  {{ end }}
-  {{ $seenHostKeys := slice }}
-  {{ range ($ctx.Params.production_credits | default slice) }}
-    {{ if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) }}
-      {{ $hc := partial "helpers/resolve-contributor.html" .name }}
-      {{ $hKey := $hc.slug | default (lower $hc.name) }}
-      {{ if and (not (in $authorKeys $hKey)) (not (in $seenHostKeys $hKey)) }}
-        {{ $seenHostKeys = $seenHostKeys | append $hKey }}
-        {{ $hostCredits = $hostCredits | append .name }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{ $hostCredits := cond (eq $type "event") (partial "helpers/get-event-hosts.html" $ctx) slice }}
 
 {{ $displayDate := cond $is_upcoming $times.start $ctx.Date }}
 {{ $hasDate := and $displayDate (not $displayDate.IsZero) }}
@@ -126,11 +103,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
         {{ end }}
 
         {{ if $is_upcoming }}
-          {{ $event_url := $ctx.Params.upcoming_url | default "" }}
-          {{ if and (not $event_url) $ctx.Params.video }}
-            {{ $event_url = printf "https://www.youtube.com/watch?v=%s" $ctx.Params.video }}
-          {{ end }}
-          {{ if not $event_url }}{{ $event_url = partial "helpers/site-link.html" "youtube_channel" }}{{ end }}
+          {{ $event_url := partial "helpers/resolve-event-url.html" $ctx }}
 
           {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.start "end" $times.end "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}
           {{ $icsFilename := "event.ics" }}

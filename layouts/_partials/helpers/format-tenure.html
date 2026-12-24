@@ -1,0 +1,47 @@
+{{- /* INPUT CONTRACT
+since          (string) optional — ISO start date string
+until          (string) optional — ISO end date string
+active         (bool)   optional — true for active-role tenure fallback formatting
+is_stewardship (bool)   optional — emit "Ongoing" when active and since is empty
+min_year       (int)    optional — fallback start year
+max_year       (int)    optional — fallback end year
+years          (slice)  optional — discrete year ints for non-contiguous historical spans
+OUTPUT: string — formatted date span or tenure label
+*/ -}}
+{{- $since := printf "%v" (.since | default "") -}}
+{{- $until := printf "%v" (.until | default "") -}}
+{{- $out := "" -}}
+{{- if and (ne $since "") (ne $until "") -}}
+  {{- $sDt := time.AsTime $since -}}
+  {{- $uDt := time.AsTime $until -}}
+  {{- $isFullYears := and (eq (int $sDt.Month) 1) (eq $sDt.Day 1) (eq (int $uDt.Month) 12) (eq $uDt.Day 31) -}}
+  {{- if $isFullYears -}}
+    {{- $out = cond (eq $sDt.Year $uDt.Year) (string $sDt.Year) (printf "%d – %d" $sDt.Year $uDt.Year) -}}
+  {{- else -}}
+    {{- $sFmt := $sDt.Format "Jan 2006" -}}
+    {{- $uFmt := $uDt.Format "Jan 2006" -}}
+    {{- $out = cond (eq $sFmt $uFmt) $sFmt (printf "%s – %s" $sFmt $uFmt) -}}
+  {{- end -}}
+{{- else if and (ne $since "") (or .active (not .years)) -}}
+  {{- $sDt := time.AsTime $since -}}
+  {{- $out = cond (and (eq (int $sDt.Month) 1) (eq $sDt.Day 1)) (printf "Since %d" $sDt.Year) (printf "Since %s" ($sDt.Format "Jan 2006")) -}}
+{{- else if .active -}}
+  {{- $minY := int (.min_year | default 0) -}}
+  {{- $maxY := int (.max_year | default 0) -}}
+  {{- if .is_stewardship -}}{{- $out = "Ongoing" -}}
+  {{- else if and (gt $minY 0) (lt $minY $maxY) -}}{{- $out = printf "%d – Present" $minY -}}
+  {{- else if gt $minY 0 -}}{{- $out = printf "Since %d" $minY -}}{{- end -}}
+{{- else if .years -}}
+  {{- $minY := int (.min_year | default 0) -}}
+  {{- $maxY := int (.max_year | default 0) -}}
+  {{- $uniqYears := .years | uniq | sort -}}
+  {{- $spanLen := add (sub $maxY $minY) 1 -}}
+  {{- if eq $minY $maxY -}}{{- $out = string $maxY -}}
+  {{- else if eq (len $uniqYears) $spanLen -}}{{- $out = printf "%d – %d" $minY $maxY -}}
+  {{- else -}}
+    {{- $yrStrs := slice -}}
+    {{- range $uniqYears -}}{{- $yrStrs = $yrStrs | append (string .) -}}{{- end -}}
+    {{- $out = delimit $yrStrs ", " -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

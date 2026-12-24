@@ -34,7 +34,7 @@
               <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </button>
             {{ if .is_mega }}
-              {{ partialCached "components/mega-menu.html" .entry .identifier }}
+              {{ partialCached "components/mega-menu.html" . .identifier }}
             {{ else }}
               <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
                 {{ range .children }}

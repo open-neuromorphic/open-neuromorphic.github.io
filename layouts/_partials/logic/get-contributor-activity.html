@@ -172,17 +172,8 @@ OUTPUT: dict — by_slug, years_desc, software_by_slug, profile_badges_by_slug, 
                 {{- if le $page.Date.Unix now.Unix -}}
                   {{- $prevLatest := index ($s.Get "latestAuthored" | default dict) $slug -}}
                   {{- if or (not $prevLatest) (gt $rec.sort_date $prevLatest.SortDate) -}}
-                    {{- $badgeLbl := "Article" -}}
-                    {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
-                      {{- if eq .id "workshops" -}}{{- $badgeLbl = "Workshop" -}}
-                      {{- else if eq .id "student-talks" -}}{{- $badgeLbl = "Student Talk" -}}
-                      {{- else if eq .id "hacking-hours" -}}{{- $badgeLbl = "Hacking Hour" -}}
-                      {{- else -}}{{- $badgeLbl = .label -}}{{- end -}}
-                    {{- else -}}
-                      {{- if eq $page.Section "blog" -}}{{- $badgeLbl = "Blog Post" -}}
-                      {{- else if eq (lower $page.Type) "community-resources" -}}{{- $badgeLbl = "Community Resource" -}}
-                      {{- else if eq (lower $page.Type) "research-papers" -}}{{- $badgeLbl = "Approved Research" -}}{{- end -}}
-                    {{- end -}}
+                    {{- $ctl := partial "helpers/content-type-label.html" $page -}}
+                    {{- $badgeLbl := $ctl.singular | default "Article" -}}
                     {{- $s.SetInMap "latestAuthored" $slug (dict "Page" $page "SortDate" $rec.sort_date "BadgeLabel" $badgeLbl) -}}
                   {{- end -}}
                 {{- end -}}
