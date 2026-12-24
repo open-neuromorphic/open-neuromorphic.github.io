@@ -7,6 +7,18 @@ hasCJKLanguage = false
 [pagination]
 pagerSize = 12
 
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours"
+kind = "section"
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/:slugorcontentbasename/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours/**"
+kind = "page"
+
 [module]
 [[module.mounts]]
 source = "assets"

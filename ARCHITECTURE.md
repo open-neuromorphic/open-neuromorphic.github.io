@@ -10,13 +10,15 @@
 | `hacking-hours` | `content/neuromorphic-computing/hacking-hours/` | `archetypes/hacking-hours.md` | `cascade.type = "hacking-hours"` | `layouts/hacking-hours/list.html`, `single.html` |
 | `neuromorphic-hardware` | `content/neuromorphic-computing/hardware/<slug>/` | `archetypes/neuromorphic-hardware.md` | `cascade.type = "neuromorphic-hardware"` | `layouts/neuromorphic-hardware/list.html`, `single.html` |
 | `neuromorphic-software` | `content/neuromorphic-computing/software/<category>/<slug>/` | `archetypes/neuromorphic-software.md` | `cascade.type = "neuromorphic-software"` | `layouts/neuromorphic-software/list.html`, `single.html` |
-| `initiatives` | `content/neuromorphic-computing/initiatives/` | `archetypes/initiatives.md` | `cascade.type = "initiatives"` | `layouts/initiatives/list.html`, `single.html` |
+| `initiatives` | `content/neuromorphic-computing/initiatives/<slug>/` | `archetypes/initiatives.md` | `cascade.type = "initiatives"` | `layouts/initiatives/list.html`, `single.html` |
 | `community-resources` | `content/neuromorphic-computing/community-resources/` | `archetypes/community-resources.md` | `cascade.type = "community-resources"` | `layouts/community-resources/list.html`, `single.html`, `card.html` |
 | `research` (ONR guide) | `content/neuromorphic-computing/research/` | — | `type: research` | `layouts/research/list.html`, `single.html` |
 | `research-papers` | `content/neuromorphic-computing/research/papers/` | `archetypes/research-papers.md` | `cascade.type = "research-papers"` | `layouts/research-papers/list.html`, `single.html`, `card.html` |
 | `contributors` | `content/contributors/` | `archetypes/contributors.md` | Section `contributors` | `layouts/contributors/list.html`, `single.html` |
 | `volunteer-opportunities` | `content/volunteer-opportunities/` | `archetypes/volunteer-opportunities.md` | Section `volunteer-opportunities` | `layouts/volunteer-opportunities/list.html`, `single.html` |
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
+
+* **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides. `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
 
 ## Contributor, Governance & Initiative Schema
 

@@ -22,8 +22,6 @@ summary_points:
   - "Frame data can be output via a specialized envelope function that uses floating-point sign bits to efficiently distinguish 'on' and 'off' events."
   - "A block-based CLI parser groups arguments dynamically, improving composition for complex pipelines involving multiple inputs, filters, and outputs."
   - "Integrating UDP event protocols like Spinnaker's 'spifferella' requires careful management of variable timestamps and real-time processing constraints."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-api-hacking/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

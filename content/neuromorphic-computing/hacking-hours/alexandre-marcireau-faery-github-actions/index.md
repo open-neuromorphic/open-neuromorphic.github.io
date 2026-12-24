@@ -21,8 +21,6 @@ summary_points:
   - "Automated CI pipelines safeguard PyPI supply chains by securely injecting API tokens and validating that newly pushed code imports successfully."
   - "Compiling projects with Rust submodules requires specific Git checkout configurations to ensure all necessary dependencies are pulled into the build matrix."
   - "Building the Source Distribution (sdist) correctly is critical for edge-case hardware like Raspberry Pi, which must compile the source code natively."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-github-actions/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

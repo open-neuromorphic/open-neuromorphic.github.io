@@ -24,8 +24,6 @@ summary_points:
   - "The torch.fx toolkit reliably captures both module and functional operation dependencies, generating clean, structured execution graphs automatically."
   - "The nir.torch package leverages torch.fx to extract these execution graphs, acting as a universal translator base for SNN libraries like Norse and snnTorch."
   - "Converting a model requires framework-specific mapping logic to align differing parametrization formats to NIR's strict mathematical primitives."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/luuk-van-keeken-nir-intro-torch-fx/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

@@ -21,8 +21,6 @@ summary_points:
   - "The new Command Line Interface relies on dynamic reflection (via Python's inspect tool) to automatically expose new library filters without duplicating API code."
   - "Color map implementations now include simulated color-blindness rendering, ensuring event-based visualizations remain accessible in research publications."
   - "Releasing Python packages with compiled Rust binaries necessitates careful CI/CD orchestration to ensure cross-platform wheel distribution."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-release-v0-3-0/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

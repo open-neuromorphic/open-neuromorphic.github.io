@@ -21,8 +21,6 @@ summary_points:
   - "Demonstration of building a ROSBag format decoder from scratch using Rust."
   - "Integration of high-performance compiled Rust code into a user-friendly Python API."
   - "Deep dive into mitigating Python dependency issues by leveraging Rust's package management."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-macireau-contributing-to-faery/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

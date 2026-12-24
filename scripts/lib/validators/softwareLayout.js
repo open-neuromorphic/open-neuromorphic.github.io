@@ -16,19 +16,6 @@ async function collectBundleDirSlugs(dir) {
   return slugs;
 }
 
-async function collectInitiativeSlugs(initiativeDir) {
-  const slugs = await collectBundleDirSlugs(initiativeDir);
-  if (await pathExists(initiativeDir)) {
-    const entries = await fs.readdir(initiativeDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== '_index.md') {
-        slugs.add(entry.name.slice(0, -'.md'.length));
-      }
-    }
-  }
-  return slugs;
-}
-
 async function collectSoftwareLayout(root, softwareDir) {
   const categorySlugs = new Set();
   const softwareSlugs = new Set();
@@ -100,6 +87,5 @@ async function collectSoftwareLayout(root, softwareDir) {
 
 module.exports = {
   collectBundleDirSlugs,
-  collectInitiativeSlugs,
   collectSoftwareLayout,
 };

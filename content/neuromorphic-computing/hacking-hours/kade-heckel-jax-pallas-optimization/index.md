@@ -28,6 +28,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+aliases:
+  - "/neuromorphic-computing/hacking-hours/kade-heckel-jax-pallas-optimization/"
 ---
 
 In this Hacking Hour, Kade Heckel—creator of the JAX-based spiking neural network library "Spyx"—walks through live code optimizations for running SNN workloads efficiently on hardware accelerators. By diving into the differences between JAX's native functional tracing and the newer, lower-level Pallas kernel language, the session explores the real-world performance bottlenecks of training recurrent neuromorphic models and how standard compilation tricks can resolve them.

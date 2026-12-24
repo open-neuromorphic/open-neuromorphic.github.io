@@ -40,7 +40,7 @@ ONM is dedicated to providing a comprehensive ecosystem for the neuromorphic com
 *   **Educational Content & Events:**
     * Engaging **[Blog Posts](/blog/)** featuring insights, tutorials, and deep dives into neuromorphic topics.
     * Interactive **[Workshops](/workshops/)** and **[Student Talks](/neuromorphic-computing/student-talks/)** sessions with experts from academia and industry.
-    * Live **[Hacking Hours](/neuromorphic-computing/software/hacking-hours/)** exploring software, tackling coding challenges, and discussing the latest developments.
+    * Live **[Hacking Hours](/neuromorphic-computing/hacking-hours/)** exploring software, tackling coding challenges, and discussing the latest developments.
 *   **A Collaborative Platform:**
     * Our **[GitHub organization](https://github.com/open-neuromorphic)** serves as a platform for open source neuromorphic projects. We welcome new contributions and can help migrate existing projects.
     * A thriving **[Discord community](https://discord.gg/hUygPUdD8E)** for discussions, Q&A, networking, and real-time collaboration.

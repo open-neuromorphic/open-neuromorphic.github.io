@@ -23,8 +23,6 @@ summary_points:
   - "OpenLane automates the ASIC design flow from behavioral Verilog models to final GDSII layout files without requiring expensive, proprietary EDA tools."
   - "The X1 IP uses a 1T1R (one transistor, one resistor) crossbar array, providing embedded non-volatile memory optimized for ultra-low latency edge tasks."
   - "Future Compute-in-Memory (CIM) arrays eliminate the need to fetch data from external RAM by performing MAC operations directly inside the memory cells."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/architecting-neuromorphic-soc-reram-open-source-tools/
 production_credits:
   - name: "sundararaman-rengarajan"
     role: "Host"

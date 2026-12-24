@@ -32,8 +32,6 @@ summary_points:
   - "Insights into Innatera's mixed-signal neuromorphic chips and their commercialization for sensor-edge applications."
   - "Discussion on the Talamo SDK, which leverages a PyTorch-based workflow to optimize models for hardware deployment."
   - "Exploration of the Neuromorphic Intermediate Representation (NIR) standard and the challenges of hardware interoperability."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-petrut-bogdan-faery-innatera-nir/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

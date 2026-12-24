@@ -165,6 +165,9 @@ async function auditContentFiles({
     for (const [oldKey, replacement] of DEPRECATED_FRONTMATTER_KEYS) {
       if (oldKey in fm) deprecatedParams.push([rel, `${oldKey} (use ${replacement})`]);
     }
+    if ('url' in fm) {
+      taxonomyErrors.push([rel, "content entries must not set front-matter 'url' (use folder hierarchy or hugo.toml [[permalinks]])"]);
+    }
 
     if (rel.startsWith('content/contributors/') && fileName === 'index.md') {
       validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons);
@@ -183,6 +186,9 @@ async function auditContentFiles({
     const effectiveType = rawType || (await getCascadedType(mdPath, contentDir, indexCache));
 
     if (effectiveType === 'initiatives' && fileName !== '_index.md') {
+      if (fileName !== 'index.md') {
+        taxonomyErrors.push([rel, 'initiative entries must be leaf bundles (<slug>/index.md)']);
+      }
       if ('status' in fm && fm.status != null && !VALID_INITIATIVE_STATUSES.has(String(fm.status).trim())) {
         taxonomyErrors.push([rel, `invalid initiative status ${JSON.stringify(fm.status)}`]);
       }
@@ -245,7 +251,6 @@ async function auditContentFiles({
         if ('category_id' in fm) deprecatedParams.push([rel, 'obsolete category_id (category slug comes from folder name)']);
       } else {
         if ('category' in fm) deprecatedParams.push([rel, 'obsolete category (home category comes from parent folder)']);
-        if ('url' in fm) taxonomyErrors.push([rel, "software entries must not set front-matter 'url' (derived from home category folder)"]);
         const homeCat = path.basename(path.dirname(path.dirname(mdPath)));
         if (!validSwCats.has(homeCat)) {
           taxonomyErrors.push([rel, `invalid or missing software home category folder ${JSON.stringify(homeCat)}`]);
@@ -266,7 +271,6 @@ async function auditContentFiles({
       }
     } else if (rel.startsWith('content/neuromorphic-computing/hardware/') && fileName !== '_index.md') {
       if ('category' in fm) deprecatedParams.push([rel, 'obsolete category on hardware entry']);
-      if ('url' in fm) taxonomyErrors.push([rel, "hardware entries must not set front-matter 'url'"]);
     }
 
     for (const field of ['author', 'maintainer', 'maintainers']) {
