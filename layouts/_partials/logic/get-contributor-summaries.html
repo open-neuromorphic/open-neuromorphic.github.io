@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached contributor summaries grouped by year, directory, highlights, footprint, spotlights, and slug
-OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (slug -> dict), directory (sorted slice), directory_counts (dict), recent_spotlights (slice), software_maintainers (slice), voting_members (slice)
+. (any) — site-wide cached contributor directory, highlights, footprint, spotlights, voting members, and per-slug summaries
+OUTPUT: dict — years_desc (slice), by_slug (slug -> dict), directory (sorted slice), directory_counts (dict), recent_spotlights (slice), voting_members (slice)
 */ -}}
 {{- $activity := partialCached "logic/get-contributor-activity.html" . -}}
 {{- $contribIndex := partialCached "logic/get-contributor-index.html" . -}}
@@ -8,7 +8,6 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
 {{- $sw := partialCached "logic/get-software-index.html" . -}}
 {{- $s := newScratch -}}
-{{- $softwareMaintainers := slice -}}
 {{- $directory := slice -}}
 {{- $spotlightCandidates := slice -}}
 {{- $dirCountActive := 0 -}}
@@ -334,19 +333,12 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 
   {{- $s.SetInMap "bySlug" $slug (dict
     "active_initiatives" $activeInitiatives
-    "initiatives" $activeInitiatives
     "maintained_software" $maintainedSoftware
     "timeline" $sortedTimeline
     "profile_badges" $profileBadges
     "footprint" $footprint
     "highlights" $highlights
   ) -}}
-
-  {{- if gt (len $maintainedSoftware) 0 -}}
-    {{- $softwareMaintainers = $softwareMaintainers | append (dict
-      "profile" $profile "title" (lower $profile.Title) "software_pages" $swPages "count" (len $maintainedSoftware)
-    ) -}}
-  {{- end -}}
 
   {{- if ne $profile.Params.hide_from_directory true -}}
     {{- $activeInitCards := slice -}}
@@ -417,7 +409,6 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
   {{- end -}}
 {{- end -}}
 
-{{- $softwareMaintainers = sort (sort $softwareMaintainers "title" "asc") "count" "desc" -}}
 {{- $directory = sort (sort $directory "title" "asc") "score" "desc" -}}
 
 {{- $sortedSpotlightCandidates := sort (sort $spotlightCandidates "title" "asc") "sort_date" "desc" -}}
@@ -431,77 +422,14 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
 {{- end -}}
 
 {{- $votingMembers := slice -}}
-{{- $votingList := slice -}}
-{{- with hugo.Data.governance.voting_members -}}{{- $votingList = . -}}
-{{- else -}}{{- with site.GetPage "about" -}}{{- $votingList = .Params.voting_members | default slice -}}{{- end -}}{{- end -}}
-{{- range $votingList -}}
-  {{- $ref := .slug | default .contributor_slug | default .name -}}
+{{- range (hugo.Data.governance.voting_members | default slice) -}}
+  {{- $ref := .slug | default .name -}}
   {{- $contrib := partial "helpers/resolve-contributor.html" $ref -}}
   {{- $votingMembers = $votingMembers | append (dict "contrib" $contrib "ref" $ref "name" (.name | default $contrib.name) "role" (.role | default "Voting Member")) -}}
 {{- end -}}
 
-{{- range $year_str := $activity.years_desc -}}
-  {{- $contributorsInThisYear := slice -}}
-  {{- range $slug, $profile := $contribIndex.by_slug -}}
-    {{- $slugYears := index $activity.by_slug_year $slug -}}
-    {{- if $slugYears -}}
-      {{- $myContributionsThisYear := index $slugYears $year_str | default slice -}}
-      {{- if gt (len $myContributionsThisYear) 0 -}}
-        {{- $yearSupersededTargets := slice -}}
-        {{- range $c := $myContributionsThisYear -}}
-          {{- if and $c.StewardshipTarget (ne $c.StewardshipTarget "") -}}
-            {{- with site.GetPage $c.StewardshipTarget -}}{{- $yearSupersededTargets = $yearSupersededTargets | append .RelPermalink -}}{{- end -}}
-          {{- end -}}
-        {{- end -}}
-        {{- $badges := dict -}}
-        {{- $initiativesLed := slice -}}
-        {{- $seenYearInitiativePermalinks := slice -}}
-        {{- $yearCreditSeen := dict -}}
-        {{- range $c := $myContributionsThisYear -}}
-          {{- $page := $c.Page -}}
-          {{- if $c.IsInitiative -}}
-            {{- $skipGuide := and $c.IsStewardship (in $yearSupersededTargets $page.RelPermalink) -}}
-            {{- if and (not $skipGuide) (not (in $seenYearInitiativePermalinks $page.RelPermalink)) -}}
-              {{- $initiativesLed = $initiativesLed | append (dict "page" $page "role" $c.Role "is_active" $c.IsActive "is_stewardship" $c.IsStewardship) -}}
-              {{- $seenYearInitiativePermalinks = $seenYearInitiativePermalinks | append $page.RelPermalink -}}
-            {{- end -}}
-          {{- else if ne $c.Role "Author" -}}
-            {{- if not (isset $yearCreditSeen $page.RelPermalink) -}}
-              {{- $yearCreditSeen = merge $yearCreditSeen (dict $page.RelPermalink true) -}}
-              {{- $currentCount := index $badges "Hosted & Crew" | default 0 -}}
-              {{- $badges = merge $badges (dict "Hosted & Crew" (add $currentCount 1)) -}}
-            {{- end -}}
-          {{- else -}}
-            {{- $badgeTitle := "" -}}
-            {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}{{- $badgeTitle = .label -}}
-            {{- else -}}
-              {{- if eq $page.Section "blog" -}}{{- $badgeTitle = "Blog Posts" -}}
-              {{- else if eq (lower $page.Type) "community-resources" -}}{{- $badgeTitle = "Community Resources" -}}
-              {{- else if eq (lower $page.Type) "research-papers" -}}{{- $badgeTitle = "Research Papers" -}}{{- end -}}
-            {{- end -}}
-            {{- if ne $badgeTitle "" -}}
-              {{- $currentCount := index $badges $badgeTitle | default 0 -}}
-              {{- $badges = merge $badges (dict $badgeTitle (add $currentCount 1)) -}}
-            {{- end -}}
-          {{- end -}}
-        {{- end -}}
-        {{- $badgeCount := 0 -}}
-        {{- range $k, $v := $badges -}}{{- $badgeCount = add $badgeCount $v -}}{{- end -}}
-        {{- $total := add (len $initiativesLed) $badgeCount -}}
-        {{- $contributorsInThisYear = $contributorsInThisYear | append (dict
-          "profile" $profile "title" (lower $profile.Title) "badges" $badges
-          "initiatives_led" $initiativesLed "has_initiatives" (gt (len $initiativesLed) 0) "total" $total
-        ) -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $sorted := sort (sort (sort $contributorsInThisYear "title" "asc") "total" "desc") "has_initiatives" "desc" -}}
-  {{- $s.SetInMap "byYear" $year_str $sorted -}}
-{{- end -}}
-
 {{- return (dict
   "years_desc" $activity.years_desc
-  "by_year" ($s.Get "byYear" | default dict)
   "by_slug" ($s.Get "bySlug" | default dict)
   "directory" $directory
   "directory_counts" (dict
@@ -510,6 +438,5 @@ OUTPUT: dict — years_desc (slice), by_year (year -> sorted slice), by_slug (sl
     "foundational" $dirCountFoundational
   )
   "recent_spotlights" $recentSpotlights
-  "software_maintainers" $softwareMaintainers
   "voting_members" $votingMembers
 ) -}}

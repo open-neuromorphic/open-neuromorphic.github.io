@@ -15,27 +15,6 @@
       return frag;
     }
 
-    const glAttr = trigger.getAttribute("data-glightbox") || "";
-    const descMatch = glAttr.match(/description\s*:\s*([^;]+)/i);
-    if (descMatch) {
-      const ref = descMatch[1].trim();
-      const descEl = ref.startsWith(".") || ref.startsWith("#") ? document.querySelector(ref) : null;
-      if (descEl && descEl.textContent.trim()) {
-        Array.from(descEl.childNodes).forEach((node) => {
-          frag.appendChild(node.cloneNode(true));
-        });
-        return frag;
-      }
-    }
-
-    const inlineDesc = trigger.querySelector(".glightbox-desc");
-    if (inlineDesc && inlineDesc.textContent.trim()) {
-      Array.from(inlineDesc.childNodes).forEach((node) => {
-        frag.appendChild(node.cloneNode(true));
-      });
-      return frag;
-    }
-
     const fallbackText = trigger.getAttribute("data-description") || trigger.getAttribute("data-title") || "";
     if (fallbackText.trim()) {
       frag.appendChild(document.createTextNode(fallbackText.trim()));

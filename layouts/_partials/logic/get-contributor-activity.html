@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached index of contributor activity, stewardship, software maintainership, technical footprint, and profile badges
-OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_badges_by_slug, software_tags_by_slug, hardware_tags_by_slug, topics_by_slug, authored_counts_by_slug, credit_counts_by_slug, host_counts_by_slug, latest_authored_by_slug, search_extras_by_slug
+OUTPUT: dict — by_slug, years_desc, software_by_slug, profile_badges_by_slug, software_tags_by_slug, hardware_tags_by_slug, topics_by_slug, authored_counts_by_slug, credit_counts_by_slug, latest_authored_by_slug, search_extras_by_slug
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $sw := partialCached "logic/get-software-index.html" . -}}
@@ -56,7 +56,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
       {{- range (partial "helpers/to-slice.html" $page.Params.field_of_application_tags) -}}{{- $pageTopics = $pageTopics | append (string .) -}}{{- end -}}
 
       {{- if $isInitiative -}}
-        {{- $initiativeEnded := or (eq $initStatus "completed") $isFoundational (eq $page.Params.legacy true) -}}
+        {{- $initiativeEnded := or (eq $initStatus "completed") $isFoundational -}}
         {{- $endDt := "" -}}
         {{- with $page.Params.date_end -}}
           {{- if ne (printf "%v" .) "" -}}
@@ -73,7 +73,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- end -}}
 
         {{- if $page.Params.contributors -}}
-          {{- $defaultRole := $page.Params.author_label | default "Contributor" -}}
+          {{- $defaultRole := "Contributor" -}}
           {{- $badgeCfg := $page.Params.profile_badge -}}
           {{- range $entry := $page.Params.contributors -}}
             {{- $ref := $entry.slug | default $entry.name -}}
@@ -111,79 +111,9 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
                   "ref" $ref "year" $yrStr "role" $role "since" $sinceStr "until" $untilStr
                   "is_active" $yrActive "is_initiative" true "is_legacy" $initiativeEnded "is_foundational" $isFoundational
                   "is_stewardship" false "stewardship_target" $stewardTarget "grant_badge" $grantBadge "badge_cfg" $badgeCfg
-                  "sort_date" $sortDate "allow_generic" false
+                  "sort_date" $sortDate
                 ) -}}
               {{- end -}}
-            {{- end -}}
-          {{- end -}}
-        {{- else if $page.Params.active_contributors -}}
-          {{- $maxYear := 0 -}}
-          {{- range $yb := $page.Params.active_contributors -}}
-            {{- $yi := int $yb.year -}}
-            {{- if gt $yi $maxYear -}}{{- $maxYear = $yi -}}{{- end -}}
-          {{- end -}}
-          {{- $defaultRole := $page.Params.author_label | default "Contributor" -}}
-          {{- range $yb := $page.Params.active_contributors -}}
-            {{- $yrInt := int $yb.year -}}
-            {{- $yrStr := string $yrInt -}}
-            {{- $sortDate := printf "%s-12-31" $yrStr -}}
-            {{- $blockActive := false -}}
-            {{- if not $initiativeEnded -}}
-              {{- if isset $yb "active" -}}{{- $blockActive = eq $yb.active true -}}
-              {{- else -}}{{- $blockActive = and (eq $yrInt $maxYear) (ge $yrInt $nowYear) -}}{{- end -}}
-            {{- end -}}
-            {{- range $roleItem := ($yb.roles | default slice) -}}
-              {{- $roleActive := $blockActive -}}
-              {{- if isset $roleItem "active" -}}{{- $roleActive = and (not $initiativeEnded) (eq $roleItem.active true) -}}{{- end -}}
-              {{- $records = $records | append (dict
-                "ref" $roleItem.name "year" $yrStr "role" ($roleItem.role | default $defaultRole) "since" "" "until" ""
-                "is_active" $roleActive "is_initiative" true "is_legacy" $initiativeEnded "is_foundational" $isFoundational
-                "is_stewardship" false "stewardship_target" $stewardTarget "grant_badge" false "badge_cfg" nil
-                "sort_date" $sortDate "allow_generic" false
-              ) -}}
-            {{- end -}}
-            {{- range ($yb.names | default slice) -}}
-              {{- $records = $records | append (dict
-                "ref" . "year" $yrStr "role" $defaultRole "since" "" "until" ""
-                "is_active" $blockActive "is_initiative" true "is_legacy" $initiativeEnded "is_foundational" $isFoundational
-                "is_stewardship" false "stewardship_target" $stewardTarget "grant_badge" false "badge_cfg" nil
-                "sort_date" $sortDate "allow_generic" true
-              ) -}}
-            {{- end -}}
-          {{- end -}}
-        {{- else -}}
-          {{- $role := $page.Params.author_label | default "Contributor" -}}
-          {{- $startYear := $page.Date.Year -}}
-          {{- $endYear := $startYear -}}
-          {{- if $initiativeEnded -}}
-            {{- if $endDt -}}{{- $endYear = $endDt.Year -}}{{- else if gt $lastActiveYear 0 -}}{{- $endYear = $lastActiveYear -}}{{- end -}}
-            {{- if lt $endYear $startYear -}}{{- $endYear = $startYear -}}{{- end -}}
-          {{- else -}}
-            {{- $endYear = $nowYear -}}
-            {{- if and $endDt (lt $endDt.Year $endYear) -}}{{- $endYear = $endDt.Year -}}{{- end -}}
-            {{- if lt $endYear $startYear -}}{{- $endYear = $startYear -}}{{- end -}}
-          {{- end -}}
-          {{- $authors := partial "helpers/to-slice.html" $page.Params.author -}}
-          {{- range $y := seq $startYear $endYear -}}
-            {{- $yrStr := string $y -}}
-            {{- $yrActive := and (not $initiativeEnded) (eq $y $nowYear) -}}
-            {{- $sortDate := printf "%s-12-31" $yrStr -}}
-            {{- if and $initiativeEnded $endDt (eq $y $endYear) -}}{{- $sortDate = $endDt.Format "2006-01-02" -}}{{- end -}}
-            {{- range $authors -}}
-              {{- $records = $records | append (dict
-                "ref" . "year" $yrStr "role" $role "since" "" "until" ""
-                "is_active" $yrActive "is_initiative" true "is_legacy" $initiativeEnded "is_foundational" $isFoundational
-                "is_stewardship" false "stewardship_target" $stewardTarget "grant_badge" false "badge_cfg" nil
-                "sort_date" $sortDate "allow_generic" false
-              ) -}}
-            {{- end -}}
-            {{- range ($page.Params.production_credits | default slice) -}}
-              {{- $records = $records | append (dict
-                "ref" .name "year" $yrStr "role" .role "since" "" "until" ""
-                "is_active" $yrActive "is_initiative" true "is_legacy" $initiativeEnded "is_foundational" $isFoundational
-                "is_stewardship" false "stewardship_target" $stewardTarget "grant_badge" false "badge_cfg" nil
-                "sort_date" $sortDate "allow_generic" false
-              ) -}}
             {{- end -}}
           {{- end -}}
         {{- end -}}
@@ -195,7 +125,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
             "ref" . "year" $yrStr "role" "Author" "since" "" "until" ""
             "is_active" false "is_initiative" false "is_legacy" false "is_foundational" false
             "is_stewardship" false "stewardship_target" "" "grant_badge" false "badge_cfg" nil
-            "sort_date" $sortDate "allow_generic" false
+            "sort_date" $sortDate
           ) -}}
         {{- end -}}
         {{- range ($page.Params.production_credits | default slice) -}}
@@ -203,7 +133,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
             "ref" .name "year" $yrStr "role" .role "since" "" "until" ""
             "is_active" false "is_initiative" false "is_legacy" false "is_foundational" false
             "is_stewardship" false "stewardship_target" "" "grant_badge" false "badge_cfg" nil
-            "sort_date" $sortDate "allow_generic" false
+            "sort_date" $sortDate
           ) -}}
         {{- end -}}
       {{- end -}}
@@ -212,12 +142,9 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- $allYears = $allYears | append $rec.year -}}
         {{- $contrib := partial "helpers/resolve-contributor.html" $rec.ref -}}
         {{- $slug := $contrib.slug -}}
-        {{- $seenPyKey := printf "seen_py_%s|%s|%s" $slug $page.RelPermalink $rec.year -}}
         {{- $seenKey := printf "seen_%s|%s|%s|%s" $slug $page.RelPermalink $rec.year $rec.role -}}
-        {{- $skipGeneric := and $rec.allow_generic ($s.Get $seenPyKey) -}}
-        {{- if and (not $skipGeneric) (not ($s.Get $seenKey)) -}}
+        {{- if not ($s.Get $seenKey) -}}
           {{- $s.Set $seenKey true -}}
-          {{- $s.Set $seenPyKey true -}}
           {{- $obj := dict
             "Page" $page "Year" $rec.year "Role" $rec.role "Since" $rec.since "Until" $rec.until
             "IsActive" $rec.is_active "IsInitiative" $rec.is_initiative "IsLegacy" $rec.is_legacy
@@ -227,11 +154,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
           {{- $curMap := $s.Get "bySlug" | default dict -}}
           {{- $existing := index $curMap $slug | default slice -}}
           {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
-
-          {{- $yearMap := $s.Get "bySlugYear" | default dict -}}
-          {{- $slugYears := index $yearMap $slug | default dict -}}
-          {{- $yearItems := index $slugYears $rec.year | default slice -}}
-          {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $rec.year ($yearItems | append $obj))) -}}
 
           {{- $seKey := printf "se_%s|%s|%s" $slug $page.RelPermalink $rec.role -}}
           {{- if not ($s.Get $seKey) -}}
@@ -271,14 +193,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
                 {{- $s.Set $credPageKey true -}}
                 {{- $curCredCnt := index ($s.Get "creditCounts" | default dict) $slug | default 0 -}}
                 {{- $s.SetInMap "creditCounts" $slug (add $curCredCnt 1) -}}
-              {{- end -}}
-              {{- if findRE `(?i)\b(co-?)?host\b` $rec.role -}}
-                {{- $hostPageKey := printf "hostp_%s|%s" $slug $page.RelPermalink -}}
-                {{- if not ($s.Get $hostPageKey) -}}
-                  {{- $s.Set $hostPageKey true -}}
-                  {{- $curHostCnt := index ($s.Get "hostCounts" | default dict) $slug | default 0 -}}
-                  {{- $s.SetInMap "hostCounts" $slug (add $curHostCnt 1) -}}
-                {{- end -}}
               {{- end -}}
             {{- end -}}
 
@@ -335,7 +249,7 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
 
 {{- $stewardSortDate := now.Format "2006-01-02" -}}
 {{- range $page := where site.Pages "Kind" "section" -}}
-  {{- if or $page.Params.contributors $page.Params.maintainers $page.Params.program_lead $page.Params.active_contributors -}}
+  {{- if or $page.Params.contributors $page.Params.maintainers -}}
     {{- $stewardRecords := slice -}}
     {{- if $page.Params.contributors -}}
       {{- range $entry := $page.Params.contributors -}}
@@ -362,34 +276,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
           {{- end -}}
         {{- end -}}
       {{- end -}}
-    {{- else if $page.Params.active_contributors -}}
-      {{- $maxYear := 0 -}}
-      {{- range $yb := $page.Params.active_contributors -}}
-        {{- $yi := int $yb.year -}}
-        {{- if gt $yi $maxYear -}}{{- $maxYear = $yi -}}{{- end -}}
-      {{- end -}}
-      {{- range $yb := $page.Params.active_contributors -}}
-        {{- $yrInt := int $yb.year -}}
-        {{- $yrStr := string $yrInt -}}
-        {{- $blockActive := false -}}
-        {{- if isset $yb "active" -}}{{- $blockActive = eq $yb.active true -}}
-        {{- else -}}{{- $blockActive = and (eq $yrInt $maxYear) (ge $yrInt $nowYear) -}}{{- end -}}
-        {{- $sortDate := printf "%s-12-31" $yrStr -}}
-        {{- range $roleItem := ($yb.roles | default slice) -}}
-          {{- $roleActive := $blockActive -}}
-          {{- if isset $roleItem "active" -}}{{- $roleActive = eq $roleItem.active true -}}{{- end -}}
-          {{- $stewardRecords = $stewardRecords | append (dict
-            "ref" $roleItem.name "role" ($roleItem.role | default "Lead") "since" "" "until" ""
-            "year" $yrStr "is_active" $roleActive "sort_date" $sortDate
-          ) -}}
-        {{- end -}}
-        {{- range ($yb.names | default slice) -}}
-          {{- $stewardRecords = $stewardRecords | append (dict
-            "ref" . "role" "Contributor" "since" "" "until" ""
-            "year" $yrStr "is_active" $blockActive "sort_date" $sortDate
-          ) -}}
-        {{- end -}}
-      {{- end -}}
     {{- else -}}
       {{- with $page.Params.maintainers -}}
         {{- $role := "Guide Curator" -}}
@@ -398,11 +284,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- else if eq $page.Layout "community-projects" -}}{{- $role = "Mission Board Operations" -}}{{- end -}}
         {{- range (partial "helpers/to-slice.html" .) -}}
           {{- $stewardRecords = $stewardRecords | append (dict "ref" . "role" $role "since" "" "until" "" "year" $nowYearStr "is_active" true "sort_date" $stewardSortDate) -}}
-        {{- end -}}
-      {{- end -}}
-      {{- with $page.Params.program_lead -}}
-        {{- range (partial "helpers/to-slice.html" .) -}}
-          {{- $stewardRecords = $stewardRecords | append (dict "ref" . "role" "ONR Program Lead" "since" "" "until" "" "year" $nowYearStr "is_active" true "sort_date" $stewardSortDate) -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
@@ -423,11 +304,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
         {{- $existing := index $curMap $slug | default slice -}}
         {{- $s.SetInMap "bySlug" $slug ($existing | append $obj) -}}
 
-        {{- $yearMap := $s.Get "bySlugYear" | default dict -}}
-        {{- $slugYears := index $yearMap $slug | default dict -}}
-        {{- $yearItems := index $slugYears $sRec.year | default slice -}}
-        {{- $s.SetInMap "bySlugYear" $slug (merge $slugYears (dict $sRec.year ($yearItems | append $obj))) -}}
-
         {{- $seKey := printf "se_%s|%s|%s" $slug $page.RelPermalink $sRec.role -}}
         {{- if not ($s.Get $seKey) -}}
           {{- $s.Set $seKey true -}}
@@ -439,14 +315,8 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
   {{- end -}}
 {{- end -}}
 
-{{- $votingList := slice -}}
-{{- with hugo.Data.governance.voting_members -}}
-  {{- $votingList = . -}}
-{{- else -}}
-  {{- with site.GetPage "about" -}}{{- $votingList = .Params.voting_members | default slice -}}{{- end -}}
-{{- end -}}
-{{- range $votingList -}}
-  {{- $ref := .slug | default .contributor_slug | default .name -}}
+{{- range (hugo.Data.governance.voting_members | default slice) -}}
+  {{- $ref := .slug | default .name -}}
   {{- if $ref -}}
     {{- $contrib := partial "helpers/resolve-contributor.html" $ref -}}
     {{- if $contrib.page -}}
@@ -465,7 +335,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
 
 {{- return (dict
   "by_slug" ($s.Get "bySlug" | default dict)
-  "by_slug_year" ($s.Get "bySlugYear" | default dict)
   "years_desc" $yearsDesc
   "software_by_slug" ($s.Get "softwareBySlug" | default dict)
   "profile_badges_by_slug" ($s.Get "profileBadges" | default dict)
@@ -474,7 +343,6 @@ OUTPUT: dict — by_slug, by_slug_year, years_desc, software_by_slug, profile_ba
   "topics_by_slug" ($s.Get "topicsBySlug" | default dict)
   "authored_counts_by_slug" ($s.Get "authoredCounts" | default dict)
   "credit_counts_by_slug" ($s.Get "creditCounts" | default dict)
-  "host_counts_by_slug" ($s.Get "hostCounts" | default dict)
   "latest_authored_by_slug" ($s.Get "latestAuthored" | default dict)
   "search_extras_by_slug" ($s.Get "searchExtras" | default dict)
 ) -}}

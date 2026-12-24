@@ -62,8 +62,8 @@
 * `get-tag-index.html` (`partialCached`): Single-pass index of `software_by_slug`, `hardware_by_slug`, `by_software_tag`, `by_hardware_tag`, and `software_counts`.
 * `get-software-index.html` (`partialCached`): Single-pass index of `neuromorphic-software` pages sorted by repository stars (`all`, `by_category`, `by_category_meta`, `by_permalink`, `categories`, `main_page`), grouping tools by home category folder and `secondary_categories` while exposing `.title` and `.link_title`.
 * `get-contributor-index.html` (`partialCached`): Indexes contributor profiles (`by_slug`, `by_title`) for `resolve-contributor.html` and summary lookups.
-* `get-contributor-activity.html` (`partialCached`): Indexes authored content, date-bounded initiatives, stewardship sections, production credits, and governance voting members by contributor slug and year.
-* `get-contributor-summaries.html` (`partialCached`): Precomputes year-grouped, unified directory, and per-slug `active_initiatives`, `maintained_software`, `timeline`, and `profile_badges` (`by_slug`, `directory`, `directory_counts`, `by_year`, `years_desc`).
+* `get-contributor-activity.html` (`partialCached`): Indexes authored content, date-bounded initiatives, stewardship sections, production credits, and governance voting members by contributor slug.
+* `get-contributor-summaries.html` (`partialCached`): Precomputes the unified directory, spotlights, voting members, and per-slug `active_initiatives`, `maintained_software`, `timeline`, and `profile_badges` (`by_slug`, `directory`, `directory_counts`, `recent_spotlights`, `voting_members`, `years_desc`).
 * `get-onr-updates.html` (`partialCached`): Indexes and sorts `research-papers` and `onr`-tagged blog posts (`updates`, `papers`, `blog_posts`).
 * `get-mission-board.html` (`partialCached`): Merges `data/community_projects.toml` and `data/fetched_issues`.
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.

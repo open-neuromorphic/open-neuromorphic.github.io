@@ -62,7 +62,4 @@ content = "This site uses cookies & analytics. By continuing to use this website
 button = "I Accept"
 
 [[plugins.js]]
-link = "plugins/lazy-loader.js"
-
-[[plugins.js]]
 link = "plugins/youtube-lite.js"

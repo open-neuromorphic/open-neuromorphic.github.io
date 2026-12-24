@@ -35,20 +35,10 @@
   {{ $concatenatedScripts = $concatenatedScripts | minify | fingerprint }}
 {{ end }}
 
-{{ $cookieScriptResource := resources.Get "plugins/cookie.js" }}
-{{ if $cookieScriptResource }}
-  {{ $cookieScript := $cookieScriptResource }}
-  {{ if hugo.IsProduction }}
-    {{ $cookieScript = $cookieScript | minify | fingerprint }}
-  {{ end }}
-  <script crossorigin="anonymous" {{ with $cookieScript.Data.Integrity }}integrity="{{ . }}" {{ end }}src="{{ $cookieScript.RelPermalink }}"></script>
-{{ else }}
-  {{ warnf "plugins/cookie.js not found in assets." }}
-{{ end }}
-
 {{ partialCached "cookie-consent.html" . }}
 
 <script
+  defer
   crossorigin="anonymous"
   {{ with $concatenatedScripts.Data.Integrity }}integrity="{{ . }}"{{ end }}
   src="{{ $concatenatedScripts.RelPermalink }}"></script>

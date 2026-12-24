@@ -1,7 +1,2 @@
-{{ $members := hugo.Data.governance.founders | default .Page.Params.founders | default slice }}
-{{ $sorted_founders := sort $members "member_id" "asc" }}
-{{ $normalized := slice }}
-{{ range $sorted_founders }}
-  {{ $normalized = $normalized | append (dict "name" .name "role" .role "contributor_slug" (.slug | default .contributor_slug)) }}
-{{ end }}
-{{ partial "components/person-grid.html" (dict "people" $normalized "role_default" "Founder") }}
+{{ $sorted_founders := sort (hugo.Data.governance.founders | default slice) "member_id" "asc" }}
+{{ partial "components/person-grid.html" (dict "people" $sorted_founders "role_default" "Founder") }}

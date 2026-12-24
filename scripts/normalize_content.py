@@ -17,7 +17,7 @@ SECTION_CASCADES = {
     "content/neuromorphic-computing/research/papers/_index.md": "research-papers",
 }
 
-PERSON_KEYS = {"author", "maintainer", "maintainers", "program_lead"}
+PERSON_KEYS = {"author", "maintainer", "maintainers"}
 
 
 def split_front_matter(text: str):
@@ -155,8 +155,6 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
     current_key = None
     in_production_credits = False
     in_contributors = False
-    in_active_contributors = False
-    in_active_names = False
     has_cascade = any(re.match(r"^cascade\s*:", ln) for ln in lines)
 
     for line in lines:
@@ -180,14 +178,10 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                 current_key = None
                 in_production_credits = False
                 in_contributors = False
-                in_active_contributors = False
-                in_active_names = False
                 continue
 
             in_production_credits = key == "production_credits"
             in_contributors = key == "contributors"
-            in_active_contributors = key == "active_contributors"
-            in_active_names = False
             current_key = key
 
             if key in PERSON_KEYS and val_part:
@@ -259,52 +253,6 @@ def normalize_yaml(lines, slugs: set, title_to_slug: dict, cascade_type: str | N
                 out.append(line)
                 continue
 
-        if in_active_contributors:
-            m_names_key = re.match(r"^(\s*(?:-\s+)?names\s*:\s*)(.*)$", line)
-            if m_names_key:
-                prefix, item_rest = m_names_key.group(1), m_names_key.group(2)
-                val_part, comment_part = split_value_and_comment(item_rest)
-                if val_part.startswith("[") and val_part.endswith("]"):
-                    new_list, list_changed = normalize_inline_list(val_part, slugs, title_to_slug)
-                    if list_changed:
-                        line = f"{prefix}{new_list}{comment_part}"
-                        changed = True
-                    in_active_names = False
-                elif not val_part:
-                    in_active_names = True
-                else:
-                    in_active_names = False
-                out.append(line)
-                continue
-
-            m_nested_key = re.match(r"^(\s*(?:-\s+)?[A-Za-z0-9_-]+\s*:\s*)(.*)$", line)
-            if m_nested_key:
-                in_active_names = False
-                m_role_name = re.match(r"^(\s*(?:-\s+)?name\s*:\s*)(.+)$", line)
-                if m_role_name:
-                    prefix, item_rest = m_role_name.group(1), m_role_name.group(2)
-                    val_part, comment_part = split_value_and_comment(item_rest)
-                    uq = unquote(val_part)
-                    resolved = resolve_person_token(uq, slugs, title_to_slug)
-                    if resolved != uq:
-                        line = f"{prefix}{quote_yaml(resolved)}{comment_part}"
-                        changed = True
-                out.append(line)
-                continue
-
-            if in_active_names:
-                m_item = re.match(r"^(\s*-\s+)(.+)$", line)
-                if m_item:
-                    prefix, item_rest = m_item.group(1), m_item.group(2)
-                    val_part, comment_part = split_value_and_comment(item_rest)
-                    uq = unquote(val_part)
-                    resolved = resolve_person_token(uq, slugs, title_to_slug)
-                    if resolved != uq:
-                        line = f"{prefix}{quote_yaml(resolved)}{comment_part}"
-                        changed = True
-                    out.append(line)
-                    continue
-
         out.append(line)
 
     if cascade_type and not has_cascade:
@@ -332,6 +280,7 @@ def normalize_toml(lines, cascade_type: str | None):
 def main() -> int:
     parser = argparse.ArgumentParser(description="Normalize Hugo front matter (dry-run by default).")
     parser.add_argument("--apply", action="store_true", help="Write normalized front matter to disk.")
+    parser.add_argument("--check", action="store_true", help="Exit 1 if any files need normalization.")
     args = parser.parse_args()
 
     slugs, title_to_slug = build_contributor_map()
@@ -365,7 +314,7 @@ def main() -> int:
         print(f"  - {path}")
     if modified and not args.apply:
         print("Re-run with --apply to write changes.")
-    return 0
+    return 1 if (args.check and modified and not args.apply) else 0
 
 
 if __name__ == "__main__":

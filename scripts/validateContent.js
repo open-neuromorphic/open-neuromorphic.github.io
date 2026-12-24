@@ -242,7 +242,7 @@ async function auditIcons(layoutFiles) {
   const rawYml = await fs.readFile(usedIconsPath, 'utf8');
   const parsedYml = matter(`---\n${rawYml}\n---`).data || {};
   const svgs = Array.isArray(parsedYml.fontawesome_svgs) ? parsedYml.fontawesome_svgs : [];
-  const svgBase = path.join(ROOT, 'static/plugins/font-awesome/svgs');
+  const svgBase = path.join(ROOT, 'node_modules/@fortawesome/fontawesome-free/svgs');
   const hasSvgAssets = await pathExists(svgBase);
 
   for (const item of svgs) {
@@ -551,6 +551,16 @@ async function main() {
     if (fm.layout === 'community_projects') {
       deprecatedParams.push([rel, 'layout: community_projects (use community-projects)']);
     }
+    for (const [oldKey, replacement] of [
+      ['active_contributors', 'contributors'],
+      ['program_lead', 'contributors'],
+      ['author_label', 'contributors[].role'],
+      ['legacy', 'status: "completed" | "foundational"'],
+    ]) {
+      if (oldKey in fm) {
+        deprecatedParams.push([rel, `${oldKey} (use ${replacement})`]);
+      }
+    }
 
     if (rel.startsWith('content/contributors/') && fileName === 'index.md') {
       if (Array.isArray(fm.social)) {
@@ -685,42 +695,6 @@ async function main() {
       }
     }
 
-    if ('active_contributors' in fm && fm.active_contributors != null) {
-      if (!Array.isArray(fm.active_contributors)) {
-        taxonomyErrors.push([rel, 'active_contributors must be an array']);
-      } else {
-        for (const block of fm.active_contributors) {
-          if (!block || typeof block !== 'object') {
-            taxonomyErrors.push([rel, 'active_contributors entries must be objects']);
-            continue;
-          }
-          const yrNum = Number(block.year);
-          if (!Number.isInteger(yrNum) || yrNum < 2000 || yrNum > 2100) {
-            taxonomyErrors.push([rel, `invalid active_contributors year ${JSON.stringify(block.year)}`]);
-          }
-          if ('active' in block && typeof block.active !== 'boolean') {
-            taxonomyErrors.push([rel, `active_contributors.active must be a boolean for year ${block.year}`]);
-          }
-          if ('names' in block && block.names != null && !Array.isArray(block.names)) {
-            taxonomyErrors.push([rel, `active_contributors.names must be an array for year ${block.year}`]);
-          }
-          if ('roles' in block && block.roles != null) {
-            if (!Array.isArray(block.roles)) {
-              taxonomyErrors.push([rel, `active_contributors.roles must be an array for year ${block.year}`]);
-            } else {
-              for (const roleEntry of block.roles) {
-                if (!roleEntry || typeof roleEntry !== 'object' || !roleEntry.name || !roleEntry.role) {
-                  taxonomyErrors.push([rel, `active_contributors.roles entry must have name and role for year ${block.year}`]);
-                } else if ('active' in roleEntry && typeof roleEntry.active !== 'boolean') {
-                  taxonomyErrors.push([rel, `active_contributors.roles.active must be a boolean for year ${block.year}`]);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
     if (expectedEventType !== null) {
       if ('start_time' in fm && !('start_datetime' in fm)) {
         legacyEvents.push(rel);
@@ -785,7 +759,7 @@ async function main() {
       }
     }
 
-    for (const field of ['author', 'maintainer', 'maintainers', 'program_lead']) {
+    for (const field of ['author', 'maintainer', 'maintainers']) {
       const val = fm[field];
       if (!val) continue;
       const vals = Array.isArray(val) ? val : [val];
@@ -794,41 +768,10 @@ async function main() {
       }
     }
 
-    if (rel === 'content/about/_index.md') {
-      for (const field of ['core_leadership_team', 'voting_members', 'founders']) {
-        const list = fm[field];
-        if (!Array.isArray(list)) continue;
-        for (const entry of list) {
-          if (entry && typeof entry === 'object') {
-            const ref = entry.contributor_slug || entry.name;
-            if (ref) recordPersonRef(rel, field, String(ref));
-          }
-        }
-      }
-    }
-
     if (Array.isArray(fm.production_credits)) {
       for (const entry of fm.production_credits) {
         if (entry && typeof entry === 'object' && entry.name) {
           recordPersonRef(rel, 'production_credits', String(entry.name));
-        }
-      }
-    }
-
-    if (Array.isArray(fm.active_contributors)) {
-      for (const block of fm.active_contributors) {
-        if (!block || typeof block !== 'object') continue;
-        if (Array.isArray(block.names)) {
-          for (const person of block.names) {
-            recordPersonRef(rel, 'active_contributors.names', person);
-          }
-        }
-        if (Array.isArray(block.roles)) {
-          for (const roleEntry of block.roles) {
-            if (roleEntry && typeof roleEntry === 'object' && roleEntry.name) {
-              recordPersonRef(rel, 'active_contributors.roles', String(roleEntry.name));
-            }
-          }
         }
       }
     }

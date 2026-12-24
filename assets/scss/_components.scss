@@ -270,7 +270,7 @@ main {
   }
 
   .btn {
-    @apply dark:hover:text-dark no-underline hover:text-white #{!important};
+    @apply no-underline #{!important};
   }
 }
 
@@ -288,16 +288,4 @@ main {
     border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
     border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
   }
-}
-
-.gslider img {
-  background: #fbfbfb;
-  padding: 20px;
-}
-
-.gdesc-inner {
-  background: #474747;
-  text-align: center;
-  font-size: 1.2em;
-  font-weight: 400;
 }

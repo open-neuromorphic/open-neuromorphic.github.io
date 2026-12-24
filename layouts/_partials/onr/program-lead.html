@@ -1,5 +1,5 @@
 {{/* INPUT CONTRACT
-. (Page) required — ONR section Page with contributors, active_contributors, or program_lead
+. (Page) required — ONR section Page with contributors
 */}}
 {{ $leadContrib := dict }}
 {{ $supportEntries := slice }}
@@ -18,40 +18,6 @@
         {{ $leadContrib = $c }}
       {{ else }}
         {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $role "since" $sinceLabel) }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ else }}
-  {{ $lead_slug := .Params.program_lead }}
-  {{ if $lead_slug }}
-    {{ $leadContrib = partial "helpers/resolve-contributor.html" $lead_slug }}
-  {{ end }}
-
-  {{ with .Params.active_contributors }}
-    {{ $maxYear := 0 }}
-    {{ range . }}
-      {{ $yi := int .year }}
-      {{ if gt $yi $maxYear }}{{ $maxYear = $yi }}{{ end }}
-    {{ end }}
-    {{ range $yb := . }}
-      {{ $yi := int $yb.year }}
-      {{ $ybActive := false }}
-      {{ if isset $yb "active" }}
-        {{ $ybActive = eq $yb.active true }}
-      {{ else }}
-        {{ $ybActive = and (eq $yi $maxYear) (ge $yi now.Year) }}
-      {{ end }}
-      {{ if $ybActive }}
-        {{ range $r := ($yb.roles | default slice) }}
-          {{ $rActive := $ybActive }}
-          {{ if isset $r "active" }}{{ $rActive = eq $r.active true }}{{ end }}
-          {{ if $rActive }}
-            {{ $c := partial "helpers/resolve-contributor.html" $r.name }}
-            {{ if or (not $leadContrib.page) (ne $c.slug $leadContrib.slug) }}
-              {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $r.role "since" "") }}
-            {{ end }}
-          {{ end }}
-        {{ end }}
       {{ end }}
     {{ end }}
   {{ end }}

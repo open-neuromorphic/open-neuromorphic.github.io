@@ -1,6 +1,1 @@
-{{ $members := hugo.Data.governance.voting_members | default .Page.Params.voting_members }}
-{{ $normalized := slice }}
-{{ range $members }}
-  {{ $normalized = $normalized | append (dict "name" .name "role" .role "contributor_slug" (.slug | default .contributor_slug)) }}
-{{ end }}
-{{ partial "components/person-grid.html" (dict "people" $normalized "role_default" "Voting Member") }}
+{{ partial "components/person-grid.html" (dict "people" (hugo.Data.governance.voting_members | default slice) "role_default" "Voting Member") }}

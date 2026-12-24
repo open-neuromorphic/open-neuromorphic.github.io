@@ -12,7 +12,6 @@ permissions:
 env:
   HUGO_ENV: production
   HUGO_VERSION: "0.163.3" # Or latest
-  GO_VERSION: "1.26.x"
   NODE_VERSION: "24.15.0"
 
 jobs:
@@ -32,12 +31,6 @@ jobs:
           hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: false
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -46,18 +39,6 @@ jobs:
 
       - name: Install npm dependencies
         run: npm ci
-
-      - name: Enforce Coding Standards
-        run: |
-          echo "Checking for decorative comments..."
-          if grep -r -E "(\{\{/\*\s*---|//\s*---)" layouts/ content/ ; then
-            echo "Error: Decorative comments found. Please remove them."
-            exit 1
-          fi
-          echo "Checking for hardcoded relLangURL..."
-          if grep -r -E "relLangURL" layouts/ ; then
-            echo "Warning: Hardcoded relLangURL found. Prefer site.GetPage ... .RelPermalink."
-          fi
 
       - name: Validate Content & Taxonomy
         run: npm run validate
@@ -164,6 +145,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Ensure Puppeteer Chrome
+        run: node scripts/ensureChrome.js
 
       - name: Capture and Post Screenshot
         env:

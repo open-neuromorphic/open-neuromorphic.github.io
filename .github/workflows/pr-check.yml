@@ -41,10 +41,10 @@ jobs:
         run: npm ci
 
       - name: Check front-matter normalization
-        run: python3 scripts/normalize_content.py
+        run: python3 scripts/normalize_content.py --check
 
       - name: Validate Content & Taxonomy
         run: npm run validate
 
       - name: Build Hugo Site (Production)
-        run: HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings
+        run: HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --buildFuture --cleanDestinationDir --printPathWarnings

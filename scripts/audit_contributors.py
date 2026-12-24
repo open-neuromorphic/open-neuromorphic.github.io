@@ -197,7 +197,7 @@ def main() -> int:
         if str(fm.get("draft", "")).lower() == "true":
             continue
         pdate = parse_date(fm.get("date"))
-        for field in ("author", "maintainer", "maintainers", "program_lead"):
+        for field in ("author", "maintainer", "maintainers"):
             val = fm.get(field)
             vals = val if isinstance(val, list) else ([val] if val else [])
             for item in vals:

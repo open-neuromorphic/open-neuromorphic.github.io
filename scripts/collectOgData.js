@@ -109,8 +109,6 @@ function processEventDates(fm) {
   const startDatetime = fm['start_datetime'];
   const endDatetime = fm['end_datetime'];
   const timeZone = fm['time_zone'];
-  const startTime = fm['start_time'];
-  const endTime = fm['end_time'];
   const fmDate = fm['date'];
 
   const tz = timeZone ? String(timeZone).trim() : '';
@@ -135,18 +133,13 @@ function processEventDates(fm) {
         eventTimeStr = sTime === eTime ? `${sTime} ${tzLabel}`.trim() : `${sTime} - ${eTime} ${tzLabel}`.trim();
       }
     }
-  } else {
-    const fallbackEnd = fmDate ? toDateValue(fmDate) : new Date();
-    if (endTime) {
-      const [hours, minutes] = String(endTime).split(':');
-      fallbackEnd.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
-    }
-    isUpcoming = !Number.isNaN(fallbackEnd.getTime()) && fallbackEnd.getTime() > Date.now();
+  } else if (fmDate) {
+    const fallbackDate = toDateValue(fmDate);
+    isUpcoming = !Number.isNaN(fallbackDate.getTime()) && fallbackDate.getTime() > Date.now();
     if (isUpcoming) {
-      eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(toDateValue(fmDate));
-      const sTime = startTime || "00:00";
-      const eTime = endTime || sTime;
-      eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
+      eventDateStr = new Intl.DateTimeFormat(
+        'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }
+      ).format(fallbackDate);
     }
   }
 
