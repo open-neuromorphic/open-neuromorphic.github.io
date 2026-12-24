@@ -3,32 +3,44 @@
 */}}
 {{ $jsonLDs := slice }}
 {{ $eventsIndex := partialCached "logic/get-events.html" . }}
+{{ $pageTypePartials := dict
+  "contributors" "structured-markup/contributor.html"
+  "neuromorphic-software" "structured-markup/software.html"
+  "neuromorphic-hardware" "structured-markup/hardware.html"
+  "research-papers" "structured-markup/research-paper.html"
+}}
 
 {{ if .IsHome }}
   {{ with partial "structured-markup/homepage.html" . }}
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}
+  {{ $pub := partialCached "structured-markup/publisher.html" . }}
+  {{ $jsonLDs = $jsonLDs | append (dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" site.Title
+    "url" site.BaseURL
+    "description" site.Params.metadata.description
+    "inLanguage" (site.Language.Locale | default "en-US")
+    "publisher" $pub.publisher
+  ) }}
 {{ else if .IsPage }}
+  {{ $schemaPartial := "" }}
   {{ if isset $eventsIndex.by_permalink .RelPermalink }}
-    {{ with partial "structured-markup/event.html" . }}
-      {{ $jsonLDs = $jsonLDs | append . }}
-    {{ end }}
+    {{ $schemaPartial = "structured-markup/event.html" }}
   {{ else if eq .Section "blog" }}
-    {{ with partial "structured-markup/blog.html" . }}
-      {{ $jsonLDs = $jsonLDs | append . }}
-    {{ end }}
-  {{ else if eq .Type "contributors" }}
-    {{ with partial "structured-markup/contributor.html" . }}
-      {{ $jsonLDs = $jsonLDs | append . }}
-    {{ end }}
-  {{ else if eq .Type "neuromorphic-software" }}
-    {{ with partial "structured-markup/software.html" . }}
+    {{ $schemaPartial = "structured-markup/blog.html" }}
+  {{ else }}
+    {{ $schemaPartial = index $pageTypePartials .Type | default "" }}
+  {{ end }}
+  {{ if $schemaPartial }}
+    {{ with partial $schemaPartial . }}
       {{ $jsonLDs = $jsonLDs | append . }}
     {{ end }}
   {{ end }}
 {{ end }}
 
-{{ if not .IsHome }}
+{{ if and (not .IsHome) (ne .Kind "404") }}
   {{ with partial "structured-markup/breadcrumb.html" . }}
     {{ $jsonLDs = $jsonLDs | append . }}
   {{ end }}

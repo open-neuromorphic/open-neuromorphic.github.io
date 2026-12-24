@@ -14,12 +14,12 @@
     {{ $styles = $styles | append (resources.Get .link) }}
   {{ end }}
 {{ end }}
-{{ $styles = $styles | append (resources.Get "scss/main.scss" | toCSS) }}
-{{ with resources.Get "scss/buttons-theme.scss" }}
-  {{ $styles = $styles | append (. | toCSS) }}
-{{ end }}
+{{ $styles = $styles | append (resources.Get "scss/main.scss" | css.Sass) }}
 {{ with resources.Get "scss/links-theme.scss" }}
-  {{ $styles = $styles | append (. | toCSS) }}
+  {{ $styles = $styles | append (. | css.Sass) }}
+{{ end }}
+{{ with resources.Get "scss/lightbox.scss" }}
+  {{ $styles = $styles | append (. | css.Sass) }}
 {{ end }}
 {{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
 {{ if hugo.IsProduction }}

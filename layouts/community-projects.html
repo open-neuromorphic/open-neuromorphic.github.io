@@ -20,7 +20,7 @@
             {{ if $projectsWithIssues }}
               <div class="filter-panel-glow sticky top-24 z-20 mb-12 p-4 bg-theme-light dark:bg-darkmode-theme-light rounded-lg border border-border dark:border-darkmode-border space-y-3">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Projects:</h4>
+                  <span class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Projects:</span>
                   {{ range $projectsWithIssues }}
                     <a href="#{{ .name | anchorize }}" class="project-filter-link text-sm font-medium px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors no-underline">
                       {{ .name }}
@@ -28,14 +28,14 @@
                   {{ end }}
                 </div>
                 {{ if $sortedTags }}
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Filters:</h4>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label="Filter issues by tag">
+                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-shrink-0">Filters:</span>
                     {{ range $sortedTags }}
-                      <span data-tag="{{ .tag }}" class="filter-tag cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
+                      <button type="button" data-tag="{{ .tag }}" aria-pressed="false" class="filter-tag border-0 cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
                         {{ .tag | title }}: <span class="font-bold">{{ .count }}</span>
-                      </span>
+                      </button>
                     {{ end }}
-                    <button id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
+                    <button type="button" id="clear-filter-btn" class="hidden btn btn-sm btn-outline-primary !text-xs !py-0.5 !px-2">&times; Clear</button>
                   </div>
                 {{ end }}
               </div>

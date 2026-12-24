@@ -2,7 +2,7 @@
   "use strict";
 
   const initContributionBubbles = () => {
-    if (window.innerWidth <= 768) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const section = document.querySelector('.community-partners-section');
     const bubbleContainer = document.querySelector('.bubbles-container');
@@ -28,6 +28,7 @@
     const recentlyHidden = new Set();
     const hideTimers = new WeakMap();
     const releaseTimers = new WeakMap();
+    const cooldownTimers = new WeakMap();
     const COOLDOWN_PERIOD = BUBBLE_INTERVAL;
     let rafId = null;
     let isSectionInView = false;
@@ -120,7 +121,12 @@
         bubble.dataset.busy = 'false';
         releaseTimers.delete(bubble);
       }, 400));
-      setTimeout(() => { recentlyHidden.delete(partner); }, COOLDOWN_PERIOD);
+      const prevCd = cooldownTimers.get(partner);
+      if (prevCd !== undefined) clearTimeout(prevCd);
+      cooldownTimers.set(partner, setTimeout(() => {
+        recentlyHidden.delete(partner);
+        cooldownTimers.delete(partner);
+      }, COOLDOWN_PERIOD));
     };
 
     const showBubble = (partner) => {
@@ -136,14 +142,22 @@
     };
 
     const hoverBubble = document.createElement('div');
+    hoverBubble.id = 'partner-contribution-tooltip';
     hoverBubble.className = 'contribution-bubble pointer-events-none';
     hoverBubble.setAttribute('role', 'tooltip');
     hoverBubble.setAttribute('aria-hidden', 'true');
     section.appendChild(hoverBubble);
     let isHovering = false;
+    let hoveredPartner = null;
 
     const showHoverBubble = (partner) => {
+      if (window.innerWidth <= 768) return;
       isHovering = true;
+      if (hoveredPartner && hoveredPartner !== partner) {
+        hoveredPartner.removeAttribute('aria-describedby');
+      }
+      hoveredPartner = partner;
+      partner.setAttribute('aria-describedby', hoverBubble.id);
       Array.from(activeBubbles.entries()).forEach(([p, bubble]) => hideBubble(p, bubble));
 
       renderBubbleContent(hoverBubble, partner);
@@ -166,6 +180,10 @@
 
     const hideHoverBubble = () => {
       isHovering = false;
+      if (hoveredPartner) {
+        hoveredPartner.removeAttribute('aria-describedby');
+        hoveredPartner = null;
+      }
       hoverBubble.setAttribute('aria-hidden', 'true');
       hoverBubble.classList.remove('visible');
     };
@@ -192,8 +210,16 @@
       isSectionInView = true;
     }
 
+    window.addEventListener('resize', () => {
+      if (window.innerWidth <= 768) {
+        Array.from(activeBubbles.entries()).forEach(([p, b]) => hideBubble(p, b));
+        hideHoverBubble();
+      }
+    }, { passive: true });
+
     setInterval(() => {
-      if (document.hidden || !isSectionInView || isHovering || activeBubbles.size >= MAX_BUBBLES) return;
+      if (window.innerWidth <= 768 || reducedMotion.matches || document.hidden ||
+          !isSectionInView || isHovering || activeBubbles.size >= MAX_BUBBLES) return;
 
       const containerRect = bubbleContainer.getBoundingClientRect();
       const safeMargin = Math.max(containerRect.width * 0.2, 160);

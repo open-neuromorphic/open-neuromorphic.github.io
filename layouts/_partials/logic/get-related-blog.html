@@ -1,0 +1,14 @@
+{{- /* INPUT CONTRACT
+ctx   (Page) required — current blog post Page
+limit (int)  optional — maximum related posts to return, default 3
+OUTPUT: Pages — related blog posts backfilled with newest other blog posts
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $limit := int (.limit | default 3) -}}
+{{- $allBlog := partialCached "logic/get-blog-posts.html" $ctx -}}
+{{- $otherBlog := where $allBlog "RelPermalink" "ne" $ctx.RelPermalink -}}
+{{- $related := where ($allBlog.Related $ctx) "RelPermalink" "ne" $ctx.RelPermalink | first $limit -}}
+{{- if lt (len $related) $limit -}}
+  {{- $related = $related | union $otherBlog | first $limit -}}
+{{- end -}}
+{{- return $related -}}

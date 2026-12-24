@@ -34,16 +34,12 @@ link_text   (string) optional
           {{ $link_text }}
         </a>
 
-        {{ with $ctx }}
-          {{ if and .IsPage .File }}
-            {{ with .File.Path }}
-              {{ $base := partial "helpers/site-link.html" "github_dev_content" }}
-              {{ $dev_url := printf "%s/%s" (strings.TrimSuffix "/" $base) . }}
-              <a href="{{ $dev_url }}" target="_blank" rel="noopener" class="btn btn-new-outline">
-                Edit this page
-                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3.5 w-3.5") }}
-              </a>
-            {{ end }}
+        {{ if and $ctx $ctx.IsPage }}
+          {{ with partial "helpers/github-content-url.html" (dict "ctx" $ctx "mode" "dev") }}
+            <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline">
+              Edit this page
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3.5 w-3.5") }}
+            </a>
           {{ end }}
         {{ end }}
       </div>

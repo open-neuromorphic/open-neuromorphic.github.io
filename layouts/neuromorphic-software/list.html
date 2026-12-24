@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
 
   <section class="section pt-8">
@@ -11,6 +11,9 @@
               {{ . }}
             </div>
           {{ end }}
+
+          {{ partial "components/software-categories.html" (dict "ctx" . "variant" "pills") }}
+
           {{ partial "components/software-list.html" . }}
         </div>
 
@@ -19,7 +22,7 @@
             {{ partial "components/og-preview.html" . }}
           </div>
           <div class="sticky top-24 space-y-6">
-            {{ partial "components/software-categories.html" . }}
+            {{ partial "components/software-categories.html" (dict "ctx" . "variant" "sidebar") }}
             {{ partial "components/page-maintainers.html" . }}
           </div>
         </aside>

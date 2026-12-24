@@ -1,0 +1,35 @@
+{{- /* INPUT CONTRACT
+. (Page) required — neuromorphic-hardware Page
+OUTPUT: dict — Schema.org TechArticle JSON-LD payload
+*/ -}}
+{{- $page_context := . -}}
+{{- $about := dict
+  "@type" "Thing"
+  "name" ($page_context.Params.product_name | default $page_context.Title)
+  "description" ($page_context.Params.summary | default $page_context.Description)
+-}}
+{{- with $page_context.Params.organization -}}
+  {{- with .product_page_link -}}
+    {{- $about = merge $about (dict "sameAs" .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hardwareLD := partial "structured-markup/article-base.html" (dict
+  "ctx" $page_context
+  "schema_type" "TechArticle"
+  "description" ($page_context.Description | default $page_context.Params.summary)
+  "include_author" false
+) -}}
+{{- $hardwareLD = merge $hardwareLD (dict "about" $about) -}}
+
+{{- with $page_context.Params.organization -}}
+  {{- with .org_name -}}
+    {{- $org := dict "@type" "Organization" "name" . -}}
+    {{- with $page_context.Params.organization.org_website -}}
+      {{- $org = merge $org (dict "url" .) -}}
+    {{- end -}}
+    {{- $hardwareLD = merge $hardwareLD (dict "mentions" $org) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $hardwareLD -}}

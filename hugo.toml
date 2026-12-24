@@ -14,6 +14,10 @@ target = "assets"
 source = "hugo_stats.json"
 target = "assets/watching/hugo_stats.json"
 
+[[module.mounts]]
+source = "node_modules/@fortawesome/fontawesome-free/svgs"
+target = "assets/vendor/fontawesome/svgs"
+
 [build]
 noJSConfigInAssets = false
 useResourceCacheWhen = 'fallback'
@@ -80,11 +84,8 @@ notAlternative = true
 
 [sitemap]
 filename = 'sitemap.xml'
-priority = 0
 
 [Taxonomies]
-category = "categories"
-author = "authors"
 tag = "tags"
 
 [services]

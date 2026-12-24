@@ -1,0 +1,50 @@
+name: PR Validation & Hugo Build
+
+on:
+  pull_request:
+    branches: ["main", "staging"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUGO_ENV: production
+  HUGO_VERSION: "0.163.3"
+  NODE_VERSION: "24.15.0"
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Check front-matter normalization
+        run: python3 scripts/normalize_content.py
+
+      - name: Validate Content & Taxonomy
+        run: npm run validate
+
+      - name: Build Hugo Site (Production)
+        run: HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings
