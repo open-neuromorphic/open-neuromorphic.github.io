@@ -1,6 +1,5 @@
 ---
 title: Pulsar - Innatera
-active_product: true
 description: >-
   Innatera's Pulsar is the first commercially available, brain-inspired
   microcontroller for sensing at the edge, offering real-time intelligence at

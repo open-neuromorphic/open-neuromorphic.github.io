@@ -10,7 +10,6 @@ software_tags: ["nengo"]
 type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "snn", "algorithms-learning"]
-content_source: "talk-summary"
 summary_points:
   - "Nengo strictly separates its front-end model definition from its back-end hardware compilation."
   - "The Neural Engineering Framework (NEF) represents mathematical vectors via the distributed activity of neural populations."

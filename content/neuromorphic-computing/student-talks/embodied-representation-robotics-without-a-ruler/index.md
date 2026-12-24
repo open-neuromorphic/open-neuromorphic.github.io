@@ -15,7 +15,6 @@ expertise_tags:
 field_of_application_tags:
   - space
   - automotive
-content_source: "talk-summary"
 summary_points:
   - "Standard robotics relies on external metric calibration, creating fragile systems that fail when sensors are misaligned or assumptions change."
   - "Animals execute complex maneuvers without understanding metric distances by tightly coupling their sensory inputs directly to motor outputs."

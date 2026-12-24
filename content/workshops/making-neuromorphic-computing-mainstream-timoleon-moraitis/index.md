@@ -9,7 +9,6 @@ image: workshop-thumbnail-default.png
 type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning", "machine-learning"]
-content_source: "talk-summary"
 summary_points:
   - "Approximating standard deep learning purely for energy efficiency inherently limits neuromorphic computing's potential."
   - "SoftHebb uses localized Hebbian plasticity and Winner-Take-All competition to train deep networks without backpropagation."

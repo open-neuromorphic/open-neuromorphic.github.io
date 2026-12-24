@@ -9,7 +9,6 @@ image: does-the-brain-do-gradient-descent.png
 type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning"]
-content_source: "talk-summary"
 summary_points:
   - "Backpropagation is biologically implausible due to the weight transport problem and the need for complex multiplexing."
   - "Feedback Alignment proves that forward learning can mirror backward weights, negating the need for exact weight symmetry."

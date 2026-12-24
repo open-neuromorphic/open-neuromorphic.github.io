@@ -15,7 +15,6 @@ experience_tags:
 expertise_tags:
   - software
   - computer-vision
-content_source: "talk-summary"
 summary_points:
   - "Faery explicitly distinguishes between raw event streams (arbitrary packet durations) and regularized streams (guaranteed packet durations) to enable accurate video framing."
   - "The `regularize` operator controls temporal resolution, allowing users to output slow-motion or sped-up video by decoupling packet frequency from the output frame rate."

@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: >-
   Explore IBM's NorthPole, a neural inference architecture that eliminates
   off-chip memory by intertwining compute with memory on-chip for

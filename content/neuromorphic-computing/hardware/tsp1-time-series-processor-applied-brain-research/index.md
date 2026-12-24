@@ -1,5 +1,4 @@
 ---
-active_product: true
 title: TSP1 - Applied Brain Research
 description: >-
   Explore Time Series Processor 1 (TSP1) by Applied Brain Research, a

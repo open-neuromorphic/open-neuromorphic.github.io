@@ -4,7 +4,6 @@ product_name: "{{ replace .Name "-" " " | title }}"
 description: "Explore [Hardware Name] by [Manufacturer], a neuromorphic chip designed for [key application like 'real-time AI processing' or 'low-power edge computing'] featuring [unique characteristic like 'on-chip learning']."
 image: "hardware-image.png"
 draft: true
-active_product: true
 type: "neuromorphic-hardware"
 
 organization:

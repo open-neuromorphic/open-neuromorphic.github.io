@@ -14,7 +14,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
 summary_points:
   - "Faery v0.3.0 introduces native MP4 video conversion for neuromorphic event streams, crossing a major milestone for standardizing event camera outputs."
   - "Building the Rust-based video dependency across multiple operating systems requires navigating complex path heuristics and isolated build environments."

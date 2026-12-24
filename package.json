@@ -4,8 +4,13 @@
   "version": "2.0",
   "license": "MIT",
   "author": "VisionInit.dev",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "hugo serve --buildFuture",
+    "normalize": "node scripts/normalizeContent.js --check",
+    "normalize:apply": "node scripts/normalizeContent.js --apply",
     "validate": "node scripts/validateContent.js --strict",
     "audit-contributors": "node scripts/auditContributors.js",
     "hugo-build": "hugo --gc --minify --buildFuture --templateMetrics --templateMetricsHints --forceSyncStatic -e production",

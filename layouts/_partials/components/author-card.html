@@ -17,14 +17,12 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
 {{ $maintained_software := .maintained_software | default slice }}
 {{ $show_bio := .show_bio | default false }}
 
-  {{ $singularMap := dict
-    "Workshops" "Workshop"
-    "Hacking Hours" "Hacking Hour"
-    "Student Talks" "Student Talk"
+  {{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
+  {{ $singularMap := merge $eventsIndex.singular_by_label (dict
     "Blog Posts" "Blog Post"
     "Community Resources" "Community Resource"
     "Research Papers" "Research Paper"
-  }}
+  ) }}
   {{ $statParts := slice }}
   {{ range $badge_title, $badge_count := $contribution_badges }}
     {{ $lbl := cond (eq $badge_count 1) (index $singularMap $badge_title | default $badge_title) $badge_title }}

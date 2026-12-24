@@ -14,7 +14,6 @@ expertise_tags:
   - snn
   - digital-hardware
   - software
-content_source: "talk-summary"
 summary_points:
   - "The Legendre-SNN uses a non-spiking Legendre Delay Network (LDN) reservoir to extract temporal features prior to rate encoding."
   - "Evaluating the hybrid network on Loihi-2 required splitting tasks between non-spiking Lakemont (LMT) cores and standard NeuroCores."

@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: 'Learn about Heidelberg University''s neuromorphic hardware: Spikey'
 type: neuromorphic-hardware
 image: spikey_cut.jpg

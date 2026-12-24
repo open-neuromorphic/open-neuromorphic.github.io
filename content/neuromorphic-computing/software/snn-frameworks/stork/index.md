@@ -11,7 +11,6 @@ field_of_application: >-
   Neuromorphic Hardware, Computational Neuroscience, Spiking Neural Networks,
   Local Plasticity
 source_code: 'https://github.com/fmi-basel/stork'
-version_badge_url_override: null
 license: MIT
 supports_hardware: false
 supports_NIR: false

@@ -5,7 +5,6 @@ description: >-
   preprocessing, using interval-coded computation to process DVS streams at
   sub-milliwatt power with sub-millisecond latency.
 image: ada.png
-active_product: true
 type: neuromorphic-hardware
 organization:
   group_name: null

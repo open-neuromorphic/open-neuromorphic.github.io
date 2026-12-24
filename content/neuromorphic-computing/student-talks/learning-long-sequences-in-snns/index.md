@@ -17,7 +17,6 @@ expertise_tags:
   - machine-learning
   - snn
   - algorithms-learning
-content_source: "talk-summary"
 summary_points:
   - "State Space Models (SSMs) treat recurrence as a convolution, allowing for parallel training while deploying iteratively like an SNN."
   - "Standard spiking activations suffer from gradient saturation, but a Gated Spiking Unit (GSU) bypasses this issue using non-saturating identity functions."

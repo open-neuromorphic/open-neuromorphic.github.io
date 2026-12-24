@@ -29,7 +29,6 @@ expertise_tags:
   - snn
   - computer-vision
   - neuroscience
-content_source: "talk-summary"
 summary_points:
   - "Visual processing systems must reliably detect objects regardless of spatial or temporal scaling (e.g., changes in speed or distance)."
   - "Event-based cameras output sparse, logarithmic changes in luminance, requiring networks that naturally compute over continuous time."

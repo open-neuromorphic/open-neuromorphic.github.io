@@ -13,7 +13,6 @@ software_tags: []
 experience_tags: ["researcher", "practitioner", "industry"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "algorithms-learning", "robotics"]
 field_of_application_tags: ["automotive", "iot", "environmental"]
-content_source: "talk-summary"
 summary_points:
   - "A dual-pipeline edge solution combines SNNs for detection and event-based Expectation Maximization for tracking."
   - "The system uses Edge Impulse for rapid SNN deployment on the BrainChip Akida neural processor."

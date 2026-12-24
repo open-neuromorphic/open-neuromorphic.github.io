@@ -10,7 +10,6 @@ image: advances-in-neuromorphic-visual-place-rec.png
 type: "workshops"
 experience_tags: ["researcher", "practitioner"]
 expertise_tags: ["robotics", "computer-vision", "sensory"]
-content_source: "talk-summary"
 summary_points:
   - "Visual place recognition matches query event streams to reference maps to localize robots in changing environments."
   - "Sampling a tiny, intelligently selected subset of high-variance pixels drastically reduces computational and storage costs."

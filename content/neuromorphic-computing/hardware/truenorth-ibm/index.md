@@ -1,5 +1,4 @@
 ---
-active_product: false
 description: 'Learn about IBM''s neuromorphic hardware: TrueNorth'
 type: neuromorphic-hardware
 image: truenorth.jpg

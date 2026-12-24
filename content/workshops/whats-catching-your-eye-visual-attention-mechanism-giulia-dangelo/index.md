@@ -10,7 +10,6 @@ type: "workshops"
 hardware_tags: ["spinnaker-2-university-of-dresden"]
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["computer-vision", "robotics", "neuroscience", "snn", "sensory"]
-content_source: "talk-summary"
 summary_points:
   - "Visual attention models for robotics must operate with low latency and power while ignoring background clutter."
   - "A bio-inspired approach combines intensity, depth, and motion channels from event cameras to identify proto-objects."

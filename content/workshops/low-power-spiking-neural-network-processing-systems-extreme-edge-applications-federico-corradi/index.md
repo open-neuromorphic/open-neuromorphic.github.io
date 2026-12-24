@@ -19,7 +19,6 @@ expertise_tags:
 field_of_application_tags:
   - medicine
   - iot
-content_source: "talk-summary"
 summary_points:
   - "The Microbrain chip utilizes a highly efficient, fully asynchronous architecture combining digital synthesis with custom analog delay cells."
   - "In biomedical trials (ECG feature extraction), the architecture operated at under 50 microwatts while maintaining sub-millisecond precision."

@@ -16,7 +16,6 @@ expertise_tags:
 field_of_application_tags:
   - education
   - medicine
-content_source: "talk-summary"
 summary_points:
   - "ReRAM (Resistive RAM) mimics biological synapses by moving physical metal ions to form filaments, allowing in-memory computation and extreme energy efficiency."
   - "The open-source Caravel harness provides a pre-built RISC-V processor and mixed-signal pads, drastically lowering the barrier to integrating custom neuromorphic IP."

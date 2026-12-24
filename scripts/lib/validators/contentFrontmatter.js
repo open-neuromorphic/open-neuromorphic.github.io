@@ -2,7 +2,14 @@
 
 const fs = require('fs/promises');
 const path = require('path');
-const { findFilesWithExt, parseFrontMatter, getCascadedType, toPosixRel } = require('../utils');
+const {
+  findFilesWithExt,
+  parseFrontMatter,
+  getCascadedType,
+  toPosixRel,
+  loadEventTypes,
+  extractPersonRefsFromFrontMatter,
+} = require('../utils');
 
 const VALID_INITIATIVE_STATUSES = new Set(['active', 'paused', 'completed', 'foundational']);
 const VALID_GOVERNANCE_SOURCES = new Set(['core_leadership_team', 'founders']);
@@ -13,6 +20,10 @@ const DEPRECATED_FRONTMATTER_KEYS = [
   ['program_lead', 'contributors'],
   ['author_label', 'contributors[].role'],
   ['legacy', 'status: "completed" | "foundational"'],
+  ['active_product', 'product.status.{announced, released, retired}'],
+  ['version_badge_url_override', 'remove (unused legacy badge override)'],
+  ['content_source', 'remove (unused generation metadata)'],
+  ['discord_event_url', 'upcoming_url'],
 ];
 
 function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons) {
@@ -109,6 +120,7 @@ async function auditContentFiles({
   recordPersonRef,
 }) {
   const mdFiles = (await findFilesWithExt(contentDir, ['.md'])).sort();
+  const eventTypes = await loadEventTypes(root);
   const indexCache = new Map();
   const validPaths = new Set(['']);
   const stewardshipTargets = [];
@@ -175,12 +187,9 @@ async function auditContentFiles({
     }
 
     let expectedEventType = null;
-    if (rel.startsWith('content/workshops/') && fileName !== '_index.md') {
-      expectedEventType = 'workshops';
-    } else if (rel.startsWith('content/neuromorphic-computing/student-talks/') && fileName !== '_index.md') {
-      expectedEventType = 'student-talks';
-    } else if (rel.startsWith('content/neuromorphic-computing/hacking-hours/') && fileName !== '_index.md') {
-      expectedEventType = 'hacking-hours';
+    if (fileName !== '_index.md') {
+      const matchedEvent = eventTypes.leafEventTypes.find((et) => rel.startsWith(`content/${et.section}/`));
+      if (matchedEvent) expectedEventType = matchedEvent.id;
     }
 
     const rawType = fm.type ? String(fm.type).trim() : null;
@@ -259,6 +268,9 @@ async function auditContentFiles({
     if (rel.startsWith('content/neuromorphic-computing/software/')) {
       if (fileName === '_index.md') {
         if ('category_id' in fm) deprecatedParams.push([rel, 'obsolete category_id (category slug comes from folder name)']);
+        for (const deadKey of ['section_title', 'section_description', 'section']) {
+          if (deadKey in fm) deprecatedParams.push([rel, `obsolete ${deadKey} on software category page`]);
+        }
       } else {
         if ('category' in fm) deprecatedParams.push([rel, 'obsolete category (home category comes from parent folder)']);
         const homeCat = path.basename(path.dirname(path.dirname(mdPath)));
@@ -283,19 +295,8 @@ async function auditContentFiles({
       if ('category' in fm) deprecatedParams.push([rel, 'obsolete category on hardware entry']);
     }
 
-    for (const field of ['author', 'maintainer', 'maintainers']) {
-      const val = fm[field];
-      if (!val) continue;
-      for (const person of Array.isArray(val) ? val : [val]) {
-        recordPersonRef(rel, field, person);
-      }
-    }
-    if (Array.isArray(fm.production_credits)) {
-      for (const entry of fm.production_credits) {
-        if (entry && typeof entry === 'object' && entry.name) {
-          recordPersonRef(rel, 'production_credits', String(entry.name));
-        }
-      }
+    for (const [field, person] of extractPersonRefsFromFrontMatter(fm, { includeContributors: false })) {
+      recordPersonRef(rel, field, person);
     }
 
     for (const [tagField, validSet] of [

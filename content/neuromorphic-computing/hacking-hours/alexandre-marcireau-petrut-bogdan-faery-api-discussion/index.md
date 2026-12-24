@@ -15,7 +15,6 @@ experience_tags:
   - practitioner
 expertise_tags:
   - software
-content_source: "talk-summary"
 summary_points:
   - "Exploration of the ideal Command Line Interface (CLI) design for the Faery event processing library."
   - "Balancing the need for simple, IO-centric file conversions with the demands of complex, custom filtering pipelines."

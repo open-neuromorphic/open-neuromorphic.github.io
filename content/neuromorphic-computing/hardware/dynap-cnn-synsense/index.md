@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: 'Learn about SynSense''s neuromorphic hardware: DynapCNN'
 type: neuromorphic-hardware
 image: dynapcnn.png

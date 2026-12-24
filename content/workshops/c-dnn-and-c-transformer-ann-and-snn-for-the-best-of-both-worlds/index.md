@@ -10,7 +10,6 @@ type: workshops
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning", "snn", "algorithms-learning"]
 field_of_application_tags: ["consumer-electronics", "iot"]
-content_source: "talk-summary"
 summary_points:
   - "C-DNN architecture achieves hybrid processing, dynamically routing workloads to CNN or SNN cores based on spike sparsity."
   - "The hybrid approach increases energy efficiency by 51.3% compared to previous state-of-the-art inference processors."

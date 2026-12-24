@@ -87,6 +87,19 @@ async function auditIcons(root, layoutFiles) {
     for (const ic of icons) checkIconString(relToml, ic);
   }
 
+  const eventTypesPath = path.join(root, 'data/event-types.toml');
+  if (await pathExists(eventTypesPath)) {
+    const parsed = toml.parse(await fs.readFile(eventTypesPath, 'utf8'));
+    for (const et of parsed.event_types || []) {
+      if (et && et.icon_name) {
+        const style = et.icon_style || 'solid';
+        if (!declared.has(`${style}:${et.icon_name}`)) {
+          errors.push(['data/event-types.toml', `icon ${style}:${et.icon_name} is not registered in data/used_icons.yml`]);
+        }
+      }
+    }
+  }
+
   const socialPath = path.join(root, 'data/social.json');
   if (await pathExists(socialPath)) {
     const social = JSON.parse(await fs.readFile(socialPath, 'utf8'));

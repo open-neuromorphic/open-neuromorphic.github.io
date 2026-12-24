@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-1'
 type: neuromorphic-hardware
 image: brainscales-1_2016.jpg

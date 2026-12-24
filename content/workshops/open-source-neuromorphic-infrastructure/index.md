@@ -18,7 +18,6 @@ type: "workshops"
 experience_tags: ["student", "researcher", "industry", "practitioner"]
 expertise_tags: ["software", "snn", "machine-learning", "neuroscience"]
 field_of_application_tags: ["education"]
-content_source: "talk-summary"
 summary_points:
   - "Maintainers debated the tension between consolidating tools for commercial deployment and preserving diverse architectures for biological exploration."
   - "Open-source sustainability is a critical bottleneck, requiring better alignment between academic publishing incentives and long-term software maintenance."

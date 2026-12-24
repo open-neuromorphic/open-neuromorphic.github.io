@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: RISC-V based digital neuromorphic processor
 type: neuromorphic-hardware
 image: seneca.png

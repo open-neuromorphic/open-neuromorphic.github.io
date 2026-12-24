@@ -11,7 +11,6 @@ hardware_tags: ["northpole-ibm"]
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics", "defense", "iot", "automotive"]
-content_source: "talk-summary"
 summary_points:
   - "NorthPole is a 22-billion transistor, 12nm digital inference chip that eliminates the von Neumann bottleneck."
   - "The architecture distributes memory directly within the compute cores, entirely eliminating reliance on off-chip RAM."

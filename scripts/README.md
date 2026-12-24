@@ -5,7 +5,7 @@ Build, validation, and content tooling for Open Neuromorphic.
 ## Validation & Auditing
 
 - **`validateContent.js`**: CLI orchestrator delegating to modular validators under `scripts/lib/validators/` (`contentFrontmatter.js`, `softwareLayout.js`, `configAndData.js`, `assetsAndTemplates.js`) to audit front matter, software/hardware directory hierarchy, contributor slugs and social icon registrations, cross-reference tags, TOML/menu links, `data/theme.json` tokens, `data/used_icons.yml` registrations, partial `INPUT CONTRACT` headers, and SCSS partial collisions (`npm run validate` / `node scripts/validateContent.js --strict`).
-- **`normalize_content.py`**: Deterministic front-matter normalizer (dry-run by default; pass `--check` in CI to exit non-zero when drift exists, or `--apply` to write contributor slug migrations, `date_end` keys, and section cascades).
+- **`normalizeContent.js`** (with `normalize_content.py` compatibility shim): Deterministic Node.js front-matter normalizer sharing `scripts/lib/utils.js` and `data/event-types.toml` (dry-run by default; pass `--check` in CI or `--apply` / `npm run normalize:apply` to write contributor slug migrations, `date_end` keys, and section cascades).
 - **`auditContributors.js`** (with `audit_contributors.py` compatibility shim): Audits contributor profile completeness (`role`, `affiliation`, `bio_summary`, `expertise`, `lastmod`), bio freshness relative to latest activity, missing image files, placeholder YAML comments, social link hygiene, and unprofiled frequent speakers/maintainers (`npm run audit-contributors -- [--json] [--stale-days 365] [--strict]`).
 
 ## Data & Asset Pipelines
@@ -13,4 +13,4 @@ Build, validation, and content tooling for Open Neuromorphic.
 - **`collectOgData.js`** + **`generateOgImages.js`**: Crawls `content/` and uses Puppeteer to render cached Open Graph (`16x9`, `4x3`, `1x1`, and event `portrait`) JPG assets (`npm run og-images`). Event thumbnails automatically include `Host` / `Co-Host` entries from `production_credits` after the guest speaker(s).
 - **`fetchGithubStars.js`**: Updates `data/github_stars.json` from software `source_code` URLs (`npm run fetch-stars`).
 - **`updateMissionBoard.js`**: Fetches open issues for projects in `data/community_projects.toml` into `data/fetched_issues.json` (`npm run update-mission-board`).
-- **`lib/utils.js`**: Shared filesystem, path normalization, GitHub API, front-matter, section-cascade, and contributor-index helpers.
+- **`lib/utils.js`**: Shared filesystem, path normalization, GitHub API, front-matter, section-cascade, timezone (`TZ_IANA_MAP`), event-type (`data/event-types.toml`), person-ref, and contributor-index helpers.

@@ -1,5 +1,4 @@
 ---
-active_product: true
 description: >-
   TEXEL is a mixed-signal neuromorphic research chip for on-chip learning and
   future BEOL memristive device integration.

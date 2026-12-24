@@ -16,7 +16,6 @@ expertise_tags:
   - software
   - snn
   - machine-learning
-content_source: "talk-summary"
 summary_points:
   - "JAX’s functional paradigm allows for entire end-to-end training loops, including data loading, to be efficiently Just-In-Time (JIT) compiled."
   - "Using `jax.lax.scan` to handle recurrent SNN loops drastically reduces GPU kernel dispatch overhead, yielding roughly a 5x speedup over standard unrolling."

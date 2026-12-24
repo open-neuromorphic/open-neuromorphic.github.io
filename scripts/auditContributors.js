@@ -3,7 +3,14 @@
 
 const fs = require('fs/promises');
 const path = require('path');
-const { pathExists, findFilesWithExt, parseFrontMatter, toPosixRel } = require('./lib/utils');
+const {
+  pathExists,
+  findFilesWithExt,
+  parseFrontMatter,
+  toPosixRel,
+  loadContributors,
+  extractPersonRefsFromFrontMatter,
+} = require('./lib/utils');
 const { loadTomlPeopleRefs } = require('./lib/validators/configAndData');
 const { parseIconSpec, loadDeclaredIcons } = require('./lib/validators/assetsAndTemplates');
 
@@ -43,8 +50,7 @@ function extractRawFrontMatter(text) {
 function parseIsoDate(val) {
   if (!val) return null;
   if (val instanceof Date) {
-    if (Number.isNaN(val.getTime())) return null;
-    return val.toISOString().slice(0, 10);
+    return Number.isNaN(val.getTime()) ? null : val.toISOString().slice(0, 10);
   }
   const str = String(val).trim().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
@@ -53,43 +59,14 @@ function parseIsoDate(val) {
 }
 
 function daysBetween(isoA, isoB) {
-  const a = new Date(`${isoA}T00:00:00Z`).getTime();
-  const b = new Date(`${isoB}T00:00:00Z`).getTime();
-  return Math.floor((a - b) / 86400000);
+  return Math.floor((new Date(`${isoA}T00:00:00Z`).getTime() - new Date(`${isoB}T00:00:00Z`).getTime()) / 86400000);
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const todayIso = new Date().toISOString().slice(0, 10);
   const { declared: registeredIcons } = await loadDeclaredIcons(ROOT);
-
-  const profiles = new Map();
-  const titleToSlug = new Map();
-
-  if (await pathExists(CONTRIBUTORS_DIR)) {
-    const entries = (await fs.readdir(CONTRIBUTORS_DIR, { withFileTypes: true }))
-      .filter((e) => e.isDirectory())
-      .sort((a, b) => a.name.localeCompare(b.name));
-    for (const entry of entries) {
-      const dirPath = path.join(CONTRIBUTORS_DIR, entry.name);
-      const idxPath = path.join(dirPath, 'index.md');
-      if (!(await pathExists(idxPath))) continue;
-      const rawText = await fs.readFile(idxPath, 'utf8');
-      let fm = {};
-      try { fm = parseFrontMatter(rawText); } catch {}
-      const slug = entry.name;
-      const title = String(fm.title || slug).trim();
-      profiles.set(slug, {
-        path: toPosixRel(ROOT, idxPath),
-        slug,
-        title,
-        fm,
-        fmRaw: extractRawFrontMatter(rawText),
-        dir: dirPath,
-      });
-      titleToSlug.set(title.toLowerCase(), slug);
-    }
-  }
+  const { profiles, titleToSlug } = await loadContributors(CONTENT);
 
   const activityDates = new Map(Array.from(profiles.keys(), (s) => [s, []]));
   const activityCounts = new Map(Array.from(profiles.keys(), (s) => [s, 0]));
@@ -114,25 +91,8 @@ async function main() {
     try { fm = parseFrontMatter(await fs.readFile(mdPath, 'utf8')); } catch { continue; }
     if (!fm || Object.keys(fm).length === 0 || fm.draft === true) continue;
     const pdate = parseIsoDate(fm.date);
-    for (const field of ['author', 'maintainer', 'maintainers']) {
-      const val = fm[field];
-      if (!val) continue;
-      for (const item of Array.isArray(val) ? val : [val]) {
-        if (typeof item === 'string') recordRef(item, pdate);
-      }
-    }
-    if (Array.isArray(fm.production_credits)) {
-      for (const cred of fm.production_credits) {
-        if (cred && typeof cred === 'object' && cred.name) recordRef(cred.name, pdate);
-      }
-    }
-    if (Array.isArray(fm.contributors)) {
-      for (const contrib of fm.contributors) {
-        if (contrib && typeof contrib === 'object') {
-          const ref = contrib.slug || contrib.name;
-          if (ref) recordRef(ref, pdate);
-        }
-      }
+    for (const [, ref] of extractPersonRefsFromFrontMatter(fm)) {
+      recordRef(ref, pdate);
     }
   }
 
@@ -190,7 +150,7 @@ async function main() {
       pIssues.push(`missing image file: ${img}`);
     }
 
-    if (PLACEHOLDER_RE.test(info.fmRaw)) {
+    if (PLACEHOLDER_RE.test(extractRawFrontMatter(info.rawText))) {
       stats.placeholder_comments += 1;
       strictFailures += 1;
       pIssues.push('contains placeholder YAML comment');
@@ -217,7 +177,7 @@ async function main() {
     if (pIssues.length > 0) {
       issues.push({
         slug,
-        path: info.path,
+        path: toPosixRel(ROOT, info.indexPath),
         activity_count: activityCounts.get(slug) || 0,
         latest_activity: latestAct,
         issues: pIssues,

@@ -24,7 +24,6 @@ expertise_tags:
 field_of_application_tags:
   - consumer-electronics
   - automotive
-content_source: "talk-summary"
 summary_points:
   - "The TSP1 is an edge accelerator purpose-built to execute State Space Models (SSMs) and Legendre Memory Units (LMUs)."
   - "Modeled after hippocamal time cells, LMUs optimally compress temporal information into continuous dynamics using linear and non-linear layers."

@@ -15,7 +15,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
 summary_points:
   - "Step-by-step walkthrough of contributing to the open-source Faery library."
   - "Demonstration of building a ROSBag format decoder from scratch using Rust."

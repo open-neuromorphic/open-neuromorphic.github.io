@@ -14,7 +14,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
 summary_points:
   - "Python libraries utilizing low-level Rust extensions face massive deployment hurdles if users are forced to compile code locally upon installation."
   - "Leveraging GitHub Actions with cibuildwheel automates the generation of pre-compiled binary 'wheels' across Windows, macOS, and Linux targets."

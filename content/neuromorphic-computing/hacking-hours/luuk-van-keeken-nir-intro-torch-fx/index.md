@@ -17,7 +17,6 @@ experience_tags:
 expertise_tags:
   - software
   - snn
-content_source: "talk-summary"
 summary_points:
   - "The Neuromorphic Intermediate Representation (NIR) standardizes spiking neural network primitives, letting researchers translate models across fragmented hardware platforms."
   - "Manual graph tracing in PyTorch previously required overwriting forward functions, causing failures when encountering non-module primitives like basic addition."

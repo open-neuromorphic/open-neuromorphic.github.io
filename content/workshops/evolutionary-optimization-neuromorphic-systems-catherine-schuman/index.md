@@ -20,7 +20,6 @@ field_of_application_tags:
   - robotics
   - automotive
   - medicine
-content_source: "talk-summary"
 summary_points:
   - "The EONS framework dynamically evolves both the parameters and the topology (number of neurons/synapses) of spiking neural networks."
   - "EONS requires no a priori assumptions about network structure, frequently discovering highly recurrent, sparse, and non-layered topologies."

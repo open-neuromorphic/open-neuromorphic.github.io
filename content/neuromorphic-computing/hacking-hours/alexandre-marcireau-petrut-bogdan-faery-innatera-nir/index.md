@@ -26,7 +26,6 @@ expertise_tags:
   - software
   - analog-hardware
   - digital-hardware
-content_source: "talk-summary"
 summary_points:
   - "Overview of Faery's stream-based API for handling continuous and finite event camera data."
   - "Insights into Innatera's mixed-signal neuromorphic chips and their commercialization for sensor-edge applications."
