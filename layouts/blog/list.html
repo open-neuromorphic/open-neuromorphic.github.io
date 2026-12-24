@@ -8,7 +8,7 @@
         <!-- blog posts -->
         <div class="lg:col-12">
           <div class="row">
-            {{ $paginator:= .Paginate .RegularPages }}
+            {{ $paginator := .Paginate .RegularPages 9 }}
             {{ range $paginator.Pages }}
               <div class="md:col-12 lg:col-4 mb-14">
                 {{ partial "components/blog-card" . }}

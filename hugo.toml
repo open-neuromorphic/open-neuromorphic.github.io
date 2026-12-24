@@ -1,9 +1,11 @@
 baseURL = "https://open-neuromorphic.org/"
 title = "Open Neuromorphic"
 timeZone = "America/New_York"
-pagerSize = 12
 summaryLength = 10
 hasCJKLanguage = false
+
+[pagination]
+pagerSize = 12
 
 [module]
 [[module.mounts]]

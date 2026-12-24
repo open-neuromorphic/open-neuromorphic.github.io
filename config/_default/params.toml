@@ -26,7 +26,7 @@ contact_email = "openneuromorphic+contact@gmail.com"
 [navigation_button]
 enable = true
 label = "Join Discord"
-label_sub = "(3300+ joined)"
+label_sub = "(3400+ joined)"
 link = "https://discord.gg/hUygPUdD8E"
 
 [search]
