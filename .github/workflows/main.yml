@@ -20,7 +20,7 @@ jobs:
     if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -31,7 +31,7 @@ jobs:
           hugo-version: ${{ env.HUGO_VERSION }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -53,10 +53,10 @@ jobs:
 
       - name: Setup Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Cache and Restore OG Images
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             content/**/*-og-*.jpg
@@ -67,7 +67,7 @@ jobs:
             ${{ runner.os }}-og-images-
 
       - name: Cache Puppeteer Chrome
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/puppeteer
           key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json') }}
@@ -130,9 +130,10 @@ jobs:
           echo "Disallow: /" >> public/robots.txt
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
+          include-hidden-files: true
 
   deploy:
     environment:
@@ -144,7 +145,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   screenshot_pr:
     name: Generate PR Screenshot
@@ -153,13 +154,13 @@ jobs:
     if: startsWith(github.ref_name, 'bot/') && github.repository != 'open-neuromorphic/open-neuromorphic.github.io'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -167,7 +168,7 @@ jobs:
         run: npm ci
 
       - name: Cache Puppeteer Chrome
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/puppeteer
           key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json') }}
