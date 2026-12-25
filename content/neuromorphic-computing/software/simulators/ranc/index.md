@@ -1,6 +1,5 @@
 ---
 title: RANC
-type: neuromorphic-software
 secondary_categories:
   - fpga-implementations
 description: >-
