@@ -159,7 +159,7 @@
         content: ",";
         margin-right: 0.16em;
         font-size: 0.85em;
-        color: #6b7280;
+        color: var(--color-prose-muted);
         text-decoration: none;
         display: inline;
       }
@@ -194,11 +194,6 @@
   .dark {
     .content,
     .prose {
-      sup[id*="fnref"] + sup[id*="fnref"]::before,
-      sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
-        color: #9ca3af;
-      }
-
       a.footnote-ref {
         color: var(--color-primary);
 
@@ -218,12 +213,12 @@
 
     .attribution-backdrop {
       @apply inline-block px-2 py-1 rounded-md text-white;
-      background-color: rgba(0, 0, 0, 0.6);
+      background-color: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(2px);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 
       a {
-        color: theme('colors.primary');
+        color: #c7d2fe;
         text-decoration: underline;
         text-underline-offset: 2px;
         transition: color 0.2s;

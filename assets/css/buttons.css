@@ -73,7 +73,7 @@
   .dark .btn.btn-outline-primary {
     background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
     border-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
-    color: var(--color-primary);
+    color: var(--color-primary-hover);
   }
 
   .dark .btn.btn-outline-primary:hover,

@@ -26,10 +26,10 @@
     <div>
       <span class="date-badge mb-1.5 inline-block text-xs">{{ $ev.Date.Format "Jan 2, 2006" }}</span>
       <h4 class="text-lg font-semibold mb-2 leading-tight">
-        <a href="{{ $ev.RelPermalink }}" class="text-text dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $ev.Title }}</a>
+        <a href="{{ $ev.RelPermalink }}" class="text-text dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ $ev.Title }}</a>
       </h4>
       {{ if $ev.Params.author }}
-        <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-300 mb-1">
+        <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 mb-1">
           {{ partial "components/avatar-stack.html" (dict
             "people" $ev.Params.author
             "fill" "48x48 Lanczos"
@@ -42,7 +42,7 @@
         </div>
       {{ end }}
       {{ if gt (len $hosts) 0 }}
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-gray-600 dark:text-gray-300">
           Hosted by {{ partial "components/person-links.html" (dict "people" $hosts) }}
         </p>
       {{ end }}

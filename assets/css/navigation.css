@@ -58,7 +58,7 @@
 
   .navbar .theme-switcher,
   .navbar .search-btn {
-    @apply flex items-center justify-center h-10 w-10 rounded-full transition-colors duration-300 bg-gray-100 text-gray-500;
+    @apply flex items-center justify-center h-10 w-10 rounded-full transition-colors duration-300 bg-gray-100 text-gray-600;
     &:hover {
       @apply bg-gray-100 text-gray-700;
     }
@@ -113,7 +113,7 @@
     }
 
     .close-btn {
-      @apply p-2 text-2xl text-text dark:text-darkmode-text hover:text-primary dark:hover:text-darkmode-primary;
+      @apply p-2 text-2xl text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary;
     }
   }
 
@@ -134,7 +134,7 @@
       @apply transition-colors duration-200;
 
       &.active {
-        @apply bg-primary/10 text-primary-strong dark:bg-darkmode-primary/20 dark:text-darkmode-primary font-semibold;
+        @apply bg-primary/10 text-primary-strong dark:bg-darkmode-primary/20 dark:text-darkmode-primary-hover font-semibold;
       }
     }
   }

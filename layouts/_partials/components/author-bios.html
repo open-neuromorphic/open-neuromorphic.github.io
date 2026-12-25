@@ -38,7 +38,7 @@ title (string) optional — override title, default "About the Author(s)"
         <div class="flex-grow min-w-0 w-full text-center sm:text-left">
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <h3 class="text-xl sm:text-2xl font-semibold mb-0">
-              <a href="{{ $contrib.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
+              <a href="{{ $contrib.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
             </h3>
             {{ range $b := $badges }}
               {{ partial "components/badge-pill.html" (dict "label" $b.label "tone" $b.tone) }}

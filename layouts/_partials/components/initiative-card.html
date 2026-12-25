@@ -4,7 +4,7 @@
 {{ $item := . }}
 {{ $status := partialCached "logic/get-initiative-status.html" $item $item.RelPermalink }}
 
-<div class="p-6 h-full flex flex-col card-surface-interactive {{ if $status.is_ended }}opacity-80{{ else if $status.is_paused }}opacity-90{{ end }}">
+<div class="p-6 h-full flex flex-col card-surface-interactive {{ if or $status.is_ended $status.is_paused }}border-dashed{{ end }}">
   <div class="flex items-start justify-between gap-2 mb-2">
     <h3 class="text-2xl font-semibold leading-snug">
       <a href="{{ $item.RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">

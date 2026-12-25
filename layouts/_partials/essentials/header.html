@@ -25,7 +25,7 @@
           {{ $isMega := eq .Identifier "explore-resources" }}
           {{ $hasActiveChild := $page.HasMenuCurrent "main" . }}
           <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
-            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
+            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary">
               {{ .Name }}
               <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </button>
@@ -37,7 +37,7 @@
                   {{ $isCurrent := $page.IsMenuCurrent "main" . }}
                   {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
                   <li class="nav-dropdown-item">
-                    <a class="nav-dropdown-link {{ if $isCurrent }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
+                    <a class="nav-dropdown-link {{ if $isCurrent }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary-strong dark:hover:text-darkmode-primary"
                        {{- if $isCurrent }} aria-current="page"{{ end }}
                        {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
                        href="{{ .URL }}">
@@ -53,7 +53,7 @@
           {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
           {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
           <li class="nav-item">
-            <a class="nav-link {{ if $isActive }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
+            <a class="nav-link {{ if $isActive }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary"
                {{- if $isCurrent }} aria-current="page"{{ end }}
                {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
                href="{{ .URL }}">

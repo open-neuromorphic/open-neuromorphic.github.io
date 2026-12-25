@@ -29,7 +29,7 @@ show_heading (bool) optional — default true
                 {{ if $imgUrl }}
                   <img src="{{ $imgUrl }}" alt="Photo of {{ $displayName }}" decoding="async" class="w-20 h-20 rounded-full object-cover bg-gray-200 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0" width="80" height="80">
                 {{ else }}
-                  <div class="w-20 h-20 rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-xs text-center text-gray-500 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0">
+                  <div class="w-20 h-20 rounded-full bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-xs text-center text-gray-600 dark:text-gray-400 mb-0 md:mb-4 mr-4 md:mr-0 flex-shrink-0">
                     Photo
                   </div>
                 {{ end }}
@@ -40,7 +40,7 @@ show_heading (bool) optional — default true
               </div>
             </div>
             <div class="text-text dark:text-darkmode-text text-lg italic flex-grow relative border-t md:border-t-0 md:border-l border-border dark:border-darkmode-border pt-6 md:pt-0 md:pl-6">
-              <span class="absolute -top-4 md:top-0 -left-1 md:-left-7 text-6xl font-serif text-gray-300 dark:text-gray-700 opacity-75">&ldquo;</span>
+              <span aria-hidden="true" class="absolute -top-4 md:top-0 -left-1 md:-left-7 text-6xl font-serif text-gray-300 dark:text-gray-700 opacity-75">&ldquo;</span>
               <p class="pl-2">{{ $endorsement.quote | markdownify | chomp }}</p>
             </div>
           </div>

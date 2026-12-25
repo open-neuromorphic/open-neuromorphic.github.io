@@ -46,7 +46,7 @@
                       {{ if $initiativePage }}
                         <li><a href="{{ $initiativePage.RelPermalink }}" class="styled-link text-sm">{{ $initiativePage.Title }}</a></li>
                       {{ else }}
-                        <li class="text-sm text-gray-500 italic">{{ $initiative_slug | humanize }} (No page found)</li>
+                        <li class="text-sm text-gray-600 dark:text-gray-400 italic">{{ $initiative_slug | humanize }} (No page found)</li>
                       {{ end }}
                     {{ end }}
                   </ul>

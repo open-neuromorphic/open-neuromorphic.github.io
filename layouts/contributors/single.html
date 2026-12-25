@@ -28,7 +28,7 @@
                 </div>
                 <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   {{ if and $act.role (ne $act.role "Author") }}
-                    {{ $act.role }}<span class="text-gray-400 dark:text-gray-500 mx-1">·</span>
+                    {{ $act.role }}<span class="text-gray-400 dark:text-gray-500 mx-1" aria-hidden="true">·</span>
                   {{ end }}
                   <span class="text-gray-500 dark:text-gray-400">{{ $act.tenure }}</span>
                 </p>
@@ -55,7 +55,7 @@
               <div class="p-5 flex flex-col card-surface-interactive">
                 <div class="flex items-start justify-between gap-3 mb-2">
                   <h3 class="text-lg font-semibold leading-snug">
-                    <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
+                    <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .Title }}</a>
                   </h3>
                   <div class="flex-shrink-0">
                     {{ partial "software/stars-badge.html" (dict

@@ -212,7 +212,7 @@
   .timeline-year {
     @apply relative h-12;
     span {
-      @apply absolute bg-body dark:bg-darkmode-body px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 rounded-full z-10 border border-border dark:border-white/15;
+      @apply absolute bg-body dark:bg-darkmode-body px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 rounded-full z-10 border border-border dark:border-white/15;
       left: calc(0.3rem + (0.125rem / 2));
       top: 50%;
       transform: translate(-50%, -50%);
@@ -296,7 +296,8 @@
     backdrop-filter: blur(2px);
     &:hover {
       transform: scale(1.1);
-      background: var(--color-primary);
+      background: var(--color-primary-strong);
+      color: var(--color-on-primary);
     }
     svg {
       pointer-events: none;

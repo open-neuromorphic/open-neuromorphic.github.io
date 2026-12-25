@@ -19,7 +19,7 @@
             {{ end }}
           </div>
           <h3 class="text-lg font-semibold leading-snug mb-2">
-            <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $hl.title | default .Title }}</a>
+            <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ $hl.title | default .Title }}</a>
           </h3>
           {{ with ($hl.description | default .Description) }}
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 flex-grow line-clamp-3">{{ . }}</p>

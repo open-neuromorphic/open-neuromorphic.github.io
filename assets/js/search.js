@@ -23,7 +23,7 @@ const initSearch = () => {
   function showStatusMessage(message) {
     searchResults.textContent = '';
     const msgDiv = document.createElement('div');
-    msgDiv.className = 'text-center text-gray-500 py-4';
+    msgDiv.className = 'text-center text-gray-600 dark:text-gray-400 py-4';
     msgDiv.textContent = message;
     searchResults.appendChild(msgDiv);
   }
@@ -256,7 +256,7 @@ const initSearch = () => {
     if (searchInput) searchInput.setAttribute('aria-expanded', 'true');
 
     const summaryBar = document.createElement('div');
-    summaryBar.className = 'text-xs text-gray-500 dark:text-gray-400 px-1 pb-1';
+    summaryBar.className = 'text-xs text-gray-600 dark:text-gray-400 px-1 pb-1';
     summaryBar.textContent = total > results.length
       ? `Showing ${results.length} of ${total} matching pages`
       : `${total} matching ${total === 1 ? 'page' : 'pages'}`;
@@ -329,7 +329,7 @@ const initSearch = () => {
         sectionHits.forEach((sh) => {
           const fragLink = document.createElement('a');
           fragLink.href = sh.url || `${url}#${sh.anchor}`;
-          fragLink.className = 'text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-700 hover:text-primary dark:bg-white/[0.08] dark:text-gray-300 dark:hover:text-darkmode-primary no-underline';
+          fragLink.className = 'text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-700 hover:text-primary-strong dark:bg-white/[0.08] dark:text-gray-300 dark:hover:text-darkmode-primary no-underline';
           fragLink.textContent = `# ${sh.title}`;
           fragLink.addEventListener('click', () => dialog.close(false));
           fragRow.appendChild(fragLink);

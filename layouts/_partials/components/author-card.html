@@ -48,7 +48,7 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
       </a>
       <div class="min-w-0 flex-1">
         <h4 class="!text-lg !font-bold leading-snug text-dark dark:text-darkmode-dark">
-          <a href="{{ $ctx.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $ctx.Title }}</a>
+          <a href="{{ $ctx.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary hover:underline">{{ $ctx.Title }}</a>
         </h4>
 
         {{ if $profile_badges }}
@@ -94,7 +94,7 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
               {{ end }}
             {{ end }}
             {{ if gt (len $initiatives_led) 2 }}
-              <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary hover:underline">
+              <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-600 dark:text-gray-400 hover:text-primary-strong dark:hover:text-darkmode-primary hover:underline">
                 +{{ sub (len $initiatives_led) 2 }}
               </a>
             {{ end }}
@@ -111,7 +111,7 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
               {{ end }}
             {{ end }}
             {{ if gt (len $maintained_software) 2 }}
-              <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary hover:underline">
+              <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-600 dark:text-gray-400 hover:text-primary-strong dark:hover:text-darkmode-primary hover:underline">
                 +{{ sub (len $maintained_software) 2 }}
               </a>
             {{ end }}
