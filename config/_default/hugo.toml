@@ -56,7 +56,7 @@ source = 'assets/.*\.(.*)$'
 target = '$1'
 
 [outputs]
-home = ["HTML", "RSS", "videoSitemap", "SearchIndex", "KnowledgeGraph", "LLMsTxt"]
+home = ["HTML", "RSS", "videoSitemap", "KnowledgeGraph", "LLMsTxt"]
 section = ["HTML", "RSS"]
 
 [imaging]
@@ -96,12 +96,6 @@ endLevel = 5
 ordered = true
 
 [outputFormats]
-[outputFormats.SearchIndex]
-mediaType = "application/json"
-baseName = "searchindex"
-isPlainText = true
-notAlternative = true
-
 [outputFormats.videoSitemap]
 mediaType = "application/xml"
 baseName = "video-sitemap"
@@ -119,6 +113,113 @@ mediaType = "text/plain"
 baseName = "llms"
 isPlainText = true
 notAlternative = true
+
+[search]
+enable = true
+fragments = true
+facets = ["search_category"]
+
+[search.fields]
+title = 5.0
+description = 2.0
+summary = 1.5
+keywords = 2.0
+software_tags = 2.5
+hardware_tags = 2.5
+expertise_tags = 2.0
+field_of_application_tags = 2.0
+author = 2.0
+maintainer = 2.0
+language = 1.5
+org_slug = 1.5
+content = 1.0
+
+[[search.includes]]
+kind = "page"
+
+[[search.includes]]
+kind = "section"
+
+[[search.excludes]]
+path = "{/privacy,/terms-conditions,/neuromorphic-computing/research/papers/example-paper}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Blog"
+[cascade.target]
+path = "{/blog,/blog/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Hardware"
+[cascade.target]
+path = "{/neuromorphic-computing/hardware,/neuromorphic-computing/hardware/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Software"
+[cascade.target]
+path = "{/neuromorphic-computing/software,/neuromorphic-computing/software/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Workshops"
+[cascade.target]
+path = "{/workshops,/workshops/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Student Talks"
+[cascade.target]
+path = "{/neuromorphic-computing/student-talks,/neuromorphic-computing/student-talks/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Hacking Hours"
+[cascade.target]
+path = "{/neuromorphic-computing/hacking-hours,/neuromorphic-computing/hacking-hours/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Contributors"
+[cascade.target]
+path = "{/contributors,/contributors/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Initiatives"
+[cascade.target]
+path = "{/neuromorphic-computing/initiatives,/neuromorphic-computing/initiatives/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Research"
+[cascade.target]
+path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Resources"
+[cascade.target]
+path = "{/neuromorphic-computing/community-resources,/neuromorphic-computing/community-resources/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Volunteer"
+[cascade.target]
+path = "{/volunteer-opportunities,/volunteer-opportunities/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "About"
+[cascade.target]
+path = "{/about,/about/**,/supporters,/code-of-conduct}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Getting Involved"
+[cascade.target]
+path = "{/getting-involved,/getting-involved/**}"
 
 [sitemap]
 filename = 'sitemap.xml'

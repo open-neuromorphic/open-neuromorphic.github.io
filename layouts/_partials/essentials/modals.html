@@ -1,27 +1,30 @@
 {{/* INPUT CONTRACT
-. (any) — site-wide Fuse.js search modal
+. (any) — site-wide native Hugo Search modal powered by site.SearchClient
 */}}
-{{ if site.Params.search.enable }}
-{{ $fuseJS := resources.Get "plugins/fuse.min.js" | fingerprint }}
-<div id="search-modal"
-     aria-hidden="true"
-     class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-start justify-center pt-16 md:pt-24 backdrop-blur-sm"
-     data-search-modal
-     data-search-index-url="{{ (site.Home.OutputFormats.Get `SearchIndex`).RelPermalink }}"
-     data-fuse-js-src="{{ $fuseJS.RelPermalink }}">
-  <div class="bg-white dark:bg-darkmode-theme-dark rounded-lg shadow-xl w-full max-w-3xl max-h-[80vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
-    <div class="flex justify-between items-center p-4 border-b border-border dark:border-darkmode-border flex-shrink-0">
-      <h3 id="search-modal-title" class="text-xl font-bold">Search</h3>
-      <button type="button" class="p-2 -mr-2 text-2xl hover:text-primary dark:hover:text-darkmode-primary" aria-label="Close search" data-search-close>×</button>
-    </div>
-    <div class="p-4 flex-shrink-0">
-      <label for="search-input" class="sr-only">Search site</label>
-      <input type="search" id="search-input" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" class="form-input w-full" placeholder="Type to search..." autocomplete="off">
-    </div>
-    <div id="search-results" class="overflow-y-auto p-4 space-y-2" aria-live="polite">
-      <div class="text-center text-gray-500 py-4" id="search-placeholder">Start typing to see results.</div>
+{{ with site.SearchClient }}
+  {{ $searchClient := . }}
+  {{ if hugo.IsProduction }}
+    {{ $searchClient = $searchClient | minify | fingerprint }}
+  {{ end }}
+  <div id="search-modal"
+       aria-hidden="true"
+       class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-start justify-center pt-16 md:pt-24 backdrop-blur-sm"
+       data-search-modal
+       data-search-client="{{ $searchClient.RelPermalink }}">
+    <div class="bg-white dark:bg-darkmode-theme-dark rounded-lg shadow-xl w-full max-w-3xl max-h-[80vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <div class="flex justify-between items-center p-4 border-b border-border dark:border-darkmode-border flex-shrink-0">
+        <h3 id="search-modal-title" class="text-xl font-bold">Search</h3>
+        <button type="button" class="p-2 -mr-2 text-2xl hover:text-primary dark:hover:text-darkmode-primary" aria-label="Close search" data-search-close>×</button>
+      </div>
+      <div class="p-4 pb-3 flex-shrink-0 space-y-3 border-b border-border/60 dark:border-darkmode-border/60">
+        <label for="search-input" class="sr-only">Search site</label>
+        <input type="search" id="search-input" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" class="form-input w-full" placeholder="Search hardware, software, workshops, contributors..." autocomplete="off">
+        <div id="search-facets" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter search by section"></div>
+      </div>
+      <div id="search-results" class="overflow-y-auto p-4 space-y-2" aria-live="polite">
+        <div class="text-center text-gray-500 py-4" id="search-placeholder">Start typing to search or pick a category above.</div>
+      </div>
     </div>
   </div>
-</div>
-{{ partialCached "helpers/page-script.html" "js/search.js" "js/search.js" }}
+  {{ partialCached "helpers/page-script.html" "js/search.js" "js/search.js" }}
 {{ end }}

@@ -1,0 +1,43 @@
+{{- $sw := partialCached "logic/get-software-index.html" . -}}
+{{- $label := "" -}}
+{{- $t := lower .Type -}}
+{{- if .IsHome -}}
+  {{- $label = "Home" -}}
+{{- else if eq $t "neuromorphic-software" -}}
+  {{- $label = cond .IsSection "Software Guide" "Software" -}}
+{{- else if eq $t "neuromorphic-hardware" -}}
+  {{- $label = cond .IsSection "Hardware Guide" "Hardware" -}}
+{{- else if eq $t "contributors" -}}
+  {{- $label = cond .IsSection "Contributors" "Contributor" -}}
+{{- else if eq $t "initiatives" -}}
+  {{- $label = cond .IsSection "Initiatives" "Initiative" -}}
+{{- else if eq $t "volunteer-opportunities" -}}
+  {{- $label = cond .IsSection "Volunteer" "Volunteer Role" -}}
+{{- else if eq $t "research" -}}
+  {{- $label = "ONR Research" -}}
+{{- else if eq .Section "about" -}}
+  {{- $label = "About" -}}
+{{- else if eq .Section "getting-involved" -}}
+  {{- $label = "Getting Involved" -}}
+{{- else -}}
+  {{- $ctl := partial "helpers/content-type-label.html" . -}}
+  {{- $label = cond .IsSection ($ctl.plural | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
+{{- end -}}
+
+{{- $desc := .Params.bio_summary | default .Description -}}
+{{- if or .Params.role .Params.affiliation -}}
+  {{- $metaParts := slice -}}
+  {{- with .Params.role -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- $prefix := delimit $metaParts " · " -}}
+  {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $prefix $desc) $prefix -}}
+{{- end -}}
+
+{{- $meta := dict "title" .Title "label" $label -}}
+{{- with $desc -}}{{- $meta = merge $meta (dict "description" .) -}}{{- end -}}
+{{- with (index $sw.by_permalink .RelPermalink) -}}
+  {{- if or .has_stars (gt .stars 0) -}}
+    {{- $meta = merge $meta (dict "stars" (int .stars)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $meta -}}

@@ -31,24 +31,6 @@ label = "Join Discord"
 label_sub = "(3400+ joined)"
 link = "https://discord.gg/hUygPUdD8E"
 
-[search]
-enable = true
-include_sections = [
-  "about",
-  "blog",
-  "contributors",
-  "getting-involved",
-  "neuromorphic-computing/community-resources",
-  "neuromorphic-computing/hacking-hours",
-  "neuromorphic-computing/hardware",
-  "neuromorphic-computing/initiatives",
-  "neuromorphic-computing/research",
-  "neuromorphic-computing/software",
-  "neuromorphic-computing/student-talks",
-  "volunteer-opportunities",
-  "workshops",
-]
-
 [metadata]
 keywords = ["neuromorphic computing", "artificial intelligence", "open source"]
 description = "Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation"
