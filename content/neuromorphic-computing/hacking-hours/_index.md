@@ -5,9 +5,10 @@ description: >-
   neuromorphic software, coding practices, and collaborative problem-solving.
 type: hacking-hours
 image: images/hacking-hours-default-banner.png
-url: /neuromorphic-computing/software/hacking-hours/
 cascade:
   type: "hacking-hours"
+aliases:
+  - "/neuromorphic-computing/hacking-hours/"
 ---
 
 Hacking Hours are live, interactive coding sessions dedicated to exploring the world of neuromorphic software. Hosted by Jens Pedersen, these sessions often feature guest developers from the community and industry to provide deep dives into specific neuromorphic frameworks, tools, and problem-solving techniques.

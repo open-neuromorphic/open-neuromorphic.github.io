@@ -1,0 +1,19 @@
+{{- /* INPUT CONTRACT
+. (Page) required — initiatives Page (invoke with partialCached ... .RelPermalink)
+OUTPUT: dict — state, is_active, is_paused, is_ended, is_foundational, badge, badge_class, display_people, display_label, latest_year, has_active_cohort, has_contributors, entries, active_entries, past_entries
+*/ -}}
+{{- $slug := partial "helpers/page-slug.html" . -}}
+{{- $graph := hugo.Data.site_graph | default dict -}}
+{{- $initiatives := $graph.initiatives | default dict -}}
+{{- $result := index $initiatives $slug -}}
+{{- if not $result -}}
+  {{- warnf "get-initiative-status: slug %q missing from data/site_graph.json; run 'npm run build-graph'" $slug -}}
+  {{- $result = dict
+    "state" "active" "is_active" true "is_paused" false "is_ended" false "is_foundational" false
+    "badge" "Active" "badge_class" "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
+    "display_people" slice "display_label" "" "latest_year" 0
+    "has_active_cohort" false "has_contributors" false
+    "entries" slice "active_entries" slice "past_entries" slice
+  -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,7 +1,7 @@
 ---
 title: "Felix Bauer"
 description: "Neuromorphic engineer at SynSense, working on algorithms and chips. Co-authored NIR and published on GPU-accelerated SNNs via Sinabs."
-image: "" # To be replaced with "felix-bauer.jpg" or similar
+image: ""
 social:
   - icon: "fa-brands fa-github"
     link: "https://github.com/bauerfe"

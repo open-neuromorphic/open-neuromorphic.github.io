@@ -9,12 +9,7 @@ is_single (bool) optional — true on software single page, false on list view
 
 {{ if $slug }}
   {{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
-  {{ $counts := index $tagIndex.software_counts $slug | default (dict "workshops" 0 "hacking_hours" 0 "blog" 0 "student_talks" 0) }}
-
-  {{ $workshop_count := $counts.workshops }}
-  {{ $hacking_hour_count := $counts.hacking_hours }}
-  {{ $blog_count := $counts.blog }}
-  {{ $student_talk_count := $counts.student_talks }}
+  {{ $counts := index $tagIndex.software_counts $slug | default dict }}
 
   {{ $board := partialCached "logic/get-mission-board.html" . }}
   {{ $mission_board_items := 0 }}
@@ -22,7 +17,11 @@ is_single (bool) optional — true on software single page, false on list view
     {{ $mission_board_items = len .all_issues }}
   {{ end }}
 
-  {{ $total_resources := add $workshop_count $hacking_hour_count $blog_count $student_talk_count $mission_board_items }}
+  {{ $defs := $tagIndex.resource_defs }}
+  {{ $total_resources := $mission_board_items }}
+  {{ range $defs }}
+    {{ $total_resources = add $total_resources (index $counts .key | default 0) }}
+  {{ end }}
 
   {{ if gt $total_resources 0 }}
     {{ $link_base := cond $is_single "" $page.RelPermalink }}
@@ -32,41 +31,17 @@ is_single (bool) optional — true on software single page, false on list view
 
     <div class="community-resources-actions {{ if $is_single }}my-4{{ else }}mb-4{{ end }}">
       <div class="{{ if $is_single }}grid grid-cols-2 gap-2{{ else }}flex flex-wrap items-center gap-2{{ end }}">
-        {{ if gt $workshop_count 0 }}
-          <a href="{{ $link_related }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }}">
-            <span class="flex items-center">
-              {{ partial "icon.html" (dict "style" "solid" "name" "chalkboard-user" "class" "mr-1.5") }}
-              Workshops
-            </span>
-            <span class="font-bold bg-gray-200 dark:bg-gray-700 rounded px-1.5 ml-1.5 transition-colors group-hover:bg-white group-hover:text-primary dark:group-hover:bg-darkmode-body dark:group-hover:text-darkmode-primary">{{ $workshop_count }}</span>
-          </a>
-        {{ end }}
-        {{ if gt $hacking_hour_count 0 }}
-          <a href="{{ $link_related }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }}">
-            <span class="flex items-center">
-              {{ partial "icon.html" (dict "style" "solid" "name" "terminal" "class" "mr-1.5") }}
-              Hacking Hours
-            </span>
-            <span class="font-bold bg-gray-200 dark:bg-gray-700 rounded px-1.5 ml-1.5 transition-colors group-hover:bg-white group-hover:text-primary dark:group-hover:bg-darkmode-body dark:group-hover:text-darkmode-primary">{{ $hacking_hour_count }}</span>
-          </a>
-        {{ end }}
-        {{ if gt $blog_count 0 }}
-          <a href="{{ $link_related }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }}">
-            <span class="flex items-center">
-              {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "mr-1.5") }}
-              Blog Posts
-            </span>
-            <span class="font-bold bg-gray-200 dark:bg-gray-700 rounded px-1.5 ml-1.5 transition-colors group-hover:bg-white group-hover:text-primary dark:group-hover:bg-darkmode-body dark:group-hover:text-darkmode-primary">{{ $blog_count }}</span>
-          </a>
-        {{ end }}
-        {{ if gt $student_talk_count 0 }}
-          <a href="{{ $link_related }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }}">
-            <span class="flex items-center">
-              {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "class" "mr-1.5") }}
-              Student Talks
-            </span>
-            <span class="font-bold bg-gray-200 dark:bg-gray-700 rounded px-1.5 ml-1.5 transition-colors group-hover:bg-white group-hover:text-primary dark:group-hover:bg-darkmode-body dark:group-hover:text-darkmode-primary">{{ $student_talk_count }}</span>
-          </a>
+        {{ range $defs }}
+          {{ $c := index $counts .key | default 0 }}
+          {{ if gt $c 0 }}
+            <a href="{{ $link_related }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }}">
+              <span class="flex items-center">
+                {{ partial "icon.html" (dict "style" .style "name" .icon "class" "mr-1.5") }}
+                {{ .label }}
+              </span>
+              <span class="font-bold bg-gray-200 dark:bg-gray-700 rounded px-1.5 ml-1.5 transition-colors group-hover:bg-white group-hover:text-primary dark:group-hover:bg-darkmode-body dark:group-hover:text-darkmode-primary">{{ $c }}</span>
+            </a>
+          {{ end }}
         {{ end }}
         {{ if gt $mission_board_items 0 }}
           <a href="{{ $link_mission }}" class="btn btn-sm btn-outline-primary group !text-xs !py-1 !px-2.5 flex items-center {{ $btnSizeClass }} !border-red-500 !text-red-600 dark:!border-red-400 dark:!text-red-400 hover:!bg-red-500 hover:!text-white dark:hover:!bg-red-400 dark:hover:!text-black">

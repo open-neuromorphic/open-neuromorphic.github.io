@@ -1,54 +1,33 @@
 [[foundational]]
-name = "AEStream"
-logo = "aestream.png"
-page_path = "neuromorphic-computing/software/data-tools/aestream/"
-dark_logo_invert = false
+slug = "aestream"
 
 [[foundational]]
-name = "BindsNET"
-logo = "bindsnet.jpg"
-page_path = "neuromorphic-computing/software/snn-frameworks/bindsnet/"
-dark_logo_invert = false
+slug = "bindsnet"
 
 [[foundational]]
-name = "Brian"
-logo = "brian.webp"
-page_path = "neuromorphic-computing/software/snn-frameworks/brian/"
-dark_logo_invert = false
+slug = "brian"
 
 [[foundational]]
-name = "Faery"
-logo = "faery.png"
-page_path = "neuromorphic-computing/software/data-tools/faery/"
-dark_logo_invert = false
+slug = "faery"
 
 [[foundational]]
-name = "GeNN"
-logo = "genn.png"
-page_path = "neuromorphic-computing/software/snn-frameworks/genn/"
+slug = "genn"
 dark_logo_invert = true
 
 [[foundational]]
-name = "Neuromorphic Intermediate Representation (NIR)"
+slug = "neuromorphic-intermediate-representation"
 logo = "nir-logo.png"
-page_path = "neuromorphic-computing/software/data-tools/neuromorphic-intermediate-representation/"
-dark_logo_invert = false
-hero_display = { name = "NIRTorch", page_path = "neuromorphic-computing/software/snn-frameworks/nirtorch/" }
+hero_display = { slug = "nirtorch", name = "NIRTorch" }
 
 [[foundational]]
-name = "snnTorch"
-logo = "snntorch.png"
-page_path = "neuromorphic-computing/software/snn-frameworks/snntorch/"
+slug = "snntorch"
 dark_logo_invert = true
 
 [[foundational]]
+slug = "neuromorphic-drivers"
 name = "Neuromorphic Drivers"
-logo = "neuromorphic-drivers.png"
-page_path = "neuromorphic-computing/software/data-tools/neuromorphic-drivers/"
 dark_logo_invert = true
 
 [[foundational]]
-name = "UC Santa Cruz"
+org_slug = "uc-santa-cruz"
 logo = "images/ucsc.png"
-website = "https://www.ucsc.edu/"
-dark_logo_invert = false

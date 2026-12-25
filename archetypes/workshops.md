@@ -11,10 +11,13 @@ video: "" # YouTube video ID after the event (e.g., "dQw4w9WgXcQ")
 # upcoming_url: "" # Stream/registration URL used before video ID is added
 # official_gcal: "" # Optional Google Calendar event URL override
 image: "workshop-banner.png" # 1200x630px recommended; place in this folder
-type: "workshops" # Do not change
+# type: "workshops" is inherited via section cascade
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
 software_tags: []
 # hardware_tags: []
+experience_tags: [] # e.g. ["student", "practitioner", "researcher", "industry", "intermediate", "advanced"]
+expertise_tags: [] # e.g. ["snn", "machine-learning", "digital-hardware", "software"]
+# field_of_application_tags: [] # e.g. ["robotics", "iot", "computer-vision"]
 # Optional resources (use a local bundle filename or full https:// URL)
 # speaker_slides: "slides.pdf"
 # speaker_code: "https://github.com/example/repo"

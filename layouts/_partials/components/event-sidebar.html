@@ -1,21 +1,17 @@
 {{/* INPUT CONTRACT
-ctx         (Page)   required — current Page context
-title       (string) required — sidebar heading
-type        (string) required — event type key ("workshops" | "student-talks" | "hacking-hours")
-limit       (int)    optional — max upcoming events to display, default 0
-empty_msg_1 (string) required — primary empty-state message
-empty_msg_2 (string) optional — secondary empty-state message
-cta_link    (string) required — CTA link URL
-cta_text    (string) required — CTA button text
+ctx  (Page)   required — current event list or single Page context
+type (string) optional — event type id in data/event-types.toml (inferred from ctx when omitted)
 */}}
 {{ $context := .ctx }}
-{{ $title := .title }}
-{{ $type := .type }}
-{{ $limit := .limit | default 0 }}
-{{ $empty_msg_1 := .empty_msg_1 }}
-{{ $empty_msg_2 := .empty_msg_2 | default "" }}
-{{ $cta_link := .cta_link }}
-{{ $cta_text := .cta_text }}
+{{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $context "type" (.type | default "")) }}
+{{ $type := $eventType.id }}
+{{ $meta := $eventType.meta }}
+{{ $title := $meta.sidebar_title | default (printf "Upcoming %s" ($meta.label | default ($type | humanize | title))) }}
+{{ $limit := int ($meta.sidebar_limit | default 0) }}
+{{ $empty_msg_1 := $meta.empty_msg_1 | default "No events are currently scheduled. Check back soon for new events!" }}
+{{ $empty_msg_2 := $meta.empty_msg_2 | default "" }}
+{{ $cta_link := $meta.cta_link | default "/getting-involved/share-your-work/" }}
+{{ $cta_text := $meta.cta_text | default "Present Your Work" }}
 
 <div class="pb-4">
   {{ partial "components/og-preview.html" $context }}
@@ -30,6 +26,7 @@ cta_text    (string) required — CTA button text
   {{ end }}
 
   {{ if gt (len $sorted_events) 0 }}
+    {{ $context.Store.Set "has_event_time" true }}
     {{ range $sorted_events }}
       {{ $displayDate := .times.start | default .page.Date }}
       <div class="mb-4">
@@ -63,6 +60,6 @@ cta_text    (string) required — CTA button text
 
   {{ $resolved_cta := partial "helpers/resolve-link.html" (dict "url" $cta_link "ctx" $context) }}
   <div class="text-right pb-5 pt-5">
-    <a href="{{ $resolved_cta.url }}" class="btn btn-new-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
+    <a href="{{ $resolved_cta.url }}" class="btn btn-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
   </div>
 </div>

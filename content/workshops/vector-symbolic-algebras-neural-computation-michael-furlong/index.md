@@ -6,7 +6,6 @@ date: 2026-07-09
 time_zone: "CEST"
 description: "Discover how Vector Symbolic Algebras enable Bayesian optimization that matches state-of-the-art robotics results without cubic scaling in sample count."
 image: "vsa-workshop-banner.png"
-type: "workshops"
 production_credits:
   - name: "alexandre-marcireau"
     role: "Host"
@@ -16,7 +15,6 @@ start_datetime: "2026-07-09T18:00:00+02:00"
 end_datetime: "2026-07-09T19:00:00+02:00"
 video: "tcXCnWeyoq0"
 official_gcal: "https://calendar.app.google/zMBePU46dhMsmSki9"
-discord_event_url: "https://discord.com/events/1044548629622439977/1524720594820661312"
 experience_tags:
   - "researcher"
   - "advanced"
@@ -28,11 +26,6 @@ expertise_tags:
 field_of_application_tags:
   - "robotics"
   - "space"
-summary_points:
-  - "By leveraging algebraic operations and the pseudo-orthogonality of random high-dimensional vectors, VSAs translate geometric similarity into semantic similarity, enabling analogy-based reasoning through vector dot-products."
-  - "VSA use operations, like circular convolutions, that are compressions of the tensor product, enabling algebraic operations while preserving vector dimensionality, bounding memory costs."
-  - "Fractional binding induces positive definite kernels between embedded data points, allowing neural populations to estimate probabilities and seamlessly perform continuous-value reasoning."
-  - "Employing representations constructed using VSAs can accelerate algorithms, like Bayesian optimization, or reduce memory requirements, achieving performance comparable to state-of-the-art algorithms, while decreasing computational time and memory requirements."
 ---
 
 Vector Symbolic Algebras (VSAs)—originally referred to as Vector Symbolic Architectures—provide a rigorous mathematical formalism for understanding neural computation through high-dimensional vector spaces. Structural connections between quantum probability, kernel mean embeddings, and connectionist models, suggests this framework can render the complex, continuous dynamics of neural manifolds legible as reasoning over symbolic, discrete, and continuous data.

@@ -1,0 +1,37 @@
+{{- /* INPUT CONTRACT
+. (Page) required — neuromorphic-hardware Page
+OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardware and organization @id IRIs
+*/ -}}
+{{- $page_context := . -}}
+{{- $about := dict
+  "@type" "Thing"
+  "@id" (printf "%s#hardware" $page_context.Permalink)
+  "name" ($page_context.Params.product_name | default $page_context.Title)
+  "description" ($page_context.Params.summary | default $page_context.Description)
+  "url" $page_context.Permalink
+-}}
+{{- if and $page_context.Params.organization (reflect.IsMap $page_context.Params.organization) -}}
+  {{- with $page_context.Params.organization.product_page_link -}}
+    {{- $about = merge $about (dict "sameAs" .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hardwareLD := partial "structured-markup/article-base.html" (dict
+  "ctx" $page_context
+  "schema_type" "TechArticle"
+  "description" ($page_context.Description | default $page_context.Params.summary)
+  "include_author" false
+) -}}
+{{- $hardwareLD = merge $hardwareLD (dict "about" $about) -}}
+
+{{- $resolvedOrg := partial "helpers/resolve-organization.html" (dict "slug" ($page_context.Params.org_slug | default "") "page_org" $page_context.Params.organization) -}}
+{{- if $resolvedOrg.name -}}
+  {{- $org := dict "@type" "Organization" "name" $resolvedOrg.name -}}
+  {{- with $resolvedOrg.id -}}{{- $org = merge $org (dict "@id" .) -}}{{- end -}}
+  {{- with $resolvedOrg.website -}}{{- $org = merge $org (dict "url" .) -}}{{- end -}}
+  {{- if gt (len $resolvedOrg.same_as) 0 -}}{{- $org = merge $org (dict "sameAs" $resolvedOrg.same_as) -}}{{- end -}}
+  {{- $existingMentions := index $hardwareLD "mentions" | default slice -}}
+  {{- $hardwareLD = merge $hardwareLD (dict "mentions" ($existingMentions | append $org)) -}}
+{{- end -}}
+
+{{- return $hardwareLD -}}

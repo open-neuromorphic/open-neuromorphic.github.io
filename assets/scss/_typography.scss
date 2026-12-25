@@ -11,7 +11,7 @@ $link-underline-hover-color: var(--color-secondary);
 
 nav#TableOfContents,
 nav.sidebar-nav {
-  background-color: transparent !important;
+  background-color: transparent;
 
   ul, ol {
     @apply list-none p-0 m-0 space-y-1;
@@ -24,7 +24,7 @@ nav.sidebar-nav {
   a {
     @apply block rounded-md text-sm transition-all duration-200 ease-in-out;
     padding: 0.4rem 0.75rem;
-    text-decoration: none !important;
+    text-decoration: none;
     border-left: 3px solid transparent;
     line-height: 1.4;
 
@@ -34,7 +34,10 @@ nav.sidebar-nav {
     }
   }
 
-  li.active > a {
+  li.active > a,
+  a.is-active {
+    color: var(--color-primary-hover);
+    font-weight: 600;
     background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
     border-left-color: var(--color-primary);
   }
@@ -53,9 +56,12 @@ nav.sidebar-nav {
       border-left-color: rgba(255, 255, 255, 0.25);
     }
 
-    li.active > a {
-      color: var(--color-primary) !important;
-      font-weight: 600 !important;
+    li.active > a,
+    a.is-active {
+      color: var(--color-primary);
+      font-weight: 600;
+      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      border-left-color: var(--color-primary);
     }
 
     ul ul, ul ol, ol ul, ol ol {
@@ -64,55 +70,166 @@ nav.sidebar-nav {
   }
 
   .author-card-compact h4 a {
-    color: var(--color-primary) !important;
+    color: var(--color-primary);
   }
 }
 
 .styled-link,
 .byline-link,
-.content :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *, .btn))),
-section a:not(
-  .breadcrumb-link-parent,
-  .social-link-container,
-  .btn,
-  .hardware-card-wide-link,
-  .resource-card-link,
-  .social-icon,
-  .no-style,
-  .project-filter-link,
-  .event-type-tag-link,
-  .supporter-card,
-  .partner-logo-link,
-  .next-article-card,
-  .event-card__image-link
-):not(.contributor-socials a):not(nav[aria-label="Pagination"] a),
 section a.social-link-container .social-link-text,
 .breadcrumb-link-text,
-.author-card-compact h4 a,
 .hardware-card-wide-link h3,
 .resource-card-link h3 {
   font-weight: inherit;
-  color: inherit !important;
-  text-decoration-line: underline !important;
-  text-decoration-thickness: 0.1em !important;
-  text-underline-offset: 3px !important;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 3px;
   transition: all 0.2s ease-in-out;
-  text-decoration-color: $link-underline-color !important;
+  text-decoration-color: $link-underline-color;
 
   &:hover {
-    text-decoration-color: $link-underline-hover-color !important;
+    text-decoration-color: $link-underline-hover-color;
   }
 }
 
-.hardware-card-wide-link,
-.resource-card-link,
-a.breadcrumb-link-parent {
-  text-decoration: none !important;
+h1 a, h2 a, h3 a, h4 a, h5 a {
+  text-decoration: none;
+  font-weight: inherit;
 }
 
-h1 a, h2 a, h3 a, h4 a, h5 a {
-  text-decoration: none !important;
-  font-weight: inherit !important;
+@mixin prose-links {
+  .content,
+  .prose {
+    p,
+    blockquote,
+    td,
+    th,
+    figcaption,
+    > ul li,
+    > ol li {
+      a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref) {
+        @content;
+      }
+    }
+  }
+
+  a.styled-link:not(.footnote-ref):not(.footnote-backref) {
+    @content;
+  }
+}
+
+@include prose-links {
+  color: var(--color-link);
+  border-bottom: 0;
+  background-image: none;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: rgba(67, 56, 202, 0.72);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease, text-decoration-thickness 0.15s ease;
+
+  strong,
+  em,
+  code {
+    color: inherit;
+  }
+
+  &:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: var(--color-link-hover);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.dark {
+  @include prose-links {
+    color: var(--color-link);
+    text-decoration-color: var(--color-primary-hover);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-color: #e0e7ff;
+    }
+  }
+
+  .link-card__title {
+    text-decoration-color: rgba(165, 180, 252, 0.85);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+}
+
+.content,
+.prose {
+  sup[id*="fnref"],
+  sup:has(> a.footnote-ref) {
+    margin-left: 0.15em;
+  }
+
+  sup[id*="fnref"] + sup[id*="fnref"],
+  sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref) {
+    margin-left: 0;
+
+    &::before {
+      content: ",";
+      margin-right: 0.16em;
+      font-size: 0.85em;
+      color: #6b7280;
+      text-decoration: none;
+      display: inline;
+    }
+  }
+
+  a.footnote-ref {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-primary-hover);
+    border-bottom: 0;
+    background-image: none;
+    text-decoration-line: none;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: #312e81;
+      text-decoration-line: none;
+    }
+  }
+
+  a.footnote-backref {
+    margin-left: 0.25em;
+    color: var(--color-primary-hover);
+    border-bottom: 0;
+    text-decoration-line: none;
+  }
+}
+
+.dark {
+  .content,
+  .prose {
+    sup[id*="fnref"] + sup[id*="fnref"]::before,
+    sup:has(> a.footnote-ref) + sup:has(> a.footnote-ref)::before {
+      color: #9ca3af;
+    }
+
+    a.footnote-ref {
+      color: var(--color-primary);
+
+      &:hover {
+        color: #c7d2fe;
+      }
+    }
+
+    a.footnote-backref {
+      color: var(--color-primary);
+    }
+  }
 }
 
 .image-attribution-caption {
@@ -125,13 +242,13 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 
     a {
-      color: theme('colors.primary') !important;
-      text-decoration: underline !important;
+      color: theme('colors.primary');
+      text-decoration: underline;
       text-underline-offset: 2px;
       transition: color 0.2s;
 
       &:hover {
-        color: #ffffff !important;
+        color: #ffffff;
       }
     }
   }

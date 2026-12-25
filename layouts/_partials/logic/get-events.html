@@ -1,15 +1,31 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached index of all event RegularPages and event-type metadata
-OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink -> type meta), types_by_id (id -> type meta)
+. (any) — site-wide cached index of all event RegularPages and event-type metadata from data/event-types.toml
+OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink -> type meta), types_by_id (id -> type meta), singular_by_label (label -> singular_label), resource_defs (slice)
 */ -}}
 {{- $typesById := dict -}}
 {{- $byType := dict -}}
+{{- $singularByLabel := dict -}}
+{{- $resourceDefs := slice -}}
 {{- with (index hugo.Data "event-types") -}}
   {{- range .event_types -}}
     {{- $typesById = merge $typesById (dict .id .) -}}
     {{- $byType = merge $byType (dict .id slice) -}}
+    {{- if and .label .singular_label -}}
+      {{- $singularByLabel = merge $singularByLabel (dict .label .singular_label) -}}
+    {{- end -}}
+    {{- if and .counts_key .icon_name -}}
+      {{- $resourceDefs = $resourceDefs | append (dict
+        "key" .counts_key
+        "label" .label
+        "short_label" .label
+        "style" (.icon_style | default "solid")
+        "icon" .icon_name
+        "order" (int (.resource_order | default 99))
+      ) -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- $resourceDefs = sort $resourceDefs "order" "asc" -}}
 
 {{- $all := slice -}}
 {{- $s := newScratch -}}
@@ -37,4 +53,6 @@ OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink 
   "by_type" ($s.Get "byType" | default dict)
   "by_permalink" ($s.Get "byPermalink" | default dict)
   "types_by_id" $typesById
+  "singular_by_label" $singularByLabel
+  "resource_defs" $resourceDefs
 ) -}}

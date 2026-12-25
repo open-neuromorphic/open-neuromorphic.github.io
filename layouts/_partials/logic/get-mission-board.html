@@ -1,15 +1,38 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached mission board data combining data/community_projects.toml and data/fetched_issues
+. (any) — site-wide cached mission board data combining data/community_projects.toml, software metadata, and data/fetched_issues
 OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
 */ -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
 {{- $projects := slice -}}
 {{- $withIssues := slice -}}
 {{- $s := newScratch -}}
 
+{{- range $repoKey, $issues := (hugo.Data.fetched_issues | default dict) -}}
+  {{- $s.SetInMap "issuesByLowerRepo" (lower $repoKey) $issues -}}
+{{- end -}}
+{{- $issuesByLower := $s.Get "issuesByLowerRepo" | default dict -}}
+
 {{- range hugo.Data.community_projects.projects -}}
+  {{- $swPage := "" -}}
+  {{- with .slug -}}
+    {{- with index $tagIndex.software_by_slug (string .) -}}{{- $swPage = . -}}{{- end -}}
+  {{- end -}}
+
+  {{- $name := .name | default "" -}}
+  {{- $description := .description | default "" -}}
+  {{- if $swPage -}}
+    {{- if not $name -}}{{- $name = $swPage.Title -}}{{- end -}}
+    {{- if not $description -}}{{- $description = $swPage.Description -}}{{- end -}}
+  {{- end -}}
+  {{- $repo := .repo | default "" -}}
+  {{- if and (not $repo) $swPage -}}
+    {{- $repoInfo := partial "logic/get-repo-info.html" $swPage -}}
+    {{- if $repoInfo.is_github -}}{{- $repo = $repoInfo.repo_path -}}{{- end -}}
+  {{- end -}}
+
   {{- $allIssues := slice -}}
-  {{- if and .repo hugo.Data.fetched_issues -}}
-    {{- $allIssues = index hugo.Data.fetched_issues .repo | default slice -}}
+  {{- if $repo -}}
+    {{- $allIssues = index $issuesByLower (lower $repo) | default slice -}}
   {{- end -}}
 
   {{- range $allIssues -}}
@@ -17,18 +40,16 @@ OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
       {{- range . -}}
         {{- $tag := string . -}}
         {{- $tagCounts := $s.Get "tagCounts" | default dict -}}
-        {{- $currentCount := index $tagCounts $tag | default 0 -}}
-        {{- $s.SetInMap "tagCounts" $tag (add $currentCount 1) -}}
+        {{- $s.SetInMap "tagCounts" $tag (add (index $tagCounts $tag | default 0) 1) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
 
-  {{- $enriched := merge . (dict "all_issues" $allIssues) -}}
+  {{- $enriched := merge . (dict "name" $name "description" $description "repo" $repo "all_issues" $allIssues) -}}
   {{- $projects = $projects | append $enriched -}}
   {{- if .slug -}}
     {{- $s.SetInMap "bySlug" (string .slug) $enriched -}}
   {{- end -}}
-
   {{- if gt (len $allIssues) 0 -}}
     {{- $withIssues = $withIssues | append $enriched -}}
   {{- end -}}
