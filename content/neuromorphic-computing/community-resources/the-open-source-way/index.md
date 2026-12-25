@@ -4,7 +4,6 @@ date: 2025-08-24
 description: "A comprehensive guide to creating and nurturing communities of contributors, based on years of experience from open source projects."
 image: "open-source-way.png"
 draft: false
-type: "community-resources"
 resource_type: "Community Guidebook"
 website: "https://www.theopensourceway.org/"
 author:

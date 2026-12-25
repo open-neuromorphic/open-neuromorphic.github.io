@@ -1,7 +1,7 @@
 ---
 title: "Cameron Barker"
 description: "Neuromorphic Engineer at Ripga ltd., contributing his expertise to the development of neuromorphic technologies and applications."
-image: "" # No image found
+image: ""
 social:
   - icon: "fa-brands fa-github"
     link: "https://github.com/cameron-git"

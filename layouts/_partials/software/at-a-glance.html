@@ -20,12 +20,12 @@
   {{ if or .website .source_code }}
   <div class="grid {{ if and .website .source_code }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
     {{ with .website }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}
     {{ with .source_code }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Source Code {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}
@@ -59,7 +59,7 @@
                 {{ with index $sw.by_category_meta $catSlug }}
                   {{ if gt $i 0 }}, {{ end }}
                   {{ if .landing_page }}
-                    <a href="{{ .landing_page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ .link_title }}</a>
+                    <a href="{{ .landing_page.RelPermalink }}" class="hover:underline text-primary dark:text-darkmode-primary">{{ .link_title }}</a>
                   {{ else }}
                     {{ .link_title }}
                   {{ end }}
@@ -90,9 +90,14 @@
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <span class="block">
                   {{ if $contrib.page }}
-                    <a href="{{ $contrib.page.RelPermalink }}" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
+                    <a href="{{ $contrib.page.RelPermalink }}" class="hover:underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
                   {{ else }}
-                    {{ $contrib.name }}
+                    {{ $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) }}
+                    {{ if and $org.found $org.website }}
+                      <a href="{{ $org.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $org.name }}</a>
+                    {{ else }}
+                      {{ $contrib.name }}
+                    {{ end }}
                   {{ end }}
                 </span>
               {{ end }}
@@ -102,6 +107,21 @@
       </div>
       {{ end }}
 
+      {{ with .org_slug }}
+        {{ $swOrg := partial "helpers/resolve-organization.html" (dict "slug" .) }}
+        {{ if $swOrg.name }}
+        <div class="flex justify-between items-start">
+          <dt class="font-semibold shrink-0 pr-2">Organization:</dt>
+          <dd class="text-right">
+            {{ if $swOrg.website }}
+              <a href="{{ $swOrg.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $swOrg.name }}</a>
+            {{ else }}
+              {{ $swOrg.name }}
+            {{ end }}
+          </dd>
+        </div>
+        {{ end }}
+      {{ end }}
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">Language:</dt>
         <dd class="text-right">{{ .language | default "N/A" }}</dd>
@@ -114,7 +134,7 @@
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
         <dd class="text-right">
-          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="!no-underline hover:!underline text-primary dark:text-darkmode-primary">{{ . }}</a>
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ . }}</a>
         </dd>
       </div>
       {{ end }}

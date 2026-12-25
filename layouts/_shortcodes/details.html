@@ -6,6 +6,6 @@
     </span>
 </summary>
 <div class="prose dark:prose-invert max-w-none p-4 pt-2 border-t border-border dark:border-darkmode-border">
-  {{ .Inner | markdownify }}
+  {{ .Inner | .Page.RenderString }}
 </div>
 </details>

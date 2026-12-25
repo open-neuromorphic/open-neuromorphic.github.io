@@ -1,6 +1,5 @@
 ---
 title: Auryn
-type: neuromorphic-software
 description: >-
   Fast C++ simulator for recurrent spiking neural networks with synaptic
   plasticity, optimized for long simulations of small to medium-sized

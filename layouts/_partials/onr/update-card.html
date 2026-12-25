@@ -1,0 +1,33 @@
+{{/* INPUT CONTRACT
+. (Page) required — research-papers or ONR blog Page rendered as an update card
+*/}}
+{{ $page := . }}
+{{ $isBlog := eq $page.Section "blog" }}
+{{ $hasDate := and $page.Date (not $page.Date.IsZero) }}
+{{ $badgeText := "" }}
+{{ if $isBlog }}
+  {{ $badgeText = "Blog Post" }}
+{{ else if $hasDate }}
+  {{ $badgeText = $page.Date.Format "Jan 2006" }}
+{{ end }}
+{{ $badgeClass := cond $isBlog
+  "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+}}
+{{ $ctaText := cond $isBlog "Read Post" "View Details" }}
+
+<div class="p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+  <div class="flex flex-col h-full">
+    <div class="flex justify-between items-start mb-2">
+      <h3 class="text-xl font-bold text-dark dark:text-darkmode-dark pr-4"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
+      {{ with $badgeText }}<span class="flex-shrink-0 text-xs font-semibold {{ $badgeClass }} px-2.5 py-1 rounded-full">{{ . }}</span>{{ end }}
+    </div>
+    <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+      By {{ partial "components/author-links.html" $page }}{{ if and $isBlog $hasDate }} on {{ $page.Date.Format "Jan 2, 2006" }}{{ end }}
+    </div>
+    <p class="text-text dark:text-darkmode-text text-sm mb-4 flex-grow">{{ $page.Description }}</p>
+    <div class="mt-auto">
+      <a href="{{ $page.RelPermalink }}" class="btn btn-sm btn-outline-primary">{{ $ctaText }}</a>
+    </div>
+  </div>
+</div>

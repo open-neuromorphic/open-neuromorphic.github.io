@@ -4,7 +4,7 @@ description: "A step-by-step guide for proposing a new community initiative to O
 showTableOfContents: true
 ---
 
-Proposing a new initiative is a highly encouraged path toward becoming an ONM Voting Member (see our [Organisational Charter](/about/governance/organisational-charter/) for full membership admission and standing guidelines). Follow these simple steps to submit your proposal.
+Community initiatives are a great way to collaborate on projects, educational series, and working groups within Open Neuromorphic. While community participation is always encouraged, proposing an initiative is not required to become an ONM Voting Member—membership admission follows our [Organisational Charter](/about/governance/organisational-charter/) via the [Voting Member Nomination Form](https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog). Follow these steps to submit an initiative proposal.
 
 ## 1. Draft Your Proposal
 Use the [Initiative Proposal Template](../initiative-template/) to structure your idea. This ensures all necessary details about the objective, problem statement, and scope are clearly defined.

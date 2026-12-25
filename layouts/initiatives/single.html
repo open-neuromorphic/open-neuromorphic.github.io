@@ -1,20 +1,88 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
-  <section class="section pt-7">
-    <div class="container">
-      <div class="row justify-center">
-        <div class="lg:col-10">
-          {{ if .Params.image }}
-            <div class="mb-6">
-              {{ partial "image" (dict "src" .Params.image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
-            </div>
-          {{ end }}
-          {{ partial "components/metadata-bar.html" (dict "ctx" . "type" "general") }}
-          <div class="content">
-            {{ .Content }}
-          </div>
+{{ partial "page-header.html" . }}
+{{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+{{ $hasUnifiedContributors := $status.has_contributors }}
+<section class="section pt-7">
+  <div class="container">
+    <div class="lg:w-10/12 mx-auto">
+        {{ if .Params.image }}
+        <div class="mb-6">
+          {{ partial "image.html" (dict "src" .Params.image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
         </div>
-      </div>
+        {{ end }}
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $status.badge_class }}">
+            {{ $status.badge }}
+          </span>
+          {{ if and $hasUnifiedContributors .Date (not .Date.IsZero) }}
+          <span class="text-xs text-gray-500 dark:text-gray-400">
+            Established {{ .Date.Format "Jan 2006" }}
+          </span>
+          {{ end }}
+          {{ if $status.is_paused }}
+          <span class="text-sm text-gray-600 dark:text-gray-400">
+            Currently inactive — interested in helping restart it? <a href="{{ with site.GetPage "getting-involved/join-an-initiative" }}{{ .RelPermalink }}{{ end }}" class="styled-link">Get involved</a>.
+          </span>
+          {{ end }}
+        </div>
+        {{ if not $hasUnifiedContributors }}
+        {{ partial "components/metadata-bar.html" (dict "ctx" . "type" "general") }}
+        {{ end }}
+        <div class="content">
+          {{ .Content }}
+        </div>
+
+        {{ if $hasUnifiedContributors }}
+          {{ $activeEntries := $status.active_entries }}
+          {{ $pastEntries := $status.past_entries }}
+          {{ $hasCoreLeadershipShortcode := .HasShortcode "display-core-leadership-team" }}
+          {{ $pastHeading := .Params.past_contributors_title | default (cond (eq $status.state "foundational") "Foundational Contributors" (cond (or $activeEntries $hasCoreLeadershipShortcode) "Past Contributors & Terms" "Contributors")) }}
+          {{ $groups := slice }}
+          {{ if and $activeEntries (not $hasCoreLeadershipShortcode) }}
+            {{ $groups = $groups | append (dict "heading" "Current Contributors" "entries" $activeEntries "is_active" true) }}
+          {{ end }}
+          {{ if $pastEntries }}
+            {{ $groups = $groups | append (dict "heading" $pastHeading "entries" $pastEntries "is_active" false) }}
+          {{ end }}
+          {{ if $groups }}
+          <div class="mt-12 pt-8 border-t border-border dark:border-darkmode-border space-y-8">
+            {{ range $groups }}
+            <div>
+              {{ if .is_active }}
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark">{{ .heading }}</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Active</span>
+              </div>
+              {{ else }}
+              <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-4">{{ .heading }}</h2>
+              {{ end }}
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {{ range .entries }}
+                {{ $contrib := partial "helpers/resolve-contributor.html" .ref }}
+                <div class="flex items-center gap-3 p-3.5 content-panel">
+                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "80x80 Lanczos" "class" "w-11 h-11 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
+                  <div class="min-w-0">
+                    <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">
+                      {{ if $contrib.page }}
+                      <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
+                      {{ else }}
+                      {{ $contrib.name }}
+                      {{ end }}
+                    </div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300 truncate">{{ .role }}</div>
+                    {{ with .span }}
+                    <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{{ . }}</div>
+                    {{ end }}
+                  </div>
+                </div>
+                {{ end }}
+              </div>
+            </div>
+            {{ end }}
+          </div>
+          {{ end }}
+        {{ end }}
     </div>
-  </section>
+  </div>
+</section>
 {{ end }}

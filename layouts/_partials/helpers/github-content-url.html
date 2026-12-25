@@ -1,0 +1,17 @@
+{{- /* INPUT CONTRACT
+ctx  (Page)   required — Hugo Page with backing content file
+mode (string) optional — "dev" (github.dev) | "edit" (github.com edit), default "dev"
+OUTPUT: string — GitHub content URL for ctx.File.Path, or empty string if unavailable
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $mode := .mode | default "dev" -}}
+{{- $url := "" -}}
+{{- if and $ctx $ctx.File -}}
+  {{- with $ctx.File.Path -}}
+    {{- $linkKey := cond (eq $mode "edit") "github_edit_content" "github_dev_content" -}}
+    {{- $base := partial "helpers/site-link.html" $linkKey -}}
+    {{- $relPath := replace . "\\" "/" | strings.TrimPrefix "/" -}}
+    {{- $url = printf "%s/%s" (strings.TrimSuffix "/" $base) $relPath -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

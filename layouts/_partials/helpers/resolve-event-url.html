@@ -1,0 +1,12 @@
+{{- /* INPUT CONTRACT
+. (Page) required — event Page
+OUTPUT: string — canonical event stream/watch URL (upcoming_url -> video -> youtube_channel)
+*/ -}}
+{{- $url := .Params.upcoming_url | default "" -}}
+{{- if and (not $url) .Params.video -}}
+  {{- $url = printf "https://www.youtube.com/watch?v=%s" .Params.video -}}
+{{- end -}}
+{{- if not $url -}}
+  {{- $url = partial "helpers/site-link.html" "youtube_channel" -}}
+{{- end -}}
+{{- return $url -}}

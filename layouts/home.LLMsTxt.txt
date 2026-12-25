@@ -1,0 +1,82 @@
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
+{{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
+{{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+# {{ site.Title }}
+
+> {{ site.Params.homepageTitle | default site.Params.metadata.description }}
+
+## Machine-Readable Endpoints
+{{- with site.Home.OutputFormats.Get "KnowledgeGraph" }}
+- [Site Knowledge Graph (JSON)]({{ .Permalink }}): Structured entities and cross-references for organizations, contributors, software, hardware, events, initiatives, blog posts, and ONR papers.
+{{- end }}
+{{- with site.Home.OutputFormats.Get "SearchIndex" }}
+- [Search Index (JSON)]({{ .Permalink }}): Full-text search index across all site sections.
+{{- end }}
+- [XML Sitemap]({{ "sitemap.xml" | absURL }})
+{{- with site.Home.OutputFormats.Get "videoSitemap" }}
+- [Video Sitemap]({{ .Permalink }})
+{{- end }}
+{{- with site.Home.OutputFormats.Get "RSS" }}
+- [RSS Feed]({{ .Permalink }})
+{{- end }}
+
+## Core Sections & Governance
+{{- range (slice
+  "neuromorphic-computing"
+  "neuromorphic-computing/hardware"
+  "neuromorphic-computing/software"
+  "neuromorphic-computing/research"
+  "neuromorphic-computing/initiatives"
+  "getting-involved/solving-neuromorphic-computings-key-challenges"
+  "workshops"
+  "neuromorphic-computing/student-talks"
+  "neuromorphic-computing/hacking-hours"
+  "blog"
+  "contributors"
+  "neuromorphic-computing/community-resources"
+  "about"
+  "about/governance"
+  "about/governance/organisational-charter"
+  "getting-involved"
+  "volunteer-opportunities"
+  "supporters"
+) }}
+  {{- with site.GetPage . }}
+- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . }}{{ end }}
+  {{- end }}
+{{- end }}
+
+## Neuromorphic Hardware Guide ({{ len $hwIdx.flat }} systems)
+{{- range $hwIdx.flat }}
+  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
+  {{- $chip := "" }}{{ with .Params.product }}{{ with .chip_type }}{{ $chip = . }}{{ end }}{{ end }}
+- [{{ .Title }}]({{ .Permalink }}){{ if or $org.name $chip }} ({{ $org.name }}{{ if and $org.name $chip }}, {{ end }}{{ $chip }}){{ end }}: {{ .Params.summary | default .Description }}
+{{- end }}
+
+## Neuromorphic Software Guide ({{ len $swIdx.all }} tools)
+{{- range $cat := $swIdx.categories }}
+
+### {{ $cat.title }} ({{ $cat.count }})
+  {{- range (index $swIdx.by_category $cat.slug | default slice) }}
+- [{{ .page.Title }}]({{ .page.Permalink }}){{ with .page.Params.language }} [{{ . }}]{{ end }}: {{ .page.Description }}
+  {{- end }}
+{{- end }}
+
+## Active Initiatives
+{{- range (where site.RegularPages "Type" "initiatives").ByTitle }}
+  {{- $st := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+  {{- if $st.is_active }}
+- [{{ .Title }}]({{ .Permalink }}): {{ .Description }}
+  {{- end }}
+{{- end }}
+
+## Recent Blog Posts
+{{- range first 10 $blogPosts }}
+- [{{ .Title }}]({{ .Permalink }}) ({{ .Date.Format "2006-01-02" }}): {{ .Description }}
+{{- end }}
+
+## Community
+- Contributors Directory: {{ len $summaries.directory }} profiles at {{ with site.GetPage "contributors" }}{{ .Permalink }}{{ end }}
+- GitHub: {{ partial "helpers/site-link.html" "github_repo" }}
+- Discord: {{ partial "helpers/site-link.html" "discord_invite" }}
