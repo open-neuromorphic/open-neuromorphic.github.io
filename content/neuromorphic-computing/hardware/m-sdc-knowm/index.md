@@ -5,7 +5,6 @@ description: >-
   Explore Knowm's M+SDC Self-Directed Channel discrete memristors in 16-DIP and
   crossbar packages, commercially available physical building blocks for analog
   neuromorphic hardware research.
-type: neuromorphic-hardware
 organization:
   group_name: null
   org_logo: null
