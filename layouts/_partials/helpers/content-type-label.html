@@ -1,22 +1,38 @@
 {{- /* INPUT CONTRACT
-. (Page) required — Hugo Page to classify for badges and summary counts
-OUTPUT: dict — singular (string), plural (string), fallback (string)
+. (Page) required — Hugo Page to classify for badges, search labels, and summary counts
+OUTPUT: dict — singular (string), plural (string), section_label (string), fallback (string)
 */ -}}
 {{- $page := . -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" $page -}}
 {{- $singular := "" -}}
 {{- $plural := "" -}}
+{{- $sectionLabel := "" -}}
 {{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
   {{- $plural = .label -}}
   {{- $singular = .singular_label | default .label -}}
+  {{- $sectionLabel = .label -}}
 {{- else -}}
+  {{- $t := lower $page.Type -}}
   {{- range (hugo.Data.schema.content_types | default slice) -}}
-    {{- $matched := cond (eq .match "section") (eq $page.Section .id) (eq (lower $page.Type) .id) -}}
+    {{- $matched := cond (eq .match "section") (eq $page.Section .id) (eq $t .id) -}}
     {{- if and (eq $singular "") $matched -}}
       {{- $singular = .singular -}}
       {{- $plural = .plural -}}
+      {{- $sectionLabel = .section_label | default .plural -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq $singular "" -}}
+    {{- with index $eventsIndex.types_by_id $t -}}
+      {{- $plural = .label -}}
+      {{- $singular = .singular_label | default .label -}}
+      {{- $sectionLabel = .label -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $fallback := $singular | default ($page.Type | default $page.Section | humanize | title) -}}
-{{- return (dict "singular" $singular "plural" $plural "fallback" $fallback) -}}
+{{- return (dict
+  "singular" $singular
+  "plural" $plural
+  "section_label" ($sectionLabel | default $plural | default $page.LinkTitle)
+  "fallback" $fallback
+) -}}

@@ -11,7 +11,7 @@ OUTPUT: slice — deduplicated host contributor refs excluding featured authors
 {{- $hosts := slice -}}
 {{- $seen := slice -}}
 {{- range ($ctx.Params.production_credits | default slice) -}}
-  {{- if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) -}}
+  {{- if and .name (partial "helpers/is-event-host.html" .role) -}}
     {{- $hc := partial "helpers/resolve-contributor.html" .name -}}
     {{- $key := $hc.slug | default (lower $hc.name) -}}
     {{- if and (not (in $authorKeys $key)) (not (in $seen $key)) -}}

@@ -22,12 +22,12 @@ show_label (bool)   optional — render leading "Years:" label for mode="years",
   {{- $yearClass := .year_class | default "px-2.5 py-0.5" -}}
   <div class="{{ .wrap_class | default "flex flex-wrap items-center gap-2" }}">
     {{- if .show_label -}}
-      <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Years:</span>
+      <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Years:</span>
     {{- end -}}
     {{- range (.years | default slice) -}}
       <a href="#contrib-year-{{ . }}"
          data-jump-year="{{ . }}"
-         class="contrib-year-jump inline-flex items-center {{ $yearClass }} rounded-md text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-white/[0.08] dark:text-gray-200 dark:hover:bg-darkmode-primary/20 dark:hover:text-darkmode-primary transition-colors">
+         class="contrib-year-jump inline-flex items-center {{ $yearClass }} rounded-md text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-primary-soft hover:text-primary-strong dark:bg-white/[0.08] dark:text-gray-200 dark:hover:bg-darkmode-primary/20 dark:hover:text-darkmode-primary transition-colors">
         {{ . }}
       </a>
     {{- end -}}

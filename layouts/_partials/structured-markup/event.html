@@ -17,7 +17,7 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with can
   {{- $eventUrl := partial "helpers/resolve-event-url.html" $page_context -}}
   {{- $eventLD := dict
     "@type" "Event"
-    "@id" (printf "%s#event" $page_context.Permalink)
+    "@id" (partial "helpers/entity-id.html" (dict "kind" "event" "page" $page_context))
     "name" $page_context.Title
     "description" $page_context.Description
     "url" $page_context.Permalink
@@ -40,7 +40,7 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with can
   {{- $pub := partialCached "structured-markup/publisher.html" $page_context -}}
   {{- $videoLD := dict
     "@type" "VideoObject"
-    "@id" (printf "%s#video" $page_context.Permalink)
+    "@id" (partial "helpers/entity-id.html" (dict "kind" "event" "page" $page_context))
     "name" $page_context.Title
     "description" $page_context.Description
     "url" $page_context.Permalink

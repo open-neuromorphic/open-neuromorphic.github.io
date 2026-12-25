@@ -1,3 +1,20 @@
+{{ define "pre_head" }}
+  {{- $active := slice -}}
+  {{- $paused := slice -}}
+  {{- $legacy := slice -}}
+  {{- range .RegularPages.ByTitle -}}
+    {{- $st := partialCached "logic/get-initiative-status.html" . .RelPermalink -}}
+    {{- if $st.is_ended -}}{{- $legacy = $legacy | append . -}}
+    {{- else if $st.is_paused -}}{{- $paused = $paused | append . -}}
+    {{- else -}}{{- $active = $active | append . -}}{{- end -}}
+  {{- end -}}
+  {{- .Store.Set "initiatives_grouped" (dict "active" $active "paused" $paused "legacy" $legacy) -}}
+  {{- if $active -}}
+    {{- $p := .Paginate $active -}}
+    {{- .Store.Set "page_number" $p.PageNumber -}}
+    {{- if gt $p.PageNumber 1 -}}{{- .Store.Set "canonical_url" ($p.URL | absURL) -}}{{- end -}}
+  {{- end -}}
+{{ end }}
 {{ define "main" }}
   {{ partial "page-header.html" . }}
 
@@ -7,24 +24,14 @@
         {{ .Content }}
       </div>
 
-      {{ $all_initiatives := .RegularPages.ByTitle }}
-      {{ $active_initiatives := slice }}
-      {{ $paused_initiatives := slice }}
-      {{ $legacy_initiatives := slice }}
-      {{ range $all_initiatives }}
-        {{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
-        {{ if $status.is_ended }}
-          {{ $legacy_initiatives = $legacy_initiatives | append . }}
-        {{ else if $status.is_paused }}
-          {{ $paused_initiatives = $paused_initiatives | append . }}
-        {{ else }}
-          {{ $active_initiatives = $active_initiatives | append . }}
-        {{ end }}
-      {{ end }}
+      {{ $grouped := .Store.Get "initiatives_grouped" | default dict }}
+      {{ $active_initiatives := $grouped.active | default slice }}
+      {{ $paused_initiatives := $grouped.paused | default slice }}
+      {{ $legacy_initiatives := $grouped.legacy | default slice }}
 
       {{ $showSecondary := true }}
       {{ if $active_initiatives }}
-        {{ $paginator := .Paginate $active_initiatives }}
+        {{ $paginator := .Paginator }}
         {{ $showSecondary = eq $paginator.PageNumber 1 }}
         <h2 class="text-3xl font-semibold mb-6">Current Initiatives</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">

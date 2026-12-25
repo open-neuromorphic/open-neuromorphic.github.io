@@ -1,8 +1,4 @@
 {{ define "main" }}
-  <div id="redirect-rules-config"
-       class="hidden"
-       data-base-path="{{ site.Home.RelPermalink }}"
-       data-redirect-rules="{{ hugo.Data.redirects.redirects | jsonify }}"></div>
   <section class="section-sm text-center">
     <div class="container">
       <div class="max-w-xl mx-auto">
@@ -17,5 +13,6 @@
   </section>
 {{ end }}
 {{ define "scripts" }}
-{{ partialCached "helpers/page-script.html" "js/redirects.js" "js/redirects.js" }}
+{{ $redirectParams := dict "basePath" site.Home.RelPermalink "rules" (hugo.Data.redirects.redirects | default slice) }}
+{{ partialCached "helpers/page-script.html" (dict "src" "js/redirects.js" "params" $redirectParams) "js/redirects.js" }}
 {{ end }}

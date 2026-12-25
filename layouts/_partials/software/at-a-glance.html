@@ -5,7 +5,7 @@
 {{ $sw := partialCached "logic/get-software-index.html" $page }}
 {{ $swItem := index $sw.by_permalink $page.RelPermalink }}
 {{ with $page.Params }}
-<div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+<div class="content-panel p-6 shadow-lg">
   {{ with .logo }}
     {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "200x200") }}
     {{ if $img.found }}
@@ -59,7 +59,7 @@
                 {{ with index $sw.by_category_meta $catSlug }}
                   {{ if gt $i 0 }}, {{ end }}
                   {{ if .landing_page }}
-                    <a href="{{ .landing_page.RelPermalink }}" class="hover:underline text-primary dark:text-darkmode-primary">{{ .link_title }}</a>
+                    <a href="{{ .landing_page.RelPermalink }}" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ .link_title }}</a>
                   {{ else }}
                     {{ .link_title }}
                   {{ end }}
@@ -90,11 +90,11 @@
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}
                 <span class="block">
                   {{ if $contrib.page }}
-                    <a href="{{ $contrib.page.RelPermalink }}" class="hover:underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
+                    <a href="{{ $contrib.page.RelPermalink }}" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ $contrib.name }}</a>
                   {{ else }}
                     {{ $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) }}
                     {{ if and $org.found $org.website }}
-                      <a href="{{ $org.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $org.name }}</a>
+                      <a href="{{ $org.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ $org.name }}</a>
                     {{ else }}
                       {{ $contrib.name }}
                     {{ end }}
@@ -114,7 +114,7 @@
           <dt class="font-semibold shrink-0 pr-2">Organization:</dt>
           <dd class="text-right">
             {{ if $swOrg.website }}
-              <a href="{{ $swOrg.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $swOrg.name }}</a>
+              <a href="{{ $swOrg.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ $swOrg.name }}</a>
             {{ else }}
               {{ $swOrg.name }}
             {{ end }}
@@ -134,7 +134,7 @@
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
         <dd class="text-right">
-          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ . }}</a>
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ . }}</a>
         </dd>
       </div>
       {{ end }}

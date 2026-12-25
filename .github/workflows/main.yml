@@ -3,60 +3,96 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: ["main", "staging", "bot/*"]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 env:
   HUGO_ENV: production
-  HUGO_VERSION: "0.163.3" # Or latest
+  HUGO_VERSION: "0.173.1"
   NODE_VERSION: "24.15.0"
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    cache-mode: write
+    if: >-
+      (github.event_name != 'schedule' &&
+       (github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main')) ||
+      (github.event_name == 'schedule' &&
+       github.repository == 'open-neuromorphic/open-neuromorphic.github.io' &&
+       github.ref_name == 'main')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
           hugo-version: ${{ env.HUGO_VERSION }}
-          extended: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
       - name: Install npm dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: npm ci
+
+      - name: Check front-matter normalization
+        run: npm run normalize
+
+      - name: Build Site Entity Graph (Pre-Validation)
+        run: npm run build-graph
 
       - name: Validate Content & Taxonomy
         run: npm run validate
 
+      - name: Run Automation Unit Tests
+        run: npm test
+
       - name: Setup Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Cache Hugo Image Resources
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: resources/_gen
+          key: ${{ runner.os }}-hugo-gen-${{ hashFiles('config/_default/hugo.toml', 'data/theme.json', 'tailwind.config.js', 'postcss.config.js', 'assets/**', 'content/**/*.png', 'content/**/*.jpg', 'content/**/*.jpeg', 'content/**/*.webp', '!content/**/*-og-*.jpg') }}
+          restore-keys: |
+            ${{ runner.os }}-hugo-gen-
 
       - name: Cache and Restore OG Images
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             content/**/*-og-*.jpg
             static/images/og-image-*.jpg
             tmp/og-cache-manifest.json
-          key: ${{ runner.os }}-og-images-${{ hashFiles('**/content/**/index.md', '**/content/**/_index.md', 'assets/og-template/**', 'scripts/**') }}
+          key: ${{ runner.os }}-og-images-${{ hashFiles('content/**/index.md', 'content/**/_index.md', 'content/contributors/**', '!content/**/*-og-*.jpg', 'assets/og-template/**', 'assets/images/ONM-logo.png', 'assets/images/ONM.png', 'static/fonts/**', 'config/_default/params.toml', 'data/event-types.toml', 'scripts/collectOgData.js', 'scripts/generateOgImages.js', 'scripts/ensureChrome.js', 'scripts/lib/utils.js') }}
           restore-keys: |
             ${{ runner.os }}-og-images-
+
+      - name: Cache Puppeteer Chrome
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json', '.puppeteerrc.cjs') }}
 
       - name: Generate OG Images
         run: npm run og-images
@@ -71,49 +107,45 @@ jobs:
           PAT_FOR_ISSUES: ${{ secrets.PAT_FOR_ISSUES }}
         run: npm run update-mission-board
 
+      - name: Fetch Discord Member Count
+        run: npm run fetch-discord-stats
+
       - name: Build Site Entity Graph
         run: npm run build-graph
 
       - name: Determine Base URL
         id: base_url
         run: |
-          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" ]]; then
-            if [[ "${{ github.ref_name }}" != "main" ]]; then
-              echo "ERROR: Refusing to build/deploy non-main branch '${{ github.ref_name }}' on primary repository."
-              exit 1
-            fi
-            BASE_URL="https://open-neuromorphic.org/"
-          else
-            REPO_NAME=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
-            if [[ "${REPO_NAME}" == "${{ github.repository_owner }}.github.io" ]]; then
-              BASE_URL="https://${{ github.repository_owner }}.github.io/"
-            else
-              BASE_URL="https://${{ github.repository_owner }}.github.io/${REPO_NAME}/"
-            fi
+          if [[ "${{ github.repository }}" == "open-neuromorphic/open-neuromorphic.github.io" && "${{ github.ref_name }}" != "main" ]]; then
+            echo "ERROR: Refusing to build/deploy non-main branch '${{ github.ref_name }}' on primary repository."
+            exit 1
           fi
-          echo "BASE_URL=${BASE_URL}" >> $GITHUB_ENV
+          RAW_BASE="${{ steps.pages.outputs.base_url }}"
+          if [[ -z "${RAW_BASE}" ]]; then
+            echo "ERROR: actions/configure-pages did not return a base_url."
+            exit 1
+          fi
+          BASE_URL="${RAW_BASE%/}/"
+          echo "BASE_URL=${BASE_URL}" >> "$GITHUB_ENV"
           echo "Determined baseURL: ${BASE_URL}"
 
       - name: Build Hugo Site
         run: npm run hugo-build -- --baseURL="${{ env.BASE_URL }}"
 
-      - name: Create .htaccess from template
-        run: |
-          cat .github/config/htaccess.template > public/.htaccess
-          echo ".htaccess created."
+      - name: Verify Built Site Artifacts
+        run: npm run verify:build -- --base-url="${{ env.BASE_URL }}"
+
+      - name: Verify Runtime (Headless Browser)
+        run: npm run verify:runtime
 
       - name: Prevent Indexing on Non-Production Deployments
         if: env.BASE_URL != 'https://open-neuromorphic.org/'
         run: |
-          echo "Applying noindex rules for baseURL: ${{ env.BASE_URL }}"
-          echo "" >> public/.htaccess
-          echo "# Rules to prevent indexing on non-production deployments" >> public/.htaccess
-          echo "Header set X-Robots-Tag \"noindex, nofollow\"" >> public/.htaccess
-          echo "User-agent: *" > public/robots.txt
-          echo "Disallow: /" >> public/robots.txt
+          echo "Applying noindex robots.txt for baseURL: ${{ env.BASE_URL }}"
+          printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./public
 
@@ -122,32 +154,57 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     needs: build
-    if: github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main'
+    permissions:
+      pages: write
+      id-token: write
+    cache-mode: none
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    if: >-
+      (github.event_name != 'schedule' &&
+       (github.repository != 'open-neuromorphic/open-neuromorphic.github.io' || github.ref_name == 'main')) ||
+      (github.event_name == 'schedule' &&
+       github.repository == 'open-neuromorphic/open-neuromorphic.github.io' &&
+       github.ref_name == 'main')
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   screenshot_pr:
     name: Generate PR Screenshot
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: deploy
-    if: startsWith(github.ref_name, 'bot/') && github.repository != 'open-neuromorphic/open-neuromorphic.github.io'
+    permissions:
+      contents: read
+    cache-mode: read
+    if: github.event_name == 'push' && startsWith(github.ref_name, 'bot/') && github.repository != 'open-neuromorphic/open-neuromorphic.github.io'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
 
       - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: npm ci
+
+      - name: Restore Puppeteer Chrome Cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json', '.puppeteerrc.cjs') }}
 
       - name: Ensure Puppeteer Chrome
         run: node scripts/ensureChrome.js
@@ -157,51 +214,51 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_FOR_ISSUES }}
           UPSTREAM_OWNER: open-neuromorphic
           UPSTREAM_REPO: open-neuromorphic.github.io
+          DEPLOY_URL: ${{ needs.deploy.outputs.page_url }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "❌ ERROR: GH_TOKEN is empty! The secret is missing or spelled incorrectly."
             exit 1
           fi
 
-          CHANGED_FILE=$(git diff --name-only HEAD~1 HEAD | grep '^content/.*\.md$' | head -n 1)
+          CHANGED_FILE=$(git diff --name-only HEAD~1 HEAD | grep '^content/.*\.md$' | head -n 1 || true)
           if [ -z "$CHANGED_FILE" ]; then
             echo "No content file changed. Skipping screenshot."
             exit 0
           fi
 
-          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/_*index\.md$//' | sed 's/\.md$/\//')
-          FORK_REPO=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
-          if [[ "${FORK_REPO}" == "${{ github.repository_owner }}.github.io" ]]; then
-            FULL_URL="https://${{ github.repository_owner }}.github.io/${URL_PATH}"
-          else
-            FULL_URL="https://${{ github.repository_owner }}.github.io/${FORK_REPO}/${URL_PATH}"
+          if [ -z "$DEPLOY_URL" ]; then
+            echo "❌ ERROR: deploy job did not return page_url."
+            exit 1
           fi
+
+          URL_PATH=$(node -e "const p=process.argv[1].replace(/^content\//,'').replace(/_*index\.md$/,'').replace(/\.md$/,'/'); console.log(p.startsWith('neuromorphic-computing/hacking-hours/') ? p.replace('neuromorphic-computing/hacking-hours/','neuromorphic-computing/software/hacking-hours/') : p);" "$CHANGED_FILE")
+          FULL_URL="${DEPLOY_URL%/}/${URL_PATH}"
 
           echo "Taking screenshot of: $FULL_URL"
 
-          cat << 'EOF' > screenshot.js
-          const puppeteer = require('puppeteer');
+          sleep 10
+          node - "$FULL_URL" <<'EOF'
+          const { launchHeadlessBrowser } = require('./scripts/ensureChrome');
           (async () => {
-            const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-            const page = await browser.newPage();
-            await page.setViewport({width: 1280, height: 1024});
-            await page.goto(process.argv[2], {waitUntil: 'networkidle0', timeout: 60000});
-            await page.screenshot({path: 'screenshot.png', fullPage: true});
-            await browser.close();
+            const browser = await launchHeadlessBrowser();
+            try {
+              const page = await browser.newPage();
+              await page.setViewport({ width: 1280, height: 1024 });
+              await page.goto(process.argv[2], { waitUntil: 'networkidle0', timeout: 60000 });
+              await page.screenshot({ path: '/tmp/screenshot.png', fullPage: true });
+            } finally {
+              await browser.close();
+            }
           })();
           EOF
 
-          sleep 10
-          node screenshot.js "$FULL_URL"
-
           git config --global user.name "ONM Bot"
           git config --global user.email "bot@open-neuromorphic.org"
+          gh auth setup-git --hostname github.com
 
-          mv screenshot.png /tmp/screenshot.png
           git reset --hard HEAD
           git clean -fd
-
-          git remote set-url origin "https://${GH_TOKEN}@github.com/${{ github.repository }}.git"
 
           if git ls-remote --exit-code --heads origin pr-screenshots >/dev/null 2>&1; then
             git fetch origin pr-screenshots:pr-screenshots
@@ -228,7 +285,7 @@ jobs:
 
           if [ -z "$PR_URL" ]; then
             echo "Debug: Exact match failed. Falling back to issue number matching..."
-            ISSUE_NUM=$(echo "$GITHUB_REF_NAME" | grep -oE '[0-9]+' | head -n 1)
+            ISSUE_NUM=$(echo "$GITHUB_REF_NAME" | grep -oE '[0-9]+' | head -n 1 || true)
             if [ -n "$ISSUE_NUM" ]; then
               PR_URL=$(gh pr list --repo "$UPSTREAM_OWNER/$UPSTREAM_REPO" --json url,headRefName --jq ".[] | select(.headRefName | contains(\"$ISSUE_NUM\")) | .url // empty" | head -n 1)
             fi
@@ -237,9 +294,9 @@ jobs:
           if [ -n "$PR_URL" ]; then
             echo "Commenting on PR: $PR_URL"
             gh pr comment "$PR_URL" --repo "$UPSTREAM_OWNER/$UPSTREAM_REPO" --body "### 📸 Staging Preview Snapshot
-            Because staging environments are overwritten by subsequent bot drafts, here is a permanent snapshot of how this page rendered when the draft was approved:
+          Because staging environments are overwritten by subsequent bot drafts, here is a permanent snapshot of how this page rendered when the draft was approved:
 
-            ![$GITHUB_REF_NAME Preview]($IMG_URL)"
+          ![$GITHUB_REF_NAME Preview]($IMG_URL)"
           else
             echo "❌ ERROR: No open PR found for branch $GITHUB_REF_NAME."
           fi

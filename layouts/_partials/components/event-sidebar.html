@@ -30,7 +30,7 @@ type (string) optional — event type id in data/event-types.toml (inferred from
     {{ range $sorted_events }}
       {{ $displayDate := .times.start | default .page.Date }}
       <div class="mb-4">
-        <a href="{{ .page.RelPermalink }}" class="block font-semibold hover:text-primary dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
+        <a href="{{ .page.RelPermalink }}" class="block font-semibold hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
         <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
           {{ if .page.Params.author }}
             <div class="flex items-center">

@@ -1,0 +1,269 @@
+baseURL = "https://open-neuromorphic.org/"
+title = "Open Neuromorphic"
+timeZone = "America/New_York"
+summaryLength = 10
+hasCJKLanguage = false
+disableKinds = ["taxonomy", "term"]
+
+[pagination]
+pagerSize = 12
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours"
+kind = "section"
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/:slugorcontentbasename/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours/**"
+kind = "page"
+
+[module]
+[[module.mounts]]
+source = "assets"
+target = "assets"
+
+[[module.mounts]]
+source = "hugo_stats.json"
+target = "assets/watching/hugo_stats.json"
+
+[[module.mounts]]
+source = "node_modules/@fortawesome/fontawesome-free/svgs"
+target = "assets/vendor/fontawesome/svgs"
+
+[build]
+noJSConfigInAssets = false
+useResourceCacheWhen = 'fallback'
+[build.buildStats]
+enable = true
+[build.cleanDestinationDir]
+enable = true
+[[build.cachebusters]]
+source = '(postcss|tailwind)\.config\.js'
+target = 'css'
+[[build.cachebusters]]
+source = 'assets/.*\.(js|ts|jsx|tsx)'
+target = 'js'
+[[build.cachebusters]]
+source = 'assets/.*\.css'
+target = 'css'
+[[build.cachebusters]]
+source = 'data/.*\.(.*)$'
+target = 'css'
+[[build.cachebusters]]
+source = 'assets/.*\.(.*)$'
+target = '$1'
+
+[outputs]
+home = ["HTML", "RSS", "videoSitemap", "KnowledgeGraph", "LLMsTxt"]
+section = ["HTML", "RSS"]
+
+[imaging]
+resampleFilter = "Lanczos"
+anchor = "Center"
+[imaging.jpeg]
+quality = 90
+[imaging.webp]
+quality = 90
+
+[caches]
+[caches.images]
+dir = ":resourceDir/_gen"
+maxAge = "720h"
+
+[caches.assets]
+dir = ":resourceDir/_gen"
+maxAge = "720h"
+
+[markup]
+[markup.goldmark.renderer]
+unsafe = true
+
+[markup.goldmark.extensions.passthrough]
+enable = true
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]'], ['$$', '$$']]
+inline = [['\(', '\)'], ['$', '$']]
+
+[markup.highlight]
+style = 'github'
+noClasses = false
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 5
+ordered = true
+
+[outputFormats]
+[outputFormats.videoSitemap]
+mediaType = "application/xml"
+baseName = "video-sitemap"
+isPlainText = false
+notAlternative = true
+
+[outputFormats.KnowledgeGraph]
+mediaType = "application/json"
+baseName = "graph"
+isPlainText = true
+notAlternative = true
+
+[outputFormats.LLMsTxt]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
+notAlternative = true
+
+[search]
+enable = true
+fragments = true
+facets = ["search_category"]
+
+[search.fields]
+title = 5.0
+product_name = 4.0
+description = 2.0
+bio_summary = 2.0
+role = 2.0
+affiliation = 2.0
+expertise = 2.0
+location = 1.0
+summary = 1.5
+keywords = 2.0
+software_tags = 2.5
+hardware_tags = 2.5
+expertise_tags = 2.0
+experience_tags = 1.5
+field_of_application_tags = 2.0
+initiative_tags = 1.5
+resource_type = 1.5
+role_type = 1.5
+author = 2.0
+maintainer = 2.0
+language = 1.5
+org_slug = 1.5
+content = 1.0
+
+[[search.includes]]
+kind = "page"
+
+[[search.includes]]
+kind = "section"
+
+[[search.excludes]]
+path = "{/privacy,/terms-conditions,/neuromorphic-computing/research/papers/example-paper}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Blog"
+[cascade.target]
+path = "{/blog,/blog/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Hardware"
+[cascade.target]
+path = "{/neuromorphic-computing/hardware,/neuromorphic-computing/hardware/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Software"
+[cascade.target]
+path = "{/neuromorphic-computing/software,/neuromorphic-computing/software/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Workshops"
+[cascade.target]
+path = "{/workshops,/workshops/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Student Talks"
+[cascade.target]
+path = "{/neuromorphic-computing/student-talks,/neuromorphic-computing/student-talks/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Hacking Hours"
+[cascade.target]
+path = "{/neuromorphic-computing/hacking-hours,/neuromorphic-computing/hacking-hours/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Contributors"
+[cascade.target]
+path = "{/contributors,/contributors/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Initiatives"
+[cascade.target]
+path = "{/neuromorphic-computing/initiatives,/neuromorphic-computing/initiatives/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Research"
+[cascade.target]
+path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Resources"
+[cascade.target]
+path = "{/neuromorphic-computing,/neuromorphic-computing/community-resources,/neuromorphic-computing/community-resources/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Volunteer"
+[cascade.target]
+path = "{/volunteer-opportunities,/volunteer-opportunities/**}"
+
+[[cascade]]
+[cascade.params]
+search_category = "About"
+[cascade.target]
+path = "{/about,/about/**,/supporters,/code-of-conduct}"
+
+[[cascade]]
+[cascade.params]
+search_category = "Getting Involved"
+[cascade.target]
+path = "{/getting-involved,/getting-involved/**}"
+
+[sitemap]
+filename = 'sitemap.xml'
+
+[related]
+includeNewer = true
+threshold = 1
+toLower = true
+
+[[related.indices]]
+name = "software_tags"
+weight = 100
+
+[[related.indices]]
+name = "hardware_tags"
+weight = 100
+
+[[related.indices]]
+name = "expertise_tags"
+weight = 80
+
+[[related.indices]]
+name = "field_of_application_tags"
+weight = 80
+
+[[related.indices]]
+name = "tags"
+weight = 80
+
+[[related.indices]]
+name = "date"
+weight = 10
+
+[services]
+[services.rss]
+limit = 20

@@ -3,6 +3,7 @@
 const fs = require('fs/promises');
 const path = require('path');
 const {
+  pathExists,
   findFilesWithExt,
   parseFrontMatter,
   getCascadedType,
@@ -128,6 +129,7 @@ async function auditContentFiles({
   const deprecatedParams = [];
   const brokenTags = [];
   const taxonomyErrors = [];
+  const missingMediaRefs = [];
 
   for (const mdPath of mdFiles) {
     const rel = toPosixRel(root, mdPath);
@@ -307,6 +309,28 @@ async function auditContentFiles({
       recordPersonRef(rel, field, person);
     }
 
+    if (fm.draft !== true) {
+      const mediaChecks = [
+        ['image', fm.image],
+        ['logo', fm.logo],
+        ['organization.org_logo', fm.organization && typeof fm.organization === 'object' ? fm.organization.org_logo : null],
+        ['speaker_slides', fm.speaker_slides],
+        ['speaker_notebook', fm.speaker_notebook],
+      ];
+      for (const [field, val] of mediaChecks) {
+        if (typeof val !== 'string') continue;
+        const raw = val.trim();
+        if (!raw || /^(?:https?:\/\/|mailto:|#)/.test(raw)) continue;
+        const clean = raw.replace(/^\.\//, '').replace(/^\/+/, '');
+        const cands = raw.startsWith('../')
+          ? [path.resolve(path.dirname(mdPath), raw)]
+          : [path.join(path.dirname(mdPath), clean), path.join(root, 'assets', clean), path.join(root, 'static', clean)];
+        let found = false;
+        for (const c of cands) { if (await pathExists(c)) { found = true; break; } }
+        if (!found) missingMediaRefs.push([rel, field, raw]);
+      }
+    }
+
     for (const [tagField, validSet] of [
       ['software_tags', softwareSlugs],
       ['hardware_tags', hardwareSlugs],
@@ -342,6 +366,7 @@ async function auditContentFiles({
     deprecatedParams,
     brokenTags,
     taxonomyErrors,
+    missingMediaRefs,
   };
 }
 

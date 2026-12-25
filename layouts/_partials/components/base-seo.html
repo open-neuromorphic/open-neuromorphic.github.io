@@ -12,8 +12,11 @@
   {{ $title = site.Params.homepageTitle | default site.Title }}
 {{ end }}
 
+{{ $pageNum := int (.Store.Get "page_number" | default 1) }}
+{{ if gt $pageNum 1 }}{{ $title = printf "%s — Page %d" $title $pageNum }}{{ end }}
 {{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
-{{ $description := .Params.description | default site.Params.metadata.description }}
+{{ $description := .Description | default site.Params.metadata.description }}
+{{ if gt $pageNum 1 }}{{ $ogTitle = printf "%s — Page %d" $ogTitle $pageNum }}{{ $description = printf "%s (Page %d)" $description $pageNum }}{{ end }}
 
 {{ $ogType := "website" }}
 {{ if .IsPage }}
@@ -32,8 +35,9 @@
   <meta name="robots" content="noindex,nofollow" />
 {{ end }}
 
+{{ $canonical := .Params.canonical | default (.Store.Get "canonical_url") | default .Permalink }}
 {{ if ne .Kind "404" }}
-<link rel="canonical" href="{{ .Params.canonical | default .Permalink }}" itemprop="url" />
+<link rel="canonical" href="{{ $canonical }}" itemprop="url" />
 {{ end }}
 
 {{ if .IsTranslated }}
@@ -43,8 +47,8 @@
   <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
 {{ end }}
 
-{{ if .Params.keywords }}
-  <meta name="keywords" content="{{ delimit .Params.keywords `, ` }}" />
+{{ if .Keywords }}
+  <meta name="keywords" content="{{ delimit .Keywords `, ` }}" />
 {{ else if site.Params.metadata.keywords }}
   <meta name="keywords" content="{{ delimit site.Params.metadata.keywords `, ` }}" />
 {{ end }}
@@ -64,7 +68,7 @@
 <meta property="og:site_name" content="{{ site.Title }}" />
 <meta property="og:locale" content="{{ $ogLocale }}" />
 <meta property="og:type" content="{{ $ogType }}" />
-<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:url" content="{{ $canonical }}" />
 <meta property="og:title" content="{{ $ogTitle }}" />
 <meta property="og:description" content="{{ $description }}" />
 {{ if eq $ogType "article" }}
@@ -78,7 +82,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:domain" content="{{ $siteHost }}" />
-<meta name="twitter:url" content="{{ .Permalink }}" />
+<meta name="twitter:url" content="{{ $canonical }}" />
 <meta name="twitter:title" content="{{ $ogTitle }}" />
 <meta name="twitter:description" content="{{ $description }}" />
 

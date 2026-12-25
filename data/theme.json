@@ -6,6 +6,7 @@
         "primary_strong": "#4f46e5",
         "primary_hover": "#4338ca",
         "primary_soft": "#eef2ff",
+        "on_primary": "#ffffff",
         "secondary": "#764ba2",
         "accent": "#f093fb",
         "link": "#2e3268",
@@ -13,7 +14,12 @@
         "body": "#f1f7f8",
         "border": "#eaeaea",
         "theme_light": "#ffffff",
-        "theme_dark": "#222222"
+        "theme_dark": "#222222",
+        "prose_body": "#23272f",
+        "prose_muted": "#4b5563",
+        "prose_counters": "#374151",
+        "blockquote_bg": "#e5edf0",
+        "blockquote_text": "#1f2937"
       },
       "text_color": {
         "default": "#444444",
@@ -27,6 +33,7 @@
         "primary_strong": "#8c9eff",
         "primary_hover": "#a5b4fc",
         "primary_soft": "#c7d2fe",
+        "on_primary": "#030712",
         "secondary": "#9e70c4",
         "accent": "#f4b3fc",
         "link": "#e2e6ff",
@@ -34,7 +41,12 @@
         "body": "#333333",
         "border": "#b86dbc",
         "theme_light": "#222222",
-        "theme_dark": "#222222"
+        "theme_dark": "#222222",
+        "prose_body": "#ffffff",
+        "prose_muted": "#b4afb6",
+        "prose_counters": "#d1d5db",
+        "blockquote_bg": "#262626",
+        "blockquote_text": "#f3eef5"
       },
       "text_color": {
         "default": "#f9f4fa",

@@ -13,7 +13,6 @@
     {{- $primary := partial "helpers/resolve-supporter-page.html" (dict
       "slug" ($supporter.slug | default "")
       "org_slug" ($supporter.org_slug | default "")
-      "page_path" ($supporter.page_path | default "")
       "website" ($supporter.website | default "")
       "name" ($supporter.name | default "")
       "logo" ($supporter.logo | default "")
@@ -22,7 +21,6 @@
     {{- if $supporter.hero_display -}}
       {{- $target = partial "helpers/resolve-supporter-page.html" (dict
         "slug" ($supporter.hero_display.slug | default ($supporter.slug | default ""))
-        "page_path" ($supporter.hero_display.page_path | default "")
         "name" ($supporter.hero_display.name | default $primary.name)
         "logo" ($supporter.logo | default $primary.logo)
       ) -}}

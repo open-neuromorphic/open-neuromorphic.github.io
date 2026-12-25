@@ -7,47 +7,63 @@ on:
 permissions:
   contents: read
 
+cache-mode: read
+
 concurrency:
   group: pr-check-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   HUGO_ENV: production
-  HUGO_VERSION: "0.163.3"
+  HUGO_VERSION: "0.173.1"
   NODE_VERSION: "24.15.0"
 
 jobs:
   validate-and-build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
           hugo-version: ${{ env.HUGO_VERSION }}
-          extended: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
       - name: Install npm dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: npm ci
+
+      - name: Restore Hugo Image Resources Cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: resources/_gen
+          key: ${{ runner.os }}-hugo-gen-${{ hashFiles('config/_default/hugo.toml', 'data/theme.json', 'tailwind.config.js', 'postcss.config.js', 'assets/**', 'content/**/*.png', 'content/**/*.jpg', 'content/**/*.jpeg', 'content/**/*.webp', '!content/**/*-og-*.jpg') }}
+          restore-keys: |
+            ${{ runner.os }}-hugo-gen-
 
       - name: Check front-matter normalization
         run: npm run normalize
 
-      - name: Validate Content & Taxonomy
-        run: npm run validate
-
       - name: Build Site Entity Graph
         run: npm run build-graph
 
+      - name: Validate Content & Taxonomy
+        run: npm run validate
+
+      - name: Run Automation Unit Tests
+        run: npm test
+
       - name: Build Hugo Site (Production)
         run: HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --buildFuture --cleanDestinationDir --printPathWarnings
+
+      - name: Verify Built Site Artifacts
+        run: npm run verify:build

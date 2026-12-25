@@ -1,6 +1,9 @@
-{{- $pages := (partialCached "logic/get-event-collections.html" .).past_all -}}
+{{- $pages := slice -}}
+{{- range (partialCached "logic/get-event-collections.html" .).past_all -}}
+  {{- if not .Params.noindex -}}{{- $pages = $pages | append . -}}{{- end -}}
+{{- end -}}
 {{- range (partialCached "logic/get-blog-posts.html" .) -}}
-  {{- if and .Date (not .Date.IsZero) (le .Date.Unix now.Unix) -}}
+  {{- if and (not .Params.noindex) .Date (not .Date.IsZero) (le .Date.Unix now.Unix) -}}
     {{- $pages = $pages | append . -}}
   {{- end -}}
 {{- end -}}

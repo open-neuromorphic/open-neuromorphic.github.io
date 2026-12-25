@@ -11,16 +11,16 @@
         </div>
       {{ end }}
     {{ end }}
-    <h3 class="text-xl font-bold mb-2 text-dark dark:text-darkmode-dark transition-colors group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ .Title }}</h3>
+    <h3 class="text-xl font-bold mb-2 text-dark dark:text-darkmode-dark transition-colors group-hover:text-primary-strong dark:group-hover:text-darkmode-primary">{{ .Title }}</h3>
     <div class="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
       <span>{{ .Params.resource_type }}</span>
       {{ if .Params.is_supporter }}
       <span class="mx-2">|</span>
-      <span class="font-semibold text-primary dark:text-darkmode-primary">Collaboration Network</span>
+      <span class="font-semibold text-primary-strong dark:text-darkmode-primary">Collaboration Network</span>
       {{ end }}
     </div>
     <p class="text-text dark:text-darkmode-text text-sm mb-4 flex-grow">{{ .Description }}</p>
-    <span class="font-semibold text-primary dark:text-darkmode-primary mt-auto">
+    <span class="font-semibold text-primary-strong dark:text-darkmode-primary mt-auto">
       View Resource →
     </span>
   </div>

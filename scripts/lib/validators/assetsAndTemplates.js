@@ -7,6 +7,13 @@ const toml = require('@iarna/toml');
 const { pathExists, findFilesWithExt, toPosixRel } = require('../utils');
 const { extractTomlLinksFromObject } = require('./configAndData');
 
+async function readCached(filePath, fileCache) {
+  if (fileCache && fileCache.has(filePath)) return fileCache.get(filePath);
+  const content = await fs.readFile(filePath, 'utf8');
+  if (fileCache) fileCache.set(filePath, content);
+  return content;
+}
+
 const FA_MODIFIERS = new Set([
   'fa', 'fa-fw', 'fa-lg', 'fa-sm', 'fa-xs', 'fa-2xs', 'fa-xl', 'fa-2xl',
   'fa-spin', 'fa-pulse', 'fa-beat', 'fa-bounce', 'fa-fade', 'fa-shake',
@@ -67,7 +74,7 @@ async function loadDeclaredIcons(root) {
   return { errors, declared };
 }
 
-async function auditIcons(root, layoutFiles) {
+async function auditIcons(root, layoutFiles, fileCache = null) {
   const { errors, declared } = await loadDeclaredIcons(root);
   if (declared.size === 0 && errors.length > 0) return { errors, declared };
 
@@ -108,8 +115,8 @@ async function auditIcons(root, layoutFiles) {
     }
   }
 
-  const iconCallRe = /partial\s+"icon\.html"\s+\(dict\b((?:[^()]|\([^()]*\))*)\)/g;
-  const dictRe = /\(dict\b([^()]*)\)/g;
+  const iconCallRe = /partial\s+"icon\.html"\s+\(dict\b/g;
+  const dictRe = /\(dict\b/g;
   const indirectPairs = [
     [/"style"\s+"(solid|regular|brands)"/, /"icon"\s+"([a-z0-9-]+)"/],
     [/"icon_style"\s+"(solid|regular|brands)"/, /"icon_name"\s+"([a-z0-9-]+)"/],
@@ -117,10 +124,9 @@ async function auditIcons(root, layoutFiles) {
 
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
-    const raw = await fs.readFile(filePath, 'utf8');
-    let match;
-    while ((match = iconCallRe.exec(raw)) !== null) {
-      const args = match[1];
+    const raw = await readCached(filePath, fileCache);
+    for (const match of findBalancedDictCalls(raw, iconCallRe)) {
+      const args = match.args;
       const nameMatch = args.match(/"name"\s+"([^"]+)"/);
       if (!nameMatch) continue;
       const styleMatch = args.match(/"style"\s+"([^"]+)"/);
@@ -131,8 +137,8 @@ async function auditIcons(root, layoutFiles) {
         errors.push([rel, `literal icon ${style}:${name} is not registered in data/used_icons.yml`]);
       }
     }
-    while ((match = dictRe.exec(raw)) !== null) {
-      const args = match[1];
+    for (const match of findBalancedDictCalls(raw, dictRe)) {
+      const args = match.args;
       for (const [styleRe, nameRe] of indirectPairs) {
         const sm = args.match(styleRe);
         const nm = args.match(nameRe);
@@ -146,13 +152,13 @@ async function auditIcons(root, layoutFiles) {
   return { errors, declared };
 }
 
-async function auditLayouts(root, partialsDir, layoutFiles) {
+async function auditLayouts(root, partialsDir, layoutFiles, fileCache = null) {
   const errors = [];
   const partialRe = /\{\{-?\s*(?:partial|partialCached)\s+"([^"]+)"/g;
 
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
 
     if (/\{\{\/\*\s*---|\/\/\s*---/.test(raw)) {
       errors.push([rel, 'decorative comment found (forbidden by CI)']);
@@ -162,6 +168,9 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
     }
     if (/(?:^|[^A-Za-z0-9_])(?:site|\.Site)\.Data\b/.test(raw)) {
       errors.push([rel, 'deprecated site.Data / .Site.Data found (use hugo.Data)']);
+    }
+    if (/\b(?:css\.Sass|resources\.ToCSS|toCSS)\b/.test(raw)) {
+      errors.push([rel, 'Sass pipeline retired; use pure CSS in assets/css/ via css.PostCSS']);
     }
     if (rel.startsWith('layouts/_partials/')) {
       if (!raw.includes('INPUT CONTRACT')) {
@@ -187,28 +196,171 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
   return errors;
 }
 
-async function auditAssets(root, assetsJsDir, assetsScssDir) {
-  const errors = [];
-  const assetFiles = [
-    ...(await findFilesWithExt(assetsJsDir, ['.js'])),
-    ...(await findFilesWithExt(assetsScssDir, ['.scss'])),
-  ];
+function findBalancedDictCalls(raw, startRe) {
+  const hits = [];
+  const re = new RegExp(startRe.source, startRe.flags.includes('g') ? startRe.flags : `${startRe.flags}g`);
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    let depth = 1, quote = null, i = re.lastIndex;
+    while (i < raw.length && depth > 0) {
+      const ch = raw[i];
+      if (quote) { if (ch === '\\' && i + 1 < raw.length) i += 1; else if (ch === quote) quote = null; }
+      else if (ch === '"' || ch === '`') quote = ch;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+      i += 1;
+    }
+    if (depth === 0) hits.push({ match: m, args: raw.slice(re.lastIndex, i - 1) });
+  }
+  return hits;
+}
 
-  for (const filePath of assetFiles) {
-    const raw = await fs.readFile(filePath, 'utf8');
-    if (/\/\/\s*---/.test(raw)) {
+function parseDictCallKeys(args) {
+  const tokens = [];
+  let buf = '';
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < args.length; i++) {
+    const ch = args[i];
+    if (quote) {
+      buf += ch;
+      if (ch === '\\' && i + 1 < args.length) buf += args[++i];
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === '`') {
+      quote = ch;
+      buf += ch;
+    } else if (ch === '(') {
+      depth += 1;
+      buf += ch;
+    } else if (ch === ')') {
+      depth -= 1;
+      buf += ch;
+    } else if (/\s/.test(ch) && depth === 0) {
+      if (buf) { tokens.push(buf); buf = ''; }
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf) tokens.push(buf);
+  const keys = [];
+  for (let i = 0; i < tokens.length; i += 2) {
+    if (tokens[i].startsWith('"') && tokens[i].endsWith('"')) keys.push(tokens[i].slice(1, -1));
+  }
+  return keys;
+}
+
+async function auditPartialContracts(root, partialsDir, layoutFiles, fileCache = null) {
+  const errors = [];
+  const contracts = new Map();
+  for (const filePath of layoutFiles) {
+    const rel = toPosixRel(root, filePath);
+    if (!rel.startsWith('layouts/_partials/')) continue;
+    const raw = await readCached(filePath, fileCache);
+    const hdrMatch = raw.match(/\{\{-?\s*\/\*([\s\S]*?)\*\/\s*-?\}\}/);
+    if (!hdrMatch) continue;
+    const keys = new Map();
+    let isDot = false;
+    for (const ln of hdrMatch[1].split(/\r?\n/)) {
+      const m = ln.trim().match(/^(\.|[a-zA-Z0-9_]+)\s+\([^)]+\)\s*(required|optional)?/);
+      if (!m) continue;
+      if (m[1] === '.') isDot = true;
+      else keys.set(m[1], m[2] || 'optional');
+    }
+    if (!isDot && keys.size > 0) contracts.set(toPosixRel(partialsDir, filePath), keys);
+  }
+
+  const callRe = /partial(?:Cached)?\s+"([^"]+)"\s+\(dict\b/g;
+  for (const filePath of layoutFiles) {
+    const rel = toPosixRel(root, filePath);
+    const raw = await readCached(filePath, fileCache);
+    for (const hit of findBalancedDictCalls(raw, callRe)) {
+      const target = hit.match[1].endsWith('.html') ? hit.match[1] : `${hit.match[1]}.html`;
+      const spec = contracts.get(target);
+      if (!spec) continue;
+      const passed = new Set(parseDictCallKeys(hit.args));
+      for (const k of passed) {
+        if (!spec.has(k)) errors.push([rel, `partial "${target}" called with undocumented key ${JSON.stringify(k)}`]);
+      }
+      for (const [k, req] of spec.entries()) {
+        if (req === 'required' && !passed.has(k)) {
+          errors.push([rel, `partial "${target}" missing required key ${JSON.stringify(k)}`]);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+async function auditDomBindings(root, layoutFiles, assetsJsDir, fileCache = null) {
+  const errors = [];
+  const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
+  if (jsFiles.length === 0 || layoutFiles.length === 0) return errors;
+  const layoutBlob = (await Promise.all(layoutFiles.map((f) => readCached(f, fileCache)))).join('\n');
+  const jsEntries = await Promise.all(jsFiles.map(async (f) => [toPosixRel(root, f), await readCached(f, fileCache)]));
+
+  const jsCreatedIds = new Set();
+  const jsCreatedClasses = new Set();
+  for (const [, raw] of jsEntries) {
+    for (const m of raw.matchAll(/\.id\s*=\s*['"]([^'"]+)['"]/g)) jsCreatedIds.add(m[1]);
+    for (const m of raw.matchAll(/className\s*=\s*['"]([^'"]+)['"]/g)) {
+      for (const c of m[1].split(/\s+/).filter(Boolean)) jsCreatedClasses.add(c);
+    }
+    for (const m of raw.matchAll(/classList\.(?:add|toggle)\(([^)]+)\)/g)) {
+      for (const cm of m[1].matchAll(/['"]([a-zA-Z0-9_-]+)['"]/g)) jsCreatedClasses.add(cm[1]);
+    }
+  }
+
+  for (const [rel, raw] of jsEntries) {
+    const ids = new Set();
+    const dataAttrs = new Set();
+    const classes = new Set();
+    for (const m of raw.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)) ids.add(m[1]);
+    for (const m of raw.matchAll(/(?:querySelector(?:All)?|closest)\(\s*(['"])([^\n]*?)\1\s*\)/g)) {
+      const sel = m[2];
+      for (const im of sel.matchAll(/#([a-zA-Z_][a-zA-Z0-9_-]*)/g)) ids.add(im[1]);
+      for (const dm of sel.matchAll(/\[(data-[a-z0-9-]+)/g)) dataAttrs.add(dm[1]);
+      for (const cm of sel.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)) classes.add(cm[1]);
+    }
+    for (const id of ids) {
+      const ok = layoutBlob.includes(`id="${id}"`) || layoutBlob.includes(`id='${id}'`)
+        || (id === 'TableOfContents' && layoutBlob.includes('.TableOfContents'))
+        || jsCreatedIds.has(id);
+      if (!ok) errors.push([rel, `DOM selector #${id} not found in layouts/ or JS creation`]);
+    }
+    for (const da of dataAttrs) {
+      if (!layoutBlob.includes(da)) errors.push([rel, `DOM selector [${da}] not found in layouts/`]);
+    }
+    for (const cls of classes) {
+      const re = new RegExp(`(?<![a-zA-Z0-9_-])${cls.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(?![a-zA-Z0-9_-])`);
+      if (!re.test(layoutBlob) && !jsCreatedClasses.has(cls)) {
+        errors.push([rel, `DOM selector .${cls} not found in layouts/ or JS creation`]);
+      }
+    }
+  }
+  return errors;
+}
+
+async function auditAssets(root, assetsJsDir, assetsCssDir, fileCache = null) {
+  const errors = [];
+  const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
+  const cssFiles = await findFilesWithExt(assetsCssDir, ['.css']);
+
+  for (const filePath of [...jsFiles, ...cssFiles]) {
+    const raw = await readCached(filePath, fileCache);
+    if (/\/\/\s*---|\/\*\s*---/.test(raw)) {
       errors.push([toPosixRel(root, filePath), 'decorative comment found']);
     }
   }
 
-  if (await pathExists(assetsScssDir)) {
-    const entries = await fs.readdir(assetsScssDir, { withFileTypes: true });
-    const scssNames = new Set(entries.filter((e) => e.isFile() && e.name.endsWith('.scss')).map((e) => e.name));
-    for (const name of scssNames) {
-      if (!name.startsWith('_') && name !== 'main.scss' && scssNames.has(`_${name}`)) {
-        errors.push([`assets/scss/${name}`, `duplicates partial assets/scss/_${name} and breaks @import resolution`]);
-      }
+  for (const filePath of cssFiles) {
+    const raw = await readCached(filePath, fileCache);
+    if (/@(?:mixin|include)\b|\bunquote\(/.test(raw)) {
+      errors.push([toPosixRel(root, filePath), 'Sass-only syntax found in pure CSS asset']);
     }
+  }
+
+  if (await pathExists(path.join(root, 'assets', 'scss'))) {
+    errors.push(['assets/scss', 'legacy assets/scss directory should be removed (use assets/css/)']);
   }
 
   return errors;
@@ -219,5 +371,7 @@ module.exports = {
   loadDeclaredIcons,
   auditIcons,
   auditLayouts,
+  auditPartialContracts,
+  auditDomBindings,
   auditAssets,
 };

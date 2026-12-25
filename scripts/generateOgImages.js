@@ -1,15 +1,27 @@
-const puppeteer = require('puppeteer');
-const { join, relative, isAbsolute, sep } = require('path');
-const { readFile, writeFile, unlink } = require('fs/promises');
+"use strict";
+
+const http = require('http');
+const { join, relative, resolve, dirname, isAbsolute, sep } = require('path');
+const { readFile, writeFile, unlink, rmdir } = require('fs/promises');
+const mimeTypes = require('mime-types');
 const { pathExists } = require('./lib/utils');
+const { launchHeadlessBrowser } = require('./ensureChrome');
 
 const PROJECT_ROOT = process.cwd();
 const TMP_DIR = join(PROJECT_ROOT, 'tmp');
+const FONTS_DIR = join(PROJECT_ROOT, 'static', 'fonts');
 const TEMPLATES = {
   default: join(PROJECT_ROOT, 'assets', 'og-template', 'template.html'),
   event: join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html'),
-  youtube: join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html')
+  youtube: join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html'),
 };
+const LOCAL_FONTS = [
+  { family: 'Inter', weight: 400, file: 'inter-v19-latin-regular.woff2' },
+  { family: 'Inter', weight: 500, file: 'inter-v19-latin-500.woff2' },
+  { family: 'Inter', weight: 700, file: 'inter-v19-latin-700.woff2' },
+  { family: 'Inter', weight: 800, file: 'inter-v19-latin-700.woff2' },
+  { family: 'Roboto Slab', weight: 700, file: 'roboto-slab-v35-latin-700.woff2' },
+];
 const INPUT_JSON_PATH = join(TMP_DIR, 'ogImageData.json');
 const CACHE_MANIFEST_PATH = join(TMP_DIR, 'og-cache-manifest.json');
 
@@ -18,7 +30,12 @@ function toRelKey(targetPath) {
 }
 
 function escapeHtml(str) {
-  return (str || "").toString().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  return (str || '').toString()
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 
 function getInitials(name) {
@@ -30,14 +47,34 @@ function getInitials(name) {
   return (first + last).toUpperCase();
 }
 
+function resolveSpeakerSrc(speaker) {
+  if (speaker && speaker.imagePath) return `/${speaker.imagePath.replace(/^\/+/, '')}`;
+  if (speaker && speaker.imageUri) return speaker.imageUri;
+  return '';
+}
+
+async function buildFontStyleTag() {
+  const rules = [];
+  for (const font of LOCAL_FONTS) {
+    const filePath = join(FONTS_DIR, font.file);
+    if (!(await pathExists(filePath))) continue;
+    rules.push(
+      `@font-face { font-family: "${font.family}"; font-style: normal; font-weight: ${font.weight}; `
+      + `font-display: block; src: url("/static/fonts/${font.file}") format("woff2"); }`
+    );
+  }
+  return rules.length > 0 ? `<style>${rules.join('\n')}</style>` : '';
+}
+
 function buildSpeakerHtml(speakers, isYoutube) {
-  const withPhotos = speakers.filter(s => s.imageUri);
-  const withoutPhotos = speakers.filter(s => !s.imageUri);
+  const normalized = (speakers || []).map((s) => ({ ...s, src: resolveSpeakerSrc(s) }));
+  const withPhotos = normalized.filter((s) => s.src);
+  const withoutPhotos = normalized.filter((s) => !s.src);
 
   if (!isYoutube) {
-    return speakers.map((s) => {
-      const avatarHtml = s.imageUri
-        ? `<img src="${s.imageUri}" class="speaker-img" />`
+    return normalized.map((s) => {
+      const avatarHtml = s.src
+        ? `<img src="${escapeHtml(s.src)}" class="speaker-img" />`
         : `<div class="speaker-img speaker-avatar-fallback">${escapeHtml(getInitials(s.name))}</div>`;
       const pill = s.isHost
         ? `<span class="speaker-role-pill">${escapeHtml(s.role || 'Host')}</span>`
@@ -60,32 +97,86 @@ function buildSpeakerHtml(speakers, isYoutube) {
       const pill = s.isHost
         ? `<span class="speaker-role-pill">${escapeHtml(s.role || 'Host')}</span>`
         : '';
-      return `<div class="speaker-item" style="min-width: ${size}; max-width: calc(${size} + ${pad});"><div class="speaker-avatar-wrap"><img src="${s.imageUri}" class="speaker-img" style="width: ${size}; height: ${size};" />${pill}</div><div class="speaker-name" style="font-size: ${font};">${escapeHtml(s.name)}</div></div>`;
+      return `<div class="speaker-item" style="min-width: ${size}; max-width: calc(${size} + ${pad});"><div class="speaker-avatar-wrap"><img src="${escapeHtml(s.src)}" class="speaker-img" style="width: ${size}; height: ${size};" />${pill}</div><div class="speaker-name" style="font-size: ${font};">${escapeHtml(s.name)}</div></div>`;
     }).join('');
     html += `</div>`;
   }
 
   if (withoutPhotos.length > 0) {
-    const allAreHosts = withoutPhotos.every(s => s.isHost);
+    const allAreHosts = withoutPhotos.every((s) => s.isHost);
     const heading = allAreHosts ? 'Hosted by' : (count > 0 ? 'With' : 'Speakers');
-    html += `<div class="speakers-without-photos"><h3 class="other-speakers-title">${heading}:</h3><ul class="other-speakers-list">${withoutPhotos.map(s => `<li>${escapeHtml(s.name)}${s.isHost && !allAreHosts ? ` (${escapeHtml(s.role || 'Host')})` : ''}</li>`).join('')}</ul></div>`;
+    html += `<div class="speakers-without-photos"><h3 class="other-speakers-title">${heading}:</h3><ul class="other-speakers-list">${withoutPhotos.map((s) => `<li>${escapeHtml(s.name)}${s.isHost && !allAreHosts ? ` (${escapeHtml(s.role || 'Host')})` : ''}</li>`).join('')}</ul></div>`;
   }
   return html;
 }
 
-async function generateImages() {
-  console.log('Starting OG Image Generation...');
-  if (!(await pathExists(INPUT_JSON_PATH))) throw new Error('Data file missing.');
+async function startAssetServer(templateHtmls) {
+  const fileCache = new Map();
+  const rootPrefix = PROJECT_ROOT.endsWith(sep) ? PROJECT_ROOT : PROJECT_ROOT + sep;
 
-  const contents = {
-    default: await readFile(TEMPLATES.default, 'utf8'),
-    event: await readFile(TEMPLATES.event, 'utf8'),
-    youtube: await readFile(TEMPLATES.youtube, 'utf8')
+  const server = http.createServer(async (req, res) => {
+    try {
+      const reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      const tplMatch = reqPath.match(/^\/__template\/(default|event|youtube)$/);
+      if (tplMatch) {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(templateHtmls[tplMatch[1]]);
+        return;
+      }
+
+      const rel = reqPath.replace(/^\/+/, '');
+      const target = resolve(PROJECT_ROOT, rel);
+      if (!target.startsWith(rootPrefix)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+
+      let entry = fileCache.get(target);
+      if (!entry) {
+        if (!(await pathExists(target))) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        const buf = await readFile(target);
+        const mime = mimeTypes.lookup(target) || 'application/octet-stream';
+        entry = { buf, mime };
+        fileCache.set(target, entry);
+      }
+
+      res.writeHead(200, {
+        'Content-Type': entry.mime,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Length': entry.buf.length,
+      });
+      res.end(entry.buf);
+    } catch (err) {
+      res.writeHead(500);
+      res.end(err.message);
+    }
+  });
+
+  await new Promise((res) => server.listen(0, '127.0.0.1', res));
+  const { port } = server.address();
+  return {
+    baseUrl: `http://127.0.0.1:${port}`,
+    close: () => new Promise((res) => server.close(res)),
   };
+}
+
+async function generateImages() {
+  const startedAt = Date.now();
+  const force = process.argv.includes('--force');
+  console.log(`Starting OG Image Generation${force ? ' (--force)' : ''}...`);
+  if (!(await pathExists(INPUT_JSON_PATH))) throw new Error('Data file missing.');
 
   const jsonData = JSON.parse(await readFile(INPUT_JSON_PATH, 'utf8'));
   let oldCache = {};
-  try { oldCache = JSON.parse(await readFile(CACHE_MANIFEST_PATH, 'utf8')); } catch (e) {}
+  try { oldCache = JSON.parse(await readFile(CACHE_MANIFEST_PATH, 'utf8')); } catch {}
   const newCache = {};
   const tasks = [];
   let skippedCount = 0;
@@ -94,7 +185,7 @@ async function generateImages() {
     for (const out of pData.outputs || []) {
       const relKey = toRelKey(out.path);
       const cachedHash = oldCache[relKey] || oldCache[out.path];
-      if (await pathExists(out.path) && cachedHash === pData.finalHash) {
+      if (!force && (await pathExists(out.path)) && cachedHash === pData.finalHash) {
         skippedCount++;
         newCache[relKey] = pData.finalHash;
       } else {
@@ -103,37 +194,125 @@ async function generateImages() {
     }
   }
 
+  tasks.sort((a, b) =>
+    a.out.template.localeCompare(b.out.template)
+    || a.out.width - b.out.width
+    || a.out.height - b.out.height
+  );
+
   let successCount = 0;
+  let workerCount = 0;
   if (tasks.length > 0) {
-    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    const fontStyleTag = await buildFontStyleTag();
+    const logoSrc = jsonData.logoPath
+      ? `/${jsonData.logoPath.replace(/^\/+/, '')}`
+      : (jsonData.logoDataUri || '');
+    const bgSrc = jsonData.backgroundPath
+      ? `/${jsonData.backgroundPath.replace(/^\/+/, '')}`
+      : (jsonData.backgroundDataUri || '');
+
+    const rawTemplates = {
+      default: await readFile(TEMPLATES.default, 'utf8'),
+      event: await readFile(TEMPLATES.event, 'utf8'),
+      youtube: await readFile(TEMPLATES.youtube, 'utf8'),
+    };
+    const templateHtmls = {};
+    for (const [name, raw] of Object.entries(rawTemplates)) {
+      templateHtmls[name] = raw
+        .replaceAll('<!-- FONT_FACES_STYLE -->', fontStyleTag)
+        .replaceAll('LOGO_SRC', logoSrc)
+        .replaceAll('BACKGROUND_URL', bgSrc)
+        .replaceAll('PAGE_TITLE', '')
+        .replaceAll('PAGE_DESCRIPTION', '')
+        .replaceAll('EVENT_DATE', '')
+        .replaceAll('EVENT_TIME', '');
+    }
+
+    const assetServer = await startAssetServer(templateHtmls);
+    const browser = await launchHeadlessBrowser();
+    workerCount = Math.min(Math.max(1, Number(process.env.OG_CONCURRENCY) || 4), tasks.length);
+
     try {
-      const page = await browser.newPage();
-      for (const { pData, out, relKey } of tasks) {
-        await page.setViewport({ width: out.width, height: out.height });
-        let html = contents[out.template]
-          .replaceAll('LOGO_SRC', jsonData.logoDataUri)
-          .replaceAll('BACKGROUND_URL', jsonData.backgroundDataUri || '')
-          .replaceAll('PAGE_TITLE', escapeHtml(pData.title))
-          .replaceAll('PAGE_DESCRIPTION', escapeHtml(pData.description || ''));
+      let nextIdx = 0;
+      const runWorker = async () => {
+        const page = await browser.newPage();
+        let curTpl = '';
+        let curW = 0;
+        let curH = 0;
 
-        if (out.template !== 'default') {
-          html = html.replaceAll('<!-- SPEAKERS_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], out.template === 'youtube'))
-            .replaceAll('<!-- SPEAKER_IMAGES_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], false))
-            .replaceAll('EVENT_DATE', pData.eventDate || '')
-            .replaceAll('EVENT_TIME', pData.eventTime || '');
+        try {
+          while (true) {
+            const idx = nextIdx++;
+            if (idx >= tasks.length) break;
+            const { pData, out, relKey } = tasks[idx];
+
+            if (out.width !== curW || out.height !== curH) {
+              await page.setViewport({ width: out.width, height: out.height });
+              curW = out.width;
+              curH = out.height;
+            }
+
+            if (out.template !== curTpl) {
+              await page.goto(`${assetServer.baseUrl}/__template/${out.template}`, { waitUntil: 'load' });
+              await page.evaluate(async () => {
+                if (document.fonts) await document.fonts.ready;
+              });
+              curTpl = out.template;
+            }
+
+            const speakersHtml = out.template === 'default'
+              ? ''
+              : buildSpeakerHtml(pData.speakers || [], out.template === 'youtube');
+
+            await page.evaluate(async (tpl, title, desc, evDate, evTime, spHtml) => {
+              const t = document.querySelector('.title');
+              if (t) t.textContent = title;
+
+              if (tpl === 'default') {
+                const d = document.querySelector('.description');
+                if (d) d.textContent = desc;
+              } else if (tpl === 'youtube') {
+                const sp = document.querySelector('.speakers-section');
+                if (sp) sp.innerHTML = spHtml;
+              } else if (tpl === 'event') {
+                const d = document.querySelector('.description');
+                if (d) d.textContent = desc;
+                const sc = document.querySelector('.speakers-container');
+                if (sc) sc.innerHTML = spHtml;
+                const ed = document.querySelector('.event-date');
+                if (ed) ed.textContent = evDate;
+                const et = document.querySelector('.event-details > div:nth-child(2)');
+                if (et) et.textContent = evTime;
+                if (typeof window.__applyEventSizing === 'function') window.__applyEventSizing();
+              }
+
+              await Promise.all(
+                Array.from(document.images, (img) => (
+                  img.complete && img.naturalWidth > 0 ? null : img.decode().catch(() => {})
+                ))
+              );
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            }, out.template, pData.title || '', pData.description || '', pData.eventDate || '', pData.eventTime || '', speakersHtml);
+
+            await page.screenshot({
+              path: out.path,
+              type: 'jpeg',
+              quality: 90,
+              optimizeForSpeed: true,
+              captureBeyondViewport: false,
+            });
+            successCount++;
+            newCache[relKey] = pData.finalHash;
+          }
+        } finally {
+          await page.close();
         }
+      };
 
-        await page.setContent(html, { waitUntil: 'domcontentloaded' });
-        await Promise.race([
-          page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve())),
-          new Promise((r) => setTimeout(r, 3000)),
-        ]);
-        await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
-        successCount++;
-        newCache[relKey] = pData.finalHash;
-      }
+      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
     } finally {
       await browser.close();
+      await assetServer.close();
     }
   }
 
@@ -141,12 +320,14 @@ async function generateImages() {
     const normalizedKey = isAbsolute(staleKey) ? toRelKey(staleKey) : staleKey;
     const diskPath = isAbsolute(staleKey) ? staleKey : join(PROJECT_ROOT, staleKey);
     if (!(normalizedKey in newCache) && (await pathExists(diskPath))) {
-      try { await unlink(diskPath); } catch (e) {}
+      try { await unlink(diskPath); } catch {}
+      try { await rmdir(dirname(diskPath)); } catch {}
     }
   }
 
   await writeFile(CACHE_MANIFEST_PATH, JSON.stringify(newCache, null, 2));
-  console.log(`Generated: ${successCount}, Skipped: ${skippedCount}.`);
+  const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
+  console.log(`Generated: ${successCount}, Skipped: ${skippedCount} (${workerCount || 0} workers, ${elapsedSec}s).`);
 }
 
-generateImages().catch(err => { console.error("Error:", err); process.exit(1); });
+generateImages().catch(err => { console.error('Error:', err); process.exit(1); });

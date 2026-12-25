@@ -6,7 +6,7 @@ OUTPUT: dict — Schema.org BreadcrumbList JSON-LD node (empty dict if <= 1 item
 {{- $breadcrumbItemsForLD := slice (dict "name" (i18n "home" | default "Home") "url" site.Home.Permalink "position" 1) -}}
 {{- $positionLD := 2 -}}
 
-{{- range (partial "logic/get-breadcrumbs.html" $page_context) -}}
+{{- range (partialCached "logic/get-breadcrumbs.html" $page_context $page_context.RelPermalink) -}}
   {{- $breadcrumbItemsForLD = $breadcrumbItemsForLD | append (dict "name" .Title "url" .AbsURL "position" $positionLD) -}}
   {{- $positionLD = add $positionLD 1 -}}
 {{- end -}}

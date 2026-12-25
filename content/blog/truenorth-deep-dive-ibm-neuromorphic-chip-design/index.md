@@ -10,6 +10,8 @@ tags: ["research", "hardware", "digital", "neuromorphic"]
 showTableOfContents: true
 math: true
 hardware_tags: ["truenorth-ibm"]
+aliases:
+  - "/p/bits-of-chips-truenorth/"
 ---
 
 ## Why do we want to emulate the brain?

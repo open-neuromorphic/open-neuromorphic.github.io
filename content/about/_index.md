@@ -21,7 +21,7 @@ As Open Neuromorphic has grown, so has the need for a structure to support our c
 
 ## Voting Members
 
-The Open Neuromorphic community is steered by our dedicated voting members. Membership is open to individuals who support ONM's mission and values; while we encourage active community participation, any member may nominate themselves or others through our [Voting Member Nomination Form](https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog) in accordance with our [Organisational Charter](/about/governance/organisational-charter/).
+The Open Neuromorphic community is steered by our dedicated voting members. Membership is open to individuals who support ONM's mission and values; while we encourage active community participation, any member may nominate themselves or others through our [Voting Member Nomination Form](site-link:voting_member_nomination) in accordance with our [Organisational Charter](/about/governance/organisational-charter/).
 
 {{< display-voting-members >}}
 
@@ -43,7 +43,7 @@ ONM is dedicated to providing a comprehensive ecosystem for the neuromorphic com
     * Live **[Hacking Hours](/neuromorphic-computing/hacking-hours/)** exploring software, tackling coding challenges, and discussing the latest developments.
 *   **A Collaborative Platform:**
     * Our **[GitHub organization](https://github.com/open-neuromorphic)** serves as a platform for open source neuromorphic projects. We welcome new contributions and can help migrate existing projects.
-    * A thriving **[Discord community](https://discord.gg/hUygPUdD8E)** for discussions, Q&A, networking, and real-time collaboration.
+    * A thriving **[Discord community](site-link:discord_invite)** for discussions, Q&A, networking, and real-time collaboration.
 *   **A Broad and Inclusive Scope:** Our community embraces the full spectrum of neuromorphic engineering. We welcome projects and discussions spanning from computational neuroscience and biologically plausible models to performance-driven machine learning and hardware co-design. Our focus is on fostering collaboration across diverse areas, including:
     * Spiking Neural Network (SNN) frameworks for simulation, training, and inference.
     * Event-based sensor technology and data processing tools.
@@ -53,9 +53,9 @@ ONM is dedicated to providing a comprehensive ecosystem for the neuromorphic com
 ## Join Us & Get Involved!
 
 The heart of Open Neuromorphic is its community. Whether you're looking to learn, contribute your expertise, or find collaborators, there's a place for you here.
-*   **Engage with us** on our [Discord server](https://discord.gg/hUygPUdD8E).
-*   **Contribute** to our [website and projects on GitHub](https://github.com/open-neuromorphic/open-neuromorphic.github.io).
+*   **Engage with us** on our [Discord server](site-link:discord_invite).
+*   **Contribute** to our [website and projects on GitHub](site-link:github_repo).
 *   **Share your knowledge** by giving a talk, writing a blog post, or leading an initiative.
-*   **Contact us** via email at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com) for partnerships or direct inquiries.
+*   **Contact us** via email at [openneuromorphic+contact@gmail.com](site-link:contact_email) for partnerships or direct inquiries.
 
 Discover how you can make an impact by visiting our [Getting Involved](/getting-involved/) page. We're excited to have you as part of the Open Neuromorphic journey!

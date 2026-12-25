@@ -9,7 +9,7 @@ OUTPUT: slice of Schema.org Person or Organization dicts with canonical @id IRIs
   {{- if $contrib.page -}}
     {{- $res = $res | append (dict
       "@type" "Person"
-      "@id" (printf "%s#person" $contrib.page.Permalink)
+      "@id" (partial "helpers/entity-id.html" (dict "kind" "person" "page" $contrib.page))
       "name" $contrib.name
       "url" $contrib.page.Permalink
     ) -}}

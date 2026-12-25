@@ -79,7 +79,7 @@ entry (dict) required — contributor summary entry from logic/get-contributor-s
                      rel="noopener noreferrer"
                      aria-label="{{ $label }}"
                      title="{{ $label }}"
-                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-body text-text hover:border-primary hover:bg-primary hover:text-white dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light dark:hover:border-darkmode-primary dark:hover:bg-darkmode-primary dark:hover:text-gray-950 transition-colors">
+                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-body text-text hover:border-primary-strong hover:bg-primary-strong hover:text-on-primary dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light dark:hover:border-darkmode-primary-strong dark:hover:bg-darkmode-primary-strong dark:hover:text-darkmode-on-primary transition-colors">
                     {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "w-3.5 h-3.5 flex-shrink-0") }}
                     <span>{{ $label }}</span>
                   </a>
@@ -103,7 +103,7 @@ entry (dict) required — contributor summary entry from logic/get-contributor-s
               <p class="mt-5 max-w-3xl text-base leading-relaxed text-text dark:text-darkmode-text text-left">{{ . }}</p>
             {{ end }}
             <details class="mt-3 max-w-3xl text-left group">
-              <summary class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-darkmode-primary cursor-pointer select-none list-none hover:underline">
+              <summary class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong dark:text-darkmode-primary cursor-pointer select-none list-none hover:underline">
                 <span>Read full biography</span>
                 {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "w-3 h-3 transition-transform duration-200 group-open:rotate-180") }}
               </summary>

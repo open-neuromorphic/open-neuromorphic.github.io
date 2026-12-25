@@ -23,4 +23,4 @@ The core goals of this initiative include:
 
 This initiative is crucial for maintaining a vibrant and informative online presence for Open Neuromorphic.
 
-**Learn how you can contribute to the website on our [Getting Involved page](/getting-involved/#website-development).**
+**Learn how you can contribute to the website on our [Getting Involved page](/getting-involved/).**

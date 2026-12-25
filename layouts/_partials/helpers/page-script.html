@@ -1,12 +1,28 @@
 {{- /* INPUT CONTRACT
-. (string) required — asset path under assets/ (e.g. "js/contributor-filters.js")
+. (string|dict) required — asset path under assets/ (e.g. "js/contributor-filters.js") or dict (src, optional params)
 */ -}}
-{{- with resources.Get . -}}
-  {{- $js := . -}}
+{{- $src := "" -}}
+{{- $params := dict -}}
+{{- if reflect.IsMap . -}}
+  {{- $src = .src | default "" -}}
+  {{- $params = .params | default dict -}}
+{{- else -}}
+  {{- $src = string . -}}
+{{- end -}}
+{{- with resources.Get $src -}}
+  {{- $opts := dict
+    "target" "es2020"
+    "minify" hugo.IsProduction
+    "sourceMap" (cond hugo.IsProduction "none" "inline")
+  -}}
+  {{- if gt (len $params) 0 -}}
+    {{- $opts = merge $opts (dict "params" $params) -}}
+  {{- end -}}
+  {{- $js := . | js.Build $opts -}}
   {{- if hugo.IsProduction -}}
-    {{- $js = $js | minify | fingerprint -}}
+    {{- $js = $js | fingerprint -}}
   {{- end -}}
   <script defer crossorigin="anonymous" {{ with $js.Data.Integrity }}integrity="{{ . }}" {{ end }}src="{{ $js.RelPermalink }}"></script>
 {{- else -}}
-  {{- warnf "page-script: asset %q not found" . -}}
+  {{- warnf "page-script: asset %q not found" $src -}}
 {{- end -}}

@@ -14,7 +14,7 @@ OUTPUT: dict — base Schema.org Article-family JSON-LD node with canonical @id 
 
 {{- $ld := dict
   "@type" .schema_type
-  "@id" (printf "%s#%s" $ctx.Permalink (lower .schema_type))
+  "@id" (partial "helpers/entity-id.html" (dict "kind" (lower .schema_type) "page" $ctx))
   "headline" $ctx.Title
   "description" $desc
   "url" $ctx.Permalink

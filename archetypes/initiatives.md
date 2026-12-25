@@ -3,6 +3,8 @@ title: "Initiative: {{ replace .Name "-" " " | title }}"
 description: "Learn about the [Initiative Name] initiative at Open Neuromorphic (120-160 chars)."
 date: {{ .Date }}
 status: "active" # "active" | "paused" | "completed" | "foundational"
+# governance_source: "core_leadership_team" # Optional; pulls roster from data/governance.toml
+# past_contributors_title: "Past Contributors & Terms" # Optional heading override
 # last_active_year: 2025 # Optional; used when status is "paused"
 # date_end: "YYYY-MM-DD" # Set when status is "completed"
 # stewardship_target: "neuromorphic-computing/hardware" # Optional guide section path superseded by this initiative

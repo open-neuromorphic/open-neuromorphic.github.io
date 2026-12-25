@@ -3,13 +3,13 @@
 */}}
 {{ $ribbon := . }}
 {{ $ctx := $ribbon.ctx }}
-{{ $imgSrc := $ribbon.image_path | default $ribbon.default_image_path | default "" }}
+{{ $imgSrc := $ribbon.image_path | default "" }}
 {{ $image_to_display_src := "" }}
 {{ $imgHasResource := false }}
 {{ $alt_text_for_image := $ribbon.alt_text | default $ribbon.title }}
 {{ $contributor_page_resource := "" }}
-{{ $contributor_ref := $ribbon.primary_contributor_slug | default $ribbon.primary_contributor_name | default "" }}
-{{ $contributor_display := $ribbon.primary_contributor_name | default "" }}
+{{ $contributor_ref := $ribbon.primary_contributor_slug | default "" }}
+{{ $contributor_display := "" }}
 
 {{ if $imgSrc }}
   {{ $imgArgs := dict "src" $imgSrc }}
@@ -44,7 +44,7 @@
     {{ if $image_to_display_src }}
       <img src="{{ $image_to_display_src }}" alt="{{ $alt_text_for_image }}" loading="lazy" decoding="async" width="250" height="250" class="journey-ribbon-image"{{ if and $ctx (not $imgHasResource) }} style="width: 250px; height: 250px; object-fit: cover;"{{ end }}>
     {{ else }}
-      <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-500" style="width: 250px; height: 250px;">{{ if $imgSrc }}Image '{{ $imgSrc }}' not found{{ else }}No Image Provided{{ end }}</div>
+      <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-600 dark:text-gray-400" style="width: 250px; height: 250px;">{{ if $imgSrc }}Image '{{ $imgSrc }}' not found{{ else }}No Image Provided{{ end }}</div>
     {{ end }}
   </div>
   <div class="journey-ribbon-content">

@@ -4,7 +4,7 @@ class (string) optional — extra CSS classes
 */}}
 {{ $ctx := .ctx }}
 {{ $class := .class | default "" }}
-{{ $ancestors := partial "logic/get-breadcrumbs.html" $ctx }}
+{{ $ancestors := partialCached "logic/get-breadcrumbs.html" $ctx $ctx.RelPermalink }}
 
 <nav aria-label="Breadcrumb" class="{{ $class }} hidden md:inline-flex">
   <ol class="flex flex-wrap items-center text-sm space-x-2">
@@ -17,7 +17,7 @@ class (string) optional — extra CSS classes
     {{ range $ancestors }}
       <li class="text-gray-400 dark:text-gray-500" aria-hidden="true">/</li>
       <li>
-        <a class="breadcrumb-link-parent text-indigo-600 dark:text-indigo-400" href="{{ .RelPermalink }}">
+        <a class="breadcrumb-link-parent text-primary-strong dark:text-darkmode-primary" href="{{ .RelPermalink }}">
           <span class="breadcrumb-link-text">{{ .Title }}</span>
         </a>
       </li>

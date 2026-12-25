@@ -28,7 +28,7 @@ Welcome to the governance hub for Open Neuromorphic. As a community-driven organ
 <p class="mb-8">Membership in Open Neuromorphic is open to all individuals who support our mission and values, as defined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. Community activity and contributions are always encouraged, and neither requires leading a formal initiative to be nominated as a Voting Member.</p>
 
 <div class="space-y-4">
-  {{< link-card title="Voting Member Nomination Form" href="https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog" >}}
+  {{< link-card title="Voting Member Nomination Form" site_link="voting_member_nomination" >}}
   Nominate yourself or an existing community member to become an ONM Voting Member with a brief expression of interest.
   {{< /link-card >}}
 

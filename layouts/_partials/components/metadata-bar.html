@@ -34,7 +34,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
           <span>
             By {{ partial "components/author-links.html" $ctx }}
             {{ if gt (len $hostCredits) 0 }}
-              <span class="mx-1.5 text-gray-400">·</span>
+              <span class="mx-1.5 text-gray-400" aria-hidden="true">·</span>
               <span>Hosted by {{ partial "components/person-links.html" (dict "people" $hostCredits) }}</span>
             {{ end }}
           </span>
@@ -54,12 +54,12 @@ type (string) optional — "general" | "blog" | "event", default "general"
             {{ $displayDate.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}
 
             {{ if $is_upcoming }}
-              <span class="mx-1 text-gray-400">·</span>
+              <span class="mx-1 text-gray-400" aria-hidden="true">·</span>
               {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
             {{ end }}
 
             {{ if and (ne $type "event") (not $ctx.Lastmod.IsZero) (gt $ctx.Lastmod.Unix $ctx.Date.Unix) (ne ($ctx.Lastmod.Format "2006-01-02") ($ctx.Date.Format "2006-01-02")) }}
-              <span class="italic text-gray-500 ml-2">(Updated {{ $ctx.Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }})</span>
+              <span class="italic text-gray-600 dark:text-gray-400 ml-2">(Updated {{ $ctx.Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }})</span>
             {{ end }}
           </span>
         </div>
@@ -95,7 +95,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
                 {{ end }}
                 <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
                   {{ partial "icon.html" (dict "style" $def.style "name" $def.icon "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}{{ $def.label }}
-                  {{ with $def.license }}<span class="ml-1.5 text-xs opacity-75">({{ . }})</span>{{ end }}
+                  {{ with $def.license }}<span class="ml-1.5 text-xs font-normal">({{ . }})</span>{{ end }}
                 </a>
               {{ end }}
             {{ end }}
@@ -112,14 +112,14 @@ type (string) optional — "general" | "blog" | "event", default "general"
           {{ with $ctx.File }}{{ $icsFilename = printf "%s.ics" .TranslationBaseName }}{{ end }}
 
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
-            <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+            <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
               Event Link {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1.5") }}
             </a>
             {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" $icsFilename "text_class" "text-sm") }}
           </div>
         {{ else if $ctx.Params.video }}
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
-            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
               {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }} Watch on YouTube
             </a>
           </div>

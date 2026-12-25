@@ -4,8 +4,13 @@ const { join } = require('path');
  * @type {import("puppeteer").Configuration}
  */
 module.exports = {
-  // Configures Puppeteer to download browsers into the local project workspace
-  // instead of the global ~/.cache/puppeteer directory. This completely bypasses
-  // corrupted global cache issues in CI/CD runner environments like GitHub Actions.
+  // Download only chrome-headless-shell into the local workspace cache so CI and
+  // local installs stay lean and avoid desktop Chrome tab-occlusion deadlocks.
   cacheDirectory: join(__dirname, '.cache', 'puppeteer'),
+  chrome: {
+    skipDownload: true,
+  },
+  chromeHeadlessShell: {
+    skipDownload: false,
+  },
 };

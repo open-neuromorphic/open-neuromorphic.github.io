@@ -9,6 +9,8 @@ author:
 image: banner.png
 tags: ["hardware", "digital", "spiking", "snn", "rtl", "verilog", "AI", "machine learning"]
 hardware_tags: ["loihi-2-intel", "loihi-intel"]
+aliases:
+  - "/p/spiking-neurons-a-digital-hardware-implementation/"
 ---
 
 ## Introduction
@@ -172,7 +174,7 @@ The resulting circuit is the following.
 Here we are, with a first prototype of our LIF layer digital circuit. In the next episode:
 - we will make it actually work. Right now, this is a functional model, that needs some modifications to behave correctly as a spiking neurons layer.
 - we will implement it in Verilog.
-- we will simulate it using open source tools, such as [Verilator](ihttps://www.veripool.org/verilator/).
+- we will simulate it using open source tools, such as [Verilator](https://www.veripool.org/verilator/).
 
 ## Acknowledgements
 

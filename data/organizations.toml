@@ -140,6 +140,7 @@ name = "UC Santa Cruz"
 kind = "university"
 aliases = ["UCSC"]
 website = "https://www.ucsc.edu/"
+logo = "images/ucsc.png"
 
 [[organizations]]
 slug = "university-of-groningen"

@@ -1,10 +1,8 @@
 {{/* INPUT CONTRACT
 . (Page) required — current Hugo Page for active menu highlighting and navigation drawer
 */}}
-{{ $pageURL := .RelPermalink }}
-{{ $isHome := .IsHome }}
+{{ $page := . }}
 {{ $homeRel := site.Home.RelPermalink }}
-{{ $nav := partialCached "logic/get-main-nav.html" . }}
 
 <header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
   <nav class="navbar container">
@@ -22,29 +20,28 @@
     </button>
 
     <ul id="nav-menu" class="navbar-nav hidden lg:flex order-1 w-auto lg:space-x-2 xl:space-x-8">
-      {{ range $nav.items }}
-        {{ if .has_children }}
-          {{ $hasActiveChild := false }}
-          {{ range .children }}
-            {{ if eq .url $pageURL }}{{ $hasActiveChild = true }}{{ end }}
-          {{ end }}
-          <li class="nav-item nav-dropdown group {{ if not .is_mega }}relative{{ end }}">
-            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary">
-              {{ .name }}
+      {{ range site.Menus.main.ByWeight }}
+        {{ if .HasChildren }}
+          {{ $isMega := eq .Identifier "explore-resources" }}
+          {{ $hasActiveChild := $page.HasMenuCurrent "main" . }}
+          <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
+            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary">
+              {{ .Name }}
               <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </button>
-            {{ if .is_mega }}
-              {{ partialCached "components/mega-menu.html" . .identifier }}
+            {{ if $isMega }}
+              {{ partialCached "components/mega-menu.html" . .Identifier }}
             {{ else }}
-              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
-                {{ range .children }}
-                  {{ $href := cond $isHome .url .subpage_url }}
+              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:group-focus-within:visible lg:group-focus-within:opacity-100 lg:group-focus-within:pointer-events-auto">
+                {{ range .Children.ByWeight }}
+                  {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+                  {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
                   <li class="nav-dropdown-item">
-                    <a class="nav-dropdown-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary dark:hover:text-darkmode-primary"
-                       {{- if eq .url $pageURL }} aria-current="page"{{ end }}
-                       {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
-                       href="{{ $href }}">
-                      {{ .name }}
+                    <a class="nav-dropdown-link {{ if $isCurrent }}active{{ end }} text-gray-700 dark:text-darkmode-light hover:text-primary-strong dark:hover:text-darkmode-primary"
+                       {{- if $isCurrent }} aria-current="page"{{ end }}
+                       {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
+                       href="{{ .URL }}">
+                      {{ .Name }}
                     </a>
                   </li>
                 {{ end }}
@@ -52,13 +49,15 @@
             {{ end }}
           </li>
         {{ else }}
-          {{ $href := cond $isHome .url .subpage_url }}
+          {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+          {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
+          {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
           <li class="nav-item">
-            <a class="nav-link {{ if eq .url $pageURL }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary dark:hover:text-darkmode-primary"
-               {{- if eq .url $pageURL }} aria-current="page"{{ end }}
-               {{ if .is_external }}target="_blank" rel="noopener"{{ end }}
-               href="{{ $href }}">
-              {{ .name }}
+            <a class="nav-link {{ if $isActive }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary"
+               {{- if $isCurrent }} aria-current="page"{{ end }}
+               {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
+               href="{{ .URL }}">
+              {{ .Name }}
             </a>
           </li>
         {{ end }}
@@ -66,13 +65,13 @@
     </ul>
 
     <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
-      {{ with site.Params.search }}{{ if .enable }}
+      {{ if site.SearchClient }}
       <button type="button" aria-label="Search site" aria-haspopup="dialog" class="search-btn mr-5" data-target="search-modal">
         {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-5 w-5") }}
       </button>
-      {{ end }}{{ end }}
+      {{ end }}
       {{ partial "components/theme-switcher.html" (dict "class" "mr-5") }}
-      {{ partial "components/nav-cta.html" (dict "cta" $nav.cta "variant" "desktop") }}
+      {{ partial "components/nav-cta.html" (dict "variant" "desktop") }}
     </div>
   </nav>
 </header>
@@ -89,18 +88,19 @@
   </div>
   <div class="nav-body">
     <ul class="mobile-nav-list">
-      {{ range $nav.items }}
-        {{ if .has_children }}
-          {{ $isMega := .is_mega }}
-          {{ $children := .children }}
+      {{ range site.Menus.main.ByWeight }}
+        {{ if .HasChildren }}
+          {{ $isMega := eq .Identifier "explore-resources" }}
+          {{ $children := .Children.ByWeight }}
           <li class="mobile-nav-parent-item">
-            <span>{{ .name }}</span>
+            <span>{{ .Name }}</span>
             <ul class="mobile-nav-child-list">
               {{ range $index, $child := $children }}
-                {{ $childHref := cond $isHome $child.url $child.subpage_url }}
+                {{ $isCurrent := $page.IsMenuCurrent "main" $child }}
+                {{ $isExternal := or (hasPrefix $child.URL "http://") (hasPrefix $child.URL "https://") }}
                 <li>
-                  <a href="{{ $childHref }}" class="{{ if eq $child.url $pageURL }}active{{ end }}"{{ if eq $child.url $pageURL }} aria-current="page"{{ end }}{{ if $child.is_external }} target="_blank" rel="noopener"{{ end }}>
-                    {{ $child.name }}
+                  <a href="{{ $child.URL }}" class="{{ if $isCurrent }}active{{ end }}"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                    {{ $child.Name }}
                   </a>
                 </li>
                 {{ if and $isMega (eq $index 0) (gt (len $children) 1) }}
@@ -110,18 +110,20 @@
             </ul>
           </li>
         {{ else }}
-          {{ $itemHref := cond $isHome .url .subpage_url }}
+          {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+          {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
+          {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
           <li>
-            <a href="{{ $itemHref }}" class="{{ if eq .url $pageURL }}active{{ end }}"{{ if eq .url $pageURL }} aria-current="page"{{ end }}{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
-              {{ .name }}
+            <a href="{{ .URL }}" class="{{ if $isActive }}active{{ end }}"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+              {{ .Name }}
             </a>
           </li>
         {{ end }}
       {{ end }}
     </ul>
-    {{ with $nav.cta }}{{ if .enable }}
+    {{ with site.Params.navigation_button }}{{ if .enable }}
     <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      {{ partial "components/nav-cta.html" (dict "cta" . "variant" "mobile") }}
+      {{ partial "components/nav-cta.html" (dict "variant" "mobile") }}
     </div>
     {{ end }}{{ end }}
   </div>

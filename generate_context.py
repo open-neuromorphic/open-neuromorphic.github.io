@@ -16,6 +16,10 @@ import subprocess
 import sys
 import tempfile
 import time
+try:
+    import tomllib
+except ImportError:
+    tomllib = None
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 USAGE_LOG_REL = "tmp/context_usage.jsonl"
@@ -40,9 +44,6 @@ EXCLUDE_FILES = {
 }
 SENSITIVE_EXTENSIONS = {".pem", ".key", ".p12", ".pfx"}
 EXCLUDE_BUNDLE_PATHS = {
-    "generate_context.py",
-    "scripts/extract_transcripts.py",
-    "scripts/prep_rebuild_contnet.py",
 }
 EXCLUDE_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".ico", ".pdf", ".mp4", ".lock",
@@ -50,18 +51,17 @@ EXCLUDE_EXTENSIONS = {
 }
 LAYOUT_EXTENSIONS = {
     ".html", ".md", ".toml", ".yaml", ".yml", ".json", ".js", ".ts",
-    ".scss", ".css", ".xml", ".mod", ".template", ".cjs", ".mjs",
+    ".scss", ".css", ".xml", ".txt", ".mod", ".template", ".cjs", ".mjs",
 }
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 SAMPLED_CACHE_JSON_FILES = {
     "data/fetched_issues.json": 2,
     "data/github_stars.json": 5,
-    "data/site_graph.json": 2,
+    "data/site_graph.json": 1,
 }
 SAMPLING_DIRS = [
     "content/blog",
     "content/contributors",
-    "content/ecosystem/directory",
     "content/neuromorphic-computing/community-resources",
     "content/neuromorphic-computing/hacking-hours",
     "content/neuromorphic-computing/hardware",
@@ -82,11 +82,11 @@ PRESET_ALIASES = {
 PRESET_RULES = {
     "site": {
         "files": {
-            "ARCHITECTURE.md", "hugo.toml", "go.mod", "package.json",
-            "postcss.config.js", "tailwind.config.js", ".puppeteerrc.cjs",
+            "AGENTS.md", "ARCHITECTURE.md", ".gitignore", "go.mod", "package.json",
+            "postcss.config.js", "tailwind.config.js", ".puppeteerrc.cjs", "static/robots.txt",
         },
         "prefixes": (
-            "layouts/", "archetypes/", "assets/scss/", "assets/js/", "assets/og-template/",
+            "layouts/", "archetypes/", "assets/css/", "assets/js/", "assets/og-template/",
             "config/_default/", "data/", "i18n/", "scripts/", ".github/", "content/",
         ),
         "default_sample_limit": 2,
@@ -94,16 +94,16 @@ PRESET_RULES = {
     },
     "ui": {
         "files": {
-            "ARCHITECTURE.md", "hugo.toml", "postcss.config.js", "tailwind.config.js",
+            "AGENTS.md", "ARCHITECTURE.md", "postcss.config.js", "tailwind.config.js",
         },
         "prefixes": (
-            "layouts/", "assets/scss/", "assets/js/", "config/_default/", "data/", "i18n/",
+            "layouts/", "assets/css/", "assets/js/", "config/_default/", "data/", "i18n/",
         ),
         "default_sample_limit": 0,
         "content_mode": "none",
     },
     "data": {
-        "files": {"ARCHITECTURE.md", "hugo.toml"},
+        "files": {"AGENTS.md", "ARCHITECTURE.md"},
         "prefixes": (
             "archetypes/", "config/_default/", "data/", "scripts/", ".github/ISSUE_TEMPLATE/",
             "layouts/_partials/logic/", "layouts/_partials/helpers/",
@@ -114,9 +114,9 @@ PRESET_RULES = {
     },
     "meta": {
         "files": {
-            "generate_context.py", "ARCHITECTURE.md", ".gitignore", "hugo.toml",
+            "generate_context.py", "AGENTS.md", "ARCHITECTURE.md", ".gitignore",
             "package.json", "postcss.config.js", "tailwind.config.js",
-            "config/_default/params.toml",
+            "config/_default/hugo.toml", "config/_default/params.toml",
         },
         "prefixes": (".github/", "scripts/"),
         "default_sample_limit": 0,
@@ -158,29 +158,36 @@ HTML_HREF_RE = re.compile(r'<a\b[^>]*\bhref\s*=\s*["\']([^"\']+)["\']', re.IGNOR
 HTML_EMBED_RE = re.compile(r"<(?:img|video|iframe|figure|figcaption|source)\b[^>]*>", re.IGNORECASE)
 USED_ICON_RE = re.compile(r"-\s*\{\s*style:\s*([a-z0-9_-]+)\s*,\s*name:\s*([a-z0-9_-]+)\s*\}")
 FA_CLASS_RE = re.compile(r"\bfa-(solid|regular|brands)\s+fa-([a-z0-9-]+)|\bfa([srb])\s+fa-([a-z0-9-]+)")
-SCSS_CLASS_RE = re.compile(r"\.([a-zA-Z_][a-zA-Z0-9_-]*)")
+CSS_CLASS_RE = re.compile(r"(?<![a-zA-Z0-9_-])\.([a-zA-Z_][a-zA-Z0-9_-]*)")
+CSS_ASSET_STR_RE = re.compile(r'"(css/[^"]+\.css)"')
 PARTIAL_CALL_RE = re.compile(r'\b(partialCached|partial)\s+"([^"]+)"')
-SCSS_IMPORT_RE = re.compile(r'@import\s+"([^"]+)"')
 RES_GET_RE = re.compile(r'resources\.Get\s+"([^"]+)"')
-PAGE_SCRIPT_RE = re.compile(r'helpers/page-script\.html"\s+"([^"]+)"')
+PAGE_SCRIPT_RE = re.compile(r'helpers/page-script\.html"\s+(?:"([^"]+)"|\(dict\b[^)]*?"src"\s+"([^"]+)")')
+JS_IMPORT_RE = re.compile(r'(?:^|\n)\s*import\s+(?:[^\'"\n]+\s+from\s+)?[\'"]([^\'"]+)[\'"]')
+STORE_SET_RE = re.compile(r'\.Store\.Set\s+"([^"]+)"')
+STORE_GET_RE = re.compile(r'\.Store\.Get\s+"([^"]+)"')
+HAS_SHORTCODE_RE = re.compile(r'\.HasShortcode\s+"([^"]+)"')
+JS_GET_ID_RE = re.compile(r'getElementById\(\s*[\'"]([^\'"]+)[\'"]\s*\)')
+JS_QUERY_RE = re.compile(r'(?:querySelector(?:All)?|closest)\(\s*([\'"])([^\n]*?)\1\s*\)')
+JS_DATASET_RE = re.compile(r'\.dataset\.([a-zA-Z][a-zA-Z0-9]*)')
+JS_DATASET_WRITE_RE = re.compile(r'\.dataset\.([a-zA-Z][a-zA-Z0-9]*)\s*=[^=]')
+JS_GET_ATTR_RE = re.compile(r'getAttribute\(\s*[\'"](data-[a-z0-9-]+)[\'"]\s*\)')
+JS_CREATE_ID_RE = re.compile(r'\.id\s*=\s*[\'"]([^\'"]+)[\'"]')
+JS_CLASS_MUT_RE = re.compile(r'(?:className\s*=\s*[\'"]([^\'"]+)[\'"]|classList\.(?:add|toggle)\(([^)]+)\))')
 RECENT_COMMIT_FILES_CAP = 10
+SCHEMA_VERSION = 8
+LAYOUT_SCAN_EXTS = (".html", ".xml", ".json", ".txt")
 
 STACK_HEADER = (
-    "STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, "
-    "layouts/_shortcodes, layouts/_markup, root layouts/) + TailwindCSS + layered SCSS "
-    "(`assets/scss/`). Templates: Go HTML. Content: Markdown+YAML frontmatter "
-    "(contributor slugs + ISO 8601 start_datetime/end_datetime). Data: TOML/JSON. "
-    "Automation: Node.js + Python 3."
+    "STACK: Hugo (Standard v0.173.1+, v0.146+ layouts) + TailwindCSS v3 + pure PostCSS CSS (`assets/css/`) "
+    "+ `js.Build` ES modules (`assets/js/`) + `css.ChromaStyles` + `transform.ToMath` + native Hugo `SearchClient`."
 )
-HUGO_INVARIANTS = """- Use `hugo.Data` (never deprecated `site.Data` / `.Site.Data`).
-- Internal links: `{{ with site.GetPage "path" }}{{ .RelPermalink }}{{ end }}` or `helpers/resolve-link.html` (never `relLangURL`).
-- Business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) with strict `INPUT CONTRACT` headers on every `layouts/_partials/` file.
-- Register Font Awesome SVG icons in `data/used_icons.yml` and place component CSS in `@layer components` inside `assets/scss/`.
-- No decorative comment blocks (`// ---` or `{{/* ---`)."""
+HUGO_INVARIANTS = """- Use `hugo.Data` (never `site.Data`); internal links via `site.GetPage` or `helpers/resolve-link.html` (never `relLangURL`).
+- Pure CSS only in `assets/css/` (never `assets/scss/`); strict `INPUT CONTRACT` on every partial; register icons in `data/used_icons.yml`; no decorative comment blocks."""
 
-CODE_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (SITE / CODE MODE)
+CODE_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (SITE / CODE MODE)
 
-{STACK_HEADER}
+{stack_header}
 
 RULES:
 1. Deliver edits as one copy-pasteable bash command chained with `&&` (no bare `set -e`, no prose edits, no hand-written diffs).
@@ -190,25 +197,27 @@ RULES:
    - Bulk content/front-matter migrations: Python 3 stdlib script (dry-run default, `--apply` to write).
    - Never overwrite an excerpted (`compact`/`sampled`/`parsed`) file wholesale without requesting the full file first.
 3. Hugo invariants:
-{HUGO_INVARIANTS}
-4. Always include verification commands (`npm run normalize`, `npm run validate`, `npm run build-graph:check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
+{hugo_invariants}
+4. Do not propose or emit changes to `generate_context.py` outside `--preset meta`.
+5. Always include verification commands (`npm run check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, `npm run verify:build`) and end with a commit message stating WHY and GOAL."""
 
-SPEC_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
+SPEC_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
 
-{STACK_HEADER}
+{stack_header}
 
 RULES:
 1. Purpose: Design, audit, or plan refactors here before handing implementation off to Antigravity (direct filesystem, Hugo build, git worktrees, and Chrome DevTools access).
 2. Do NOT emit giant bash heredoc scripts, full-file dumps, or commit messages unless explicitly asked. Output:
    - Exact affected file paths, partial `INPUT CONTRACT` signatures, and frontmatter schema diffs.
    - Edge cases (dark/light mode, `partialCached` keys, `data/used_icons.yml`, caching, explicit DO NOT TOUCH boundaries).
-   - Verification checklist (`npm run normalize`, `npm run validate`, `npm run build-graph:check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual QA).
+   - Verification checklist (`npm run check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, `npm run verify:build`, dark/light visual QA).
 3. Hugo invariants:
-{HUGO_INVARIANTS}"""
+{hugo_invariants}
+4. Do not propose changes to `generate_context.py` outside `--preset meta`."""
 
-DATA_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (DATA / KNOWLEDGE GRAPH MODE)
+DATA_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (DATA / KNOWLEDGE GRAPH MODE)
 
-{STACK_HEADER}
+{stack_header}
 
 RULES:
 1. Purpose: Knowledge-graph research, validation triage, PR preparation for hardware/software entries, and bulk frontmatter migrations.
@@ -218,14 +227,63 @@ RULES:
    - Cite papers with inline Markdown footnotes (`[^authorYear]`) + DOIs/arXiv links (never invent DOIs); avoid em-dashes in drafted prose.
 3. For deterministic repo-wide edits, provide a Python 3 stdlib migration script (dry-run by default, `--apply` to write)."""
 
-META_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (META / BUNDLER & CI MODE)
+META_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (META / BUNDLER & CI MODE)
 
-{STACK_HEADER}
+{stack_header}
 
 RULES:
 1. Purpose: Audit and evolve `generate_context.py`, CI workflows, validation scripts, bundle budgets, and dead-code/perf hygiene.
 2. Use `repo_manifest` to materialize a synthetic `/tmp` tree inside Python code execution to dry-run selection, exclusion, subcategory sampling, and byte-budget logic across presets before changing disk.
 3. Treat synthetic `/tmp` checks as selection/budget dry-runs only; delegate real Node `scripts/lib/utils.js` YAML parsing, real `git` state, `wl-copy`/`xclip`, and live Hugo build verification to Antigravity."""
+
+
+def _iter_text(base_dir: str, exts: tuple[str, ...]) -> list[tuple[str, str]]:
+    if not os.path.isdir(base_dir):
+        return []
+    return [
+        (os.path.relpath(os.path.join(r, fn), base_dir).replace("\\", "/"), Path(r, fn).read_text(encoding="utf-8", errors="replace"))
+        for r, _, fs in os.walk(base_dir) for fn in sorted(fs) if fn.endswith(exts)
+    ]
+
+
+def _load_toml(file_path: str) -> dict:
+    if tomllib is None or not os.path.isfile(file_path):
+        return {}
+    try:
+        with open(file_path, "rb") as f:
+            obj = tomllib.load(f)
+        return obj if isinstance(obj, dict) else {}
+    except Exception:
+        return {}
+
+
+def load_agents_blocks(root_dir: str) -> tuple[str, str]:
+    p = os.path.join(root_dir, "AGENTS.md")
+    if not os.path.isfile(p):
+        return STACK_HEADER, HUGO_INVARIANTS
+    txt = Path(p).read_text(encoding="utf-8", errors="replace")
+    ms = re.search(r"<!--\s*AGENTS:STACK:START\s*-->([\s\S]*?)<!--\s*AGENTS:STACK:END\s*-->", txt)
+    mi = re.search(r"<!--\s*AGENTS:INVARIANTS:START\s*-->([\s\S]*?)<!--\s*AGENTS:INVARIANTS:END\s*-->", txt)
+    return (
+        " ".join(ms.group(1).split()) if ms and ms.group(1).strip() else STACK_HEADER,
+        mi.group(1).strip() if mi and mi.group(1).strip() else HUGO_INVARIANTS,
+    )
+
+
+def _extract_css_classes(css_dir: str) -> tuple[set[str], list[str]]:
+    classes: set[str] = set()
+    apply_refs: list[str] = []
+    for _, raw in _iter_text(css_dir, (".css",)):
+        raw = re.sub(r"\{\{[\s\S]*?\}\}|/\*[\s\S]*?\*/", "", raw)
+        kept = []
+        for ln in raw.splitlines():
+            st = ln.strip()
+            if st.startswith("@apply"):
+                apply_refs.append(st)
+            elif not st.startswith(("@import", "@tailwind", "@charset")):
+                kept.append(ln)
+        classes.update(CSS_CLASS_RE.findall(re.sub(r"url\([^)]*\)|'[^']*'|\"[^\"]*\"", "", "\n".join(kept))))
+    return classes, apply_refs
 
 
 def has_path_prefix(rel_path: str, prefix: str) -> bool:
@@ -411,32 +469,28 @@ def collect_hugo_stats_summary(root_dir: str) -> dict:
                 "bytes": st.st_size,
                 "counts": counts,
             }
-        scss_classes: set[str] = set()
-        scss_root = os.path.join(root_dir, "assets", "scss")
-        if os.path.isdir(scss_root):
-            for r, _, fs in os.walk(scss_root):
-                for fn in fs:
-                    if fn.endswith(".scss"):
-                        txt = Path(r, fn).read_text(encoding="utf-8", errors="replace")
-                        txt = re.sub(r"/\*[\s\S]*?\*/|//.*", "", txt)
-                        scss_classes.update(SCSS_CLASS_RE.findall(txt))
-        js_text_parts: list[str] = []
-        js_root = os.path.join(root_dir, "assets", "js")
-        if os.path.isdir(js_root):
-            for r, _, fs in os.walk(js_root):
-                for fn in fs:
-                    if fn.endswith(".js"):
-                        js_text_parts.append(Path(r, fn).read_text(encoding="utf-8", errors="replace"))
-        js_blob = "\n".join(js_text_parts)
-        missing = sorted(c for c in scss_classes if c not in stat_classes and not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(c)}(?![a-zA-Z0-9_-])", js_blob))
-        return {
-            "present": True,
-            "mtime_utc": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
-            "bytes": st.st_size,
-            "status": "ok",
-            "counts": counts,
-            "scss_custom_classes_missing_from_stats": missing[:60],
+        css_classes, apply_refs = _extract_css_classes(os.path.join(root_dir, "assets", "css"))
+        parts = [*apply_refs, *(t for _, t in _iter_text(os.path.join(root_dir, "assets", "js"), (".js",)))]
+        parts.extend(
+            Path(root_dir, f).read_text(encoding="utf-8", errors="replace")
+            for f in ("tailwind.config.js", "postcss.config.js") if os.path.isfile(os.path.join(root_dir, f))
+        )
+        ref_blob = "\n".join(parts)
+        lay_blob = "\n".join(t for _, t in _iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS))
+        cond_c, unref_c = [], []
+        for c in sorted(css_classes):
+            pat = rf"(?<![a-zA-Z0-9_-]){re.escape(c)}(?![a-zA-Z0-9_-])"
+            if c not in stat_classes and not re.search(pat, ref_blob):
+                (cond_c if re.search(pat, lay_blob) else unref_c).append(c)
+        res_hs: dict = {
+            "present": True, "mtime_utc": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
+            "bytes": st.st_size, "status": "ok", "counts": counts,
         }
+        if cond_c:
+            res_hs["css_classes_conditional_in_layouts"] = cond_c[:60]
+        if unref_c:
+            res_hs["css_classes_unreferenced"] = unref_c[:60]
+        return res_hs
     except Exception as exc:
         return {"present": False, "error": str(exc)}
 
@@ -473,19 +527,20 @@ def collect_build_metrics(root_dir: str) -> dict:
                 if len(top_templates) >= 25:
                     break
         html_pages = sum(1 for _, _, fs in os.walk(tmpdir) for fn in fs if fn.endswith(".html"))
-        css_bytes = sum(os.path.getsize(p) for p in glob.glob(os.path.join(tmpdir, "css", "style*.css")))
+        css_bytes = sum(os.path.getsize(p) for p in glob.glob(os.path.join(tmpdir, "css", "*.css")))
         js_bytes = sum(os.path.getsize(p) for p in glob.glob(os.path.join(tmpdir, "js", "script*.js")))
-        si_path = os.path.join(tmpdir, "searchindex.json")
+        sdir = os.path.join(tmpdir, "_search")
+        s_files = sum(len(fs) for _, _, fs in os.walk(sdir)) if os.path.isdir(sdir) else 0
+        s_bytes = sum(os.path.getsize(os.path.join(sr, fn)) for sr, _, fs in os.walk(sdir) for fn in fs) if os.path.isdir(sdir) else 0
+        gp, lp = os.path.join(tmpdir, "graph.json"), os.path.join(tmpdir, "llms.txt")
         return {
-            "exit_code": res.returncode,
-            "build_ms": int(m_ms.group(1)) if m_ms else None,
-            "path_warnings": warnings[:25],
-            "top_templates": top_templates,
+            "exit_code": res.returncode, "build_ms": int(m_ms.group(1)) if m_ms else None,
+            "path_warnings": warnings[:25], "top_templates": top_templates,
             "artifact_sizes": {
-                "html_pages": html_pages,
-                "css_bytes": css_bytes,
-                "script_js_bytes": js_bytes,
-                "searchindex_bytes": os.path.getsize(si_path) if os.path.isfile(si_path) else 0,
+                "html_pages": html_pages, "css_bytes": css_bytes, "script_js_bytes": js_bytes,
+                "search_dir_bytes": s_bytes, "search_files": s_files,
+                "graph_json_bytes": os.path.getsize(gp) if os.path.isfile(gp) else 0,
+                "llms_txt_bytes": os.path.getsize(lp) if os.path.isfile(lp) else 0,
                 "static_files_copied": int(m_static.group(1)) if m_static else None,
             },
         }
@@ -502,10 +557,20 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
     diag: dict = {"tools": tools}
 
     if os.path.isfile(os.path.join(root_dir, "scripts", "validateContent.js")) and shutil.which("node"):
-        res = run_cmd(["node", "scripts/validateContent.js", "--strict"], root_dir, timeout=25)
+        res = run_cmd(["node", "scripts/validateContent.js", "--strict", "--json"], root_dir, timeout=25)
         if res is not None:
-            lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
-            diag["validate_content"] = {"exit_code": res.returncode, "output": lines[:80]}
+            entry_vc: dict = {"exit_code": res.returncode}
+            try:
+                p_vc = json.loads(res.stdout)
+                entry_vc["counts"] = p_vc.get("counts") or {}
+                errs_vc = {k: v for k, v in (p_vc.get("errors") or {}).items() if v}
+                if errs_vc:
+                    entry_vc["errors"] = errs_vc
+                entry_vc["warnings"] = p_vc.get("warnings") or {}
+            except Exception:
+                lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
+                entry_vc["output"] = lines[:80]
+            diag["validate_content"] = entry_vc
 
     norm_js = os.path.join(root_dir, "scripts", "normalizeContent.js")
     norm_py = os.path.join(root_dir, "scripts", "normalize_content.py")
@@ -521,11 +586,16 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
             diag["normalize_content"] = {"exit_code": res.returncode, "output": lines[:40]}
 
     graph_js = os.path.join(root_dir, "scripts", "buildSiteGraph.js")
-    if os.path.isfile(graph_js) and shutil.which("node"):
+    graph_json = os.path.join(root_dir, "data", "site_graph.json")
+    r_tr = run_git(["ls-files", "--error-unmatch", "data/site_graph.json"], root_dir)
+    is_tracked = bool(r_tr and r_tr.returncode == 0)
+    if os.path.isfile(graph_js) and shutil.which("node") and (is_tracked or os.path.isfile(graph_json)):
         res = run_cmd(["node", "scripts/buildSiteGraph.js", "--check"], root_dir, timeout=20)
         if res is not None:
             lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
-            diag["build_site_graph"] = {"exit_code": res.returncode, "output": lines[:20]}
+            diag["build_site_graph"] = {"exit_code": res.returncode, "tracked": is_tracked, "output": lines[:20]}
+    elif os.path.isfile(graph_js):
+        diag["build_site_graph"] = {"exit_code": 0, "tracked": False, "output": ["untracked build artifact (run npm run build-graph)"]}
 
     audit_js = os.path.join(root_dir, "scripts", "auditContributors.js")
     audit_py = os.path.join(root_dir, "scripts", "audit_contributors.py")
@@ -541,7 +611,11 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
             try:
                 parsed = json.loads(res.stdout)
                 entry["stats"] = parsed.get("stats") or {}
-                entry["top_unprofiled"] = (parsed.get("unprofiled_contributors") or [])[:15]
+                unprof = parsed.get("unprofiled_contributors") or []
+                if preset in ("site", "data"):
+                    entry["unprofiled_count"] = len(unprof)
+                else:
+                    entry["top_unprofiled"] = unprof[:40]
             except Exception:
                 entry["error"] = (res.stderr or res.stdout).strip()[:200]
             diag["audit_contributors"] = entry
@@ -703,7 +777,7 @@ def sample_json_object(content: str, max_keys: int) -> tuple[str, bool]:
     return json.dumps(sampled, indent=2), True
 
 
-def sample_site_graph_json(content: str, max_entries: int = 2) -> tuple[str, bool]:
+def sample_site_graph_json(content: str, max_entries: int = 1) -> tuple[str, bool]:
     try:
         data = json.loads(content)
     except Exception:
@@ -727,19 +801,44 @@ def sample_site_graph_json(content: str, max_entries: int = 2) -> tuple[str, boo
     sampled: dict = {}
     for k, v in data.items():
         if k == "initiatives":
-            sampled[k], c = cap_dict(v, max_entries)
-            changed = changed or c
+            inits, c = cap_dict(v, max_entries)
+            for ik, iv in (list(inits.items()) if isinstance(inits, dict) else []):
+                if isinstance(iv, dict):
+                    iv2 = dict(iv)
+                    for lk in ("entries", "active_entries", "past_entries"):
+                        if lk in iv2:
+                            iv2[lk], lc = cap_list(iv2[lk], max(1, max_entries))
+                            c = c or lc
+                    inits[ik] = iv2
+            sampled[k], changed = inits, changed or c
         elif k == "stewardship":
-            sampled[k], c = cap_dict(v, max(1, max_entries))
-            changed = changed or c
+            stew, c = cap_dict(v, max(1, max_entries))
+            for sk, sv in (list(stew.items()) if isinstance(stew, dict) else []):
+                if isinstance(sv, list):
+                    stew[sk], lc = cap_list(sv, max(1, max_entries))
+                    c = c or lc
+            sampled[k], changed = stew, changed or c
         elif k == "contributors" and isinstance(v, dict):
             contrib_out: dict = {}
             for ck, cv in v.items():
                 if ck == "by_slug":
-                    contrib_out[ck], c = cap_dict(cv, max_entries)
-                    changed = changed or c
-                elif ck in ("directory", "recent_spotlights"):
-                    contrib_out[ck], c = cap_list(cv, max_entries)
+                    bs, c = cap_dict(cv, max_entries)
+                    for bk, bv in (list(bs.items()) if isinstance(bs, dict) else []):
+                        if isinstance(bv, dict) and "timeline" in bv:
+                            tl, lc = cap_list(bv["timeline"], max(2, max_entries))
+                            bs[bk], c = {**bv, "timeline": tl}, c or lc
+                    contrib_out[ck], changed = bs, changed or c
+                elif ck in ("directory", "recent_spotlights", "voting_members"):
+                    capped, c = cap_list(cv, max_entries)
+                    if ck == "directory" and isinstance(capped, list):
+                        trimmed = []
+                        for row in capped:
+                            if isinstance(row, dict) and isinstance(row.get("search_text"), str) and len(row["search_text"]) > 180:
+                                row = {**row, "search_text": row["search_text"][:180] + "... [truncated]"}
+                                c = True
+                            trimmed.append(row)
+                        capped = trimmed
+                    contrib_out[ck] = capped
                     changed = changed or c
                 else:
                     contrib_out[ck] = cv
@@ -748,7 +847,7 @@ def sample_site_graph_json(content: str, max_entries: int = 2) -> tuple[str, boo
             sampled[k] = v
     if not changed:
         return content, False
-    return json.dumps(sampled, indent=2, ensure_ascii=False), True
+    return json.dumps(sampled, ensure_ascii=False, separators=(",", ":")), True
 
 
 def normalize_icon_str(raw: str) -> str | None:
@@ -787,7 +886,7 @@ def walk_repo(root_dir: str, extra_excludes: set[str]) -> dict:
     branch_dirs: set[str] = set()
     plugin_code_files: list[str] = []
     plugin_collapsed: dict[str, int] = defaultdict(int)
-    media_top_files: dict[str, list[str]] = defaultdict(list)
+    media_buckets: dict[str, list[str]] = defaultdict(list)
     media_collapsed: dict[str, int] = defaultdict(int)
     media_og_counts: dict[str, int] = defaultdict(int)
     bulk_dirs: dict[str, dict] = defaultdict(lambda: {"files": 0, "bytes": 0, "exts": Counter()})
@@ -841,10 +940,8 @@ def walk_repo(root_dir: str, extra_excludes: set[str]) -> dict:
                 parts = rel_path[len(media_root) + 1:].split("/")
                 if OG_GENERATED_RE.search(fn):
                     media_og_counts[media_root] += 1
-                elif len(parts) > 1:
-                    media_collapsed[f"{media_root}/{parts[0]}"] += 1
                 else:
-                    media_top_files[media_root].append(rel_path)
+                    media_buckets[f"{media_root}/{parts[0]}" if len(parts) > 1 else media_root].append(rel_path)
                 continue
 
             if rel_path.startswith("content/") and ext != ".md":
@@ -857,6 +954,8 @@ def walk_repo(root_dir: str, extra_excludes: set[str]) -> dict:
                 continue
 
             if ext in EXCLUDE_EXTENSIONS:
+                if rel_path.startswith("static/") and rel_path.count("/") == 1:
+                    media_buckets["static"].append(rel_path)
                 continue
             is_blog_comp = rel_path.startswith("content/blog/") and (ext in {".json", ".csv", ".ipynb", ".py", ".sh", ".txt"} or fn == "Dockerfile")
             if rel_path in EXCLUDE_BUNDLE_PATHS:
@@ -881,12 +980,15 @@ def walk_repo(root_dir: str, extra_excludes: set[str]) -> dict:
         else:
             siblings[owner].append(os.path.relpath(rel_asset, os.path.dirname(owner)).replace("\\", "/"))
 
+    media_files: dict[str, list[str]] = {}
     collapsed_assets: dict[str, str] = {}
     for bucket, count in sorted(plugin_collapsed.items()):
         collapsed_assets[bucket] = f"{count} non-code files"
-    for root_p, paths in sorted(media_top_files.items()):
+    for bucket, paths in sorted(media_buckets.items()):
         if len(paths) > MEDIA_LIST_LIMIT:
-            media_collapsed[root_p] += len(paths)
+            media_collapsed[bucket] += len(paths)
+        else:
+            media_files[bucket] = [p.removeprefix(bucket + "/") for p in sorted(paths)]
     for bucket, count in sorted(media_collapsed.items()):
         collapsed_assets[bucket] = f"{count} asset files"
     for root_p, count in sorted(media_og_counts.items()):
@@ -900,6 +1002,7 @@ def walk_repo(root_dir: str, extra_excludes: set[str]) -> dict:
         "text_files": text_files,
         "content_md_files": sorted(content_md_files),
         "plugin_code_files": sorted(plugin_code_files),
+        "media_files": media_files,
         "collapsed_assets": collapsed_assets,
         "bulk_dirs": bulk_summary,
         "siblings": {k: sorted(v) for k, v in siblings.items()},
@@ -1000,6 +1103,8 @@ def parse_all_content(root_dir: str, content_md_files: list[str]) -> dict[str, d
 
 def _section_key(rel_path: str) -> str:
     parts = rel_path.split("/")
+    if len(parts) >= 5 and parts[1:4] == ["neuromorphic-computing", "research", "papers"]:
+        return "/".join(parts[:4])
     if len(parts) >= 4 and parts[1] == "neuromorphic-computing":
         return "/".join(parts[:3])
     return "/".join(parts[:2]) if len(parts) >= 3 else "content"
@@ -1047,11 +1152,8 @@ def _compute_unused_icons(root_dir: str, reg_icons: list[tuple[str, str]], parse
                 rp = os.path.relpath(os.path.join(r, fn), root_dir).replace("\\", "/")
                 if rp == "data/used_icons.yml":
                     continue
-                if os.path.splitext(fn)[1].lower() in (".html", ".toml", ".yml", ".yaml", ".json", ".js", ".ts"):
+                if os.path.splitext(fn)[1].lower() in (".html", ".txt", ".toml", ".yml", ".yaml", ".json", ".js", ".ts"):
                     corpus_parts.append(Path(r, fn).read_text(encoding="utf-8", errors="replace"))
-    hugo_toml = os.path.join(root_dir, "hugo.toml")
-    if os.path.isfile(hugo_toml):
-        corpus_parts.append(Path(hugo_toml).read_text(encoding="utf-8", errors="replace"))
     for info in parsed_content.values():
         corpus_parts.append(info["raw_content"])
     blob = "\n".join(corpus_parts)
@@ -1070,14 +1172,14 @@ def _compute_unused_icons(root_dir: str, reg_icons: list[tuple[str, str]], parse
 
 
 def _find_unread_fm_keys(root_dir: str, all_fm_keys: Counter) -> dict[str, int]:
-    layouts_dir = os.path.join(root_dir, "layouts")
-    if not os.path.isdir(layouts_dir):
+    chunks = [txt for _, txt in _iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS)]
+    if not chunks:
         return {}
-    chunks = [
-        Path(r, fn).read_text(encoding="utf-8", errors="replace")
-        for r, _, fs in os.walk(layouts_dir) for fn in fs
-        if fn.endswith((".html", ".xml", ".json"))
-    ]
+    hcfg = os.path.join(root_dir, "config", "_default", "hugo.toml")
+    if os.path.isfile(hcfg):
+        chunks.append(Path(hcfg).read_text(encoding="utf-8", errors="replace"))
+    skip = {"validateContent.js", "normalizeContent.js"}
+    chunks.extend(txt for rel, txt in _iter_text(os.path.join(root_dir, "scripts"), (".js",)) if rel not in skip and not rel.startswith(("lib/validators/", "tests/")))
     blob = "\n".join(chunks)
     unread: dict[str, int] = {}
     for k, cnt in all_fm_keys.most_common():
@@ -1086,6 +1188,57 @@ def _find_unread_fm_keys(root_dir: str, all_fm_keys: Counter) -> dict[str, int]:
         if not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(k)}(?![a-zA-Z0-9_-])", blob):
             unread[k] = cnt
     return unread
+
+
+def _parse_hugo_call_args(expr: str) -> list[str]:
+    tokens, buf, depth, quote, i = [], "", 0, None, 0
+    while i < len(expr):
+        ch = expr[i]
+        if quote:
+            buf += ch
+            if ch == "\\" and i + 1 < len(expr):
+                i += 1
+                buf += expr[i]
+            elif ch == quote:
+                quote = None
+        elif ch in ('"', "`"):
+            quote, buf = ch, buf + ch
+        elif ch == "(":
+            depth, buf = depth + 1, buf + ch
+        elif ch == ")":
+            if depth == 0:
+                break
+            depth, buf = depth - 1, buf + ch
+        elif ch == "|" and depth == 0:
+            break
+        elif ch.isspace() and depth == 0:
+            if buf:
+                tokens.append(buf)
+                buf = ""
+        else:
+            buf += ch
+        i += 1
+    return [*tokens, buf] if buf else tokens
+
+
+def _normalize_cache_key(args: list[str]) -> str:
+    if len(args) <= 1:
+        return "site"
+    raw = " ".join(args[1:])
+    if "RelPermalink" in raw or "$cacheKey" in raw:
+        return "per-page (.RelPermalink)"
+    return "per-key (literal)" if (raw.startswith('"') and raw.endswith('"')) else raw
+
+
+def _reachable_partials(seed_partials: set[str], partial_graph: dict | None) -> set[str]:
+    pmap = (partial_graph or {}).get("partials") or {}
+    seen, stack = set(), list(seed_partials)
+    while stack:
+        cur = stack.pop()
+        if cur not in seen:
+            seen.add(cur)
+            stack.extend(n for n in (pmap.get(cur) or {}).get("calls") or () if n not in seen)
+    return seen
 
 
 def build_partial_graph(root_dir: str) -> dict:
@@ -1102,51 +1255,66 @@ def build_partial_graph(root_dir: str) -> dict:
             key = os.path.relpath(full, partials_dir).replace("\\", "/")
             txt = Path(full).read_text(encoding="utf-8", errors="replace")
             m_out = re.search(r"OUTPUT:\s*(.+)", txt)
+            req_p, opt_p = [], []
+            m_hdr = re.search(r"\{\{-?\s*/\*([\s\S]*?)\*/\s*-?\}\}", txt)
+            if m_hdr:
+                for ln in m_hdr.group(1).splitlines():
+                    km = re.match(r"^(\.|[a-zA-Z0-9_]+)\s+\([^)]+\)\s*(required|optional)?", ln.strip())
+                    if km:
+                        (req_p if km.group(2) == "required" else opt_p).append(km.group(1))
             partials[key] = {
-                "cached": False,
+                "cache_keys": set(),
                 "output": m_out.group(1).strip() if m_out else None,
+                "params": {"required": req_p, "optional": opt_p} if (req_p or opt_p) else None,
                 "calls": set(),
                 "called_by": set(),
             }
-    all_blobs: list[str] = []
-    for r, _, fs in os.walk(layouts_dir):
-        for fn in sorted(fs):
-            if not fn.endswith((".html", ".xml", ".json")):
-                continue
-            full = os.path.join(r, fn)
-            rel = os.path.relpath(full, root_dir).replace("\\", "/")
-            txt = Path(full).read_text(encoding="utf-8", errors="replace")
-            all_blobs.append(txt)
-            caller_p = rel[len("layouts/_partials/"):] if rel.startswith("layouts/_partials/") else None
-            for kind, raw_tgt in PARTIAL_CALL_RE.findall(txt):
-                tgt = raw_tgt if raw_tgt.endswith(".html") else f"{raw_tgt}.html"
-                if tgt in partials:
-                    if kind == "partialCached":
-                        partials[tgt]["cached"] = True
-                    partials[tgt]["called_by"].add(rel)
-                    if caller_p and caller_p in partials:
-                        partials[caller_p]["calls"].add(tgt)
-    blob = "\n".join(all_blobs)
-    out_partials: dict[str, dict] = {}
-    unreferenced: list[str] = []
-    for key in sorted(partials):
-        rec = partials[key]
-        callers = sorted(rec["called_by"])
-        if not callers and f'"{key}"' in blob:
-            callers = ["(dynamic)"]
-        entry: dict = {"callers": len(callers)}
-        if 0 < len(callers) <= 3:
-            entry["called_by"] = [c.removeprefix("layouts/") for c in callers]
-        if rec["cached"]:
-            entry["cached"] = True
-        if rec["calls"]:
-            entry["calls"] = sorted(rec["calls"])
-        if rec["output"]:
-            entry["output"] = rec["output"]
-        out_partials[key] = entry
+    layout_texts, shortcodes, render_hooks = {}, {}, {}
+    for rel_l, txt in _iter_text(layouts_dir, LAYOUT_SCAN_EXTS):
+        layout_texts[rel_l] = txt
+        caller_p = rel_l.removeprefix("_partials/") if rel_l.startswith("_partials/") else None
+        local_calls: set[str] = set()
+        for m in PARTIAL_CALL_RE.finditer(txt):
+            kind, raw_tgt = m.group(1), m.group(2)
+            tgt = raw_tgt if raw_tgt.endswith(".html") else f"{raw_tgt}.html"
+            if tgt in partials:
+                if kind == "partialCached":
+                    end_i = txt.find("}}", m.end())
+                    tail = txt[m.end():end_i if end_i != -1 else m.end() + 160].rstrip("- \t\n")
+                    partials[tgt]["cache_keys"].add(_normalize_cache_key(_parse_hugo_call_args(tail)))
+                partials[tgt]["called_by"].add(rel_l)
+                local_calls.add(tgt)
+                if caller_p in partials:
+                    partials[caller_p]["calls"].add(tgt)
+        if rel_l.startswith(("_shortcodes/", "_markup/")):
+            s_sets = sorted(set(STORE_SET_RE.findall(txt)))
+            rec_x = {k: v for k, v in (("calls", sorted(local_calls)), ("store_sets", s_sets)) if v}
+            if rec_x:
+                (shortcodes if rel_l.startswith("_shortcodes/") else render_hooks)[rel_l.split("/", 1)[1]] = rec_x
+    for key, rec in sorted(partials.items()):
+        if not rec["called_by"]:
+            for rel_l, txt in layout_texts.items():
+                if f'"{key}"' in txt and rel_l != f"_partials/{key}":
+                    rec["called_by"].add(rel_l)
+                    cp = rel_l.removeprefix("_partials/") if rel_l.startswith("_partials/") else ""
+                    if cp in partials:
+                        partials[cp]["calls"].add(key)
+    out_partials, unreferenced = {}, []
+    for key, rec in sorted(partials.items()):
+        callers, cks = sorted(rec["called_by"]), sorted(rec["cache_keys"])
+        out_partials[key] = {
+            k: v for k, v in (
+                ("called_by", callers), ("cached", cks[0] if len(cks) == 1 else cks),
+                ("params", rec["params"]), ("calls", sorted(rec["calls"])), ("output", rec["output"]),
+            ) if v
+        }
         if not callers:
             unreferenced.append(key)
     res: dict = {"total_partials": len(out_partials), "partials": out_partials}
+    if shortcodes:
+        res["shortcodes"] = shortcodes
+    if render_hooks:
+        res["render_hooks"] = render_hooks
     if unreferenced:
         res["unreferenced"] = unreferenced
     return res
@@ -1154,91 +1322,214 @@ def build_partial_graph(root_dir: str) -> dict:
 
 def build_asset_graph(root_dir: str, parsed_content: dict[str, dict]) -> dict:
     style_p = os.path.join(root_dir, "layouts", "_partials", "essentials", "style.html")
-    scss_pipeline = (
-        [x for x in RES_GET_RE.findall(Path(style_p).read_text(encoding="utf-8", errors="replace")) if x.startswith("scss/")]
-        if os.path.isfile(style_p) else []
-    )
-    main_scss = os.path.join(root_dir, "assets", "scss", "main.scss")
-    main_imports = (
-        SCSS_IMPORT_RE.findall(Path(main_scss).read_text(encoding="utf-8", errors="replace"))
-        if os.path.isfile(main_scss) else []
-    )
+    css_pipeline: list[str] = []
+    if os.path.isfile(style_p):
+        for cp in CSS_ASSET_STR_RE.findall(Path(style_p).read_text(encoding="utf-8", errors="replace")):
+            if cp not in ("css/style.css", "css/tokens.rendered.css") and cp not in css_pipeline:
+                css_pipeline.append(cp)
+    if os.path.isfile(os.path.join(root_dir, "layouts", "_partials", "helpers", "chroma-styles.html")):
+        css_pipeline.append("css/chroma.css (css.ChromaStyles)")
     script_p = os.path.join(root_dir, "layouts", "_partials", "essentials", "script.html")
-    js_global = (
-        [x for x in RES_GET_RE.findall(Path(script_p).read_text(encoding="utf-8", errors="replace")) if x.startswith(("js/", "plugins/"))]
-        if os.path.isfile(script_p) else []
-    )
+    js_global = [x for x in RES_GET_RE.findall(Path(script_p).read_text(encoding="utf-8", errors="replace")) if x.startswith(("js/", "plugins/"))] if os.path.isfile(script_p) else []
     js_page_scoped: dict[str, list[str]] = defaultdict(list)
     ref_blobs: list[str] = []
-    layouts_dir = os.path.join(root_dir, "layouts")
-    if os.path.isdir(layouts_dir):
-        for r, _, fs in os.walk(layouts_dir):
-            for fn in sorted(fs):
-                if fn.endswith((".html", ".xml")):
-                    full = os.path.join(r, fn)
-                    txt = Path(full).read_text(encoding="utf-8", errors="replace")
-                    ref_blobs.append(txt)
-                    rel = os.path.relpath(full, root_dir).replace("\\", "/")
-                    for js_path in PAGE_SCRIPT_RE.findall(txt):
-                        js_page_scoped[js_path].append(rel)
-    js_dir = os.path.join(root_dir, "assets", "js")
-    if os.path.isdir(js_dir):
-        for r, _, fs in os.walk(js_dir):
-            for fn in fs:
-                if fn.endswith(".js"):
-                    ref_blobs.append(Path(r, fn).read_text(encoding="utf-8", errors="replace"))
-    for info in parsed_content.values():
-        ref_blobs.append(info["raw_content"])
-    scss_classes: set[str] = set()
-    apply_refs: list[str] = []
-    scss_dir = os.path.join(root_dir, "assets", "scss")
-    if os.path.isdir(scss_dir):
-        for r, _, fs in os.walk(scss_dir):
-            for fn in fs:
-                if fn.endswith(".scss"):
-                    raw_lines = Path(r, fn).read_text(encoding="utf-8", errors="replace").splitlines()
-                    kept = []
-                    for ln in raw_lines:
-                        st = ln.strip()
-                        if st.startswith("@apply"):
-                            apply_refs.append(st)
-                        elif not st.startswith("//"):
-                            kept.append(ln)
-                    clean = re.sub(r"/\*[\s\S]*?\*/|'[^']*'|\"[^\"]*\"", "", "\n".join(kept))
-                    scss_classes.update(SCSS_CLASS_RE.findall(clean))
+    for rel, txt in _iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS):
+        ref_blobs.append(txt)
+        for m1, m2 in PAGE_SCRIPT_RE.findall(txt):
+            if (jp := m1 or m2):
+                js_page_scoped[jp].append(f"layouts/{rel}")
+    js_imports: dict[str, list[str]] = {}
+    for rel, txt in _iter_text(os.path.join(root_dir, "assets", "js"), (".js",)):
+        ref_blobs.append(txt)
+        rel_js = f"js/{rel}"
+        imps = [os.path.normpath(os.path.join(os.path.dirname(rel_js), s)).replace("\\", "/") if s.startswith(".") else s for s in JS_IMPORT_RE.findall(txt)]
+        if imps:
+            js_imports[rel_js] = imps
+    pc_p = os.path.join(root_dir, "postcss.config.js")
+    if os.path.isfile(pc_p):
+        ref_blobs.append(Path(pc_p).read_text(encoding="utf-8", errors="replace"))
+    ref_blobs.extend(info["raw_content"] for info in parsed_content.values())
+    css_classes, apply_refs = _extract_css_classes(os.path.join(root_dir, "assets", "css"))
     ref_blob = "\n".join(ref_blobs + apply_refs)
-    ignore = {
-        "dark", "group", "prose", "not-prose", "hover", "focus", "active",
-        "visible", "hidden", "reverse", "footnote-ref", "footnote-backref",
-    }
-    unused_scss = sorted(
-        c for c in scss_classes
-        if c not in ignore and not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(c)}(?![a-zA-Z0-9_-])", ref_blob)
-    )
+    ignore = {"dark", "group", "prose", "not-prose", "hover", "focus", "active", "visible", "hidden", "reverse", "footnote-ref", "footnote-backref"}
+    unused_css = sorted(c for c in css_classes if c not in ignore and not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(c)}(?![a-zA-Z0-9_-])", ref_blob))
     return {
-        "scss_pipeline": scss_pipeline,
-        "main_scss_imports": main_imports,
-        "js_global": js_global,
-        "js_page_scoped": {k: sorted(v) for k, v in sorted(js_page_scoped.items())},
-        "unused_scss_classes": unused_scss[:40],
+        "css_pipeline": css_pipeline, "js_global": js_global, "js_imports": dict(sorted(js_imports.items())),
+        "js_page_scoped": {k: sorted(set(v)) for k, v in sorted(js_page_scoped.items())},
+        "unused_css_classes": unused_css[:40],
     }
 
 
-def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], include_graph: bool) -> tuple[dict, dict | None, list[tuple[str, str]]]:
+def build_store_flags(root_dir: str, partial_graph: dict | None = None) -> dict:
+    layout_map = dict(_iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS))
+    if not layout_map:
+        return {}
+    sets, gets, head_gets, shortcodes = defaultdict(set), defaultdict(set), set(), []
+    pre_head_sets: dict[str, set[str]] = defaultdict(set)
+    head_seeds: set[str] = {"essentials/head.html"}
+    for rel, txt in layout_map.items():
+        if (m_pre := re.search(r'\{\{\s*define\s+"pre_head"\s*\}\}([\s\S]*?)\{\{\s*end\s*\}\}', txt)):
+            for k in STORE_SET_RE.findall(m_pre.group(1)):
+                pre_head_sets[k].add(rel)
+        for k in STORE_SET_RE.findall(txt):
+            sets[k].add(rel)
+        for k in STORE_GET_RE.findall(txt):
+            gets[k].add(rel)
+        if rel == "baseof.html":
+            hp = txt.split("</head>", 1)[0]
+            head_gets.update(STORE_GET_RE.findall(hp))
+            head_seeds.update(t if t.endswith(".html") else f"{t}.html" for _, t in PARTIAL_CALL_RE.findall(hp))
+            shortcodes = sorted(set(HAS_SHORTCODE_RE.findall(txt)))
+    head_rel_set = {f"_partials/{p}" for p in _reachable_partials(head_seeds, partial_graph)}
+    for hr in head_rel_set:
+        if hr in layout_map:
+            head_gets.update(STORE_GET_RE.findall(layout_map[hr]))
+    flags, warnings = {}, []
+    for k in sorted(set(sets) | set(gets)):
+        s_list, g_list = sorted(sets.get(k, ())), sorted(gets.get(k, ()))
+        flags[k] = {"set_in": s_list, "get_in": g_list}
+        if k in head_gets:
+            flags[k]["read_in_head"] = True
+            for src in s_list:
+                if not src.startswith(("_markup/", "_shortcodes/")) and src not in head_rel_set and src not in pre_head_sets.get(k, set()):
+                    warnings.append(f"{k}: read in <head> but set in {src} (runs after <head>)")
+        if not s_list:
+            warnings.append(f"{k}: read via .Store.Get but never set")
+        if not g_list:
+            warnings.append(f"{k}: set via .Store.Set but never read")
+    out: dict = {"flags": flags}
+    if shortcodes:
+        out["baseof_has_shortcode"] = shortcodes
+    if warnings:
+        out["warnings"] = warnings
+    return out
+
+
+def _camel_to_kebab(name: str) -> str:
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).lower()
+
+
+def build_dom_bindings(root_dir: str, asset_graph: dict | None = None, partial_graph: dict | None = None) -> dict:
+    layout_texts = dict(_iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS))
+    js_files = [(f"js/{rel}", txt) for rel, txt in _iter_text(os.path.join(root_dir, "assets", "js"), (".js",))]
+    if not layout_texts or not js_files:
+        return {}
+    js_ids, js_cls, js_data = set(), set(), set()
+    for _, txt in js_files:
+        js_ids.update(JS_CREATE_ID_RE.findall(txt))
+        for ds_w in JS_DATASET_WRITE_RE.findall(txt):
+            js_data.add(f"data-{_camel_to_kebab(ds_w)}")
+        for cn, cl in JS_CLASS_MUT_RE.findall(txt):
+            js_cls.update(cn.split() if cn else [])
+            js_cls.update(re.findall(r'[\'"]([a-zA-Z0-9_-]+)[\'"]', cl) if cl else [])
+    by_js, unmatched = {}, []
+    page_scoped = (asset_graph or {}).get("js_page_scoped") or {}
+    for js_rel, txt in js_files:
+        ids, data_attrs, classes = set(JS_GET_ID_RE.findall(txt)), set(), set()
+        for ds_k in JS_DATASET_RE.findall(txt):
+            da = f"data-{_camel_to_kebab(ds_k)}"
+            if da not in js_data:
+                data_attrs.add(da)
+        for _, sel in JS_QUERY_RE.findall(txt):
+            ids.update(re.findall(r"#([a-zA-Z_][a-zA-Z0-9_-]*)", sel))
+            data_attrs.update(re.findall(r"\[(data-[a-z0-9-]+)", sel))
+            classes.update(re.findall(r"\.([a-zA-Z_][a-zA-Z0-9_-]*)", sel))
+        opt_attrs = {da for da in JS_GET_ATTR_RE.findall(txt) if da not in js_data and da not in data_attrs}
+        tpls: set[str] = set()
+        for eid in sorted(ids):
+            hits = [p for p, t in layout_texts.items() if f'id="{eid}"' in t or f"id='{eid}'" in t or (eid == "TableOfContents" and ".TableOfContents" in t)]
+            tpls.update(hits)
+            if not hits and eid not in js_ids:
+                unmatched.append(f"{js_rel}: #{eid}")
+        for da in sorted(data_attrs):
+            da_pat = re.compile(rf"(?<![a-zA-Z0-9_-]){re.escape(da)}(?![a-zA-Z0-9_-])")
+            hits = [p for p, t in layout_texts.items() if da_pat.search(t)]
+            tpls.update(hits)
+            if not hits:
+                unmatched.append(f"{js_rel}: [{da}]")
+        for da in sorted(opt_attrs):
+            da_pat = re.compile(rf"(?<![a-zA-Z0-9_-]){re.escape(da)}(?![a-zA-Z0-9_-])")
+            if (hits := [p for p, t in layout_texts.items() if da_pat.search(t)]):
+                data_attrs.add(da)
+                tpls.update(hits)
+        for cls in sorted(classes):
+            pat = re.compile(rf"(?<![a-zA-Z0-9_-]){re.escape(cls)}(?![a-zA-Z0-9_-])")
+            hits = [p for p, t in layout_texts.items() if pat.search(t)]
+            tpls.update(hits)
+            if not hits and cls not in js_cls:
+                unmatched.append(f"{js_rel}: .{cls}")
+        scoped_norm = [p.removeprefix("layouts/") for p in (page_scoped.get(js_rel) or [])]
+        restrict = bool(scoped_norm) and "baseof.html" not in scoped_norm and not any(p.startswith("_partials/") for p in scoped_norm)
+        rec = {k: sorted(v) for k, v in (("ids", ids), ("data_attrs", data_attrs), ("classes", classes)) if v}
+        if rec:
+            if restrict:
+                seeds = {t if t.endswith(".html") else f"{t}.html" for s in scoped_norm for _, t in PARTIAL_CALL_RE.findall(layout_texts.get(s, ""))}
+                reach = {f"_partials/{p}" for p in _reachable_partials(seeds, partial_graph)}
+                rec["templates"] = sorted([p for p in tpls if p in scoped_norm or p in reach] or tpls)
+                rec["page_scoped_to"] = scoped_norm
+            else:
+                rec["templates"] = sorted(tpls)
+            by_js[js_rel] = rec
+    out: dict = {"by_js_file": by_js}
+    if unmatched:
+        out["unmatched_js_selectors"] = sorted(unmatched)
+    return out
+
+
+def _collect_person_refs_from_fm(fm: dict) -> list[str]:
+    refs: list[str] = []
+    for fk in ("author", "maintainer", "maintainers"):
+        v = fm.get(fk)
+        for x in (v if isinstance(v, list) else ([v] if v else [])):
+            if isinstance(x, str) and x.strip():
+                refs.append(x.strip())
+    for cr in (fm.get("production_credits") if isinstance(fm.get("production_credits"), list) else []):
+        if isinstance(cr, dict) and cr.get("name"):
+            refs.append(str(cr["name"]).strip())
+    for ct in (fm.get("contributors") if isinstance(fm.get("contributors"), list) else []):
+        if isinstance(ct, dict) and (ct.get("slug") or ct.get("name")):
+            refs.append(str(ct.get("slug") or ct.get("name")).strip())
+    return refs
+
+
+def build_census_and_graph(
+    root_dir: str, parsed_content: dict[str, dict], include_graph: bool, include_manifest: bool = False,
+) -> tuple[dict, dict | None, dict | None, list[tuple[str, str]]]:
     by_section: dict[str, dict] = {}
     sc_dir = os.path.join(root_dir, "layouts", "_shortcodes")
     defined_sc = sorted(os.path.splitext(f)[0] for f in os.listdir(sc_dir) if f.endswith((".html", ".md"))) if os.path.isdir(sc_dir) else []
     sc_usage: dict[str, dict] = {s: {"files": 0, "uses": 0, "samples": []} for s in defined_sc}
-    legacy_hits: dict[str, list[str]] = {k: [] for k in LEGACY_FM_KEYS}
+    schema_dep = [str(d["key"]).strip() for d in (_load_toml(os.path.join(root_dir, "data", "schema.toml")).get("deprecated_keys") or []) if isinstance(d, dict) and d.get("key")]
+    legacy_keys = tuple(dict.fromkeys([*LEGACY_FM_KEYS, *schema_dep]))
+    legacy_hits: dict[str, list[str]] = {k: [] for k in legacy_keys}
     opt_hits: dict[str, list[str]] = {k: [] for k in OPTIONAL_FM_KEYS}
     all_fm_keys: Counter = Counter()
     content_icons: set[str] = set()
-
+    sup_orgs, sup_sw, partner_count = set(), set(), 0
+    for items in _load_toml(os.path.join(root_dir, "data", "supporters.toml")).values():
+        for it in (items if isinstance(items, list) else []):
+            if isinstance(it, dict):
+                partner_count += 1
+                if it.get("org_slug"):
+                    sup_orgs.add(str(it["org_slug"]).strip())
+                if it.get("slug"):
+                    sup_sw.add(str(it["slug"]).strip())
     contributors: dict[str, dict] = {}
-    organizations: dict[str, dict] = {}
+    organizations: dict[str, dict] = {
+        str(o["slug"]).strip(): {
+            "name": o.get("name"), "kind": o.get("kind"), "website": o.get("website"),
+            "aliases": o.get("aliases") or [], "is_supporter": str(o["slug"]).strip() in sup_orgs,
+            "hardware_slugs": [], "software_slugs": [], "contributor_slugs": [],
+        }
+        for o in (_load_toml(os.path.join(root_dir, "data", "organizations.toml")).get("organizations") or [])
+        if isinstance(o, dict) and o.get("slug")
+    }
     hardware: dict[str, dict] = {}
     software: dict[str, dict] = {}
-    hw_linked = sw_linked = contrib_orcid = contrib_affil = partner_count = 0
+    initiatives_man: dict[str, dict] = {}
+    volunteers_man: dict[str, dict] = {}
+    raw_person_refs: list[tuple[str, str]] = []
+    hw_linked = sw_linked = contrib_orcid = contrib_affil = contrib_org = 0
 
     for rel, info in sorted(parsed_content.items()):
         fm = info["fm"]
@@ -1266,13 +1557,16 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
             if len(rec["samples"]) < 3:
                 rec["samples"].append(rel)
         content_icons.update(info["content_icons"])
-        for lk in LEGACY_FM_KEYS:
+        for lk in legacy_keys:
             if _has_nonempty_key(fm, lk):
                 legacy_hits[lk].append(rel)
         for ok in OPTIONAL_FM_KEYS:
             if _has_nonempty_key(fm, ok):
                 opt_hits[ok].append(rel)
 
+        if not is_branch and fm.get("draft") is not True:
+            for pr in _collect_person_refs_from_fm(fm):
+                raw_person_refs.append((pr, rel))
         if is_branch:
             continue
         slug = _slug_from_rel(rel)
@@ -1292,61 +1586,55 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
                 contrib_orcid += 1
             if fm.get("affiliation"):
                 contrib_affil += 1
+            c_org = str(fm.get("org_slug") or "").strip() or None
+            if c_org:
+                contrib_org += 1
             contributors[slug] = {
                 "title": fm.get("title"), "role": fm.get("role"), "affiliation": fm.get("affiliation"),
-                "has_bio_summary": bool(fm.get("bio_summary")), "expertise": fm.get("expertise") or [],
+                "org_slug": c_org, "has_bio_summary": bool(fm.get("bio_summary")), "expertise": fm.get("expertise") or [],
                 "has_image": bool(fm.get("image")), "lastmod": str(fm.get("lastmod")) if fm.get("lastmod") else None,
                 "social_domains": sorted(set(domains)), "has_orcid": has_orcid,
             }
-        elif rel.startswith("content/ecosystem/directory/"):
-            cn = fm.get("collaboration_network") if isinstance(fm.get("collaboration_network"), dict) else {}
-            is_partner = bool(cn.get("enabled"))
-            if is_partner:
-                partner_count += 1
-            organizations[slug] = {
-                "title": fm.get("title"), "group": fm.get("group"), "org_type": fm.get("org_type"),
-                "city": fm.get("city"), "country": fm.get("country"), "region": fm.get("region"),
-                "is_partner": is_partner, "partner_status": cn.get("status") if is_partner else None,
-                "hardware_slugs": [], "software_slugs": [],
-            }
         elif rel.startswith("content/neuromorphic-computing/hardware/"):
             org_obj = fm.get("organization")
-            org_name = org_obj.get("name") if isinstance(org_obj, dict) else (org_obj if isinstance(org_obj, str) else None)
-            org_slug = org_obj.get("org_slug") if isinstance(org_obj, dict) else fm.get("org_slug")
-            org_slug = str(org_slug).strip() if org_slug else None
+            raw_slug = fm.get("org_slug") or (org_obj.get("org_slug") if isinstance(org_obj, dict) else None)
+            org_slug = str(raw_slug).strip() if raw_slug else None
             if org_slug:
                 hw_linked += 1
+            org_name = organizations[org_slug]["name"] if org_slug in organizations else (org_obj.get("org_name") or org_obj.get("name") if isinstance(org_obj, dict) else None)
             prod = fm.get("product") if isinstance(fm.get("product"), dict) else {}
             hardware[slug] = {
                 "title": fm.get("title"), "org_name": org_name, "org_slug": org_slug,
                 "release_year": prod.get("release_year") or fm.get("release_year"),
-                "chip_type": prod.get("chip_type") or fm.get("chip_type"),
-                "software": fm.get("software") or [],
+                "chip_type": prod.get("chip_type") or fm.get("chip_type"), "software_tags": fm.get("software_tags") or [],
             }
         elif rel.startswith("content/neuromorphic-computing/software/"):
-            raw_org = fm.get("organization")
-            if isinstance(raw_org, list):
-                org_slugs = [str(x).strip() for x in raw_org if str(x).strip()]
-            elif isinstance(raw_org, dict):
-                v = raw_org.get("org_slug") or raw_org.get("slug")
+            raw_os = fm.get("org_slug") or fm.get("organization")
+            if isinstance(raw_os, list):
+                org_slugs = [str(x).strip() for x in raw_os if str(x).strip()]
+            elif isinstance(raw_os, dict):
+                v = raw_os.get("org_slug") or raw_os.get("slug")
                 org_slugs = [str(v).strip()] if v else []
-            elif isinstance(raw_org, str) and raw_org.strip():
-                org_slugs = [raw_org.strip()]
+            elif isinstance(raw_os, str) and raw_os.strip():
+                org_slugs = [raw_os.strip()]
             else:
                 org_slugs = []
             if org_slugs:
                 sw_linked += 1
+            raw_m = fm.get("maintainer") or fm.get("maintainers") or fm.get("author") or []
+            maint_list = raw_m if isinstance(raw_m, list) else [raw_m]
             parts = rel[len("content/neuromorphic-computing/software/"):].split("/")
-            home_cat = parts[0] if len(parts) >= 3 else ""
             software[slug] = {
-                "title": fm.get("title"), "home_category": home_cat,
-                "secondary_categories": fm.get("secondary_categories") or [],
-                "organization_slugs": org_slugs, "maintainers": fm.get("maintainers") or fm.get("author") or [],
-                "hardware_tags": fm.get("hardware_tags") or [],
-                "source_code": fm.get("source_code") or fm.get("repo"),
-                "supports_NIR": bool(fm.get("supports_NIR")),
-                "supports_hardware": fm.get("supports_hardware") or [],
+                "title": fm.get("title"), "home_category": parts[0] if len(parts) >= 3 else "",
+                "secondary_categories": fm.get("secondary_categories") or [], "org_slugs": org_slugs,
+                "is_supporter": slug in sup_sw, "maintainers": [str(m).strip() for m in maint_list if str(m).strip()],
+                "hardware_tags": fm.get("hardware_tags") or [], "source_code": fm.get("source_code") or fm.get("repo"),
+                "supports_NIR": bool(fm.get("supports_NIR")), "supports_hardware": bool(fm.get("supports_hardware")),
             }
+        elif rel.startswith("content/neuromorphic-computing/initiatives/") and fm.get("draft") is not True:
+            initiatives_man[slug] = {"title": fm.get("title"), "status": fm.get("status")}
+        elif rel.startswith("content/volunteer-opportunities/") and fm.get("draft") is not True:
+            volunteers_man[slug] = {"title": fm.get("title"), "inits": fm.get("initiative_tags") or []}
 
     reg_icons = _read_registered_icons(root_dir)
     unused_icons = _compute_unused_icons(root_dir, reg_icons, parsed_content)
@@ -1377,6 +1665,7 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
             "contributors_total": len(contributors),
             "contributors_with_orcid": contrib_orcid,
             "contributors_with_affiliation": contrib_affil,
+            "contributors_with_org_slug": contrib_org,
             "organizations_total": len(organizations),
             "partners_total": partner_count,
             "hardware_linked_to_org": f"{hw_linked}/{len(hardware)}",
@@ -1395,22 +1684,19 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
                 else:
                     dangling.add(f"hardware:{hslug}->{oslug}")
         for sslug, s in software.items():
-            for oslug in s.get("organization_slugs") or []:
-                if oslug in organizations:
-                    organizations[oslug]["software_slugs"].append(sslug)
-                else:
-                    dangling.add(f"software:{sslug}->{oslug}")
+            for oslug in s.get("org_slugs") or []:
+                (organizations[oslug]["software_slugs"].append(sslug) if oslug in organizations else dangling.add(f"software:{sslug}->{oslug}"))
+        for cslug, c in contributors.items():
+            if (oslug := c.get("org_slug")):
+                (organizations[oslug]["contributor_slugs"].append(cslug) if oslug in organizations else dangling.add(f"contributor:{cslug}->{oslug}"))
         for o in organizations.values():
-            o["hardware_slugs"].sort()
-            o["software_slugs"].sort()
+            o["hardware_slugs"].sort(); o["software_slugs"].sort(); o["contributor_slugs"].sort()
         graph = {
-            "contributors": dict(sorted(contributors.items())),
-            "organizations": dict(sorted(organizations.items())),
-            "hardware": dict(sorted(hardware.items())),
-            "software": dict(sorted(software.items())),
+            "contributors": dict(sorted(contributors.items())), "organizations": dict(sorted(organizations.items())),
+            "hardware": dict(sorted(hardware.items())), "software": dict(sorted(software.items())),
             "coverage_gaps": {
                 "hardware_missing_org_slug": sorted(k for k, v in hardware.items() if not v.get("org_slug")),
-                "software_missing_organization": sorted(k for k, v in software.items() if not v.get("organization_slugs")),
+                "software_missing_org_slug": sorted(k for k, v in software.items() if not v.get("org_slugs")),
                 "contributors_missing_orcid": {
                     "count": sum(1 for v in contributors.values() if not v.get("has_orcid")),
                     "slugs": sorted(k for k, v in contributors.items() if not v.get("has_orcid")),
@@ -1419,7 +1705,37 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
                 "dangling_org_refs": sorted(dangling),
             },
         }
-    return census, graph, reg_icons
+    manifest: dict | None = None
+    if include_manifest:
+        known_c = set(contributors) | {str(v.get("title") or "").strip().lower() for v in contributors.values() if v.get("title")}
+        known_o = set(organizations)
+        for o in organizations.values():
+            if o.get("name"):
+                known_o.add(str(o["name"]).strip().lower())
+            for al in o.get("aliases") or []:
+                known_o.add(str(al).strip().lower())
+        unmatched_map: dict[str, list[str]] = defaultdict(list)
+        for pref, rpath in raw_person_refs:
+            if pref not in known_c and pref.lower() not in known_c and pref not in known_o and pref.lower() not in known_o:
+                unmatched_map[pref].append(rpath)
+        ev_types = [
+            {"id": et.get("id"), "section": et.get("section"), "leaf_events": et.get("has_leaf_events", True)}
+            for et in (_load_toml(os.path.join(root_dir, "data", "event-types.toml")).get("event_types") or []) if isinstance(et, dict)
+        ]
+        manifest = {
+            "organizations": {k: v.get("name") for k, v in sorted(organizations.items())},
+            "contributors": {k: v.get("title") for k, v in sorted(contributors.items())},
+            "hardware": {k: {"title": v.get("title"), "org": v.get("org_slug"), "chip": v.get("chip_type")} for k, v in sorted(hardware.items())},
+            "software": {k: {"title": v.get("title"), "cat": v.get("home_category"), "org": v.get("org_slugs"), "hw": v.get("hardware_tags")} for k, v in sorted(software.items())},
+            "initiatives": dict(sorted(initiatives_man.items())),
+            "volunteer_opportunities": dict(sorted(volunteers_man.items())),
+            "event_types": ev_types,
+            "unmatched_person_refs": [
+                {"ref": r, "count": len(fs), "files": sorted(set(fs))[:3]}
+                for r, fs in sorted(unmatched_map.items(), key=lambda kv: (-len(kv[1]), kv[0].lower()))[:50]
+            ],
+        }
+    return census, graph, manifest, reg_icons
 
 
 def _feature_set(rel_path: str, parsed_content: dict[str, dict]) -> set[str]:
@@ -1491,14 +1807,15 @@ def compute_selection(
                 continue
             if not matches_preset(rel_path, preset):
                 continue
-            is_meta_self = (preset == "meta" and rel_path == "generate_context.py")
-            if not is_meta_self and (rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path)):
+            is_bundler = (rel_path == "generate_context.py")
+            if rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path):
                 continue
             if is_blog_comp:
                 continue
-            if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or is_meta_self):
+            if ext in SCRIPTING_EXTENSIONS and not (rel_path.startswith("scripts/") or is_bundler):
                 continue
-            if ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
+            preset_explicit = bool(preset and rel_path in PRESET_RULES[preset]["files"])
+            if not preset_explicit and ext not in LAYOUT_EXTENSIONS and ext not in SCRIPTING_EXTENSIONS:
                 continue
         candidates.append((rel_path, full_path, ext, explicit_hit))
 
@@ -1588,7 +1905,7 @@ def assemble_files(
                         if rel_path == "data/site_graph.json":
                             content, was_sampled = sample_site_graph_json(content, max_k)
                             if was_sampled:
-                                mode, note = "sampled", f"sampled: compiled site_graph.json capped at {max_k} entries per collection (--full-data for full)"
+                                mode, note = "sampled", f"sampled: compiled site_graph.json capped at {pluralize(max_k, 'entry', 'entries')} per collection (--full-data for full)"
                         else:
                             content, was_sampled = sample_json_object(content, max_k)
                             if was_sampled:
@@ -1644,6 +1961,7 @@ def assemble_files(
                     fa_catalog[style] = names
     asset_map: dict = {
         "plugin_code_files": inventory["plugin_code_files"],
+        "media_files": inventory["media_files"],
         "collapsed_assets": inventory["collapsed_assets"],
         "registered_icons": len(reg_icons),
         "svg_files_on_disk": svg_count,
@@ -1679,6 +1997,215 @@ def read_usage_summary(root_dir: str) -> dict:
         for k, v in sorted(by_preset.items())
     }
     return {"total_runs": len(rows), "window": len(tail), "by_preset": agg, "recent": tail[-10:]}
+
+
+def _script_writes_data_file(stxt: str, fn: str) -> bool:
+    if fn not in stxt or "writeFile" not in stxt:
+        return False
+    return bool(re.search(rf"writeFile\([^\n]*{re.escape(fn)}", stxt)) or any(
+        re.search(rf"\b{re.escape(v)}\b\s*=[^\n]*{re.escape(fn)}", stxt)
+        for v in re.findall(r"writeFile\(\s*([A-Za-z0-9_]+)\s*,", stxt)
+    )
+
+
+def build_data_bindings(root_dir: str) -> dict:
+    data_dir = os.path.join(root_dir, "data")
+    if not os.path.isdir(data_dir):
+        return {}
+    layouts = _iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS)
+    css_f = _iter_text(os.path.join(root_dir, "assets", "css"), (".css",))
+    scripts = [(r, t) for r, t in _iter_text(os.path.join(root_dir, "scripts"), (".js",)) if not r.startswith("tests/")]
+    tw_p = os.path.join(root_dir, "tailwind.config.js")
+    tw_txt = Path(tw_p).read_text(encoding="utf-8", errors="replace") if os.path.isfile(tw_p) else ""
+    out: dict[str, dict] = {}
+    for fn in sorted(os.listdir(data_dir)):
+        if not fn.endswith((".toml", ".json", ".yml", ".yaml")):
+            continue
+        stem, rel_d = os.path.splitext(fn)[0], f"data/{fn}"
+        prods = [f"scripts/{r}" for r, t in scripts if not r.startswith("lib/validators/") and _script_writes_data_file(t, fn)]
+        pat_l = rf'hugo\.Data\.{re.escape(stem)}\b|index\s+hugo\.Data\s+"{re.escape(stem)}"'
+        l_c = sorted(r for r, t in layouts if re.search(pat_l, t))
+        c_c = [f"assets/css/{r}" for r, t in css_f if re.search(rf"hugo\.Data\.{re.escape(stem)}\b", t)]
+        if rel_d in tw_txt:
+            c_c.append("tailwind.config.js")
+        s_c = sorted(f"scripts/{r}" for r, t in scripts if fn in t and f"scripts/{r}" not in prods)
+        rec: dict = {"producer": prods[0] if len(prods) == 1 else (prods or "hand-authored")}
+        for rk, rv in (("layouts", l_c), ("styles_config", sorted(c_c)), ("scripts", s_c)):
+            if rv:
+                rec[rk] = rv
+        out[rel_d] = rec
+    return out
+
+
+def build_schema_drift_matrix(root_dir: str, content_census: dict) -> dict:
+    archetypes: dict[str, dict] = {}
+    arch_dir = Path(root_dir, "archetypes")
+    if arch_dir.is_dir():
+        for p in sorted(arch_dir.glob("*.md")):
+            fm_raw, _ = split_frontmatter(p.read_text(encoding="utf-8", errors="replace"))
+            act, opt = [], []
+            for ln in fm_raw.splitlines()[1:-1]:
+                if (ma := re.match(r"^([A-Za-z0-9_-]+)\s*:", ln)):
+                    act.append(ma.group(1))
+                elif (mo := re.match(r"^#\s?([a-z][a-zA-Z0-9_-]*)\s*:", ln)):
+                    opt.append(mo.group(1))
+            archetypes[p.stem] = {"default_keys": act, "commented_keys": opt}
+    issue_templates: dict[str, list[str]] = {}
+    it_dir = Path(root_dir, ".github", "ISSUE_TEMPLATE")
+    if it_dir.is_dir():
+        for p in sorted(it_dir.glob("*.yml")):
+            issue_templates[p.name] = re.findall(r"^\s*id:\s*([A-Za-z0-9_-]+)", p.read_text(encoding="utf-8", errors="replace"), re.M)
+    ui_blob = "\n".join(txt for _, txt in _iter_text(os.path.join(root_dir, "layouts"), (".html",)))
+    hcfg_p = os.path.join(root_dir, "config", "_default", "hugo.toml")
+    hcfg_txt = Path(hcfg_p).read_text(encoding="utf-8", errors="replace") if os.path.isfile(hcfg_p) else ""
+    hcfg = _load_toml(hcfg_p)
+    search_fields = sorted(((hcfg.get("search") or {}).get("fields") or {}).keys())
+    sg_js = "\n".join(
+        t for r, t in _iter_text(os.path.join(root_dir, "scripts"), (".js",))
+        if r in ("buildSiteGraph.js", "lib/graphHelpers.js")
+    )
+    kg_p = os.path.join(root_dir, "layouts", "home.KnowledgeGraph.json")
+    kg_txt = Path(kg_p).read_text(encoding="utf-8", errors="replace") if os.path.isfile(kg_p) else ""
+    skip = {
+        "title", "linkTitle", "description", "date", "lastmod", "draft", "aliases", "url",
+        "slug", "weight", "cascade", "layout", "type", "sitemap", "outputs", "keywords", "summary",
+    }
+    ckeys: dict[str, int] = {}
+    for sr in (content_census.get("by_section") or {}).values():
+        for k, cnt in (sr.get("fm_keys") or {}).items():
+            ckeys[k] = ckeys.get(k, 0) + int(cnt)
+    compiled_only, unref_ui_search = {}, {}
+    for k, cnt in sorted(ckeys.items()):
+        pat = rf"(?<![a-zA-Z0-9_-]){re.escape(k)}(?![a-zA-Z0-9_-])"
+        if k in skip or re.search(pat, ui_blob):
+            continue
+        blobs = (("buildSiteGraph.js", sg_js), ("hugo.toml", hcfg_txt), ("home.KnowledgeGraph.json", kg_txt))
+        rds = [lb for lb, bl in blobs if re.search(pat, bl)]
+        tgt = compiled_only if any(r in ("buildSiteGraph.js", "hugo.toml") for r in rds) else unref_ui_search
+        tgt[k] = {"count": cnt, "read_by": rds}
+    schema = _load_toml(os.path.join(root_dir, "data", "schema.toml"))
+    ev_types = _load_toml(os.path.join(root_dir, "data", "event-types.toml")).get("event_types") or []
+    s2a = {
+        f"content/{str(s['section']).strip('/')}": str(s["type"]).strip()
+        for s in (schema.get("section_cascades") or []) if isinstance(s, dict) and s.get("section") and s.get("type")
+    }
+    for e in ev_types:
+        if isinstance(e, dict) and e.get("section") and e.get("id") and e.get("has_leaf_events", True):
+            s2a[f"content/{str(e['section']).strip('/')}"] = str(e["id"]).strip()
+    s2a.update({f"content/{d}": d for d in ("blog", "contributors", "volunteer-opportunities")})
+    ign = {"cascade", "type", "aliases", "noindex", "glossary", "maintainers", "icon", "linkTitle", "weight", "layout"}
+    arch_drift = {}
+    for sec, an in sorted(s2a.items()):
+        sr, ar = (content_census.get("by_section") or {}).get(sec), archetypes.get(an)
+        if not sr or not ar:
+            continue
+        used = set((sr.get("fm_keys") or {}).keys()) - ign
+        miss = sorted(used - (set(ar["default_keys"]) | set(ar["commented_keys"])))
+        unused = sorted(set(ar["default_keys"]) - used)
+        if miss or unused:
+            arch_drift[an] = {k: v for k, v in (("in_content_not_archetype", miss), ("arch_default_unused", unused)) if v}
+    unpop = sorted(k for k, rec in (content_census.get("optional_key_hits") or {}).items() if (rec.get("count") or 0) == 0)
+    return {
+        "archetypes": archetypes, "archetype_drift": arch_drift, "issue_templates": issue_templates,
+        "search_fields": search_fields, "compiled_or_indexed_only_keys": compiled_only,
+        "unreferenced_in_ui_and_search": unref_ui_search, "unpopulated_optional_keys": unpop,
+    }
+
+
+def build_route_map(root_dir: str, parsed_content: dict[str, dict], partial_graph: dict | None = None) -> dict:
+    hcfg = _load_toml(os.path.join(root_dir, "config", "_default", "hugo.toml"))
+    redirs = _load_toml(os.path.join(root_dir, "data", "redirects.toml")).get("redirects") or []
+    ev_types = _load_toml(os.path.join(root_dir, "data", "event-types.toml")).get("event_types") or []
+    schema = _load_toml(os.path.join(root_dir, "data", "schema.toml"))
+    cas_sec = {str(sc.get("section", "")).strip("/"): str(sc.get("type", "")).strip() for sc in (schema.get("section_cascades") or []) if isinstance(sc, dict)}
+    for et in ev_types:
+        if isinstance(et, dict) and et.get("section") and et.get("id") and et.get("has_leaf_events", True):
+            cas_sec[str(et["section"]).strip("/")] = str(et["id"]).strip()
+    permalinks = {
+        f"{str(pm['target'].get('path') or '').strip('/')} ({pm['target'].get('kind') or ''})": str(pm.get("pattern") or "")
+        for pm in (hcfg.get("permalinks") or []) if isinstance(pm, dict) and isinstance(pm.get("target"), dict) and pm.get("pattern")
+    }
+    sc_map: dict[str, str] = {}
+    for cas in (hcfg.get("cascade") or []):
+        if isinstance(cas, dict):
+            sc = (cas.get("params") or {}).get("search_category")
+            rt = str((cas.get("target") or {}).get("path") or "").strip()
+            if sc and rt:
+                for part in (rt[1:-1] if rt.startswith("{") and rt.endswith("}") else rt).split(","):
+                    if (p := part.strip().removesuffix("/**").strip("/")):
+                        sc_map[p] = str(sc)
+    lay_txt = dict(_iter_text(os.path.join(root_dir, "layouts"), LAYOUT_SCAN_EXTS))
+    jmap = {"contributors": "structured-markup/contributor.html", "neuromorphic-software": "structured-markup/software.html", "neuromorphic-hardware": "structured-markup/hardware.html", "research-papers": "structured-markup/research-paper.html", "blog": "structured-markup/blog.html"}
+    for et in ev_types:
+        if isinstance(et, dict) and et.get("id") and et.get("has_leaf_events", True):
+            jmap[str(et["id"])] = "structured-markup/event.html"
+    excl_paths = {
+        p_ex for ex_it in ((hcfg.get("search") or {}).get("excludes") or [])
+        for rt in [str((ex_it.get("path") if isinstance(ex_it, dict) else "") or "").strip()]
+        for part in (rt[1:-1] if rt.startswith("{") and rt.endswith("}") else rt).split(",")
+        if (p_ex := part.strip().strip("/"))
+    }
+
+    def lookup_sc(path_str: str) -> str | None:
+        cur = path_str.strip("/")
+        while cur:
+            if cur in sc_map:
+                return sc_map[cur]
+            cur = cur.rsplit("/", 1)[0] if "/" in cur else ""
+        return None
+
+    def layout_has_og(*lays: str | None) -> bool:
+        seeds = {t if t.endswith(".html") else f"{t}.html" for l in lays if l and l in lay_txt for _, t in PARTIAL_CALL_RE.findall(lay_txt[l])}
+        return "components/og-preview.html" in _reachable_partials(seeds, partial_graph)
+
+    sw_subcats = sum(
+        1 for ri in parsed_content
+        if os.path.basename(ri) == "_index.md" and os.path.dirname(ri).removeprefix("content/").startswith("neuromorphic-computing/software/")
+    )
+    sections, standalone_pages = [], []
+    for rel_idx, info in sorted(parsed_content.items()):
+        bn, fm = os.path.basename(rel_idx), info.get("fm") or {}
+        if rel_idx == "content/_index.md":
+            standalone_pages.append({"file": rel_idx, "url": "/", "layout": "home.html", "aliases": fm.get("aliases") or []})
+            continue
+        if bn != "_index.md":
+            parts = rel_idx.split("/")
+            if len(parts) == 3 and bn == "index.md":
+                slug = parts[1]
+                slay = next((x for x in (f"{slug}/single.html", "single.html") if x in lay_txt), None)
+                es: dict = {"file": rel_idx, "url": f"/{slug}/", "layout": slay, "search_category": lookup_sc(slug)}
+                if isinstance(fm.get("sitemap"), dict) and fm["sitemap"].get("disable"):
+                    es["sitemap_disabled"] = True
+                if slug in excl_paths:
+                    es["search_excluded"] = True
+                standalone_pages.append(es)
+            continue
+        sdir = os.path.dirname(rel_idx).removeprefix("content/")
+        if sdir.startswith("neuromorphic-computing/software/"):
+            continue
+        top = sdir.split("/")[0]
+        etype = str(fm.get("type") or cas_sec.get(sdir) or cas_sec.get(top) or top)
+        clay = str(fm.get("layout") or "").strip()
+        if clay and clay not in ("list", "single"):
+            cands = (f"{etype}/{clay}.html", f"{top}/{clay}.html", f"{clay}.html")
+        else:
+            cands = (f"{etype}/list.html", f"{top}/list.html", "list.html")
+        list_lay = next((x for x in cands if x in lay_txt), None)
+        single_lay = next((x for x in (f"{etype}/single.html", f"{top}/single.html", "single.html") if x in lay_txt), None)
+        lt = lay_txt.get(list_lay or "", "")
+        se = {
+            "dir": f"content/{sdir}", "url": permalinks.get(f"{sdir} (section)") or f"/{sdir}/",
+            "type": etype, "search_category": lookup_sc(sdir), "list_layout": list_lay, "single_layout": single_lay,
+            "paginated": (".Paginate" in lt) or (".Paginator" in lt), "has_og": layout_has_og(list_lay, single_lay),
+            "jsonld": jmap.get(etype) or jmap.get(top),
+        }
+        if sdir == "neuromorphic-computing/software" and sw_subcats:
+            se["subcategories"] = sw_subcats
+        sections.append(se)
+    return {
+        "disable_kinds": hcfg.get("disableKinds") or [], "home_outputs": ((hcfg.get("outputs") or {}).get("home") or []),
+        "permalinks": permalinks, "redirects": redirs, "standalone_pages": standalone_pages, "sections": sections,
+    }
 
 
 def build_meta_blocks(
@@ -1738,15 +2265,10 @@ def build_meta_blocks(
     return repo_manifest, meta_telemetry
 
 
-def build_system_prompt(preset: str | None, is_spec: bool, git_meta: dict, payload_keys: set[str]) -> str:
-    if preset == "meta":
-        base = META_DIRECTIVE
-    elif is_spec:
-        base = SPEC_DIRECTIVE
-    elif preset == "data":
-        base = DATA_DIRECTIVE
-    else:
-        base = CODE_DIRECTIVE
+def build_system_prompt(root_dir: str, preset: str | None, is_spec: bool, git_meta: dict, payload_keys: set[str]) -> str:
+    stack_header, hugo_invariants = load_agents_blocks(root_dir)
+    tmpl = META_DIRECTIVE if preset == "meta" else (SPEC_DIRECTIVE if is_spec else (DATA_DIRECTIVE if preset == "data" else CODE_DIRECTIVE))
+    base = tmpl.format(stack_header=stack_header, hugo_invariants=hugo_invariants)
     parts = [base.strip()]
     if not is_spec and git_meta.get("is_integration_branch"):
         base_br = git_meta.get("base_branch") or "main"
@@ -1762,18 +2284,24 @@ def build_system_prompt(preset: str | None, is_spec: bool, git_meta: dict, paylo
         "`omitted` prose counts for `compact` leaves keeping FM/headings/shortcodes/embeds)"
     ]
     for k, desc in (
-        ("partial_graph", "`partial_graph` (Hugo partial contracts, `cached`, `calls`, `callers`, `unreferenced`)"),
-        ("asset_graph", "`asset_graph` (SCSS pipeline, global vs page-scoped JS, `unused_scss_classes`)"),
+        ("partial_graph", "`partial_graph` (Hugo partial contracts, `cached` scope, `calls`/`called_by`, `shortcodes`, `render_hooks`, `unreferenced`)"),
+        ("data_bindings", "`data_bindings` (`data/*` producers vs layout/CSS/config/script consumers)"),
+        ("asset_graph", "`asset_graph` (pure CSS pipeline, JS ES module imports, page-scoped JS, `unused_css_classes`)"),
+        ("store_flags", "`store_flags` (`.Store.Set`/`.Store.Get` feature-flag graph + `<head>` timing warnings)"),
+        ("dom_bindings", "`dom_bindings` (JS `#id`/`[data-*]`/class selectors mapped to HTML layouts + unmatched warnings)"),
         ("content_census", "`content_census` (section counts, shortcodes, unused icons, `legacy_key_hits`, `unread_fm_keys`, optional keys, KG summary)"),
+        ("entity_manifest", "`entity_manifest` (compact slug/title index across all entities + `unmatched_person_refs`)"),
+        ("schema_drift_matrix", "`schema_drift_matrix` (archetypes + `archetype_drift`, issue templates, search fields, compiled/unreferenced keys)"),
+        ("route_map", "`route_map` (standalone pages & dirs -> URLs, cascades, pagination, layouts, transitive `has_og`, JSON-LD, redirects)"),
         ("entity_graph", "`entity_graph` (full contributors/orgs/hardware/software graph + `coverage_gaps`)"),
         ("repo_manifest", "`repo_manifest` (synthetic `/tmp` dry-run index + binary dir stats)"),
         ("meta_telemetry", "`meta_telemetry` (`preset_matrix`, `largest_files_repo`, `sampling_coverage`, `rule_hit_counts`, `usage_summary`)"),
         ("diagnostics", "`diagnostics` (tool versions, validator/normalizer output, optional `audit_contributors`/`hugo_stats`/`build_metrics`)"),
-        ("asset_map", "`asset_map` (plugin code files, collapsed media counts, icon counts, optional `fa_icons`)"),
+        ("asset_map", "`asset_map` (plugin code files, `media_files` inventory, collapsed media counts, icon counts, optional `fa_icons`)"),
     ):
         if k in payload_keys:
             key_notes.append(desc)
-    addendum = "BUNDLE (schema v5): " + "; ".join(key_notes) + "."
+    addendum = f"BUNDLE (schema v{SCHEMA_VERSION}): " + "; ".join(key_notes) + "."
     if not is_spec and preset != "meta":
         addendum += " When Python code execution is enabled, query the attached JSON and dry-run every patch anchor (`assert content.count(old) == 1`) against `files[path][\"content\"]` before emitting bash commands."
     parts.append(addendum)
@@ -1826,7 +2354,7 @@ def print_run_summary(
     files_lbl = f"{bundled_count} bundled" + (f", {elided_total} elided" if elided_total else "")
 
     print()
-    print(f"{bold('ONM Context Bundle')} {dim('(schema v5)')}  {cyan(f'[{preset_tag} / {mode_lbl}]')}  {dim(git_ref)}")
+    print(f"{bold('ONM Context Bundle')} {dim(f'(schema v{SCHEMA_VERSION})')}  {cyan(f'[{preset_tag} / {mode_lbl}]')}  {dim(git_ref)}")
     print(f"  {dim('Output ')}  {output_file}")
     print(f"  {dim('Stats  ')}  {bold(f'{size_kb:,.1f} KB')}  |  ~{est_tokens:,} tokens  |  {files_lbl}  |  mode={content_mode}  |  {elapsed_ms:,} ms")
 
@@ -1876,6 +2404,8 @@ def print_run_summary(
         status = green(f"Copied file via {detail} (paste directly to attach)") if copied else yellow(f"Skipped ({detail})")
         print(f"  {dim('Clip   ')}  {status}")
 
+    if est_tokens > 350_000:
+        print(f"\n  {yellow('Note:')} Bundle is large (~{est_tokens:,} tokens). Consider {cyan('--preset ui')}, {cyan('--preset data')}, or {cyan('--since dirty')} to focus context.")
     if not is_spec and git_meta.get("is_integration_branch"):
         base_br = git_meta.get("base_branch") or "main"
         ahead = git_meta.get("commits_ahead_of_main", 0)
@@ -1906,12 +2436,12 @@ def render_text_bundle(ordered_payload: dict) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    description = """Generate a schema v5 context bundle (.txt) for AI Studio and Antigravity.
+    description = f"""Generate a schema v{SCHEMA_VERSION} context bundle (.txt) for AI Studio and Antigravity.
 
 PRESETS (pick one, or omit for 'site'):
-  site   (default) Full layouts/SCSS/JS/config/data/scripts + schema-coverage
+  site   (default) Full layouts/CSS/JS/config/data/scripts + schema-coverage
                    content exemplars (best for cross-cutting refactors & audits).
-  ui               Focused layouts/SCSS/JS/config/data + partial/asset graphs
+  ui               Focused layouts/CSS/JS/config/data + partial/asset/store/DOM graphs
                    (no scripts/content/CI; ~25-40% smaller for template/style/JS work).
   data             All content frontmatter parsed as JSON + entity graph + logic
                    partials & schemas (best for HW/SW PRs, ORCID & KG research).
@@ -2016,10 +2546,18 @@ def main() -> None:
     diagnostics = collect_diagnostics(SCRIPT_DIR, effective_preset, args.build_metrics) if args.diagnostics else None
     inventory = walk_repo(SCRIPT_DIR, extra_excludes)
     parsed_content = parse_all_content(SCRIPT_DIR, inventory["content_md_files"])
-    content_census, entity_graph, reg_icons = build_census_and_graph(SCRIPT_DIR, parsed_content, effective_preset == "data")
+    include_manifest = effective_preset in ("site", "data")
+    content_census, entity_graph, entity_manifest, reg_icons = build_census_and_graph(SCRIPT_DIR, parsed_content, effective_preset == "data", include_manifest)
     include_graphs = effective_preset in ("site", "ui", "meta")
-    partial_graph = build_partial_graph(SCRIPT_DIR) if include_graphs else None
+    partial_graph = build_partial_graph(SCRIPT_DIR) if (include_graphs or effective_preset == "data") else None
+    data_bindings = build_data_bindings(SCRIPT_DIR) if effective_preset in ("site", "ui", "data", "meta") else None
     asset_graph = build_asset_graph(SCRIPT_DIR, parsed_content) if include_graphs else None
+    store_flags = build_store_flags(SCRIPT_DIR, partial_graph) if include_graphs else None
+    dom_bindings = build_dom_bindings(SCRIPT_DIR, asset_graph, partial_graph) if include_graphs else None
+    schema_drift_matrix = build_schema_drift_matrix(SCRIPT_DIR, content_census) if effective_preset in ("site", "data", "meta") else None
+    route_map = build_route_map(SCRIPT_DIR, parsed_content, partial_graph) if effective_preset in ("site", "ui", "data") else None
+    if not include_graphs:
+        partial_graph = None
     changed_files = get_changed_files_since(args.since, SCRIPT_DIR) if since_active else None
     selected, elided, _, total_leaves = compute_selection(inventory, parsed_content, effective_preset, args.paths, changed_files, sample_limit)
     bundled_files, by_top_dir, unbundled_paths, asset_map = assemble_files(
@@ -2038,7 +2576,7 @@ def main() -> None:
     )
 
     payload: dict = {
-        "schema_version": 5,
+        "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "generate_context.py",
         "git": git_meta,
@@ -2054,9 +2592,21 @@ def main() -> None:
         payload["diagnostics"] = diagnostics
     if partial_graph is not None:
         payload["partial_graph"] = partial_graph
+    if data_bindings is not None:
+        payload["data_bindings"] = data_bindings
     if asset_graph is not None:
         payload["asset_graph"] = asset_graph
+    if store_flags is not None:
+        payload["store_flags"] = store_flags
+    if dom_bindings is not None:
+        payload["dom_bindings"] = dom_bindings
     payload["content_census"] = content_census
+    if entity_manifest is not None:
+        payload["entity_manifest"] = entity_manifest
+    if schema_drift_matrix is not None:
+        payload["schema_drift_matrix"] = schema_drift_matrix
+    if route_map is not None:
+        payload["route_map"] = route_map
     if entity_graph is not None:
         payload["entity_graph"] = entity_graph
     if repo_manifest is not None:
@@ -2066,7 +2616,7 @@ def main() -> None:
     payload["asset_map"] = asset_map
     payload["unbundled_paths"] = unbundled_paths
     payload["files"] = bundled_files
-    payload["system_prompt"] = build_system_prompt(effective_preset, is_spec, git_meta, set(payload.keys())) if args.prompt else ""
+    payload["system_prompt"] = build_system_prompt(SCRIPT_DIR, effective_preset, is_spec, git_meta, set(payload.keys())) if args.prompt else ""
 
     # Place system_prompt right after stats for human/LLM readability
     ordered_keys = ["schema_version", "generated_at", "generator", "git", "options", "stats", "system_prompt"]

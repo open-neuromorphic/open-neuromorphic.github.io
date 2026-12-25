@@ -22,20 +22,20 @@
               <div class="p-6 h-full flex flex-col card-surface-interactive">
                 <div class="flex items-start justify-between gap-2 mb-2">
                   <h3 class="text-xl font-semibold leading-snug">
-                    <a href="{{ .RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">{{ .Title }}</a>
+                    <a href="{{ .RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">{{ .Title }}</a>
                   </h3>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 whitespace-nowrap flex-shrink-0">Active</span>
+                  {{ partial "components/badge-pill.html" (dict "label" "Active" "tone" "emerald" "class" "px-2.5 py-0.5 text-xs whitespace-nowrap flex-shrink-0") }}
                 </div>
                 <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   {{ if and $act.role (ne $act.role "Author") }}
-                    {{ $act.role }}<span class="text-gray-400 dark:text-gray-500 mx-1">·</span>
+                    {{ $act.role }}<span class="text-gray-400 dark:text-gray-500 mx-1" aria-hidden="true">·</span>
                   {{ end }}
                   <span class="text-gray-500 dark:text-gray-400">{{ $act.tenure }}</span>
                 </p>
                 {{ with .Description }}
                   <p class="mb-3 text-sm text-text dark:text-darkmode-text flex-grow">{{ . | truncate 140 }}</p>
                 {{ end }}
-                <a href="{{ .RelPermalink }}" class="text-sm font-semibold text-primary dark:text-darkmode-primary hover:underline mt-auto inline-flex items-center gap-1">
+                <a href="{{ .RelPermalink }}" class="text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline mt-auto inline-flex items-center gap-1">
                   <span>View Details</span>
                   {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
                 </a>
@@ -55,7 +55,7 @@
               <div class="p-5 flex flex-col card-surface-interactive">
                 <div class="flex items-start justify-between gap-3 mb-2">
                   <h3 class="text-lg font-semibold leading-snug">
-                    <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .Title }}</a>
+                    <a href="{{ .RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .Title }}</a>
                   </h3>
                   <div class="flex-shrink-0">
                     {{ partial "software/stars-badge.html" (dict
@@ -81,7 +81,7 @@
       ) }}
 
       {{ if not (or $activeInitiatives $maintainedSoftware $sortedTimelineItems) }}
-        <div class="p-6 rounded-xl bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-white/10 shadow-sm text-center">
+        <div class="content-panel p-6 text-center">
           <p class="text-lg text-gray-600 dark:text-gray-400">No specific contributions found for this individual.</p>
         </div>
       {{ end }}

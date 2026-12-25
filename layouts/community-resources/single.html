@@ -51,7 +51,7 @@
                         <div>
                           <h4 class="text-xl font-semibold mb-1">
                             {{ if .link }}
-                              <a href="{{ .link }}" target="_blank" rel="noopener" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ .title }}</a>
+                              <a href="{{ .link }}" target="_blank" rel="noopener" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .title }}</a>
                             {{ else }}
                               {{ .title }}
                             {{ end }}
@@ -74,7 +74,7 @@
 
         <aside class="lg:col-span-4 mt-8 lg:mt-0">
           <div class="sticky top-24">
-            <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+            <div class="content-panel p-6 shadow-lg">
               {{ with .Params.image }}
                 {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ "command" "Fit" "size" "200x200 webp") }}
                 {{ if $img.found }}
@@ -110,7 +110,7 @@
                   {{ if .Params.is_supporter }}
                     <div class="flex justify-between items-start">
                       <dt class="font-semibold shrink-0 pr-2">Status:</dt>
-                      <dd class="text-right font-semibold text-primary dark:text-darkmode-primary">Collaboration Network</dd>
+                      <dd class="text-right font-semibold text-primary-strong dark:text-darkmode-primary">Collaboration Network</dd>
                     </div>
                   {{ end }}
                 </dl>

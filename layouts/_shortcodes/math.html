@@ -1,3 +1,9 @@
-$$
-{{- .Inner -}}
-$$
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" true -}}
+{{- with try (transform.ToMath (strings.TrimSpace .Inner) $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "Unable to render math shortcode via transform.ToMath: %s (see %s)" . $.Position -}}
+  {{- else -}}
+    {{- $.Page.Store.Set "has_math" true -}}
+    {{- .Value -}}
+  {{- end -}}
+{{- end -}}

@@ -5,7 +5,7 @@
 {{ $hosts := slice }}
 {{ $support := slice }}
 {{ range . }}
-  {{ $isHost := and .role (findRE `(?i)\b(co-?)?host\b` .role) }}
+  {{ $isHost := partial "helpers/is-event-host.html" .role }}
   {{ if $isHost }}
     {{ $hosts = $hosts | append (merge . (dict "is_host" true)) }}
   {{ else }}
@@ -18,7 +18,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     {{ range $ordered }}
       {{ $contrib := partial "helpers/resolve-contributor.html" .name }}
-      <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-white/10 shadow-sm">
+      <div class="content-panel flex items-center justify-between gap-3 p-3.5">
         <div class="flex items-center gap-3 min-w-0">
           <div class="flex-shrink-0">
             {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "48x48 Lanczos" "class" "w-10 h-10" "icon_class" "text-sm text-gray-400" "initials_class" "text-xs font-bold") }}
@@ -26,7 +26,7 @@
           <div class="min-w-0">
             <div class="font-semibold text-dark dark:text-darkmode-dark leading-tight truncate">
               {{ if $contrib.page }}
-                <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary transition-colors">{{ $contrib.name }}</a>
+                <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary-strong dark:hover:text-darkmode-primary transition-colors">{{ $contrib.name }}</a>
               {{ else }}
                 {{ $contrib.name }}
               {{ end }}
@@ -35,9 +35,7 @@
           </div>
         </div>
         {{ if .is_host }}
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200 flex-shrink-0">
-            {{ .role }}
-          </span>
+          {{ partial "components/badge-pill.html" (dict "label" .role "tone" "indigo" "class" "px-2.5 py-0.5 text-[11px] flex-shrink-0") }}
         {{ end }}
       </div>
     {{ end }}

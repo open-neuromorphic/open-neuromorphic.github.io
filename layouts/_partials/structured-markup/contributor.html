@@ -23,7 +23,7 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD node with canonical Person and O
 {{- $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description -}}
 {{- $mainEntity := dict
   "@type" "Person"
-  "@id" (printf "%s#person" $page_context.Permalink)
+  "@id" (partial "helpers/entity-id.html" (dict "kind" "person" "page" $page_context))
   "name" $page_context.Title
   "url" $page_context.Permalink
   "description" $desc

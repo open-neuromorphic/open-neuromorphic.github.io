@@ -1,0 +1,42 @@
+{{- /* INPUT CONTRACT
+kind   (string) required — "people" | "software" | "hardware" | "initiative"
+values (any)    optional — slice or scalar of slugs or names
+OUTPUT: slice — canonical @id IRIs for resolved entities
+*/ -}}
+{{- $kind := lower (string (.kind | default "")) -}}
+{{- $items := partial "helpers/to-slice.html" .values -}}
+{{- $ids := slice -}}
+{{- if gt (len $items) 0 -}}
+  {{- if eq $kind "people" -}}
+    {{- range $items -}}
+      {{- $c := partial "helpers/resolve-contributor.html" . -}}
+      {{- if $c.page -}}
+        {{- $ids = $ids | append (partial "helpers/entity-id.html" (dict "kind" "person" "page" $c.page)) -}}
+      {{- else -}}
+        {{- $org := partial "helpers/resolve-organization.html" (dict "name" $c.name) -}}
+        {{- if $org.found -}}{{- $ids = $ids | append $org.id -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if eq $kind "software" -}}
+    {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+    {{- range $items -}}
+      {{- with index $tagIndex.software_by_slug (string .) -}}
+        {{- $ids = $ids | append (partial "helpers/entity-id.html" (dict "kind" "software" "page" .)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if eq $kind "hardware" -}}
+    {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+    {{- range $items -}}
+      {{- with index $tagIndex.hardware_by_slug (string .) -}}
+        {{- $ids = $ids | append (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" .)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if eq $kind "initiative" -}}
+    {{- range $items -}}
+      {{- with site.GetPage (printf "neuromorphic-computing/initiatives/%s" (string .)) -}}
+        {{- $ids = $ids | append (partial "helpers/entity-id.html" (dict "kind" "initiative" "page" .)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $ids -}}

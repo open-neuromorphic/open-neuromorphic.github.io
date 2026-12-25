@@ -1,0 +1,231 @@
+"use strict";
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const {
+  parseIconSpec,
+  auditLayouts,
+  auditPartialContracts,
+  auditDomBindings,
+  auditAssets,
+} = require('../lib/validators/assetsAndTemplates');
+const { auditConfigAndDataLinks } = require('../lib/validators/configAndData');
+const { verifyBuild, parseTagAttrs, resolveInternalUrl } = require('../verifyBuild');
+
+async function makeTempTree(files) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'onm-test-'));
+  for (const [rel, content] of Object.entries(files)) {
+    const full = path.join(dir, rel);
+    await fs.mkdir(path.dirname(full), { recursive: true });
+    await fs.writeFile(full, content, 'utf8');
+  }
+  return dir;
+}
+
+describe('assetsAndTemplates validators', () => {
+  it('parses Font Awesome icon specs across styles and modifiers', () => {
+    assert.deepEqual(parseIconSpec('fas fa-fw fa-brain'), { style: 'solid', name: 'brain' });
+    assert.deepEqual(parseIconSpec('fab fa-github'), { style: 'brands', name: 'github' });
+    assert.deepEqual(parseIconSpec('regular calendar-plus'), { style: 'regular', name: 'calendar-plus' });
+  });
+
+  it('catches layout invariant violations and partial contract mismatches', async () => {
+    const dir = await makeTempTree({
+      'layouts/_partials/good.html': '{{/* INPUT CONTRACT\ntitle (string) required\nopt (string) optional\n*/}}<p>{{ .title }}</p>',
+      'layouts/_partials/bad.html': '{{ return 1 }}{{ return 2 }}{{ site.Data.foo }}{{ "x" | relLangURL }}',
+      'layouts/home.html': '{{ partial "good.html" (dict "wrong" (lower (default "x" ""))) }}{{ partial "missing.html" . }}',
+      'assets/js/demo.js': 'const a = document.getElementById("ok-id"); const t = document.querySelector(\'[data-target="ok-modal"]\'); const b = document.getElementById("ghost-id");',
+      'layouts/page.html': '<div id="ok-id" data-target="ok-modal"></div>',
+      'assets/css/bad.css': '@mixin foo { color: red; }',
+    });
+    try {
+      const partials = path.join(dir, 'layouts', '_partials');
+      const layoutFiles = [
+        path.join(dir, 'layouts/_partials/good.html'),
+        path.join(dir, 'layouts/_partials/bad.html'),
+        path.join(dir, 'layouts/home.html'),
+        path.join(dir, 'layouts/page.html'),
+      ];
+      const layoutErrs = await auditLayouts(dir, partials, layoutFiles);
+      const msgs = layoutErrs.map(([, m]) => m).join('\n');
+      assert.match(msgs, /missing INPUT CONTRACT/);
+      assert.match(msgs, /2 return statements/);
+      assert.match(msgs, /deprecated site\.Data/);
+      assert.match(msgs, /relLangURL/);
+      assert.match(msgs, /missing partial target/);
+
+      const contractErrs = await auditPartialContracts(dir, partials, layoutFiles);
+      const cMsgs = contractErrs.map(([, m]) => m).join('\n');
+      assert.match(cMsgs, /undocumented key "wrong"/);
+      assert.match(cMsgs, /missing required key "title"/);
+
+      const domErrs = await auditDomBindings(dir, layoutFiles, path.join(dir, 'assets/js'));
+      assert.equal(domErrs.length, 1);
+      assert.match(domErrs[0][1], /#ghost-id/);
+
+      const sharedCache = new Map();
+      const assetErrs = await auditAssets(dir, path.join(dir, 'assets/js'), path.join(dir, 'assets/css'), sharedCache);
+      assert.ok(assetErrs.some(([, m]) => /Sass-only syntax/.test(m)));
+      assert.equal(sharedCache.size, 2);
+      const cachedDomErrs = await auditDomBindings(dir, layoutFiles, path.join(dir, 'assets/js'), sharedCache);
+      assert.equal(cachedDomErrs.length, 1);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('verifyBuild artifact checks', () => {
+  it('parses quoted and Hugo-minified unquoted HTML attributes', () => {
+    const attrs = parseTagAttrs('<link rel=canonical href=https://open-neuromorphic.org/about/ data-x="a b" defer>');
+    assert.equal(attrs.rel, 'canonical');
+    assert.equal(attrs.href, 'https://open-neuromorphic.org/about/');
+    assert.equal(attrs['data-x'], 'a b');
+    assert.equal(attrs.defer, '');
+  });
+
+  it('resolves internal URLs against basePath and ignores external hosts', () => {
+    assert.equal(resolveInternalUrl('https://example.com/a', '/', 'https://open-neuromorphic.org', '/'), null);
+    assert.deepEqual(
+      resolveInternalUrl('/repo/about/#team', '/', 'https://owner.github.io', '/repo/'),
+      { path: '/about/', fragment: 'team' }
+    );
+    assert.deepEqual(
+      resolveInternalUrl('/repo', '/about/', 'https://owner.github.io', '/repo/'),
+      { path: '/', fragment: '' }
+    );
+    assert.deepEqual(
+      resolveInternalUrl('/repo/', '/about/', 'https://owner.github.io', '/repo/'),
+      { path: '/', fragment: '' }
+    );
+    assert.equal(
+      resolveInternalUrl('https://owner.github.io/other-repo/', '/', 'https://owner.github.io', '/repo/'),
+      null
+    );
+  });
+
+  it('passes a valid minified build and catches broken links, JSON-LD, sprites, and template leaks', async () => {
+    const validCss = '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}.cookie-box-hide{}.is-active{}.contribution-bubble{}.event-type-tag-link{}';
+    const validIndex = '<!doctype html><html><head><title>Home</title><meta name=description content="Desc">'
+      + '<link rel=canonical href=https://open-neuromorphic.org/><link rel=stylesheet href=/css/style.min.css>'
+      + '<script type=application/ld+json>{"@context":"https://schema.org","@type":"Organization","name":"ONM"}</script>'
+      + '</head><body><svg><symbol id=icon-solid-brain></symbol></svg><svg><use href=#icon-solid-brain></use></svg>'
+      + '<div data-search-client=/_search/client.js></div><a href=/about/#team>About</a>'
+      + '<math><annotation encoding="application/x-tex">\\frac{{a}}{{b}}</annotation></math>'
+      + '<script src=/js/script.js></script></body></html>';
+    const validAbout = '<!doctype html><html><head><title>About</title><meta name=description content="About">'
+      + '<link rel=canonical href=https://open-neuromorphic.org/about/></head><body><h2 id=team>Team</h2></body></html>';
+    const valid404 = '<!doctype html><html><head><title>404</title><meta name=description content="Not found"></head><body>404</body></html>';
+    const aliasHtml = '<!doctype html><html><head><meta http-equiv=refresh content="0; url=https://open-neuromorphic.org/about/"></head></html>';
+
+    const dir = await makeTempTree({
+      'public/index.html': validIndex,
+      'public/about/index.html': validAbout,
+      'public/404.html': valid404,
+      'public/old-about/index.html': aliasHtml,
+      'public/googleecfb1c28dfd3363b.html': 'google-site-verification: googleecfb1c28dfd3363b.html',
+      'public/css/style.min.css': validCss,
+      'public/js/script.js': 'console.log(1);',
+      'public/_search/client.js': 'export function createSearch(){}',
+      'public/sitemap.xml': '<urlset><url><loc>https://open-neuromorphic.org/</loc></url></urlset>',
+      'public/video-sitemap.xml': '<urlset></urlset>',
+      'public/index.xml': '<rss><channel><item><title>Post</title></item></channel></rss>',
+      'public/graph.json': JSON.stringify({ schema_version: 1, organizations: [1], contributors: [1], software: [1], hardware: [1], events: [1] }),
+      'public/llms.txt': '# Open Neuromorphic\n- https://open-neuromorphic.org/graph.json\n',
+    });
+
+    try {
+      const okRes = await verifyBuild({ root: dir, publicDir: 'public', strictFragments: true });
+      assert.equal(okRes.ok, true, JSON.stringify(okRes.errors));
+      assert.equal(okRes.counts.alias_pages, 1);
+
+      await fs.writeFile(
+        path.join(dir, 'public/about/index.html'),
+        '<!doctype html><html><head><title>About</title><meta name=description content="About">'
+        + '<link rel=canonical href=https://open-neuromorphic.org/about/>'
+        + '<script type=application/ld+json>{bad json</script></head>'
+        + '<body><a href=/missing-page/>Broken</a><svg><use href=#icon-solid-missing></use></svg>ZgotmplZ</body></html>',
+        'utf8'
+      );
+      const badRes = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.equal(badRes.ok, false);
+      const rules = new Set(badRes.errors.map((e) => e.rule));
+      assert.ok(rules.has('invalid-jsonld'));
+      assert.ok(rules.has('broken-link'));
+      assert.ok(rules.has('missing-svg-symbol'));
+      assert.ok(rules.has('template-leak'));
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects taxonomy outputs and links when disableKinds disables them', async () => {
+    const validCss =
+      '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}'
+      + '.cookie-box-hide{}.is-active{}.contribution-bubble{}.event-type-tag-link{}';
+    const html = (title, canonical) =>
+      `<!doctype html><html><head><title>${title}</title><meta name=description content="Desc">`
+      + `<link rel=canonical href=${canonical}></head><body>OK</body></html>`;
+    const dir = await makeTempTree({
+      'config/_default/hugo.toml':
+        'baseURL = "https://open-neuromorphic.org/"\ndisableKinds = ["taxonomy", "term"]\n',
+      'data/homepage.toml': '[[journey_ribbons]]\ncta_link = "/tags/onr/"\n',
+      'public/index.html': html('Home', 'https://open-neuromorphic.org/'),
+      'public/404.html': html('404', 'https://open-neuromorphic.org/404.html'),
+      'public/tags/index.html': html('Tags', 'https://open-neuromorphic.org/tags/'),
+      'public/css/style.min.css': validCss,
+      'public/_search/client.js': 'export function createSearch(){}',
+      'public/sitemap.xml': '<urlset><url><loc>https://open-neuromorphic.org/</loc></url></urlset>',
+      'public/video-sitemap.xml': '<urlset></urlset>',
+      'public/index.xml': '<rss><channel><item><title>Post</title></item></channel></rss>',
+      'public/graph.json': JSON.stringify({
+        schema_version: 1, organizations: [1], contributors: [1],
+        software: [1], hardware: [1], events: [1],
+      }),
+      'public/llms.txt': '# Open Neuromorphic\n- https://open-neuromorphic.org/graph.json\n',
+    });
+    try {
+      const badRes = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.equal(badRes.ok, false);
+      assert.ok(badRes.errors.some(
+        (e) => e.rule === 'unexpected-taxonomy-output' && e.file === 'tags/index.html'
+      ));
+
+      await fs.rm(path.join(dir, 'public/tags'), { recursive: true, force: true });
+      const okRes = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.equal(okRes.ok, true, JSON.stringify(okRes.errors));
+
+      await fs.writeFile(
+        path.join(dir, 'public/graph.json'),
+        JSON.stringify({ schema_version: 1, organizations: [{ id: 'o1' }], contributors: [{ id: 'p1', org_id: 'missing-org' }], software: [{ id: 's1' }], hardware: [{ id: 'h1' }], events: [{ id: 'e1' }] }),
+        'utf8'
+      );
+      const kgBad = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.ok(kgBad.errors.some((e) => e.rule === 'dangling-graph-ref'));
+
+      await fs.writeFile(
+        path.join(dir, 'public/index.html'),
+        '<!doctype html><html><head><title>Home</title><meta name=description content="Desc">'
+        + '<link rel=canonical href=https://open-neuromorphic.org/>'
+        + '<meta property=og:image content=https://open-neuromorphic.org/images/missing-og.jpg>'
+        + '<script type=application/ld+json>{"@context":"https://schema.org","@type":"Person",'
+        + '"@id":"https://open-neuromorphic.org/contributors/ghost/#person"}</script>'
+        + '</head><body>OK</body></html>',
+        'utf8'
+      );
+      const seoBad = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.ok(seoBad.errors.some((e) => e.rule === 'broken-og-image'));
+      assert.ok(seoBad.errors.some((e) => e.rule === 'dangling-jsonld-id'));
+
+      const broken = await auditConfigAndDataLinks(dir, new Set(['']));
+      assert.ok(broken.some(
+        ([src, link]) => src === 'data/homepage.toml' && link === '/tags/onr/'
+      ));
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});

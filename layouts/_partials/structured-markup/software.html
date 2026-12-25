@@ -5,7 +5,7 @@ OUTPUT: dict — Schema.org SoftwareSourceCode/SoftwareApplication JSON-LD node 
 {{- $page_context := . -}}
 {{- $softwareLD := dict
   "@type" (slice "SoftwareSourceCode" "SoftwareApplication")
-  "@id" (printf "%s#software" $page_context.Permalink)
+  "@id" (partial "helpers/entity-id.html" (dict "kind" "software" "page" $page_context))
   "name" $page_context.Title
   "url" $page_context.Permalink
   "description" $page_context.Description

@@ -30,7 +30,7 @@ view_all_text    (string) required
   {{ end }}
 
   {{ if $featured_event }}
-    <div class="bg-theme-light dark:bg-darkmode-theme-light p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="content-panel p-4 md:p-6 shadow-lg">
       <div class="flex flex-col lg:flex-row lg:space-x-6">
         <div class="lg:w-2/3 mb-6 lg:mb-0">
           <h4 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-300">Most Recent:</h4>
@@ -54,7 +54,7 @@ view_all_text    (string) required
 
             <div class="flex-grow text-center md:text-left">
               <h5 class="text-xl font-semibold mb-1">
-                <a href="{{ $featured_event.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
+                <a href="{{ $featured_event.RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">
                   {{ $featured_event.Title }}
                 </a>
               </h5>
@@ -81,7 +81,7 @@ view_all_text    (string) required
             <ul class="space-y-2">
               {{ range $other_event := $other_recent_events }}
                 <li class="border-b border-gray-200 dark:border-gray-700 pb-2 last:border-b-0 last:pb-0">
-                  <a href="{{ $other_event.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline text-sm font-medium block leading-tight">
+                  <a href="{{ $other_event.RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline text-sm font-medium block leading-tight">
                     {{ $other_event.Title | truncate 60 }}
                   </a>
                   {{ if and $other_event.Date (not $other_event.Date.IsZero) }}<p class="text-xs text-gray-500 dark:text-gray-400">{{ $other_event.Date.Format "Jan 2, 2006" }}</p>{{ end }}
@@ -93,7 +93,7 @@ view_all_text    (string) required
       </div>
     </div>
   {{ else }}
-    <div class="bg-theme-light dark:bg-darkmode-theme-light p-6 rounded-lg shadow-md text-center">
+    <div class="content-panel p-6 shadow-md text-center">
       <p class="text-gray-600 dark:text-gray-400 mb-4">No recent events to display for this category.</p>
       <a href="{{ $resolved_view_all.url }}" class="btn btn-primary">{{ $view_all_text }}</a>
     </div>

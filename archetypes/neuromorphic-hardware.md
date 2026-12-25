@@ -9,7 +9,7 @@ org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml (sup
 
 organization:
   # group_name: "Optional Research Group Name"
-  org_logo: "manufacturer-logo.png"
+  org_logo: "manufacturer-logo.png" # Optional when logo is set in data/organizations.toml
   product_page_link: "https://manufacturer.com/product-page"
 
 product:
@@ -30,6 +30,7 @@ product:
     announced: true
     released: true
     retired: false
+# software_tags: [] # Optional related software folder slugs
 summary: "A slightly more detailed summary than the meta description (2-3 sentences). This appears on the hardware list page. What makes this hardware notable at a glance?"
 ---
 

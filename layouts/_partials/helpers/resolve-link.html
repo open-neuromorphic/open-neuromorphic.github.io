@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 url  (string) required — internal content path, relative ./path, #anchor, mailto:, or http(s) URL
-ctx  (Page)   optional — current Hugo Page for relative ./path resolution
+ctx  (Page)   optional — current Hugo Page for relative ./path and bundle resource resolution
 warn (bool)   optional — emit warnf if an internal path cannot be resolved via site.GetPage
 OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
 */ -}}
@@ -15,15 +15,33 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
   {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") -}}
     {{- $resolved = $raw -}}
     {{- $isExternal = true -}}
-  {{- else if or (hasPrefix $raw "#") (hasPrefix $raw "mailto:") (hasPrefix $raw "tel:") -}}
+  {{- else if or (hasPrefix $raw "#") (hasPrefix $raw "?") (hasPrefix $raw "mailto:") (hasPrefix $raw "tel:") -}}
     {{- $resolved = $raw -}}
-  {{- else -}}
-    {{- $parts := split $raw "#" -}}
-    {{- $pathPart := index $parts 0 -}}
-    {{- $fragment := "" -}}
-    {{- if gt (len $parts) 1 -}}
-      {{- $fragment = printf "#%s" (strings.TrimPrefix (printf "%s#" $pathPart) $raw) -}}
+  {{- else if hasPrefix $raw "site-link:" -}}
+    {{- $key := strings.TrimPrefix "site-link:" $raw -}}
+    {{- $target := partial "helpers/site-link.html" $key -}}
+    {{- if and $target (strings.Contains $target "@") (not (hasPrefix $target "mailto:")) -}}
+      {{- $resolved = printf "mailto:%s" $target -}}
+    {{- else if $target -}}
+      {{- $resolved = $target -}}
+      {{- $isExternal = or (hasPrefix $target "http://") (hasPrefix $target "https://") -}}
+    {{- else if $warn -}}
+      {{- warnf "resolve-link: unknown site-link key %q" $key -}}
     {{- end -}}
+  {{- else -}}
+    {{- $hashParts := split $raw "#" -}}
+    {{- $beforeHash := index $hashParts 0 -}}
+    {{- $fragment := "" -}}
+    {{- if gt (len $hashParts) 1 -}}
+      {{- $fragment = printf "#%s" (strings.TrimPrefix (printf "%s#" $beforeHash) $raw) -}}
+    {{- end -}}
+    {{- $queryParts := split $beforeHash "?" -}}
+    {{- $pathPart := index $queryParts 0 -}}
+    {{- $query := "" -}}
+    {{- if gt (len $queryParts) 1 -}}
+      {{- $query = printf "?%s" (strings.TrimPrefix (printf "%s?" $pathPart) $beforeHash) -}}
+    {{- end -}}
+    {{- $suffix := printf "%s%s" $query $fragment -}}
 
     {{- $basePath := site.Home.RelPermalink -}}
     {{- if ne $basePath "/" -}}
@@ -35,12 +53,22 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
       {{- end -}}
     {{- end -}}
 
-    {{- $wasRelative := hasPrefix $pathPart "./" -}}
+    {{- $wasRelative := or (hasPrefix $pathPart "./") (hasPrefix $pathPart "../") -}}
     {{- $strippedRelative := strings.TrimPrefix "./" $pathPart -}}
 
-    {{- if and $ctx $wasRelative -}}
+    {{- if and $ctx (or $wasRelative (not (hasPrefix $pathPart "/"))) -}}
       {{- with $ctx.GetPage $strippedRelative -}}
         {{- $page = . -}}
+      {{- else -}}
+        {{- if $wasRelative -}}
+        {{- $joined := path.Join $ctx.RelPermalink $pathPart -}}
+        {{- if and (ne $basePath "/") (hasPrefix $joined $basePath) -}}
+          {{- $joined = strings.TrimPrefix $basePath $joined -}}
+        {{- end -}}
+          {{- with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
+            {{- $page = . -}}
+          {{- end -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
 
@@ -56,20 +84,28 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
     {{- end -}}
 
     {{- if $page -}}
-      {{- $resolved = printf "%s%s" $page.RelPermalink $fragment -}}
+      {{- $resolved = printf "%s%s" $page.RelPermalink $suffix -}}
     {{- else -}}
-      {{- if $warn -}}
-        {{- warnf "resolve-link: could not resolve internal path %q" $raw -}}
+      {{- $res := "" -}}
+      {{- if and $ctx (not (hasPrefix $pathPart "/")) -}}
+        {{- with $ctx.Resources.Get $strippedRelative -}}{{- $res = . -}}{{- end -}}
       {{- end -}}
-      {{- $fallbackPath := strings.TrimPrefix "/" $strippedRelative -}}
-      {{- if and $ctx $wasRelative -}}
-        {{- $joined := path.Join $ctx.RelPermalink $fallbackPath -}}
-        {{- if and (hasSuffix $pathPart "/") (not (hasSuffix $joined "/")) -}}
-          {{- $joined = printf "%s/" $joined -}}
-        {{- end -}}
-        {{- $resolved = printf "%s%s" $joined $fragment -}}
+      {{- if $res -}}
+        {{- $resolved = printf "%s%s" $res.RelPermalink $suffix -}}
       {{- else -}}
-        {{- $resolved = printf "%s%s" ($fallbackPath | relURL) $fragment -}}
+        {{- if $warn -}}
+          {{- warnf "resolve-link: could not resolve internal path %q" $raw -}}
+        {{- end -}}
+        {{- $fallbackPath := strings.TrimPrefix "/" $strippedRelative -}}
+        {{- if and $ctx $wasRelative -}}
+          {{- $joined := path.Join $ctx.RelPermalink $fallbackPath -}}
+          {{- if and (hasSuffix $pathPart "/") (not (hasSuffix $joined "/")) -}}
+            {{- $joined = printf "%s/" $joined -}}
+          {{- end -}}
+          {{- $resolved = printf "%s%s" $joined $suffix -}}
+        {{- else -}}
+          {{- $resolved = printf "%s%s" ($fallbackPath | relURL) $suffix -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

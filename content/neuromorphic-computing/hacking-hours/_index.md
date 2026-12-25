@@ -4,7 +4,6 @@ description: >-
   Join Jens Pedersen and guests for live Hacking Hour sessions, diving into
   neuromorphic software, coding practices, and collaborative problem-solving.
 type: hacking-hours
-image: images/hacking-hours-default-banner.png
 cascade:
   type: "hacking-hours"
 aliases:

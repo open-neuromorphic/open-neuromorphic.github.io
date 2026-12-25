@@ -2,19 +2,17 @@
 <html
   itemscope
   lang="{{ site.Language.Locale | default `en-US` }}"
-  itemtype="http://schema.org/WebPage">
+  itemtype="https://schema.org/WebPage">
 <head>
+  {{ block "pre_head" . }}{{ end }}
   {{ partial "essentials/head.html" . }}
   {{ partial "structured-markup/jsonld.html" . }}
 
-  {{ if .HasShortcode "chart" }}
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly-basic.min.js" integrity="sha512-TiY/d3GpuSKgQYgnqegSfdqlXp6ebBvi6A47mFTMSpZM7BMbvfkkvU/SlDzZHs9lWqF+BteevHlqgauHhLLbIA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
-  {{ end }}
-
-  {{ if hugo.IsProduction }}
-  {{ partialCached "essentials/style.html" . }}
-  {{ else }}
+  {{ with (templates.Defer (dict "key" "global")) }}
   {{ partial "essentials/style.html" . }}
+  {{ end }}
+  {{ if .Store.Get "has_chroma" }}
+  {{ partialCached "helpers/chroma-styles.html" . }}
   {{ end }}
 </head>
 
@@ -31,13 +29,8 @@
 </main>
 
 {{ partialCached "essentials/footer.html" . }}
-{{ if hugo.IsProduction }}
 {{ partialCached "essentials/script.html" . }}
 {{ partialCached "essentials/modals.html" . }}
-{{ else }}
-{{ partial "essentials/script.html" . }}
-{{ partial "essentials/modals.html" . }}
-{{ end }}
 {{ if .Store.Get "has_og_preview" }}
 {{ partialCached "essentials/og-modal.html" . }}
 {{ end }}
@@ -47,7 +40,7 @@
 {{ if .Store.Get "has_lightbox" }}
 {{ partialCached "helpers/page-script.html" "js/lightbox-init.js" "js/lightbox-init.js" }}
 {{ end }}
-{{ if .Store.Get "has_codeblock" }}
+{{ if .Store.Get "has_copy_code" }}
 {{ partialCached "helpers/page-script.html" "js/copy-code.js" "js/copy-code.js" }}
 {{ end }}
 {{ if .Store.Get "has_calendar" }}
@@ -59,11 +52,8 @@
 {{ if .Store.Get "has_toc" }}
 {{ partialCached "helpers/page-script.html" "js/toc-scrollspy.js" "js/toc-scrollspy.js" }}
 {{ end }}
-{{ if .HasShortcode "chart" }}
+{{ if .Store.Get "has_chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
-{{ end }}
-{{ if .Params.math }}
-{{ partialCached "helpers/page-script.html" "js/katex-init.js" "js/katex-init.js" }}
 {{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>

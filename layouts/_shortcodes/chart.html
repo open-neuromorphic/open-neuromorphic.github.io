@@ -1,3 +1,4 @@
+{{- .Page.Store.Set "has_chart" true -}}
 {{- $id := printf "%d" .Ordinal -}}
 {{- $rawData := .Get "data" | default "" -}}
 {{- $dataName := printf "%s.json" (strings.TrimSuffix ".json" $rawData) -}}

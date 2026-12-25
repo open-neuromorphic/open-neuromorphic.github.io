@@ -1,17 +1,15 @@
 {{- /* INPUT CONTRACT
-slug      (string) optional — software slug
-org_slug  (string) optional — organization slug in data/organizations.toml
-page_path (string) optional — legacy content path to target page
-website   (string) optional — fallback external URL
-name      (string) optional — supporter display name override
-logo      (string) optional — logo path override
-warn      (bool)   optional — emit warnf when lookup fails
+slug     (string) optional — software slug
+org_slug (string) optional — organization slug in data/organizations.toml
+website  (string) optional — fallback external URL
+name     (string) optional — supporter display name override
+logo     (string) optional — logo path override
+warn     (bool)   optional — emit warnf when lookup fails
 OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string), logo (string)
 */ -}}
 {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
 {{- $slug := .slug | default "" -}}
 {{- $orgSlug := .org_slug | default "" -}}
-{{- $pagePath := .page_path | default "" -}}
 {{- $website := .website | default "" -}}
 {{- $name := .name | default "" -}}
 {{- $logo := .logo | default "" -}}
@@ -24,17 +22,6 @@ OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string
 {{- if $slug -}}
   {{- with index $tagIndex.software_by_slug $slug -}}
     {{- $page = . -}}
-  {{- end -}}
-{{- end -}}
-
-{{- if and (not $page) $pagePath -}}
-  {{- with site.GetPage $pagePath -}}
-    {{- $page = . -}}
-  {{- else -}}
-    {{- $fallbackSlug := path.Base (strings.TrimSuffix "/" $pagePath) -}}
-    {{- with index $tagIndex.software_by_slug $fallbackSlug -}}
-      {{- $page = . -}}
-    {{- end -}}
   {{- end -}}
 {{- end -}}
 
@@ -51,13 +38,15 @@ OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string
 {{- $resolvedLogo := $logo -}}
 {{- if and (not $resolvedLogo) $page -}}
   {{- $resolvedLogo = $page.Params.logo | default "" -}}
+{{- else if and (not $resolvedLogo) $org.org_logo -}}
+  {{- $resolvedLogo = $org.org_logo -}}
 {{- end -}}
 
 {{- if $page -}}
   {{- $url = $page.RelPermalink -}}
 {{- else -}}
-  {{- if and $warn (or $slug $pagePath) -}}
-    {{- warnf "supporter-card: could not resolve target (%q / %q) for supporter %q" $slug $pagePath $resolvedName -}}
+  {{- if and $warn $slug -}}
+    {{- warnf "supporter-card: could not resolve software slug %q for supporter %q" $slug $resolvedName -}}
   {{- end -}}
   {{- $targetWebsite := $website | default ($org.website | default "") -}}
   {{- if $targetWebsite -}}
