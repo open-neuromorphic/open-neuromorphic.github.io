@@ -21,7 +21,7 @@ warn        (bool)   optional — emit warnf when internal link fails to resolve
   <div class="flex justify-between items-center">
     <div>
       <h3 class="link-card__title">{{ $title }}</h3>
-      <p class="link-card__description">{{ .description }}</p>
+      <div class="link-card__description">{{ .description }}</div>
     </div>
     <span class="link-card__arrow">
       {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right") }}

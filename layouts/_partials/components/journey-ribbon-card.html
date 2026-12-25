@@ -1,53 +1,85 @@
 {{/* INPUT CONTRACT
-. (dict) required — journey_ribbons entry from data/homepage.toml
+. (dict) required — journey ribbon or pathway card dict (title, description, cta_text, cta_link, layout_class, explore_links, image_path, alt_text, optional ctx, wrapper_class, markdown_description, primary_contributor_slug, contributor_text_prefix, contributor_text_suffix)
 */}}
 {{ $ribbon := . }}
-{{ $defaultImg := partial "helpers/resolve-image.html" (dict "src" $ribbon.default_image_path) }}
-{{ $image_to_display_src := cond $defaultImg.found $defaultImg.url (strings.TrimPrefix "/" $ribbon.default_image_path | relURL) }}
-{{ $alt_text_for_image := $ribbon.alt_text }}
+{{ $ctx := $ribbon.ctx }}
+{{ $imgSrc := $ribbon.image_path | default $ribbon.default_image_path | default "" }}
+{{ $image_to_display_src := "" }}
+{{ $imgHasResource := false }}
+{{ $alt_text_for_image := $ribbon.alt_text | default $ribbon.title }}
 {{ $contributor_page_resource := "" }}
+{{ $contributor_ref := $ribbon.primary_contributor_slug | default $ribbon.primary_contributor_name | default "" }}
+{{ $contributor_display := $ribbon.primary_contributor_name | default "" }}
 
-{{ if $ribbon.primary_contributor_name }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" $ribbon.primary_contributor_name }}
+{{ if $imgSrc }}
+  {{ $imgArgs := dict "src" $imgSrc }}
+  {{ if $ctx }}
+    {{ $imgArgs = merge $imgArgs (dict "ctx" $ctx "command" "Fill" "size" "250x250 webp Lanczos") }}
+  {{ end }}
+  {{ $defaultImg := partial "helpers/resolve-image.html" $imgArgs }}
+  {{ if $defaultImg.found }}
+    {{ $image_to_display_src = $defaultImg.url }}
+    {{ $imgHasResource = ne $defaultImg.resource "" }}
+  {{ else if not $ctx }}
+    {{ $image_to_display_src = strings.TrimPrefix "/" $imgSrc | relURL }}
+  {{ end }}
+{{ end }}
+
+{{ if $contributor_ref }}
+  {{ $contrib := partial "helpers/resolve-contributor.html" $contributor_ref }}
   {{ $contributor_page_resource = $contrib.page }}
+  {{ if not $contributor_display }}{{ $contributor_display = $contrib.name }}{{ end }}
   {{ if and $contrib.page $contrib.page.Params.image }}
-    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 Smart Lanczos") }}
+    {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 webp Smart Lanczos") }}
     {{ if $avatarImg.found }}
       {{ $image_to_display_src = $avatarImg.url }}
+      {{ $imgHasResource = true }}
       {{ $alt_text_for_image = printf "Profile image of %s" $contributor_page_resource.Title }}
     {{ end }}
   {{ end }}
 {{ end }}
 
-<div class="journey-ribbon-card {{ $ribbon.layout_class }}">
+<div class="journey-ribbon-card {{ $ribbon.layout_class }}{{ with $ribbon.wrapper_class }} {{ . }}{{ end }}">
   <div class="journey-ribbon-image-container">
-    <img src="{{ $image_to_display_src }}" alt="{{ $alt_text_for_image }}" class="journey-ribbon-image">
+    {{ if $image_to_display_src }}
+      <img src="{{ $image_to_display_src }}" alt="{{ $alt_text_for_image }}" loading="lazy" decoding="async" width="250" height="250" class="journey-ribbon-image"{{ if and $ctx (not $imgHasResource) }} style="width: 250px; height: 250px; object-fit: cover;"{{ end }}>
+    {{ else }}
+      <div class="journey-ribbon-image bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center text-gray-500" style="width: 250px; height: 250px;">{{ if $imgSrc }}Image '{{ $imgSrc }}' not found{{ else }}No Image Provided{{ end }}</div>
+    {{ end }}
   </div>
   <div class="journey-ribbon-content">
-    <p class="journey-ribbon-contributor">
-      {{ $ribbon.contributor_text_prefix -}}
-      {{- if $contributor_page_resource -}}
-        <a href="{{ $contributor_page_resource.RelPermalink }}">{{ $ribbon.primary_contributor_name }}</a>
-      {{- else -}}
-        {{- $ribbon.primary_contributor_name -}}
-      {{- end -}}
-      {{- $ribbon.contributor_text_suffix | safeHTML -}}
-    </p>
+    {{ if or $ribbon.contributor_text_prefix $contributor_display $ribbon.contributor_text_suffix }}
+      <p class="journey-ribbon-contributor">
+        {{ $ribbon.contributor_text_prefix -}}
+        {{- if $contributor_page_resource -}}
+          <a href="{{ $contributor_page_resource.RelPermalink }}" class="styled-link">{{ $contributor_display }}</a>
+        {{- else -}}
+          {{- $contributor_display -}}
+        {{- end -}}
+        {{- $ribbon.contributor_text_suffix | safeHTML -}}
+      </p>
+    {{ end }}
     <h3 class="journey-ribbon-title">{{ $ribbon.title }}</h3>
     <p class="journey-ribbon-description">
-      {{ $ribbon.description }}
+      {{ if and $ribbon.markdown_description $ctx }}
+        {{ $ctx.RenderString (dict "display" "inline") $ribbon.description }}
+      {{ else if $ribbon.markdown_description }}
+        {{ $ribbon.description | markdownify }}
+      {{ else }}
+        {{ $ribbon.description }}
+      {{ end }}
     </p>
     {{ if and $ribbon.cta_text $ribbon.cta_link }}
-      {{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $ribbon.cta_link) }}
+      {{ $ctaResolved := partial "helpers/resolve-link.html" (dict "url" $ribbon.cta_link "ctx" $ctx) }}
       <div class="journey-ribbon-cta">
-        <a href="{{ $ctaResolved.url }}" class="btn btn-new-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
+        <a href="{{ $ctaResolved.url }}" class="btn btn-primary"{{ if $ctaResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $ribbon.cta_text }}</a>
       </div>
     {{ end }}
     {{ if $ribbon.explore_links }}
       <h4 class="journey-ribbon-links-title">Explore Further:</h4>
       <ul class="journey-ribbon-links">
         {{ range $ribbon.explore_links }}
-          {{ $exploreResolved := partial "helpers/resolve-link.html" (dict "url" .url) }}
+          {{ $exploreResolved := partial "helpers/resolve-link.html" (dict "url" .url "ctx" $ctx) }}
           <li><a href="{{ $exploreResolved.url }}"{{ if $exploreResolved.is_external }} target="_blank" rel="noopener"{{ end }}>{{ .title }}</a></li>
         {{ end }}
       </ul>

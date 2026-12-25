@@ -11,7 +11,7 @@
 
 <div class="my-6 text-center">
   <a href="{{ $resolved.url }}"
-     class="btn btn-new-primary text-lg"
+     class="btn btn-primary text-lg"
      {{ with $target }}target="{{ . }}"{{ end }}
      {{ if eq $target "_blank" }}rel="noopener"{{ end }}>
     {{ $text | markdownify }}

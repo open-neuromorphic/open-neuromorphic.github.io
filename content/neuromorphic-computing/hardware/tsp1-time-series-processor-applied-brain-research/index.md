@@ -1,23 +1,15 @@
 ---
-active_product: true
 title: TSP1 - Applied Brain Research
 description: >-
   Explore Time Series Processor 1 (TSP1) by Applied Brain Research, a
   brain-inspired time series processor chip designed for ultra-low power edge AI
   applications featuring state-space network processing for real-time speech
   recognition
-type: neuromorphic-hardware
+org_slug: "applied-brain-research"
 image: tsp1.png
 organization:
-  group_name: null
   org_logo: abr.png
-  org_name: Applied Brain Research
-  org_website: 'https://www.appliedbrainresearch.com/'
   product_page_link: 'https://www.appliedbrainresearch.com/state-space-accelerator'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/applied-brain-research/'
-    twitter: 'https://x.com/abr_inc'
-    wikipedia: null
 product:
   applications: >-
     Edge AI, Voice Recognition, Biosignal Classification, Smart Home, Wearables,

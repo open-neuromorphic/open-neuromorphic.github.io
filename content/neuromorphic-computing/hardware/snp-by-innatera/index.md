@@ -1,18 +1,10 @@
 ---
-active_product: true
 description: 'Learn about Innatera''s neuromorphic hardware: Spiking Neural Processor T1'
-type: neuromorphic-hardware
+org_slug: "innatera"
 image: snp.png
 organization:
-  group_name: null
   org_logo: innatera.png
-  org_name: Innatera
-  org_website: 'https://www.innatera.com/'
   product_page_link: 'https://innatera.com/products/spiking-neural-processor-t1'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/innatera/'
-    twitter: null
-    wikipedia: null
 product:
   applications: 'Smart-sensing, wearables, IoT'
   chip_type: Mixed-signal

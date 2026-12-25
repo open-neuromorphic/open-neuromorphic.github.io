@@ -1,16 +1,15 @@
-{{ $width := replace (replace (.Get "width") "px" "") "x" "" }}
-{{ $height := replace (replace (.Get "height") "px" "") "x" "" }}
-{{ $size := "" }}
-{{ if or $width $height }}
-  {{ $size = printf "%sx%s" $width $height }}
-{{ end }}
-{{ $alt := .Get "alt" | default (.Get "caption" | plainify) }}
-{{ partial "image" (dict
-  "src"     (.Get "src")
-  "alt"     $alt
-  "ctx"     .Page
-  "command" (.Get "command" | default "resize" | lower)
-  "size"    $size
-  "class"   (.Get "class" | default "m-0 p-4 bg-white rounded")
-  "webp"    (.Get "webp")
-  ) }}
+{{- $caption := .Get "caption" | default "" -}}
+{{- partial "components/figure-image.html" (dict
+  "ctx" .Page
+  "src" (.Get "src" | default "")
+  "caption" $caption
+  "alt" (.Get "alt" | default "")
+  "position" (cond (ne $caption "") "center" "")
+  "width" (.Get "width" | default "")
+  "height" (.Get "height" | default "")
+  "command" (.Get "command" | default "resize")
+  "class" (.Get "class" | default "m-0 p-4 bg-white rounded")
+  "webp" (.Get "webp")
+  "zoomable" (.Get "zoomable" | default "false")
+  "max_size" (int (.Get "max_size" | default 1600))
+) -}}

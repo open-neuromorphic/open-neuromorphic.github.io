@@ -1,40 +1,65 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
 
   <section class="section pt-6">
     <div class="container">
       <div class="content mb-8">
-        {{ .Content }} {{/* Content from _index.md */}}
+        {{ .Content }}
       </div>
 
       {{ $all_initiatives := .RegularPages.ByTitle }}
-      {{ $active_initiatives := where $all_initiatives "Params.legacy" "ne" true }}
-      {{ $legacy_initiatives := where $all_initiatives "Params.legacy" true }}
+      {{ $active_initiatives := slice }}
+      {{ $paused_initiatives := slice }}
+      {{ $legacy_initiatives := slice }}
+      {{ range $all_initiatives }}
+        {{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+        {{ if $status.is_ended }}
+          {{ $legacy_initiatives = $legacy_initiatives | append . }}
+        {{ else if $status.is_paused }}
+          {{ $paused_initiatives = $paused_initiatives | append . }}
+        {{ else }}
+          {{ $active_initiatives = $active_initiatives | append . }}
+        {{ end }}
+      {{ end }}
 
+      {{ $showSecondary := true }}
       {{ if $active_initiatives }}
+        {{ $paginator := .Paginate $active_initiatives }}
+        {{ $showSecondary = eq $paginator.PageNumber 1 }}
         <h2 class="text-3xl font-semibold mb-6">Current Initiatives</h2>
-        <div class="row">
-          {{ $paginator := .Paginate $active_initiatives }}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
           {{ range $paginator.Pages }}
-            <div class="md:col-6 lg:col-4 mb-8">
-              {{ partial "components/initiative-card.html" . }}
-            </div>
+            {{ partial "components/initiative-card.html" . }}
           {{ end }}
         </div>
         {{ partial "components/pagination.html" . }}
       {{ end }}
 
-      {{ if $legacy_initiatives }}
-        <div class="mt-12">
-          <h2 class="text-3xl font-semibold mb-6 border-t border-border dark:border-darkmode-border pt-8">Finalized / Past Contribution Efforts</h2>
-          <div class="row">
-            {{ range $legacy_initiatives }}
-              <div class="md:col-6 lg:col-4 mb-8">
-              {{ partial "components/initiative-card.html" . }}
-              </div>
-            {{ end }}
+      {{ if $showSecondary }}
+        {{ if $paused_initiatives }}
+          <div class="mt-12">
+            <h2 class="text-3xl font-semibold mb-3 border-t border-border dark:border-darkmode-border pt-8">Paused / Inactive Initiatives</h2>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">
+              These initiatives are not currently running an active schedule, though they remain open to community members interested in helping restart them.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {{ range $paused_initiatives }}
+                {{ partial "components/initiative-card.html" . }}
+              {{ end }}
+            </div>
           </div>
-        </div>
+        {{ end }}
+
+        {{ if $legacy_initiatives }}
+          <div class="mt-12">
+            <h2 class="text-3xl font-semibold mb-6 border-t border-border dark:border-darkmode-border pt-8">Finalized / Past Contribution Efforts</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {{ range $legacy_initiatives }}
+                {{ partial "components/initiative-card.html" . }}
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
       {{ end }}
 
     </div>

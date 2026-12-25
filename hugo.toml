@@ -1,9 +1,23 @@
 baseURL = "https://open-neuromorphic.org/"
 title = "Open Neuromorphic"
 timeZone = "America/New_York"
-pagerSize = 12
 summaryLength = 10
 hasCJKLanguage = false
+
+[pagination]
+pagerSize = 12
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours"
+kind = "section"
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/:slugorcontentbasename/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours/**"
+kind = "page"
 
 [module]
 [[module.mounts]]
@@ -13,6 +27,10 @@ target = "assets"
 [[module.mounts]]
 source = "hugo_stats.json"
 target = "assets/watching/hugo_stats.json"
+
+[[module.mounts]]
+source = "node_modules/@fortawesome/fontawesome-free/svgs"
+target = "assets/vendor/fontawesome/svgs"
 
 [build]
 noJSConfigInAssets = false
@@ -36,7 +54,7 @@ source = 'assets/.*\.(.*)$'
 target = '$1'
 
 [outputs]
-home = ["HTML", "RSS", "videoSitemap", "SearchIndex"]
+home = ["HTML", "RSS", "videoSitemap", "SearchIndex", "KnowledgeGraph", "LLMsTxt"]
 section = ["HTML", "RSS"]
 
 [imaging]
@@ -78,13 +96,22 @@ baseName = "video-sitemap"
 isPlainText = false
 notAlternative = true
 
+[outputFormats.KnowledgeGraph]
+mediaType = "application/json"
+baseName = "graph"
+isPlainText = true
+notAlternative = true
+
+[outputFormats.LLMsTxt]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
+notAlternative = true
+
 [sitemap]
 filename = 'sitemap.xml'
-priority = 0
 
 [Taxonomies]
-category = "categories"
-author = "authors"
 tag = "tags"
 
 [services]

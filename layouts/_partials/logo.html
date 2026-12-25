@@ -3,6 +3,8 @@ src             (string) optional — light logo path
 dark_src        (string) optional — dark logo path
 logo_text       (string) optional — alt/fallback text
 force_dark_logo (bool)   optional — render only dark logo, default false
+loading         (string) optional — loading attribute, default "lazy"
+fetchpriority   (string) optional — fetchpriority attribute, default ""
 */}}
 {{ $logoPath := .src | default site.Params.logo }}
 {{ $logoDarkPath := .dark_src | default site.Params.logo_darkmode }}
@@ -11,6 +13,8 @@ force_dark_logo (bool)   optional — render only dark logo, default false
 {{ $logoWidth := site.Params.logo_width | replaceRE "px|x" "" }}
 {{ $logoHeight := site.Params.logo_height | replaceRE "px|x" "" }}
 {{ $force_dark_logo := .force_dark_logo | default false }}
+{{ $loading := .loading | default "lazy" }}
+{{ $fetchpriority := .fetchpriority | default "" }}
 
 {{ $lightResolved := dict "found" false }}
 {{ if $logoPath }}
@@ -46,7 +50,6 @@ force_dark_logo (bool)   optional — render only dark logo, default false
   {{ range $v := $variants }}
     {{ $r := $v.resolved }}
     {{ $src := $r.url }}
-    {{ $fallback := "" }}
     {{ $w := $logoWidth | default "auto" }}
     {{ $h := $logoHeight | default "auto" }}
 
@@ -59,21 +62,21 @@ force_dark_logo (bool)   optional — render only dark logo, default false
       {{ if not (or (eq $ext ".gif") (eq $ext ".svg")) }}
         {{ $targetW := int ($logoWidth | default .Width) }}
         {{ $w2x := printf "%dx" (mul $targetW 2) }}
-        {{ $opts := printf "%s%s" $w2x (cond $logoWebp " webp" "") }}
+        {{ $useWebp := and $logoWebp (ne $ext ".webp") }}
+        {{ $opts := printf "%s%s" $w2x (cond $useWebp " webp" "") }}
         {{ $src = (.Resize $opts).RelPermalink }}
-        {{ $fallback = (.Resize $w2x).RelPermalink }}
       {{ end }}
     {{ end }}
 
     <img
-      fetchpriority="high"
+      loading="{{ $loading }}"
       decoding="async"
+      {{ with $fetchpriority }}fetchpriority="{{ . }}"{{ end }}
       class="{{ $v.class }}"
       width="{{ $w }}"
       height="{{ $h }}"
       src="{{ $src }}"
-      alt="{{ $logoText }}"
-      {{ with $fallback }}onerror="this.onerror=null;this.src='{{ . }}';"{{ end }} />
+      alt="{{ $logoText }}" />
   {{ end }}
 {{ else if $logoText }}
   {{ $logoText }}

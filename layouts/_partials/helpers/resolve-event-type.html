@@ -1,0 +1,19 @@
+{{- /* INPUT CONTRACT
+ctx  (Page)   required — current event list or single Page context
+type (string) optional — explicit event type id override from data/event-types.toml
+OUTPUT: dict — id (string), meta (dict)
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" $ctx -}}
+{{- $id := .type | default "" -}}
+{{- if not $id -}}
+  {{- if isset $eventsIndex.types_by_id $ctx.Type -}}
+    {{- $id = $ctx.Type -}}
+  {{- else if isset $eventsIndex.types_by_id $ctx.Section -}}
+    {{- $id = $ctx.Section -}}
+  {{- else -}}
+    {{- $id = partial "helpers/page-slug.html" $ctx -}}
+  {{- end -}}
+{{- end -}}
+{{- $meta := index $eventsIndex.types_by_id $id | default dict -}}
+{{- return (dict "id" $id "meta" $meta) -}}

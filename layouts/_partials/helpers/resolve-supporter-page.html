@@ -1,16 +1,20 @@
 {{- /* INPUT CONTRACT
-slug      (string) optional — software/supporter slug
-page_path (string) optional — content path to target page
+slug      (string) optional — software slug
+org_slug  (string) optional — organization slug in data/organizations.toml
+page_path (string) optional — legacy content path to target page
 website   (string) optional — fallback external URL
-name      (string) optional — supporter display name for warnings
-warn      (bool)   optional — emit warnf when page_path fails to resolve
-OUTPUT: dict — page (Page|nil), url (string), is_external (bool)
+name      (string) optional — supporter display name override
+logo      (string) optional — logo path override
+warn      (bool)   optional — emit warnf when lookup fails
+OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string), logo (string)
 */ -}}
 {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
 {{- $slug := .slug | default "" -}}
+{{- $orgSlug := .org_slug | default "" -}}
 {{- $pagePath := .page_path | default "" -}}
 {{- $website := .website | default "" -}}
 {{- $name := .name | default "" -}}
+{{- $logo := .logo | default "" -}}
 {{- $warn := .warn | default false -}}
 
 {{- $page := "" -}}
@@ -34,17 +38,33 @@ OUTPUT: dict — page (Page|nil), url (string), is_external (bool)
   {{- end -}}
 {{- end -}}
 
+{{- $org := dict -}}
+{{- if and (not $page) $orgSlug -}}
+  {{- $org = partial "helpers/resolve-organization.html" (dict "slug" $orgSlug "name" $name) -}}
+{{- end -}}
+
+{{- $resolvedName := $name -}}
+{{- if not $resolvedName -}}
+  {{- if $page -}}{{- $resolvedName = $page.Title -}}
+  {{- else if $org.name -}}{{- $resolvedName = $org.name -}}{{- end -}}
+{{- end -}}
+{{- $resolvedLogo := $logo -}}
+{{- if and (not $resolvedLogo) $page -}}
+  {{- $resolvedLogo = $page.Params.logo | default "" -}}
+{{- end -}}
+
 {{- if $page -}}
   {{- $url = $page.RelPermalink -}}
 {{- else -}}
-  {{- if and $warn $pagePath -}}
-    {{- warnf "supporter-card: could not resolve page_path %q for supporter %q" $pagePath $name -}}
+  {{- if and $warn (or $slug $pagePath) -}}
+    {{- warnf "supporter-card: could not resolve target (%q / %q) for supporter %q" $slug $pagePath $resolvedName -}}
   {{- end -}}
-  {{- if $website -}}
-    {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $website) -}}
+  {{- $targetWebsite := $website | default ($org.website | default "") -}}
+  {{- if $targetWebsite -}}
+    {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $targetWebsite) -}}
     {{- $url = $resolved.url -}}
     {{- $isExternal = $resolved.is_external -}}
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "page" $page "url" $url "is_external" $isExternal) -}}
+{{- return (dict "page" $page "url" $url "is_external" $isExternal "name" $resolvedName "logo" $resolvedLogo) -}}

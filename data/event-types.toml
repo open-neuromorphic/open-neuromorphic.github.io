@@ -1,23 +1,58 @@
 [[event_types]]
 id = "workshops"
 label = "Workshops"
+singular_label = "Workshop"
 section = "workshops"
 counts_key = "workshops"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "chalkboard-user"
+resource_order = 1
+sidebar_title = "Upcoming Workshops"
+sidebar_limit = 0
+empty_msg_1 = "No workshops are currently scheduled. Check back soon for new events!"
+empty_msg_2 = "Are you an expert in a neuromorphic topic? We invite you to share your knowledge with our community."
+cta_link = "/getting-involved/share-your-work/"
+cta_text = "Present Your Work"
 
 [[event_types]]
 id = "student-talks"
 label = "Student Talks"
+singular_label = "Student Talk"
 section = "neuromorphic-computing/student-talks"
 counts_key = "student_talks"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "graduation-cap"
+resource_order = 3
+sidebar_title = "Upcoming Student Talks"
+sidebar_limit = 0
+empty_msg_1 = "There are no student talks scheduled at the moment."
+empty_msg_2 = "If you are a student or early-career researcher, this is a great platform to present your work, share your findings, and get valuable feedback."
+cta_link = "/getting-involved/share-your-work/"
+cta_text = "Present Your Work"
 
 [[event_types]]
 id = "hacking-hours"
 label = "Hacking Hours"
+singular_label = "Hacking Hour"
 section = "neuromorphic-computing/hacking-hours"
 counts_key = "hacking_hours"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "terminal"
+resource_order = 2
+sidebar_title = "Next Hacking Hour"
+sidebar_limit = 1
+empty_msg_1 = "No Hacking Hours are currently scheduled. Check back soon for new events!"
+empty_msg_2 = "In the meantime, join our Discord to connect with the community and see what others are working on."
+cta_link = "/neuromorphic-computing/hacking-hours/"
+cta_text = "View Schedule"
 
 [[event_types]]
 id = "town-hall"
 label = "Town Hall"
+singular_label = "Town Hall"
 section = "getting-involved/town-hall"
 counts_key = "town_hall"
+has_leaf_events = false

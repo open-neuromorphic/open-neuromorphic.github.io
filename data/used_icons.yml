@@ -7,7 +7,6 @@ fontawesome_svgs:
   - { style: solid, name: rocket }
   - { style: solid, name: chalkboard-user }
   - { style: solid, name: user-group }
-  - { style: solid, name: share-nodes }
   - { style: solid, name: house }
   - { style: solid, name: magnifying-glass }
   - { style: solid, name: user }
@@ -16,13 +15,11 @@ fontawesome_svgs:
   - { style: solid, name: arrow-right }
   - { style: solid, name: location-dot }
   - { style: solid, name: pen-to-square }
-  - { style: solid, name: envelope }
   - { style: solid, name: moon }
   - { style: solid, name: sun }
   - { style: solid, name: chevron-right }
   - { style: solid, name: chevron-down }
   - { style: solid, name: arrow-up-right-from-square }
-  - { style: solid, name: heart }
   - { style: solid, name: bullseye }
   - { style: solid, name: award }
   - { style: solid, name: download }
@@ -38,9 +35,6 @@ fontawesome_svgs:
   - { style: brands, name: wikipedia-w }
   - { style: brands, name: facebook }
   - { style: brands, name: x-twitter }
-  - { style: brands, name: reddit }
-  - { style: brands, name: whatsapp }
-  - { style: brands, name: telegram }
   - { style: brands, name: google }
   - { style: brands, name: microsoft }
   - { style: regular, name: circle-user }
@@ -49,5 +43,4 @@ fontawesome_svgs:
   - { style: regular, name: calendar }
   - { style: regular, name: images }
   - { style: regular, name: folder }
-  - { style: regular, name: copy }
   - { style: regular, name: calendar-plus }
