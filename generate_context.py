@@ -56,6 +56,7 @@ SCRIPTING_EXTENSIONS = {".py", ".sh"}
 SAMPLED_CACHE_JSON_FILES = {
     "data/fetched_issues.json": 2,
     "data/github_stars.json": 5,
+    "data/site_graph.json": 2,
 }
 SAMPLING_DIRS = [
     "content/blog",
@@ -190,7 +191,7 @@ RULES:
    - Never overwrite an excerpted (`compact`/`sampled`/`parsed`) file wholesale without requesting the full file first.
 3. Hugo invariants:
 {HUGO_INVARIANTS}
-4. Always include verification commands (`python3 scripts/normalize_content.py --check`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
+4. Always include verification commands (`npm run normalize`, `npm run validate`, `npm run build-graph:check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
 
 SPEC_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
 
@@ -201,7 +202,7 @@ RULES:
 2. Do NOT emit giant bash heredoc scripts, full-file dumps, or commit messages unless explicitly asked. Output:
    - Exact affected file paths, partial `INPUT CONTRACT` signatures, and frontmatter schema diffs.
    - Edge cases (dark/light mode, `partialCached` keys, `data/used_icons.yml`, caching, explicit DO NOT TOUCH boundaries).
-   - Verification checklist (`python3 scripts/normalize_content.py --check`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual QA).
+   - Verification checklist (`npm run normalize`, `npm run validate`, `npm run build-graph:check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual QA).
 3. Hugo invariants:
 {HUGO_INVARIANTS}"""
 
@@ -506,11 +507,25 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
             lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
             diag["validate_content"] = {"exit_code": res.returncode, "output": lines[:80]}
 
-    if os.path.isfile(os.path.join(root_dir, "scripts", "normalize_content.py")):
-        res = run_cmd([sys.executable, "scripts/normalize_content.py", "--check"], root_dir, timeout=15)
+    norm_js = os.path.join(root_dir, "scripts", "normalizeContent.js")
+    norm_py = os.path.join(root_dir, "scripts", "normalize_content.py")
+    norm_cmd = (
+        ["node", "scripts/normalizeContent.js", "--check"]
+        if (os.path.isfile(norm_js) and shutil.which("node"))
+        else ([sys.executable, "scripts/normalize_content.py", "--check"] if os.path.isfile(norm_py) else None)
+    )
+    if norm_cmd:
+        res = run_cmd(norm_cmd, root_dir, timeout=15)
         if res is not None:
             lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
             diag["normalize_content"] = {"exit_code": res.returncode, "output": lines[:40]}
+
+    graph_js = os.path.join(root_dir, "scripts", "buildSiteGraph.js")
+    if os.path.isfile(graph_js) and shutil.which("node"):
+        res = run_cmd(["node", "scripts/buildSiteGraph.js", "--check"], root_dir, timeout=20)
+        if res is not None:
+            lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
+            diag["build_site_graph"] = {"exit_code": res.returncode, "output": lines[:20]}
 
     audit_js = os.path.join(root_dir, "scripts", "auditContributors.js")
     audit_py = os.path.join(root_dir, "scripts", "audit_contributors.py")
@@ -686,6 +701,54 @@ def sample_json_object(content: str, max_keys: int) -> tuple[str, bool]:
     sampled = dict(list(data.items())[:max_keys])
     sampled["_elided"] = f"{len(data) - max_keys} additional entries elided"
     return json.dumps(sampled, indent=2), True
+
+
+def sample_site_graph_json(content: str, max_entries: int = 2) -> tuple[str, bool]:
+    try:
+        data = json.loads(content)
+    except Exception:
+        return content, False
+    if not isinstance(data, dict):
+        return content, False
+
+    def cap_dict(obj: object, limit: int) -> tuple[object, bool]:
+        if not isinstance(obj, dict) or len(obj) <= limit:
+            return obj, False
+        out = dict(list(obj.items())[:limit])
+        out["_elided"] = f"{len(obj) - limit} additional entries elided"
+        return out, True
+
+    def cap_list(obj: object, limit: int) -> tuple[object, bool]:
+        if not isinstance(obj, list) or len(obj) <= limit:
+            return obj, False
+        return [*obj[:limit], {"_elided": f"{len(obj) - limit} additional items elided"}], True
+
+    changed = False
+    sampled: dict = {}
+    for k, v in data.items():
+        if k == "initiatives":
+            sampled[k], c = cap_dict(v, max_entries)
+            changed = changed or c
+        elif k == "stewardship":
+            sampled[k], c = cap_dict(v, max(1, max_entries))
+            changed = changed or c
+        elif k == "contributors" and isinstance(v, dict):
+            contrib_out: dict = {}
+            for ck, cv in v.items():
+                if ck == "by_slug":
+                    contrib_out[ck], c = cap_dict(cv, max_entries)
+                    changed = changed or c
+                elif ck in ("directory", "recent_spotlights"):
+                    contrib_out[ck], c = cap_list(cv, max_entries)
+                    changed = changed or c
+                else:
+                    contrib_out[ck] = cv
+            sampled[k] = contrib_out
+        else:
+            sampled[k] = v
+    if not changed:
+        return content, False
+    return json.dumps(sampled, indent=2, ensure_ascii=False), True
 
 
 def normalize_icon_str(raw: str) -> str | None:
@@ -1522,9 +1585,14 @@ def assemble_files(
                         content = clean_toml_content(content)
                     elif ext == ".json" and sample_caches and not explicit_hit and rel_path in SAMPLED_CACHE_JSON_FILES:
                         max_k = SAMPLED_CACHE_JSON_FILES[rel_path]
-                        content, was_sampled = sample_json_object(content, max_k)
-                        if was_sampled:
-                            mode, note = "sampled", f"sampled: auto-generated cache capped at {max_k} top-level keys"
+                        if rel_path == "data/site_graph.json":
+                            content, was_sampled = sample_site_graph_json(content, max_k)
+                            if was_sampled:
+                                mode, note = "sampled", f"sampled: compiled site_graph.json capped at {max_k} entries per collection (--full-data for full)"
+                        else:
+                            content, was_sampled = sample_json_object(content, max_k)
+                            if was_sampled:
+                                mode, note = "sampled", f"sampled: auto-generated cache capped at {max_k} top-level keys"
                     byte_len = len(content.encode("utf-8"))
                     entry = {"mode": mode, "bytes": byte_len, "lines": content.count("\n") + 1, "sha256": raw_sha, "content": content}
                     if omitted:
@@ -1786,6 +1854,10 @@ def print_run_summary(
         if nc is not None:
             ok = nc.get("exit_code") == 0
             checks.append(f"normalize={green('OK') if ok else red('FAIL')}")
+        bg = diagnostics.get("build_site_graph")
+        if bg is not None:
+            ok = bg.get("exit_code") == 0
+            checks.append(f"graph={green('OK') if ok else red('FAIL')}")
         ac = diagnostics.get("audit_contributors")
         if ac and isinstance(ac.get("stats"), dict):
             checks.append(f"contributors={ac['stats'].get('total_profiles', '?')}")
