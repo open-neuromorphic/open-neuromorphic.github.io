@@ -1,5 +1,4 @@
 ---
-active_product: true
 title: Lu.i - Heidelberg University
 product_name: Lu.i
 description: >-
