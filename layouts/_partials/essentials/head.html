@@ -78,7 +78,7 @@
 {{ end }}
 {{ end }}
 
-{{ if and .IsPage (ne .Kind "404") }}{{ $noop := .WordCount }}{{ end }}
+{{ if and (or .IsPage .IsSection) (ne .Kind "404") }}{{ $noop := .WordCount }}{{ end }}
 {{ if or .Params.math (.Store.Get "has_math") }}
 {{ partial "helpers/katex.html" . }}
 {{ end }}

@@ -87,7 +87,8 @@ block = [['\[', '\]'], ['$$', '$$']]
 inline = [['\(', '\)'], ['$', '$']]
 
 [markup.highlight]
-style = 'github-dark'
+style = 'github'
+noClasses = false
 
 [markup.tableOfContents]
 startLevel = 2

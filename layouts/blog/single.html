@@ -8,7 +8,14 @@
         {{ $image := .Params.image }}
         {{ if $image }}
         <div class="mb-6">
-          {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill" "loading" "eager" "fetchpriority" "high") }}
+          {{ $imgMeta := dict "description" .Title }}
+          {{ with .Params.image_attribution }}
+            {{ $creator := .author | default "" }}
+            {{ $credit := strings.TrimSpace (printf "%s %s" (.text | default "Image by") $creator) }}
+            {{ if .url }}{{ $credit = printf "%s (%s)" $credit .url }}{{ end }}
+            {{ $imgMeta = merge $imgMeta (dict "creator" $creator "copyright" $credit) }}
+          {{ end }}
+          {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill" "loading" "eager" "fetchpriority" "high" "meta" $imgMeta) }}
           {{ with .Params.image_attribution }}
             <div class="image-attribution-caption">
               <span class="attribution-backdrop">

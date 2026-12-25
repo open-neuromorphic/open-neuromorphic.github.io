@@ -1,0 +1,24 @@
+{{- $dest := .Destination -}}
+{{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
+{{- if and .IsBlock (not $isExternal) -}}
+  {{- partial "components/figure-image.html" (dict
+    "ctx" .PageInner
+    "src" $dest
+    "alt" .PlainText
+    "caption" .Title
+    "position" "center"
+    "zoomable" "true"
+  ) -}}
+{{- else -}}
+  {{- $resolved := partial "helpers/resolve-image.html" (dict "src" $dest "ctx" .PageInner) -}}
+  {{- if and $resolved.found $resolved.resource -}}
+    {{- partial "image.html" (dict
+      "resource" $resolved.resource
+      "alt" .PlainText
+      "ctx" .PageInner
+    ) -}}
+  {{- else -}}
+    <img src="{{ (cond $resolved.found $resolved.url $dest) | safeURL }}" alt="{{ .PlainText }}"{{- with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" />
+  {{- end -}}
+{{- end -}}
+{{- "" -}}

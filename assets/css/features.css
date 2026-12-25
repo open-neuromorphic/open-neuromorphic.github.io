@@ -354,9 +354,9 @@
   }
 
   .copy-code-button {
-    @apply absolute top-2 right-2 p-1.5 rounded-md bg-gray-700/50 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200;
-    &:hover { @apply bg-gray-600 text-white; }
-    &.copied { @apply bg-green-600/80 text-white; }
+    @apply absolute top-2 right-2 p-1.5 rounded-md bg-gray-200/85 text-gray-700 dark:bg-gray-700/70 dark:text-gray-200 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200;
+    &:hover { @apply bg-gray-300 text-gray-900 dark:bg-gray-600 dark:text-white; }
+    &.copied { @apply bg-green-600/85 text-white; }
   }
 
   .filter-panel-glow {

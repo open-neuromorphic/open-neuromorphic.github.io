@@ -125,11 +125,10 @@
     }
 
     :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-      background-color: #000 !important;
       border-radius: 12px;
+      border: 1px solid theme('colors.border');
 
       code {
-        color: #cdf3f5;
         background-color: transparent;
         padding: 0;
       }
@@ -212,6 +211,10 @@
     --tw-prose-captions: #b4afb6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+
+    :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
   }
 
   .content blockquote,

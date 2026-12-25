@@ -1,21 +1,21 @@
 {{/* INPUT CONTRACT
-. (any) — concatenates core site-wide assets/js bundle and renders cookie consent banner
+. (any) — builds core site-wide assets/js/main.js bundle via js.Build (esbuild) and renders cookie consent banner
 */}}
-{{ $scripts := slice
-  (resources.Get "js/ui-core.js")
-  (resources.Get "js/nav.js")
-  (resources.Get "js/theme-switcher.js")
-  (resources.Get "js/cookie-consent.js")
-}}
-{{ $concatenatedScripts := $scripts | resources.Concat "js/script.js" }}
-{{ if hugo.IsProduction }}
-  {{ $concatenatedScripts = $concatenatedScripts | minify | fingerprint }}
-{{ end }}
-
 {{ partialCached "cookie-consent.html" . }}
-
-<script
-  defer
-  crossorigin="anonymous"
-  {{ with $concatenatedScripts.Data.Integrity }}integrity="{{ . }}"{{ end }}
-  src="{{ $concatenatedScripts.RelPermalink }}"></script>
+{{ with resources.Get "js/main.js" }}
+  {{ $opts := dict
+    "targetPath" "js/script.js"
+    "target" "es2020"
+    "minify" hugo.IsProduction
+    "sourceMap" (cond hugo.IsProduction "none" "inline")
+  }}
+  {{ $js := . | js.Build $opts }}
+  {{ if hugo.IsProduction }}
+    {{ $js = $js | fingerprint }}
+  {{ end }}
+  <script
+    defer
+    crossorigin="anonymous"
+    {{ with $js.Data.Integrity }}integrity="{{ . }}"{{ end }}
+    src="{{ $js.RelPermalink }}"></script>
+{{ end }}
