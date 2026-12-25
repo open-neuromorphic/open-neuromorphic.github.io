@@ -3,12 +3,11 @@
 const puppeteer = require('puppeteer');
 const { join, relative, isAbsolute, sep } = require('path');
 const { readFile, writeFile, unlink } = require('fs/promises');
-const { pathExists, runWithConcurrency } = require('./lib/utils');
+const { pathExists } = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
 const TMP_DIR = join(PROJECT_ROOT, 'tmp');
 const FONTS_DIR = join(PROJECT_ROOT, 'static', 'fonts');
-const CONCURRENCY = 4;
 const TEMPLATES = {
   default: join(PROJECT_ROOT, 'assets', 'og-template', 'template.html'),
   event: join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html'),
@@ -106,6 +105,14 @@ function buildSpeakerHtml(speakers, isYoutube) {
   return html;
 }
 
+async function waitForPageReady(page) {
+  await page.evaluate(async () => {
+    if (document.fonts) await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (img) => img.decode().catch(() => {})));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
 async function generateImages() {
   console.log('Starting OG Image Generation...');
   if (!(await pathExists(INPUT_JSON_PATH))) throw new Error('Data file missing.');
@@ -136,20 +143,46 @@ async function generateImages() {
     }
   }
 
+  tasks.sort((a, b) =>
+    a.out.template.localeCompare(b.out.template)
+    || a.out.width - b.out.width
+    || a.out.height - b.out.height
+  );
+
   let successCount = 0;
   if (tasks.length > 0) {
     const fontStyleTag = await buildFontStyleTag();
-    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-    const workerCount = Math.min(CONCURRENCY, tasks.length);
-    const pagePool = [];
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+      ],
+    });
     try {
-      for (let i = 0; i < workerCount; i++) {
-        pagePool.push(await browser.newPage());
-      }
-      await runWithConcurrency(tasks, workerCount, async ({ pData, out, relKey }) => {
-        const page = pagePool.pop();
-        try {
+      const page = await browser.newPage();
+      let curW = 0;
+      let curH = 0;
+      let defaultLoaded = false;
+
+      for (const { pData, out, relKey } of tasks) {
+        if (out.width !== curW || out.height !== curH) {
           await page.setViewport({ width: out.width, height: out.height });
+          curW = out.width;
+          curH = out.height;
+        }
+
+        if (out.template === 'default' && defaultLoaded) {
+          await page.evaluate(async (title, desc) => {
+            const t = document.querySelector('.title');
+            const d = document.querySelector('.description');
+            if (t) t.textContent = title;
+            if (d) d.textContent = desc;
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          }, pData.title || '', pData.description || '');
+        } else {
           let html = contents[out.template]
             .replaceAll('<!-- FONT_FACES_STYLE -->', fontStyleTag)
             .replaceAll('LOGO_SRC', jsonData.logoDataUri)
@@ -163,17 +196,19 @@ async function generateImages() {
               .replaceAll('<!-- SPEAKER_IMAGES_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], false))
               .replaceAll('EVENT_DATE', pData.eventDate || '')
               .replaceAll('EVENT_TIME', pData.eventTime || '');
+            defaultLoaded = false;
+          } else {
+            defaultLoaded = true;
           }
 
           await page.setContent(html, { waitUntil: 'domcontentloaded' });
-          await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
-          await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
-          successCount++;
-          newCache[relKey] = pData.finalHash;
-        } finally {
-          pagePool.push(page);
+          await waitForPageReady(page);
         }
-      });
+
+        await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
+        successCount++;
+        newCache[relKey] = pData.finalHash;
+      }
     } finally {
       await browser.close();
     }
