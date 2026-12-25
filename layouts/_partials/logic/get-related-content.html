@@ -1,0 +1,56 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page to resolve cross-referenced hardware/software/tag content for
+OUTPUT: Pages — deduplicated related Pages sorted descending by Date
+*/ -}}
+{{- $ctx := . -}}
+{{- $related_items := slice -}}
+{{- $current_type := $ctx.Type -}}
+{{- $current_slug := partial "helpers/page-slug.html" $ctx -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" $ctx -}}
+
+{{- if ne $current_slug "" -}}
+  {{- if eq $current_type "neuromorphic-hardware" -}}
+    {{- range (index $tagIndex.by_hardware_tag $current_slug | default slice) -}}
+      {{- if ne .Permalink $ctx.Permalink -}}
+        {{- $related_items = $related_items | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if eq $current_type "neuromorphic-software" -}}
+    {{- range (index $tagIndex.by_software_tag $current_slug | default slice) -}}
+      {{- if ne .Permalink $ctx.Permalink -}}
+        {{- $related_items = $related_items | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $ctx.Params.software_tags -}}
+  {{- range (partial "helpers/to-slice.html" .) -}}
+    {{- with index $tagIndex.software_by_slug (string .) -}}
+      {{- if ne .Permalink $ctx.Permalink -}}
+        {{- $related_items = $related_items | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $ctx.Params.hardware_tags -}}
+  {{- range (partial "helpers/to-slice.html" .) -}}
+    {{- with index $tagIndex.hardware_by_slug (string .) -}}
+      {{- if ne .Permalink $ctx.Permalink -}}
+        {{- $related_items = $related_items | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $unique := slice -}}
+{{- $seen := dict -}}
+{{- range $related_items -}}
+  {{- if not (isset $seen .Permalink) -}}
+    {{- $unique = $unique | append . -}}
+    {{- $seen = merge $seen (dict .Permalink true) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (sort $unique "Date" "desc") -}}

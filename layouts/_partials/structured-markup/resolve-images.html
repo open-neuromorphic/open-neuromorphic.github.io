@@ -1,0 +1,31 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page rendered for JSON-LD image URLs
+OUTPUT: slice of strings — absolute image URLs (OG assets, page image, or site default)
+*/ -}}
+{{- $page := . -}}
+{{- $og := partialCached "logic/get-og-assets.html" $page $page.RelPermalink -}}
+{{- $imageUrls := $og.urls -}}
+
+{{- if not $imageUrls -}}
+  {{- with $page.Params.image -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page) -}}
+    {{- if $resolved.found -}}
+      {{- $imageUrls = slice $resolved.permalink -}}
+    {{- else -}}
+      {{- $imageUrls = slice (. | absURL) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $imageUrls -}}
+  {{- with site.Params.metadata.image -}}
+    {{- $resolved := partial "helpers/resolve-image.html" (dict "src" .) -}}
+    {{- if $resolved.found -}}
+      {{- $imageUrls = slice $resolved.permalink -}}
+    {{- else -}}
+      {{- $imageUrls = slice (strings.TrimPrefix "/" . | absURL) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $imageUrls -}}

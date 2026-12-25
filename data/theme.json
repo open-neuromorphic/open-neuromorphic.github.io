@@ -3,8 +3,13 @@
     "default": {
       "theme_color": {
         "primary": "#667eea",
+        "primary_strong": "#4f46e5",
+        "primary_hover": "#4338ca",
+        "primary_soft": "#eef2ff",
         "secondary": "#764ba2",
         "accent": "#f093fb",
+        "link": "#2e3268",
+        "link_hover": "#4338ca",
         "body": "#f1f7f8",
         "border": "#eaeaea",
         "theme_light": "#ffffff",
@@ -19,8 +24,13 @@
     "darkmode": {
       "theme_color": {
         "primary": "#8c9eff",
+        "primary_strong": "#8c9eff",
+        "primary_hover": "#a5b4fc",
+        "primary_soft": "#c7d2fe",
         "secondary": "#9e70c4",
         "accent": "#f4b3fc",
+        "link": "#e2e6ff",
+        "link_hover": "#c7d2fe",
         "body": "#333333",
         "border": "#b86dbc",
         "theme_light": "#222222",

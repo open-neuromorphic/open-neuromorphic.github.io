@@ -4,7 +4,6 @@ date: 2025-08-02
 description: "On a mission to uncover \"The Person Behind the Scientist,\" this isn't a typical academic chat. "
 image: "sottosoglia-logo.png"
 draft: false
-type: "community-resources"
 video: "j6nGd5APAXE"
 resource_type: "Podcast" 
 website: "https://www.youtube.com/@Sottosoglia"

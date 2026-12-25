@@ -13,7 +13,6 @@ sections:
       - "Related academic publications"
       - "Development & availability status"
     cta_text: "Explore Hardware"
-    column: "col-12 lg:col-6"
   - title: "Neuromorphic Software Guide"
     url: "software/"
     icon: "fas fa-code"
@@ -24,5 +23,4 @@ sections:
       - "Hardware & NIR compatibility"
       - "Community resources & info"
     cta_text: "Explore Software"
-    column: "col-12 lg:col-6"
 ---

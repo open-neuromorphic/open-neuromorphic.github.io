@@ -1,18 +1,10 @@
 ---
-active_product: false
 description: 'Learn about INI''s neuromorphic hardware: ROLLS'
-type: neuromorphic-hardware
+org_slug: "institute-of-neuroinformatics"
 image: rolls.jpg
 organization:
-  group_name: null
   org_logo: ../dynap-se2-institute-of-neuroinformatics/UZH.jpg
-  org_name: INI
-  org_website: null
   product_page_link: null
-  social_media_links:
-    linkedin: null
-    twitter: null
-    wikipedia: null
 product:
   announced_date: 2015-04-01T00:00:00.000Z
   applications: Research

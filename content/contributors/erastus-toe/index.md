@@ -4,7 +4,7 @@ description: "An engaged member of the Open Neuromorphic community with an inter
 image: "erastus.jpeg"
 social:
 - icon: "fa-brands fa-linkedin"
-  link: "https://www.linkedin.com/in/c-erastus-toe/" # Placeholder, assumed from name
+  link: "https://www.linkedin.com/in/c-erastus-toe/"
   title: "linkedin"
 draft: false
 ---

@@ -26,8 +26,6 @@ max          (int)    optional — maximum avatars to render (0 = unlimited), de
     {{- else if and $contrib.page $contrib.page.Params.image -}}
       {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page) -}}
       {{- if $img.found -}}{{- $include = true -}}{{- end -}}
-    {{- else if and $contrib.page $contrib.page.Params.Email -}}
-      {{- $include = true -}}
     {{- end -}}
   {{- end -}}
   {{- if $include -}}

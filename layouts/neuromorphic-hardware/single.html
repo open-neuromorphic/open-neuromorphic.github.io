@@ -4,16 +4,14 @@
   {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
   <section class="section pt-6">
     <div class="container">
-      <div class="row mb-8">
-        <div class="lg:col-12">
-          <div class="content-panel p-6 shadow-lg">
-            {{ partial "hardware/product-info.html" .Page }}
-          </div>
+      <div class="mb-8">
+        <div class="content-panel p-6 shadow-lg">
+          {{ partial "hardware/product-info.html" .Page }}
         </div>
       </div>
 
-      <div class="row lg:items-stretch">
-        <article class="{{ if $showToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+        <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0">
           <p class="mb-6 text-xl">{{ .Params.summary }}</p>
           <div class="content-panel p-6 shadow-lg mb-8">
             {{ partial "hardware/company-info.html" .Page }}

@@ -1,0 +1,109 @@
+{{/* INPUT CONTRACT
+timeline (slice) required — sorted timeline entry dicts (snake_case)
+filters  (slice) optional — timeline filter dicts (key, label, count)
+years    (slice) optional — ordered timeline year strings
+*/}}
+{{ $rawTimeline := .timeline | default slice }}
+{{ $sortedTimelineItems := slice }}
+{{ range $it := $rawTimeline }}
+  {{ with site.GetPage $it.path }}
+    {{ $sortedTimelineItems = $sortedTimelineItems | append (dict "item" $it "page" .) }}
+  {{ end }}
+{{ end }}
+{{ $timelineFilters := .filters | default slice }}
+{{ $timelineYears := .years | default slice }}
+
+{{ if $sortedTimelineItems }}
+  {{ $hasSidebarRail := ge (len $sortedTimelineItems) 5 }}
+  <div id="contrib-feed-section">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6 border-b-2 border-border dark:border-darkmode-border pb-2">
+      <h2 class="text-2xl md:text-3xl font-semibold">Contributions Feed</h2>
+      <span id="contrib-feed-count" aria-live="polite" class="text-sm text-gray-500 dark:text-gray-400">
+        {{ len $sortedTimelineItems }} {{ cond (eq (len $sortedTimelineItems) 1) "entry" "entries" }}
+      </span>
+    </div>
+
+    {{ if $hasSidebarRail }}
+      <div class="lg:hidden mb-6 space-y-3">
+        {{ if gt (len $timelineFilters) 1 }}
+          {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems)) }}
+        {{ end }}
+        {{ if gt (len $timelineYears) 1 }}
+          {{ partial "components/contrib-feed-controls.html" (dict "mode" "years" "years" $timelineYears "show_label" true) }}
+        {{ end }}
+      </div>
+    {{ else if gt (len $timelineFilters) 1 }}
+      {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap items-center gap-2 mb-6") }}
+    {{ end }}
+
+    <div class="{{ if $hasSidebarRail }}grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch{{ else }}max-w-4xl{{ end }}">
+      <div class="{{ if $hasSidebarRail }}lg:col-span-8 min-w-0{{ end }}">
+        <div class="contributor-timeline">
+          {{ $currentYear := "" }}
+          {{ range $row := $sortedTimelineItems }}
+            {{ $item := $row.item }}
+            {{ $page := $row.page }}
+            {{ $fKey := $item.filter_key | default ($item.badge_label | urlize) }}
+            {{ if ne $item.year $currentYear }}
+              <div id="contrib-year-{{ $item.year }}" class="timeline-year" data-timeline-year="{{ $item.year }}">
+                <span>{{ $item.year }}</span>
+              </div>
+              {{ $currentYear = $item.year }}
+            {{ end }}
+
+            <div class="timeline-item" data-contrib-type="{{ $fKey }}" data-contrib-year="{{ $item.year }}">
+              <div class="timeline-item-content">
+                <div class="flex justify-between items-start gap-4">
+                  <div>
+                    <h3 class="text-xl font-semibold mb-1">
+                      <a href="{{ $page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $page.Title }}</a>
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      {{ if $item.is_historical_initiative }}
+                        {{ $item.period }}
+                      {{ else }}
+                        {{ $item.date_label | default ($page.Date.Format "January 2") }}
+                      {{ end }}
+                    </p>
+                    {{ if and $item.role (ne $item.role "Author") (or (ne $item.role "Contributor") $item.is_historical_initiative) }}
+                      <p class="text-xs text-primary dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.role }}</p>
+                    {{ end }}
+                  </div>
+                  {{ $badgeClasses := "timeline-item-badge flex-shrink-0" }}
+                  {{ if eq $item.badge_tone "foundational" }}
+                    {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-amber-100 !text-amber-800 dark:!bg-amber-900/50 dark:!text-amber-200" }}
+                  {{ else if eq $item.badge_tone "historical" }}
+                    {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-slate-200 !text-slate-700 dark:!bg-slate-700 dark:!text-slate-200" }}
+                  {{ end }}
+                  <span class="{{ $badgeClasses }}">{{ $item.badge_label }}</span>
+                </div>
+                {{ with $page.Description }}
+                  <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ . }}</p>
+                {{ end }}
+              </div>
+            </div>
+          {{ end }}
+        </div>
+      </div>
+
+      {{ if $hasSidebarRail }}
+        <aside class="lg:col-span-4 hidden lg:block">
+          <div class="sticky top-24 space-y-6">
+            {{ if gt (len $timelineFilters) 1 }}
+              <div class="content-panel p-5">
+                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Filter by Type</h3>
+                {{ partial "components/contrib-feed-controls.html" (dict "mode" "types" "filters" $timelineFilters "total" (len $sortedTimelineItems) "wrap_class" "flex flex-wrap gap-2") }}
+              </div>
+            {{ end }}
+            {{ if gt (len $timelineYears) 1 }}
+              <div class="content-panel p-5">
+                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3">Jump to Year</h3>
+                {{ partial "components/contrib-feed-controls.html" (dict "mode" "years" "years" $timelineYears "wrap_class" "flex flex-wrap gap-2" "year_class" "px-3 py-1") }}
+              </div>
+            {{ end }}
+          </div>
+        </aside>
+      {{ end }}
+    </div>
+  </div>
+{{ end }}

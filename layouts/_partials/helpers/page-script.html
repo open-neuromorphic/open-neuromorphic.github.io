@@ -1,0 +1,12 @@
+{{- /* INPUT CONTRACT
+. (string) required — asset path under assets/ (e.g. "js/contributor-filters.js")
+*/ -}}
+{{- with resources.Get . -}}
+  {{- $js := . -}}
+  {{- if hugo.IsProduction -}}
+    {{- $js = $js | minify | fingerprint -}}
+  {{- end -}}
+  <script defer crossorigin="anonymous" {{ with $js.Data.Integrity }}integrity="{{ . }}" {{ end }}src="{{ $js.RelPermalink }}"></script>
+{{- else -}}
+  {{- warnf "page-script: asset %q not found" . -}}
+{{- end -}}

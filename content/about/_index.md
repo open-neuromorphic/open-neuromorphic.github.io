@@ -3,44 +3,6 @@ title: "About Open Neuromorphic"
 image: ONM.png
 description: "Learn about Open Neuromorphic: our mission, community, governance with our Core Leadership Team, and how our founders sparked this collaborative hub for neuromorphic computing."
 showTableOfContents: true
-core_leadership_team:
-  - name: "Justin Riddiough"
-    role: "Governance Chair"
-    contributor_slug: "justin-riddiough"
-  - name: "Alexandre Marcireau"
-    role: "Technical Chair"
-    contributor_slug: "alexandre-marcireau"
-  - name: "Effiong Blessing"
-    role: "Operations Chair"
-    contributor_slug: "effiong-blessing"
-    
-voting_members:
-  - name: "Gregor Lenz"
-    role: "Founder & Voting Member"
-  - name: "Fabrizio Ottati"
-    role: "Founder & Voting Member"
-  - name: "Jason Eshraghian"
-    role: "Founder & Voting Member"
-  - name: "Justin Riddiough"
-  - name: "Alexandre Marcireau"
-  - name: "Effiong Blessing"
-    contributor_slug: "effiong-blessing"
-  - name: "Jens E. Pedersen"
-  - name: "Danny Rosen"
-  - name: "Giulia D'Angelo"
-    contributor_slug: "giulia-dangelo"
-  - name: "Ramashish Gaurav"
-  - name: "Dylan Muir"
-  - name: "Michael Furlong"
-  - name: "James Knight"
-  - name: "Alexander Hadjiivanov"
-founders:
-  - name: "Fabrizio Ottati"
-    member_id: 1
-  - name: "Jason Eshraghian"
-    member_id: 3
-  - name: "Gregor Lenz"
-    member_id: 2
 ---
 
 ## Our Journey & Vision
@@ -59,7 +21,7 @@ As Open Neuromorphic has grown, so has the need for a structure to support our c
 
 ## Voting Members
 
-The Open Neuromorphic community is steered by our dedicated voting members. These individuals have demonstrated a sustained commitment to open science and actively participate in our governance, peer review, and community initiatives.
+The Open Neuromorphic community is steered by our dedicated voting members. Membership is open to individuals who support ONM's mission and values; while we encourage active community participation, any member may nominate themselves or others through our [Voting Member Nomination Form](https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog) in accordance with our [Organisational Charter](/about/governance/organisational-charter/).
 
 {{< display-voting-members >}}
 
@@ -78,7 +40,7 @@ ONM is dedicated to providing a comprehensive ecosystem for the neuromorphic com
 *   **Educational Content & Events:**
     * Engaging **[Blog Posts](/blog/)** featuring insights, tutorials, and deep dives into neuromorphic topics.
     * Interactive **[Workshops](/workshops/)** and **[Student Talks](/neuromorphic-computing/student-talks/)** sessions with experts from academia and industry.
-    * Live **[Hacking Hours](/neuromorphic-computing/software/hacking-hours/)** exploring software, tackling coding challenges, and discussing the latest developments.
+    * Live **[Hacking Hours](/neuromorphic-computing/hacking-hours/)** exploring software, tackling coding challenges, and discussing the latest developments.
 *   **A Collaborative Platform:**
     * Our **[GitHub organization](https://github.com/open-neuromorphic)** serves as a platform for open source neuromorphic projects. We welcome new contributions and can help migrate existing projects.
     * A thriving **[Discord community](https://discord.gg/hUygPUdD8E)** for discussions, Q&A, networking, and real-time collaboration.

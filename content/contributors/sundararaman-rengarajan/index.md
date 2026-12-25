@@ -4,7 +4,7 @@ description: "An active member of the Open Neuromorphic community, serving as an
 image: "sundar.jpeg"
 social:
   - icon: "fa-brands fa-linkedin"
-    link: "https://www.linkedin.com/in/sundararaman-rengarajan/" # Placeholder, assumed from name
+    link: "https://www.linkedin.com/in/sundararaman-rengarajan/"
     title: "linkedin"
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=uG3noJkAAAAJ&hl=en"

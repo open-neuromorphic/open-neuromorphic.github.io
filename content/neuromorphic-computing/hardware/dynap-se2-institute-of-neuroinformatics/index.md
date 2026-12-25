@@ -1,19 +1,11 @@
 ---
-active_product: true
 description: 'Learn about Institute of Neuroinformatics''s neuromorphic hardware: DYNAP-SE2'
-type: neuromorphic-hardware
+org_slug: "institute-of-neuroinformatics"
 image: dynap-se2.jpg
 organization:
   group_name: Neuromorphic Cognitive Systems
   org_logo: UZH.jpg
-  org_name: Institute of Neuroinformatics
-  org_website: 'https://www.ini.uzh.ch/en.html'
   product_page_link: 'https://www.synsense.ai/products/neuromorphic-chip-dynap-se2/'
-  social_media_links:
-    linkedin: >-
-      https://www.linkedin.com/company/institute-of-neuroinformatics-uni-eth-zurich/
-    twitter: null
-    wikipedia: null
 product:
   announced_date: 2023-08-01T00:00:00.000Z
   applications: Research
