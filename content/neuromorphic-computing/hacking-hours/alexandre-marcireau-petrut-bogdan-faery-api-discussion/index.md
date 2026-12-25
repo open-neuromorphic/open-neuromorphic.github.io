@@ -15,11 +15,6 @@ experience_tags:
   - practitioner
 expertise_tags:
   - software
-summary_points:
-  - "Exploration of the ideal Command Line Interface (CLI) design for the Faery event processing library."
-  - "Balancing the need for simple, IO-centric file conversions with the demands of complex, custom filtering pipelines."
-  - "Identification of distinct user personas, ranging from exploratory data analysts to real-time systems engineers."
-  - "Evaluation of Python's `argparse` limitations and strategies for parsing nested, pipeline-style command-line arguments."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

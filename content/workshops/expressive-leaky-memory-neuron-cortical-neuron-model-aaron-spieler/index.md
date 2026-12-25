@@ -15,11 +15,6 @@ expertise_tags:
   - neuroscience
   - snn
   - algorithms-learning
-summary_points:
-  - "The ELM neuron is a phenomenological model mimicking the sophisticated, nonlinear dendritic integration of biological cortical pyramidal neurons."
-  - "It uses a vector of slowly decaying leaky memory states combined with a Multi-Layer Perceptron (MLP) for integration."
-  - "The model fits complex biophysical input-output relationships using three orders of magnitude fewer parameters than standard TCNs."
-  - "ELM outperforms LSTMs and Transformers on demanding temporal benchmarks like Pathfinder-X and a concatenated Spiking Heidelberg Digits task."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

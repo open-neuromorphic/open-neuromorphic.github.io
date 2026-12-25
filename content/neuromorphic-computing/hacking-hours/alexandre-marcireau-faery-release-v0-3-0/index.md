@@ -14,12 +14,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-summary_points:
-  - "Faery v0.3.0 introduces native MP4 video conversion for neuromorphic event streams, crossing a major milestone for standardizing event camera outputs."
-  - "Building the Rust-based video dependency across multiple operating systems requires navigating complex path heuristics and isolated build environments."
-  - "The new Command Line Interface relies on dynamic reflection (via Python's inspect tool) to automatically expose new library filters without duplicating API code."
-  - "Color map implementations now include simulated color-blindness rendering, ensuring event-based visualizations remain accessible in research publications."
-  - "Releasing Python packages with compiled Rust binaries necessitates careful CI/CD orchestration to ensure cross-platform wheel distribution."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

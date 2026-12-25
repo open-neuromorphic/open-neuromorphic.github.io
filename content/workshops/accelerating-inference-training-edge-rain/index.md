@@ -10,10 +10,6 @@ type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "analog-hardware", "algorithms-learning", "computer-vision"]
 field_of_application_tags: ["iot", "consumer-electronics"]
-summary_points:
-  - "Digital in-memory computing (SRAM) offers immediate energy efficiency gains over purely analog systems."
-  - "Edge training requires capabilities like test-time adaptation and federated learning using integer quantization."
-  - "Physical and mathematical principles are prioritized over strict biological inspiration for hardware design."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

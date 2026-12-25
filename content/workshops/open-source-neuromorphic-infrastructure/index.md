@@ -18,10 +18,6 @@ type: "workshops"
 experience_tags: ["student", "researcher", "industry", "practitioner"]
 expertise_tags: ["software", "snn", "machine-learning", "neuroscience"]
 field_of_application_tags: ["education"]
-summary_points:
-  - "Maintainers debated the tension between consolidating tools for commercial deployment and preserving diverse architectures for biological exploration."
-  - "Open-source sustainability is a critical bottleneck, requiring better alignment between academic publishing incentives and long-term software maintenance."
-  - "The community largely rejected a single 'TensorFlow-style' mandate in favor of 'unity in diversity'—sharing interoperability layers while supporting varied approaches."
 production_credits:
   - name: "giulia-dangelo"
     role: "Host"

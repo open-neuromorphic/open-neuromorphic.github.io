@@ -11,10 +11,6 @@ type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["analog-hardware", "software", "sensory", "machine-learning"]
 field_of_application_tags: ["iot"]
-summary_points:
-  - "Innatera's mixed-signal spiking processors target sub-milliwatt, close-to-sensor processing for time-series data."
-  - "The Talamo SDK enables end-to-end deployment, integrating custom PyTorch pipelines with hardware compilation."
-  - "Analog computing benefits are amplified by SNNs, combining high dynamic range with digital robustness."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

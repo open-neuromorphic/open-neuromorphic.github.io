@@ -18,7 +18,7 @@ OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
 
 {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
 {{ $entry := index $summaries.by_slug $slug | default dict }}
-{{ $postCount := $entry.authored_count | default 0 }}
+{{ $postCount := int ($entry.authored_count | default 0) }}
 
 {{ $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description }}
 {{ $mainEntity := dict

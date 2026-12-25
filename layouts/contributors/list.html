@@ -54,17 +54,20 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {{- range $sp := $spotlights -}}
+            {{- $spProfile := site.GetPage $sp.profile_path -}}
+            {{- $spPage := site.GetPage $sp.page_path -}}
+            {{- if and $spProfile $spPage -}}
             {{- $topBadge := "" -}}
             {{- if gt (len ($sp.profile_badges | default slice)) 0 -}}
               {{- $topBadge = index $sp.profile_badges 0 -}}
             {{- end -}}
-            {{- $coAuthorCount := sub (len (partial "helpers/to-slice.html" $sp.page.Params.author)) 1 -}}
+            {{- $coAuthorCount := int ($sp.co_author_count | default 0) -}}
             <div class="contrib-spotlight-card p-4 content-panel flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
               <div class="flex items-center gap-3 min-w-0">
-                <a href="{{ $sp.profile.RelPermalink }}" class="flex-shrink-0">
+                <a href="{{ $spProfile.RelPermalink }}" class="flex-shrink-0">
                   {{ partial "components/avatar.html" (dict
-                    "contrib" (dict "page" $sp.profile)
-                    "name" $sp.profile.Title
+                    "contrib" (dict "page" $spProfile)
+                    "name" $spProfile.Title
                     "fill" "96x96 Smart Lanczos"
                     "class" "w-11 h-11"
                     "icon_class" "text-sm text-gray-400"
@@ -74,12 +77,12 @@
                 </a>
                 <div class="min-w-0">
                   <h3 class="!text-sm !font-bold text-dark dark:text-darkmode-dark truncate">
-                    <a href="{{ $sp.profile.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $sp.profile.Title }}</a>
+                    <a href="{{ $spProfile.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $spProfile.Title }}</a>
                   </h3>
                   {{- if and $topBadge (eq $topBadge.tone "primary") -}}
                     <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
                   {{- else -}}
-                    {{- with ($sp.profile.Params.affiliation | default $sp.profile.Params.role) -}}
+                    {{- with ($spProfile.Params.affiliation | default $spProfile.Params.role) -}}
                       <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
                     {{- else -}}
                       {{- with $topBadge -}}
@@ -91,13 +94,14 @@
               </div>
               <div class="pt-2 border-t border-border/60 dark:border-white/10">
                 <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-darkmode-primary mb-0.5">
-                  {{ $sp.badge }} · {{ $sp.page.Date.Format "Jan 2, 2006" }}{{ if gt $coAuthorCount 0 }} · +{{ $coAuthorCount }} co-{{ cond (eq $coAuthorCount 1) "author" "authors" }}{{ end }}
+                  {{ $sp.badge }} · {{ $sp.date_label | default ($spPage.Date.Format "Jan 2, 2006") }}{{ if gt $coAuthorCount 0 }} · +{{ $coAuthorCount }} co-{{ cond (eq $coAuthorCount 1) "author" "authors" }}{{ end }}
                 </span>
-                <a href="{{ $sp.page.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary hover:underline line-clamp-2 leading-snug">
-                  {{ $sp.page.Title }}
+                <a href="{{ $spPage.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary hover:underline line-clamp-2 leading-snug">
+                  {{ $spPage.Title }}
                 </a>
               </div>
             </div>
+            {{- end -}}
           {{- end -}}
         </div>
       </div>
@@ -107,28 +111,28 @@
       <div class="content-panel p-4 md:p-5 mb-8 space-y-4">
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter contributors by role">
           <button type="button" class="contrib-filter-btn is-active" data-contrib-tab="all" aria-pressed="true">
-            All Contributors ({{ $counts.all }})
+            All Contributors ({{ int $counts.all }})
           </button>
           <button type="button" class="contrib-filter-btn" data-contrib-tab="active" aria-pressed="false">
-            Active Roles ({{ $counts.active }})
+            Active Roles ({{ int $counts.active }})
           </button>
           <button type="button" class="contrib-filter-btn" data-contrib-tab="governance" aria-pressed="false">
-            Governance ({{ $counts.governance }})
+            Governance ({{ int $counts.governance }})
           </button>
           <button type="button" class="contrib-filter-btn" data-contrib-tab="maintainer" aria-pressed="false">
-            Software Maintainers ({{ $counts.maintainer }})
+            Software Maintainers ({{ int $counts.maintainer }})
           </button>
           <button type="button" class="contrib-filter-btn" data-contrib-tab="speaker" aria-pressed="false">
-            Speakers &amp; Authors ({{ $counts.speaker }})
+            Speakers &amp; Authors ({{ int $counts.speaker }})
           </button>
-          {{- if gt $counts.host 0 -}}
+          {{- if gt (int $counts.host) 0 -}}
             <button type="button" class="contrib-filter-btn" data-contrib-tab="host" aria-pressed="false">
-              Event Hosts &amp; Crew ({{ $counts.host }})
+              Event Hosts &amp; Crew ({{ int $counts.host }})
             </button>
           {{- end -}}
-          {{- if gt $counts.foundational 0 -}}
+          {{- if gt (int $counts.foundational) 0 -}}
             <button type="button" class="contrib-filter-btn" data-contrib-tab="foundational" aria-pressed="false">
-              Founders &amp; Advisors ({{ $counts.foundational }})
+              Founders &amp; Advisors ({{ int $counts.foundational }})
             </button>
           {{- end -}}
         </div>
@@ -173,7 +177,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
-          <span id="contrib-status-count" aria-live="polite">Showing {{ $counts.all }} of {{ $counts.all }} contributors</span>
+          <span id="contrib-status-count" aria-live="polite">Showing {{ int $counts.all }} of {{ int $counts.all }} contributors</span>
           <button type="button" id="contrib-clear-btn" class="hidden font-semibold text-primary dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
             &times; Clear filters
           </button>
@@ -182,18 +186,19 @@
 
       <div id="contrib-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {{- range $idx, $item := $summaries.directory -}}
+          {{- with site.GetPage $item.path -}}
           <div class="contrib-card-item flex flex-col"
                data-contrib-card
                data-name="{{ $item.title }}"
                data-order="{{ $idx }}"
                data-founder="{{ cond $item.is_founder "1" "0" }}"
                data-latest-year="{{ $item.latest_year }}"
-               data-total="{{ $item.total }}"
+               data-total="{{ int $item.total }}"
                data-groups="{{ delimit $item.groups "," }}"
                data-years="{{ delimit $item.years "," }}"
                data-search="{{ $item.search_text }}">
             {{- partial "components/author-card.html" (dict
-              "ctx" $item.profile
+              "ctx" .
               "profile_badges" $item.profile_badges
               "initiatives_led" $item.active_initiatives
               "maintained_software" $item.maintained_software
@@ -203,6 +208,7 @@
               "show_bio" true
             ) -}}
           </div>
+          {{- end -}}
         {{- end -}}
       </div>
 

@@ -16,11 +16,6 @@ image: project-phasor-kickoff.png
 type: "workshops"
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["software", "digital-hardware"]
-summary_points:
-  - "Project Phasor aims to build a shared, production-quality neuromorphic compiler optimized for heterogeneous compute integration."
-  - "The initiative prioritizes an open library of behavioral virtual machines to decouple hardware exploration from physical chip dependencies."
-  - "Creating standardized, open-source neuromorphic datasets is critical to replacing converted RGB data and enabling rigorous benchmarking."
-  - "A compiler-first mentality ensures higher-level frameworks have a stable, standardized foundation for deploying large-scale models."
 description: "Project Phasor is a community initiative building shared compilers, behavioral virtual machines, and open datasets to scale neuromorphic computing workloads."
 production_credits:
   - name: "justin-riddiough"

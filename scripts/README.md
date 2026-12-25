@@ -10,6 +10,7 @@ Build, validation, and content tooling for Open Neuromorphic.
 
 ## Data & Asset Pipelines
 
+- **`buildSiteGraph.js`** (with `lib/graphHelpers.js`): Compiles `data/site_graph.json` (`initiatives`, `stewardship`, and `contributors` summaries/directory/spotlights/timelines/footprints/highlights) from `content/` and `data/` (`npm run build-graph` / `npm run build-graph:check`).
 - **`collectOgData.js`** + **`generateOgImages.js`**: Crawls `content/` and uses Puppeteer to render cached Open Graph (`16x9`, `4x3`, `1x1`, and event `portrait`) JPG assets (`npm run og-images`). Event thumbnails automatically include `Host` / `Co-Host` entries from `production_credits` after the guest speaker(s).
 - **`fetchGithubStars.js`**: Updates `data/github_stars.json` from software `source_code` URLs (`npm run fetch-stars`).
 - **`updateMissionBoard.js`**: Fetches open issues for projects in `data/community_projects.toml` into `data/fetched_issues.json` (`npm run update-mission-board`).

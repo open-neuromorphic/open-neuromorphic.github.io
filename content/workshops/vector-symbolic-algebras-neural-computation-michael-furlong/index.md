@@ -27,11 +27,6 @@ expertise_tags:
 field_of_application_tags:
   - "robotics"
   - "space"
-summary_points:
-  - "By leveraging algebraic operations and the pseudo-orthogonality of random high-dimensional vectors, VSAs translate geometric similarity into semantic similarity, enabling analogy-based reasoning through vector dot-products."
-  - "VSA use operations, like circular convolutions, that are compressions of the tensor product, enabling algebraic operations while preserving vector dimensionality, bounding memory costs."
-  - "Fractional binding induces positive definite kernels between embedded data points, allowing neural populations to estimate probabilities and seamlessly perform continuous-value reasoning."
-  - "Employing representations constructed using VSAs can accelerate algorithms, like Bayesian optimization, or reduce memory requirements, achieving performance comparable to state-of-the-art algorithms, while decreasing computational time and memory requirements."
 ---
 
 Vector Symbolic Algebras (VSAs)—originally referred to as Vector Symbolic Architectures—provide a rigorous mathematical formalism for understanding neural computation through high-dimensional vector spaces. Structural connections between quantum probability, kernel mean embeddings, and connectionist models, suggests this framework can render the complex, continuous dynamics of neural manifolds legible as reasoning over symbolic, discrete, and continuous data.

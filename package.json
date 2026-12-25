@@ -8,14 +8,16 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "hugo serve --buildFuture",
+    "dev": "npm run build-graph && hugo serve --buildFuture",
     "normalize": "node scripts/normalizeContent.js --check",
     "normalize:apply": "node scripts/normalizeContent.js --apply",
     "validate": "node scripts/validateContent.js --strict",
     "audit-contributors": "node scripts/auditContributors.js",
+    "build-graph": "node scripts/buildSiteGraph.js",
+    "build-graph:check": "node scripts/buildSiteGraph.js --check",
     "hugo-build": "hugo --gc --minify --buildFuture --templateMetrics --templateMetricsHints --forceSyncStatic -e production",
-    "build": "npm run validate && npm run fetch-stars && npm run update-mission-board && npm run og-images && npm run hugo-build",
-    "build-preview": "npm run fetch-stars && npm run update-mission-board && npm run og-images && hugo server --disableFastRender --buildFuture --navigateToChanged --templateMetrics --templateMetricsHints  --forceSyncStatic -e production --minify",
+    "build": "npm run validate && npm run fetch-stars && npm run update-mission-board && npm run build-graph && npm run og-images && npm run hugo-build",
+    "build-preview": "npm run fetch-stars && npm run update-mission-board && npm run build-graph && npm run og-images && hugo server --disableFastRender --buildFuture --navigateToChanged --templateMetrics --templateMetricsHints  --forceSyncStatic -e production --minify",
     "og-images": "node scripts/ensureChrome.js && node scripts/collectOgData.js && node scripts/generateOgImages.js",
     "fetch-stars": "node scripts/fetchGithubStars.js",
     "update-mission-board": "node scripts/updateMissionBoard.js"

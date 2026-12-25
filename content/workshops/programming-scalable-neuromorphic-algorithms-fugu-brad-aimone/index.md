@@ -17,11 +17,6 @@ expertise_tags:
   - software
   - algorithms-learning
   - neuroscience
-summary_points:
-  - "Fugu serves as a hardware-agnostic intermediate representation, compiling computational graphs into spiking circuits."
-  - "The framework uses 'bricks' (reusable functional neural circuits) and 'scaffolds' (programs organizing those circuits into complex data flows)."
-  - "It targets scalable, non-deep-learning workloads like Markov chain Monte Carlo, random walks, and streaming binary arithmetic."
-  - "Fugu is entirely Python-based, utilizing NetworkX to handle arbitrary directed acyclic graphs before compiling them to specific hardware backends."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

@@ -24,6 +24,7 @@ const DEPRECATED_FRONTMATTER_KEYS = [
   ['version_badge_url_override', 'remove (unused legacy badge override)'],
   ['content_source', 'remove (unused generation metadata)'],
   ['discord_event_url', 'upcoming_url'],
+  ['summary_points', 'remove (unused event metadata)'],
 ];
 
 function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons) {

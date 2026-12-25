@@ -15,11 +15,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-summary_points:
-  - "Step-by-step walkthrough of contributing to the open-source Faery library."
-  - "Demonstration of building a ROSBag format decoder from scratch using Rust."
-  - "Integration of high-performance compiled Rust code into a user-friendly Python API."
-  - "Deep dive into mitigating Python dependency issues by leveraging Rust's package management."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

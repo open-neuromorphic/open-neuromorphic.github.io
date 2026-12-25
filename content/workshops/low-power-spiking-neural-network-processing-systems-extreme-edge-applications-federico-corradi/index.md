@@ -19,11 +19,6 @@ expertise_tags:
 field_of_application_tags:
   - medicine
   - iot
-summary_points:
-  - "The Microbrain chip utilizes a highly efficient, fully asynchronous architecture combining digital synthesis with custom analog delay cells."
-  - "In biomedical trials (ECG feature extraction), the architecture operated at under 50 microwatts while maintaining sub-millisecond precision."
-  - "To overcome the memory explosions of training asynchronous SNNs, the team utilized Forward Propagation Through Time (FPTT)."
-  - "FPTT optimizes an instantaneous risk function, allowing researchers to successfully train a deep SNN backbone of 6.2 million neurons for object detection."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

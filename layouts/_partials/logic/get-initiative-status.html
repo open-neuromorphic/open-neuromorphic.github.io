@@ -2,150 +2,18 @@
 . (Page) required — initiatives Page (invoke with partialCached ... .RelPermalink)
 OUTPUT: dict — state, is_active, is_paused, is_ended, is_foundational, badge, badge_class, display_people, display_label, latest_year, has_active_cohort, has_contributors, entries, active_entries, past_entries
 */ -}}
-{{- $item := . -}}
-{{- $nowYear := now.Year -}}
-{{- $pageYear := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year $nowYear -}}
-{{- $explicitStatus := lower ($item.Params.status | default "") -}}
-{{- $isFoundational := eq $explicitStatus "foundational" -}}
-{{- $isEnded := or (eq $explicitStatus "completed") $isFoundational -}}
-{{- $isPaused := eq $explicitStatus "paused" -}}
-
-{{- $endDt := "" -}}
-{{- with $item.Params.date_end -}}
-  {{- if ne (printf "%v" .) "" -}}
-    {{- with time.AsTime . -}}
-      {{- $endDt = . -}}
-      {{- if and (ne $explicitStatus "active") (le .Unix now.Unix) -}}
-        {{- $isEnded = true -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
+{{- $slug := partial "helpers/page-slug.html" . -}}
+{{- $graph := hugo.Data.site_graph | default dict -}}
+{{- $initiatives := $graph.initiatives | default dict -}}
+{{- $result := index $initiatives $slug -}}
+{{- if not $result -}}
+  {{- warnf "get-initiative-status: slug %q missing from data/site_graph.json; run 'npm run build-graph'" $slug -}}
+  {{- $result = dict
+    "state" "active" "is_active" true "is_paused" false "is_ended" false "is_foundational" false
+    "badge" "Active" "badge_class" "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
+    "display_people" slice "display_label" "" "latest_year" 0
+    "has_active_cohort" false "has_contributors" false
+    "entries" slice "active_entries" slice "past_entries" slice
+  -}}
 {{- end -}}
-
-{{- $lastActiveYear := int ($item.Params.last_active_year | default 0) -}}
-{{- if and (not $isEnded) (not $isPaused) (gt $lastActiveYear 0) (lt $lastActiveYear $nowYear) -}}
-  {{- $isPaused = true -}}
-{{- end -}}
-
-{{- $rawContributors := partial "helpers/get-initiative-contributors.html" $item -}}
-{{- $entries := slice -}}
-{{- $activeEntries := slice -}}
-{{- $pastEntries := slice -}}
-{{- $activePeople := slice -}}
-{{- $allPeople := slice -}}
-{{- $latestYear := 0 -}}
-{{- $hasActiveCohort := false -}}
-
-{{- range $entry := $rawContributors -}}
-  {{- $ref := $entry.slug | default $entry.name -}}
-  {{- if $ref -}}
-    {{- $role := $entry.role | default "Contributor" -}}
-    {{- $entryActive := and (not $isEnded) (not $isPaused) ($entry.active | default false) -}}
-    {{- $sinceStr := printf "%v" ($entry.since | default "") -}}
-    {{- $untilStr := printf "%v" ($entry.until | default "") -}}
-    {{- $sinceYear := cond (ne $sinceStr "") (time.AsTime $sinceStr).Year $pageYear -}}
-    {{- $untilYear := $sinceYear -}}
-    {{- if ne $untilStr "" -}}
-      {{- $untilYear = (time.AsTime $untilStr).Year -}}
-    {{- else if $entryActive -}}
-      {{- $untilYear = $nowYear -}}
-    {{- else if $endDt -}}
-      {{- $untilYear = $endDt.Year -}}
-    {{- else if gt $lastActiveYear 0 -}}
-      {{- $untilYear = $lastActiveYear -}}
-    {{- end -}}
-    {{- if lt $untilYear $sinceYear -}}{{- $untilYear = $sinceYear -}}{{- end -}}
-
-    {{- $yearInts := seq $sinceYear $untilYear -}}
-    {{- $years := slice -}}
-    {{- range $yearInts -}}{{- $years = $years | append (string .) -}}{{- end -}}
-    {{- $latestYrStr := string $untilYear -}}
-    {{- $sortDate := printf "%s-12-31" $latestYrStr -}}
-    {{- if ne $untilStr "" -}}
-      {{- $sortDate = (time.AsTime $untilStr).Format "2006-01-02" -}}
-    {{- else if and $entryActive (ne $sinceStr "") -}}
-      {{- $sortDate = (time.AsTime $sinceStr).Format "2006-01-02" -}}
-    {{- end -}}
-
-    {{- $span := partial "helpers/format-tenure.html" (dict
-      "since" $sinceStr "until" $untilStr "active" $entryActive
-      "min_year" $sinceYear "max_year" $untilYear "years" $yearInts
-    ) -}}
-    {{- $norm := dict
-      "ref" $ref "role" $role "since" $sinceStr "until" $untilStr
-      "since_year" $sinceYear "until_year" $untilYear "years" $years
-      "latest_year" $latestYrStr "sort_date" $sortDate "span" $span "is_active" $entryActive
-    -}}
-    {{- $entries = $entries | append $norm -}}
-    {{- $allPeople = $allPeople | append $ref -}}
-    {{- if gt $untilYear $latestYear -}}{{- $latestYear = $untilYear -}}{{- end -}}
-    {{- if $entryActive -}}
-      {{- $hasActiveCohort = true -}}
-      {{- $activePeople = $activePeople | append $ref -}}
-      {{- $activeEntries = $activeEntries | append $norm -}}
-    {{- else -}}
-      {{- $pastEntries = $pastEntries | append $norm -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
-{{- $displayPeople := slice -}}
-{{- $displayLabel := "" -}}
-{{- if gt (len $entries) 0 -}}
-  {{- $latestPeople := slice -}}
-  {{- range $entries -}}
-    {{- if eq .until_year $latestYear -}}{{- $latestPeople = $latestPeople | append .ref -}}{{- end -}}
-  {{- end -}}
-  {{- if $hasActiveCohort -}}
-    {{- $displayPeople = $activePeople | uniq -}}
-    {{- $displayLabel = cond (gt (len $displayPeople) 1) "Current Contributors" "Current Contributor" -}}
-  {{- else if gt (len $latestPeople) 0 -}}
-    {{- $displayPeople = $latestPeople | uniq -}}
-    {{- $displayLabel = cond $isFoundational (cond (gt (len $displayPeople) 1) "Contributors" "Contributor") (printf "%d %s" $latestYear (cond (gt (len $displayPeople) 1) "Contributors" "Contributor")) -}}
-  {{- else -}}
-    {{- $displayPeople = $allPeople | uniq -}}
-    {{- $displayLabel = cond (gt (len $displayPeople) 1) "Contributors" "Contributor" -}}
-  {{- end -}}
-{{- end -}}
-
-{{- if and (not $isEnded) (not $isPaused) (gt (len $entries) 0) (not $hasActiveCohort) -}}
-  {{- $isPaused = true -}}
-{{- end -}}
-
-{{- $badge := "Active" -}}
-{{- $badgeClass := "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" -}}
-{{- if $isFoundational -}}
-  {{- $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 -}}
-  {{- $badge = cond (gt $startY 0) (printf "Foundational · %d" $startY) "Foundational" -}}
-  {{- $badgeClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" -}}
-{{- else if $isEnded -}}
-  {{- $startY := cond (and $item.Date (not $item.Date.IsZero)) $item.Date.Year 0 -}}
-  {{- $endY := cond (ne $endDt "") $endDt.Year $startY -}}
-  {{- $badge = cond (gt $startY 0) (cond (gt $endY $startY) (printf "Past · %d–%d" $startY $endY) (printf "Past · %d" $startY)) "Past" -}}
-  {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
-{{- else if $isPaused -}}
-  {{- $pausedYear := cond (gt $lastActiveYear 0) $lastActiveYear $latestYear -}}
-  {{- $badge = cond (gt $pausedYear 0) (printf "Last Active · %d" $pausedYear) "Paused" -}}
-  {{- $badgeClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
-{{- end -}}
-
-{{- $isActive := and (not $isEnded) (not $isPaused) -}}
-{{- $state := cond $isFoundational "foundational" (cond $isEnded "ended" (cond $isPaused "paused" "active")) -}}
-
-{{- return (dict
-  "state" $state
-  "is_active" $isActive
-  "is_paused" $isPaused
-  "is_ended" $isEnded
-  "is_foundational" $isFoundational
-  "badge" $badge
-  "badge_class" $badgeClass
-  "display_people" $displayPeople
-  "display_label" $displayLabel
-  "latest_year" $latestYear
-  "has_active_cohort" $hasActiveCohort
-  "has_contributors" (gt (len $entries) 0)
-  "entries" $entries
-  "active_entries" $activeEntries
-  "past_entries" $pastEntries
-) -}}
+{{- return $result -}}

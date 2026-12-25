@@ -16,12 +16,6 @@ expertise_tags:
   - software
   - snn
   - machine-learning
-summary_points:
-  - "JAX’s functional paradigm allows for entire end-to-end training loops, including data loading, to be efficiently Just-In-Time (JIT) compiled."
-  - "Using `jax.lax.scan` to handle recurrent SNN loops drastically reduces GPU kernel dispatch overhead, yielding roughly a 5x speedup over standard unrolling."
-  - "JAX's automatic XLA compilation often fuses simple element-wise surrogate gradient operations as efficiently as hand-written lower-level code."
-  - "Pallas provides hardware-aware memory mutability for custom TPU (Mosaic) and GPU (Triton) targets, but restricts compatibility with higher-level JAX bindings."
-  - "High-performance SNN inference is best achieved by batch-applying linear layers before running stateful neuron dynamics sequentially."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

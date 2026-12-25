@@ -29,12 +29,6 @@ expertise_tags:
   - snn
   - computer-vision
   - neuroscience
-summary_points:
-  - "Visual processing systems must reliably detect objects regardless of spatial or temporal scaling (e.g., changes in speed or distance)."
-  - "Event-based cameras output sparse, logarithmic changes in luminance, requiring networks that naturally compute over continuous time."
-  - "Covariance guarantees that scaling a signal and then processing it yields the exact same representation as processing it and then scaling it."
-  - "Leaky Integrator (LI) and Leaky Integrate-and-Fire (LIF) models perfectly approximate the exponentially truncated kernels needed for temporal covariance."
-  - "Initializing SNNs with structured scale-space priors outperforms uniformly randomized weights by up to 42% in event-based regression tasks."
 ---
 
 Processing event-based camera data through traditional deep learning networks often involves flattening precise time-sparse signals into dense artificial frames, wiping out the temporal advantages of the hardware. To build networks that actually capitalize on this data, researchers require computational models that process signals continuously while remaining mathematically invariant to geometric transformations like speed and scale. In this talk, Jens E. Pedersen breaks down the mathematics connecting scale-space theory to neuromorphic spiking dynamics, proving that standard leaky integrate-and-fire models possess inherent scale-covariance when structured correctly.

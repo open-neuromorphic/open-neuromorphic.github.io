@@ -17,12 +17,6 @@ experience_tags:
 expertise_tags:
   - software
   - snn
-summary_points:
-  - "The Neuromorphic Intermediate Representation (NIR) standardizes spiking neural network primitives, letting researchers translate models across fragmented hardware platforms."
-  - "Manual graph tracing in PyTorch previously required overwriting forward functions, causing failures when encountering non-module primitives like basic addition."
-  - "The torch.fx toolkit reliably captures both module and functional operation dependencies, generating clean, structured execution graphs automatically."
-  - "The nir.torch package leverages torch.fx to extract these execution graphs, acting as a universal translator base for SNN libraries like Norse and snnTorch."
-  - "Converting a model requires framework-specific mapping logic to align differing parametrization formats to NIR's strict mathematical primitives."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

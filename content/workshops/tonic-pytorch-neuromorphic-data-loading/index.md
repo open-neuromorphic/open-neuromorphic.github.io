@@ -12,11 +12,6 @@ software_tags: ["tonic"]
 experience_tags: ["practitioner", "beginner", "intermediate"]
 expertise_tags: ["software", "machine-learning", "computer-vision"]
 field_of_application_tags: ["education"]
-summary_points:
-  - "Tonic standardizes neuromorphic datasets into structured NumPy arrays, eliminating the need for fragmented, custom data loaders."
-  - "The library applies transformations and augmentations directly to raw events, seamlessly converting them into image-like tensors for GPU processing."
-  - "Parallel data loading and intermediate caching mechanisms ensure that data retrieval and transformation do not bottleneck GPU training speeds."
-  - "Tonic supports multimodal datasets and integrates directly with the PyTorch ecosystem, accelerating event-based vision model development."
 description: "The Tonic library standardizes event-based data loading and transformation, providing a PyTorch-compatible pipeline that accelerates SNN model training."
 production_credits:
   - name: "jens-e-pedersen"

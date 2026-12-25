@@ -14,12 +14,6 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-summary_points:
-  - "Python libraries utilizing low-level Rust extensions face massive deployment hurdles if users are forced to compile code locally upon installation."
-  - "Leveraging GitHub Actions with cibuildwheel automates the generation of pre-compiled binary 'wheels' across Windows, macOS, and Linux targets."
-  - "Automated CI pipelines safeguard PyPI supply chains by securely injecting API tokens and validating that newly pushed code imports successfully."
-  - "Compiling projects with Rust submodules requires specific Git checkout configurations to ensure all necessary dependencies are pulled into the build matrix."
-  - "Building the Source Distribution (sdist) correctly is critical for edge-case hardware like Raspberry Pi, which must compile the source code natively."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

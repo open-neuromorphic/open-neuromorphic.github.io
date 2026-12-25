@@ -4,7 +4,12 @@
 {{ with .Params.image_attribution }}
   <div class="image-attribution-caption">
     <span class="attribution-backdrop">
-      {{ .text | default "Image:" }} <a href="{{ .url }}" target="_blank" rel="noopener">{{ .author }}</a>
+      {{ .text | default "Image:" }}
+      {{ if .url }}
+        <a href="{{ .url }}" target="_blank" rel="noopener">{{ .author }}</a>
+      {{ else }}
+        {{ .author }}
+      {{ end }}
     </span>
   </div>
 {{ end }}

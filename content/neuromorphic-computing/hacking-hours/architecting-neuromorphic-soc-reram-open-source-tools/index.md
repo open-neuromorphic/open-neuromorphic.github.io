@@ -16,12 +16,6 @@ expertise_tags:
 field_of_application_tags:
   - education
   - medicine
-summary_points:
-  - "ReRAM (Resistive RAM) mimics biological synapses by moving physical metal ions to form filaments, allowing in-memory computation and extreme energy efficiency."
-  - "The open-source Caravel harness provides a pre-built RISC-V processor and mixed-signal pads, drastically lowering the barrier to integrating custom neuromorphic IP."
-  - "OpenLane automates the ASIC design flow from behavioral Verilog models to final GDSII layout files without requiring expensive, proprietary EDA tools."
-  - "The X1 IP uses a 1T1R (one transistor, one resistor) crossbar array, providing embedded non-volatile memory optimized for ultra-low latency edge tasks."
-  - "Future Compute-in-Memory (CIM) arrays eliminate the need to fetch data from external RAM by performing MAC operations directly inside the memory cells."
 production_credits:
   - name: "sundararaman-rengarajan"
     role: "Host"

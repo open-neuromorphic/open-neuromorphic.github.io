@@ -1,16 +1,34 @@
 {{/* INPUT CONTRACT
-. (Page) required — ONR section Page with contributors
+. (Page) required — ONR section Page with contributors (hydrated via data/site_graph.json stewardship)
 */}}
 {{ $leadContrib := dict }}
 {{ $supportEntries := slice }}
+{{ $stewardship := index ((hugo.Data.site_graph | default dict).stewardship | default dict) "neuromorphic-computing/research" | default slice }}
 
-{{ if .Params.contributors }}
+{{ if gt (len $stewardship) 0 }}
+  {{ range $entry := $stewardship }}
+    {{ if ($entry.is_active | default false) }}
+      {{ $c := partial "helpers/resolve-contributor.html" $entry.ref }}
+      {{ $role := $entry.role | default "Contributor" }}
+      {{ $sinceLabel := $entry.since_label | default "" }}
+      {{ if and (not $leadContrib.page) (eq $role "ONR Program Lead") $c.page }}
+        {{ $leadContrib = $c }}
+      {{ else }}
+        {{ $supportEntries = $supportEntries | append (dict "contrib" $c "role" $role "since" $sinceLabel) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ else if .Params.contributors }}
   {{ range $entry := .Params.contributors }}
     {{ if ($entry.active | default false) }}
       {{ $ref := $entry.slug | default $entry.name }}
       {{ $c := partial "helpers/resolve-contributor.html" $ref }}
       {{ $role := $entry.role | default "Contributor" }}
-      {{ $sinceLabel := partial "helpers/format-tenure.html" (dict "since" ($entry.since | default "")) }}
+      {{ $sinceLabel := "" }}
+      {{ with $entry.since }}
+        {{ $dt := time.AsTime . }}
+        {{ $sinceLabel = cond (and (eq (int $dt.Month) 1) (eq $dt.Day 1)) (printf "Since %d" $dt.Year) (printf "Since %s" ($dt.Format "Jan 2006")) }}
+      {{ end }}
       {{ if and (not $leadContrib.page) (eq $role "ONR Program Lead") $c.page }}
         {{ $leadContrib = $c }}
       {{ else }}

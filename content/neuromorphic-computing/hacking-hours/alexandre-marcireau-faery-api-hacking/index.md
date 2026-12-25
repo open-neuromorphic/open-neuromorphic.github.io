@@ -15,12 +15,6 @@ experience_tags:
 expertise_tags:
   - software
   - computer-vision
-summary_points:
-  - "Faery explicitly distinguishes between raw event streams (arbitrary packet durations) and regularized streams (guaranteed packet durations) to enable accurate video framing."
-  - "The `regularize` operator controls temporal resolution, allowing users to output slow-motion or sped-up video by decoupling packet frequency from the output frame rate."
-  - "Frame data can be output via a specialized envelope function that uses floating-point sign bits to efficiently distinguish 'on' and 'off' events."
-  - "A block-based CLI parser groups arguments dynamically, improving composition for complex pipelines involving multiple inputs, filters, and outputs."
-  - "Integrating UDP event protocols like Spinnaker's 'spifferella' requires careful management of variable timestamps and real-time processing constraints."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

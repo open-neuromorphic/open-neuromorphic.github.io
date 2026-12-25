@@ -10,11 +10,11 @@ show_label (bool)   optional — render leading "Years:" label for mode="years",
 {{- if eq .mode "types" -}}
   <div class="{{ .wrap_class | default "flex flex-wrap items-center gap-2" }}" role="group" aria-label="Filter contributions by type">
     <button type="button" class="contrib-filter-btn is-active" data-contrib-feed-filter="all" aria-pressed="true">
-      All ({{ .total | default 0 }})
+      All ({{ int (.total | default 0) }})
     </button>
     {{- range (.filters | default slice) -}}
       <button type="button" class="contrib-filter-btn" data-contrib-feed-filter="{{ .key }}" aria-pressed="false">
-        {{ .label }} ({{ .count }})
+        {{ .label }} ({{ int .count }})
       </button>
     {{- end -}}
   </div>

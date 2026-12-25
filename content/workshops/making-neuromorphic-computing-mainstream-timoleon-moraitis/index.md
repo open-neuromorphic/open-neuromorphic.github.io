@@ -9,11 +9,6 @@ image: workshop-thumbnail-default.png
 type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning", "machine-learning"]
-summary_points:
-  - "Approximating standard deep learning purely for energy efficiency inherently limits neuromorphic computing's potential."
-  - "SoftHebb uses localized Hebbian plasticity and Winner-Take-All competition to train deep networks without backpropagation."
-  - "Networks trained with SoftHebb demonstrate striking natural resilience to adversarial attacks compared to standard backprop models."
-  - "Implementing short-term plasticity optimally models dynamic environments, solving tasks historically out of reach for neuromorphic systems."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

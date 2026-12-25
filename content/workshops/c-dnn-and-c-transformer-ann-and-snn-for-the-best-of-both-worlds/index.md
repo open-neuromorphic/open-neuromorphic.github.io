@@ -10,11 +10,6 @@ type: workshops
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning", "snn", "algorithms-learning"]
 field_of_application_tags: ["consumer-electronics", "iot"]
-summary_points:
-  - "C-DNN architecture achieves hybrid processing, dynamically routing workloads to CNN or SNN cores based on spike sparsity."
-  - "The hybrid approach increases energy efficiency by 51.3% compared to previous state-of-the-art inference processors."
-  - "C-Transformer addresses LLMs, using homogeneous cores that dynamically switch between multiplication and accumulation modes."
-  - "It achieves 32% lower energy for models with twice the parameters, and 72.2% lower energy for equivalently sized models."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

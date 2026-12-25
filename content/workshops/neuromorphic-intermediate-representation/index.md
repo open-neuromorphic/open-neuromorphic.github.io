@@ -16,10 +16,6 @@ type: "workshops"
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["software", "digital-hardware", "analog-hardware", "snn"]
 field_of_application_tags: ["education", "iot"]
-summary_points:
-  - "NIR acts as a unified bridge, allowing spiking models trained in PyTorch-based libraries to deploy across diverse hardware backends."
-  - "Neuromorphic systems rely on continuous-time dynamical graphs, which NIR captures without forcing discrete time-step approximations."
-  - "Live demonstrations prove that a single model exported from Norse can run efficiently on both the Speck chip and SpiNNaker2."
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"

@@ -9,11 +9,6 @@ image: does-the-brain-do-gradient-descent.png
 type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning"]
-summary_points:
-  - "Backpropagation is biologically implausible due to the weight transport problem and the need for complex multiplexing."
-  - "Feedback Alignment proves that forward learning can mirror backward weights, negating the need for exact weight symmetry."
-  - "Node perturbation estimates gradients locally by comparing network activity when a neuron almost spikes versus when it barely spikes."
-  - "Evolutionarily, gradient descent is so computationally efficient that biology likely developed mechanisms to approximate it."
 production_credits:
   - name: "jason-eshraghian"
     role: "Host"

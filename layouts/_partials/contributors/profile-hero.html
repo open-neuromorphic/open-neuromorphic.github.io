@@ -133,7 +133,7 @@ entry (dict) required — contributor summary entry from logic/get-contributor-s
               {{ end }}
               {{ range $timelineFilters }}
                 <span class="inline-flex items-center px-2.5 py-1 rounded-md font-medium bg-gray-100 text-gray-700 dark:bg-white/[0.08] dark:text-gray-200">
-                  {{ .label }}: {{ .count }}
+                  {{ .label }}: {{ int .count }}
                 </span>
               {{ end }}
             </div>

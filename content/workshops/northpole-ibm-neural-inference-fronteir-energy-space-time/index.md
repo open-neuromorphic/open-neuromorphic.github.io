@@ -11,11 +11,6 @@ hardware_tags: ["northpole-ibm"]
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics", "defense", "iot", "automotive"]
-summary_points:
-  - "NorthPole is a 22-billion transistor, 12nm digital inference chip that eliminates the von Neumann bottleneck."
-  - "The architecture distributes memory directly within the compute cores, entirely eliminating reliance on off-chip RAM."
-  - "It utilizes a fully deterministic, stall-free control model lacking speculative branching or caches."
-  - "Compared to traditional CPUs, GPUs, and accelerators, NorthPole achieves 25x higher energy efficiency and 5x higher space efficiency."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

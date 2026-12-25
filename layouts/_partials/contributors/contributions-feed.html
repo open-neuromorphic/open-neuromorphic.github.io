@@ -3,7 +3,13 @@ timeline (slice) required — sorted timeline entry dicts (snake_case)
 filters  (slice) optional — timeline filter dicts (key, label, count)
 years    (slice) optional — ordered timeline year strings
 */}}
-{{ $sortedTimelineItems := .timeline | default slice }}
+{{ $rawTimeline := .timeline | default slice }}
+{{ $sortedTimelineItems := slice }}
+{{ range $it := $rawTimeline }}
+  {{ with site.GetPage $it.path }}
+    {{ $sortedTimelineItems = $sortedTimelineItems | append (dict "item" $it "page" .) }}
+  {{ end }}
+{{ end }}
 {{ $timelineFilters := .filters | default slice }}
 {{ $timelineYears := .years | default slice }}
 
@@ -34,7 +40,9 @@ years    (slice) optional — ordered timeline year strings
       <div class="{{ if $hasSidebarRail }}lg:col-span-8 min-w-0{{ end }}">
         <div class="contributor-timeline">
           {{ $currentYear := "" }}
-          {{ range $item := $sortedTimelineItems }}
+          {{ range $row := $sortedTimelineItems }}
+            {{ $item := $row.item }}
+            {{ $page := $row.page }}
             {{ $fKey := $item.filter_key | default ($item.badge_label | urlize) }}
             {{ if ne $item.year $currentYear }}
               <div id="contrib-year-{{ $item.year }}" class="timeline-year" data-timeline-year="{{ $item.year }}">
@@ -48,13 +56,13 @@ years    (slice) optional — ordered timeline year strings
                 <div class="flex justify-between items-start gap-4">
                   <div>
                     <h3 class="text-xl font-semibold mb-1">
-                      <a href="{{ $item.page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $item.page.Title }}</a>
+                      <a href="{{ $page.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $page.Title }}</a>
                     </h3>
                     <p class="text-sm text-gray-500 dark:text-gray-400">
                       {{ if $item.is_historical_initiative }}
                         {{ $item.period }}
                       {{ else }}
-                        {{ $item.page.Date.Format "January 2" }}
+                        {{ $item.date_label | default ($page.Date.Format "January 2") }}
                       {{ end }}
                     </p>
                     {{ if and $item.role (ne $item.role "Author") (or (ne $item.role "Contributor") $item.is_historical_initiative) }}
@@ -69,8 +77,8 @@ years    (slice) optional — ordered timeline year strings
                   {{ end }}
                   <span class="{{ $badgeClasses }}">{{ $item.badge_label }}</span>
                 </div>
-                {{ if $item.page.Description }}
-                  <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ $item.page.Description }}</p>
+                {{ with $page.Description }}
+                  <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ . }}</p>
                 {{ end }}
               </div>
             </div>

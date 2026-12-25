@@ -13,11 +13,6 @@ hardware_tags: []
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["snn", "machine-learning", "software"]
 field_of_application_tags: ["education"]
-summary_points:
-  - snnTorch extends PyTorch to support spiking neural networks, utilizing surrogate gradients to bypass the non-differentiability of spikes.
-  - LIF neurons can be configured natively alongside standard dense and convolutional PyTorch layers.
-  - Advanced models, including spiking recurrent layers and LSTM variants, help capture complex temporal dependencies.
-  - Weight and state quantization workflows are explored using Brevitas to prepare models for deployment on edge hardware.
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

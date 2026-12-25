@@ -4,8 +4,8 @@ profile_badges      (slice) optional — governance/foundational badges (label, 
 contribution_badges (dict)  optional — authored/presented deliverable counts
 credit_count        (int)   optional — hosted & crew event credit count
 past_role_count     (int)   optional — historical initiative/stewardship role count
-initiatives_led     (slice) optional — slice of dicts (page, role, is_active, is_stewardship)
-maintained_software (slice) optional — slice of neuromorphic-software Pages
+initiatives_led     (slice) optional — slice of dicts (path, title, role, is_active, is_stewardship)
+maintained_software (slice) optional — slice of dicts (path, title)
 show_bio            (bool)  optional — display role/affiliation and 2-line bio summary on card
 */}}
 {{ $ctx := .ctx }}
@@ -25,8 +25,9 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
   ) }}
   {{ $statParts := slice }}
   {{ range $badge_title, $badge_count := $contribution_badges }}
-    {{ $lbl := cond (eq $badge_count 1) (index $singularMap $badge_title | default $badge_title) $badge_title }}
-    {{ $statParts = $statParts | append (printf "%d %s" $badge_count $lbl) }}
+    {{ $cnt := int $badge_count }}
+    {{ $lbl := cond (eq $cnt 1) (index $singularMap $badge_title | default $badge_title) $badge_title }}
+    {{ $statParts = $statParts | append (printf "%d %s" $cnt $lbl) }}
   {{ end }}
   {{ if gt $credit_count 0 }}
     {{ $statParts = $statParts | append (printf "%d Hosted & Crew" $credit_count) }}
@@ -90,9 +91,11 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <span class="font-semibold text-emerald-700 dark:text-emerald-400 mr-0.5">Active:</span>
             {{ range (first 2 $initiatives_led) }}
-              <a href="{{ .page.RelPermalink }}" title="{{ .page.Title }}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 hover:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60 font-medium leading-tight max-w-full truncate hover:underline">
-                {{ .page.Title }}
+              {{ with site.GetPage .path }}
+              <a href="{{ .RelPermalink }}" title="{{ .Title }}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 hover:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60 font-medium leading-tight max-w-full truncate hover:underline">
+                {{ .Title }}
               </a>
+              {{ end }}
             {{ end }}
             {{ if gt (len $initiatives_led) 2 }}
               <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary hover:underline">
@@ -105,9 +108,11 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <span class="font-semibold text-indigo-700 dark:text-darkmode-primary mr-0.5">Maintains:</span>
             {{ range (first 2 $maintained_software) }}
+              {{ with site.GetPage .path }}
               <a href="{{ .RelPermalink }}" title="{{ .Title }}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200/70 hover:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-200 dark:border-indigo-800/60 font-medium leading-tight max-w-full truncate hover:underline">
                 {{ .Title }}
               </a>
+              {{ end }}
             {{ end }}
             {{ if gt (len $maintained_software) 2 }}
               <a href="{{ $ctx.RelPermalink }}" class="text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary hover:underline">

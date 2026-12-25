@@ -60,15 +60,17 @@ title (string) optional — override title, default "About the Author(s)"
           {{ if or (gt (len $activeInit) 0) (gt (len $maintainedSw) 0) }}
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1.5 mt-3 text-xs text-gray-600 dark:text-gray-400">
               {{ range $act := $activeInit }}
-                <span>
-                  <span class="font-semibold text-gray-700 dark:text-gray-300">{{ cond (and (ne $act.role "") (ne $act.role "Author")) $act.role "Active" }}:</span>
-                  <a href="{{ $act.page.RelPermalink }}" class="styled-link">{{ $act.page.Title }}</a>
-                </span>
+                {{ with site.GetPage $act.path }}
+                  <span>
+                    <span class="font-semibold text-gray-700 dark:text-gray-300">{{ cond (and (ne $act.role "") (ne $act.role "Author")) $act.role "Active" }}:</span>
+                    <a href="{{ .RelPermalink }}" class="styled-link">{{ .Title }}</a>
+                  </span>
+                {{ end }}
               {{ end }}
               {{ if gt (len $maintainedSw) 0 }}
                 <span>
                   <span class="font-semibold text-gray-700 dark:text-gray-300">Maintains:</span>
-                  {{ range $i, $swItem := $maintainedSw }}{{ if gt $i 0 }}, {{ end }}<a href="{{ $swItem.page.RelPermalink }}" class="styled-link">{{ $swItem.page.Title }}</a>{{ end }}
+                  {{ range $i, $swItem := $maintainedSw }}{{ with site.GetPage $swItem.path }}{{ if gt $i 0 }}, {{ end }}<a href="{{ .RelPermalink }}" class="styled-link">{{ .Title }}</a>{{ end }}{{ end }}
                 </span>
               {{ end }}
             </div>

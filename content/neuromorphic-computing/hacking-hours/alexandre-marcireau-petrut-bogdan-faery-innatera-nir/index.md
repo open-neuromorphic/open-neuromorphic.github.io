@@ -26,11 +26,6 @@ expertise_tags:
   - software
   - analog-hardware
   - digital-hardware
-summary_points:
-  - "Overview of Faery's stream-based API for handling continuous and finite event camera data."
-  - "Insights into Innatera's mixed-signal neuromorphic chips and their commercialization for sensor-edge applications."
-  - "Discussion on the Talamo SDK, which leverages a PyTorch-based workflow to optimize models for hardware deployment."
-  - "Exploration of the Neuromorphic Intermediate Representation (NIR) standard and the challenges of hardware interoperability."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

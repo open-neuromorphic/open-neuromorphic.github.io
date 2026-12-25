@@ -45,11 +45,7 @@
     {{- $sectionLabel = cond .IsSection ($ctl.plural | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
   {{- end -}}
 
-  {{- $rawText := .Plain -}}
-  {{- with (partial "helpers/to-slice.html" .Params.summary_points) -}}
-    {{- $rawText = printf "%s %s" $rawText (delimit . " ") -}}
-  {{- end -}}
-  {{- $plain := $rawText | replaceRE "\\s+" " " | strings.TrimSpace | truncate 2000 -}}
+  {{- $plain := .Plain | replaceRE "\\s+" " " | strings.TrimSpace | truncate 2000 -}}
 
   {{- $desc := .Params.bio_summary | default .Description -}}
   {{- if or .Params.role .Params.affiliation -}}

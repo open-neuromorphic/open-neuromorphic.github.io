@@ -71,6 +71,9 @@ jobs:
           PAT_FOR_ISSUES: ${{ secrets.PAT_FOR_ISSUES }}
         run: npm run update-mission-board
 
+      - name: Build Site Entity Graph
+        run: npm run build-graph
+
       - name: Determine Base URL
         id: base_url
         run: |
