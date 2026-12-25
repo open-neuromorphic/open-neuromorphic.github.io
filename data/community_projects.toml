@@ -1,37 +1,30 @@
 [[projects]]
 name = "BindsNET"
 slug = "bindsnet"
-description = "Built on top of PyTorch, used for simulating SNNs, geared towards ML and reinforcement learning."
 
 [[projects]]
 name = "Brian"
 slug = "brian"
-description = "Free, open-source simulator for SNNs, written in Python, focusing on ease of use and flexibility."
 
 [[projects]]
 name = "Faery"
 slug = "faery"
-description = "Event streaming multitool with an efficient Rust core."
 
 [[projects]]
 name = "GeNN"
 slug = "genn"
-description = "Simulator for SNN models focusing on networks, not on individual neuron morphology. Optimised for accelerated simulations on computational backends including NVIDIA GPUs."
 
 [[projects]]
 name = "mlGeNN"
 slug = "ml_genn"
-description = "Framework for machine learning with SNNs built on the GeNN simulator. Focused on ease of use in combination with computational efficiency derived from GeNN."
 
 [[projects]]
 name = "NIR"
 slug = "neuromorphic-intermediate-representation"
-description = "A neuromorphic continuous-time instruction set."
 
 [[projects]]
 name = "NIRTorch"
 slug = "nirtorch"
-description = "PyTorch-NIR integration library."
 
 [[projects]]
 name = "NIRViz"
@@ -40,7 +33,6 @@ description = "NIR visualization for Python and CLI."
 [[projects]]
 name = "Norse"
 slug = "norse"
-description = "A functional spiking neural network simulator for deep learning."
 
 [[projects]]
 name = "ONM Website"
@@ -50,14 +42,11 @@ description = "The ONM community website."
 [[projects]]
 name = "snnTorch"
 slug = "snntorch"
-description = "Deep and online learning with spiking neural networks in Python."
 
 [[projects]]
 name = "Tonic"
 slug = "tonic"
-description = "A PyTorch-like library for downloading and manipulating neuromorphic datasets."
 
 [[projects]]
 name = "Neuromorphic Drivers"
 slug = "neuromorphic-drivers"
-description = "Python and Rust libraries to interact with event cameras in real-time."

@@ -1,7 +1,4 @@
 [[redirects]]
-path = "/tags/*"
-target = "/"
-[[redirects]]
 path = "/resources/"
 target = "/"
 [[redirects]]

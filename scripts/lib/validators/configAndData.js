@@ -236,6 +236,37 @@ async function auditThemeConfig(root) {
   return errors;
 }
 
+async function auditSchemaAndSiteGraph(root) {
+  const errors = [];
+  const schemaFile = path.join(root, 'data/schema.toml');
+  if (!(await pathExists(schemaFile))) {
+    errors.push(['data/schema.toml', 'missing canonical schema registry']);
+  } else {
+    try {
+      const parsed = toml.parse(await fs.readFile(schemaFile, 'utf8'));
+      for (const sec of ['enums', 'contributor_fields', 'links', 'section_cascades', 'content_types', 'deprecated_keys']) {
+        if (!parsed[sec]) errors.push(['data/schema.toml', `missing required section ${JSON.stringify(sec)}`]);
+      }
+    } catch (err) {
+      errors.push(['data/schema.toml', `invalid TOML: ${err.message}`]);
+    }
+  }
+  const graphFile = path.join(root, 'data/site_graph.json');
+  if (!(await pathExists(graphFile))) {
+    errors.push(['data/site_graph.json', 'missing compiled entity graph (run npm run build-graph)']);
+  } else {
+    try {
+      const g = JSON.parse(await fs.readFile(graphFile, 'utf8'));
+      if (!g || !g.meta || g.meta.schema_version !== 1 || !g.contributors || !g.initiatives) {
+        errors.push(['data/site_graph.json', 'malformed site_graph.json payload']);
+      }
+    } catch (err) {
+      errors.push(['data/site_graph.json', `invalid JSON: ${err.message}`]);
+    }
+  }
+  return errors;
+}
+
 module.exports = {
   extractTomlLinksFromObject,
   auditConfigAndDataLinks,
@@ -246,5 +277,6 @@ module.exports = {
   auditOrganizationsData,
   auditSupportersAndProjectsData,
   auditParamsLinks,
+  auditSchemaAndSiteGraph,
   auditThemeConfig,
 };

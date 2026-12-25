@@ -11,6 +11,7 @@ const {
   auditOrganizationsData,
   auditSupportersAndProjectsData,
   auditParamsLinks,
+  auditSchemaAndSiteGraph,
   auditThemeConfig,
 } = require('./lib/validators/configAndData');
 const {
@@ -73,6 +74,7 @@ async function main() {
   taxonomyErrors.push(...(await auditGovernanceData(ROOT, recordPersonRef)));
   taxonomyErrors.push(...(await auditOrganizationsData(ROOT)));
   taxonomyErrors.push(...(await auditSupportersAndProjectsData(ROOT, softwareSlugs, orgIndex.slugs)));
+  taxonomyErrors.push(...(await auditSchemaAndSiteGraph(ROOT)));
   await auditTownHallsData(ROOT, recordPersonRef);
   await auditHomepageAndEndorsementsData(ROOT, recordPersonRef);
 

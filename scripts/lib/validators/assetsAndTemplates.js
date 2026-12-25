@@ -163,8 +163,15 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
     if (/(?:^|[^A-Za-z0-9_])(?:site|\.Site)\.Data\b/.test(raw)) {
       errors.push([rel, 'deprecated site.Data / .Site.Data found (use hugo.Data)']);
     }
-    if (rel.startsWith('layouts/_partials/') && !raw.includes('INPUT CONTRACT')) {
-      errors.push([rel, 'partial is missing INPUT CONTRACT header']);
+    if (rel.startsWith('layouts/_partials/')) {
+      if (!raw.includes('INPUT CONTRACT')) {
+        errors.push([rel, 'partial is missing INPUT CONTRACT header']);
+      }
+      const stripped = raw.replace(/\{\{-?\/\*[\s\S]*?\*\/-?\}\}/g, '');
+      const returns = stripped.match(/\{\{-?\s*return\b/g) || [];
+      if (returns.length > 1) {
+        errors.push([rel, `partial has ${returns.length} return statements (Hugo allows at most 1)`]);
+      }
     }
 
     let match;

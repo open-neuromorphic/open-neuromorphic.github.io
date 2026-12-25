@@ -12,7 +12,18 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           {{ range sort $roles "Date" "desc" }}
             <div class="h-full">
-              {{ partial "components/help-wanted-card.html" . }}
+              <a href="{{ .RelPermalink }}" class="resource-card-link group block h-full p-6 card-surface-interactive">
+                <div class="flex flex-col h-full">
+                  <h3 class="text-xl font-bold mb-2 text-dark dark:text-darkmode-dark transition-colors group-hover:text-primary dark:group-hover:text-darkmode-primary">{{ .Title }}</h3>
+                  <div class="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    <span>{{ .Params.role_type }}</span>
+                    <span class="mx-2">|</span>
+                    <span>{{ .Params.time_commitment }}</span>
+                  </div>
+                  <p class="text-text dark:text-darkmode-text text-sm mb-4 flex-grow">{{ .Description }}</p>
+                  <span class="font-semibold text-primary dark:text-darkmode-primary mt-auto">View Details →</span>
+                </div>
+              </a>
             </div>
           {{ end }}
         </div>
