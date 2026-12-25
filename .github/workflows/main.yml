@@ -205,7 +205,7 @@ jobs:
           cat << 'EOF' > screenshot.js
           const puppeteer = require('puppeteer');
           (async () => {
-            const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+            const browser = await puppeteer.launch({ headless: 'shell', args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'] });
             const page = await browser.newPage();
             await page.setViewport({width: 1280, height: 1024});
             await page.goto(process.argv[2], {waitUntil: 'networkidle0', timeout: 60000});

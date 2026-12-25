@@ -2,9 +2,8 @@
 /* jshint esversion: 8 */
 "use strict";
 
-const { join, dirname, basename, sep } = require('path');
+const { join, dirname, basename } = require('path');
 const { readFile, mkdir, writeFile } = require('fs/promises');
-const mimeTypes = require('mime-types');
 const crypto = require('crypto');
 const toml = require('@iarna/toml');
 const {
@@ -26,8 +25,8 @@ const ASSETS_DIR = join(PROJECT_ROOT, 'assets');
 const TMP_DIR = join(PROJECT_ROOT, 'tmp');
 const OUTPUT_JSON_PATH = join(TMP_DIR, 'ogImageData.json');
 const OUTPUT_FORMAT = 'jpg';
-const LOGO_PATH_IN_ASSETS = 'images/ONM-logo.png';
-const BACKGROUND_IMAGE_PATH_IN_ASSETS = 'images/ONM.png';
+const LOGO_REL_PATH = 'assets/images/ONM-logo.png';
+const BACKGROUND_REL_PATH = 'assets/images/ONM.png';
 const OG_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'template.html');
 const EVENT_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html');
 const YOUTUBE_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html');
@@ -57,15 +56,22 @@ function createHash(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-async function getImageDataUri(filePath) {
-  try {
-    if (!filePath || !(await pathExists(filePath))) return null;
-    const buffer = await readFile(filePath);
-    return `data:${mimeTypes.lookup(filePath) || 'image/png'};base64,${buffer.toString('base64')}`;
-  } catch (err) {
-    console.error(`Error reading image file at ${filePath}: ${err.message}`);
-    return null;
+const fileHashCache = new Map();
+
+function getFileHash(absPath) {
+  if (!absPath) return Promise.resolve(null);
+  if (!fileHashCache.has(absPath)) {
+    fileHashCache.set(absPath, (async () => {
+      try {
+        if (!(await pathExists(absPath))) return null;
+        return createHash(await readFile(absPath));
+      } catch (err) {
+        console.error(`Error hashing image file at ${absPath}: ${err.message}`);
+        return null;
+      }
+    })());
   }
+  return fileHashCache.get(absPath);
 }
 
 let contributorByKey;
@@ -168,8 +174,13 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
 
     const isSingleEventPage = eventTypes.leafIds.has(contentType) && fileName === 'index.md';
     const targetSizes = MULTI_RATIO_TYPES.has(contentType) ? SIZES : [SIZES[0]];
-    let pageOutputs = targetSizes.map(s => ({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' }));
-    let pageData = { title: fm['title'], description: fm['description'], outputs: pageOutputs };
+    const pageOutputs = targetSizes.map(s => ({
+      path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`),
+      width: s.width,
+      height: s.height,
+      template: 'default',
+    }));
+    const pageData = { title: fm['title'], description: fm['description'], outputs: pageOutputs };
     let contentToHash = fm['title'] + fm['description'];
 
     if (isSingleEventPage) {
@@ -194,9 +205,11 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
         if (nameKey && seenSpeakerKeys.has(nameKey)) return;
         seenSpeakerKeys.add(rawKey);
         if (nameKey) seenSpeakerKeys.add(nameKey);
+        const imageHash = resolved.imagePath ? await getFileHash(resolved.imagePath) : null;
         pageData.speakers.push({
           name: resolved.name,
-          imageUri: resolved.imagePath ? await getImageDataUri(resolved.imagePath) : null,
+          imagePath: resolved.imagePath && imageHash ? toPosixRel(PROJECT_ROOT, resolved.imagePath) : null,
+          imageHash,
           isHost: Boolean(isHost),
           role: roleLabel || '',
         });
@@ -222,9 +235,20 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
       }
 
       if (isUpcoming) {
-        pageOutputs.push({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${EVENT_SIZE.suffix}.${OUTPUT_FORMAT}`), width: EVENT_SIZE.width, height: EVENT_SIZE.height, template: 'event' });
+        pageOutputs.push({
+          path: join(pageDirectory, `${basename(pageDirectory)}-og-${EVENT_SIZE.suffix}.${OUTPUT_FORMAT}`),
+          width: EVENT_SIZE.width,
+          height: EVENT_SIZE.height,
+          template: 'event',
+        });
       }
-      contentToHash += pageData.eventDate + pageData.eventTime + JSON.stringify(pageData.speakers);
+      const speakerHashPayload = pageData.speakers.map((s) => ({
+        name: s.name,
+        imageHash: s.imageHash,
+        isHost: s.isHost,
+        role: s.role,
+      }));
+      contentToHash += pageData.eventDate + pageData.eventTime + JSON.stringify(speakerHashPayload);
     }
     pageData.finalHash = createHash(contentToHash + globalHash);
     outputData.pages.push(pageData);
@@ -237,25 +261,26 @@ async function collectData() {
   console.log('Collecting OG image data and calculating hashes...');
   await ensureDir(TMP_DIR);
 
+  const logoAbs = join(PROJECT_ROOT, LOGO_REL_PATH);
+  if (!(await pathExists(logoAbs))) {
+    console.error(`Critical: Could not load logo from ${logoAbs}.`);
+    process.exit(1);
+  }
+  const backgroundAbs = join(PROJECT_ROOT, BACKGROUND_REL_PATH);
+  const hasBackground = await pathExists(backgroundAbs);
+
   const templateBuffer = await readFile(OG_TEMPLATE_PATH);
   const eventTemplateBuffer = await readFile(EVENT_TEMPLATE_PATH);
   const youTubeTemplateBuffer = await readFile(YOUTUBE_TEMPLATE_PATH);
-  const logoBuffer = await readFile(join(ASSETS_DIR, LOGO_PATH_IN_ASSETS));
-  const backgroundBuffer = await readFile(join(ASSETS_DIR, BACKGROUND_IMAGE_PATH_IN_ASSETS));
+  const logoBuffer = await readFile(logoAbs);
+  const backgroundBuffer = hasBackground ? await readFile(backgroundAbs) : Buffer.alloc(0);
 
   const globalHash = createHash(Buffer.concat([templateBuffer, eventTemplateBuffer, youTubeTemplateBuffer, logoBuffer, backgroundBuffer]));
 
-  const absoluteLogoPath = join(ASSETS_DIR, LOGO_PATH_IN_ASSETS);
-  const logoDataUri = await getImageDataUri(absoluteLogoPath);
-  if (!logoDataUri) {
-    console.error(`Critical: Could not load logo from ${absoluteLogoPath}.`);
-    process.exit(1);
-  }
-
   const outputData = {
     globalHash,
-    logoDataUri,
-    backgroundDataUri: await getImageDataUri(join(ASSETS_DIR, BACKGROUND_IMAGE_PATH_IN_ASSETS)) || '',
+    logoPath: LOGO_REL_PATH,
+    backgroundPath: hasBackground ? BACKGROUND_REL_PATH : '',
     pages: [],
   };
 
@@ -276,8 +301,13 @@ async function collectData() {
   outputData.pages.push({
     title: homepageTitle,
     description: homepageDescription,
-    outputs: SIZES.map(s => ({ path: join(homepageOgDir, `og-image-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' })),
-    finalHash: createHash(createHash(homepageTitle + homepageDescription) + globalHash)
+    outputs: SIZES.map(s => ({
+      path: join(homepageOgDir, `og-image-${s.suffix}.${OUTPUT_FORMAT}`),
+      width: s.width,
+      height: s.height,
+      template: 'default',
+    })),
+    finalHash: createHash(createHash(homepageTitle + homepageDescription) + globalHash),
   });
 
   const eventTypes = await loadEventTypes(PROJECT_ROOT);
@@ -287,8 +317,8 @@ async function collectData() {
     await processMarkdownFile(mdFile, globalHash, outputData, indexCache, eventTypes);
   }
 
-  await writeFile(OUTPUT_JSON_PATH, JSON.stringify(outputData, null, 2));
-  console.log(`Data for ${outputData.pages.length} pages collected.`);
+  await writeFile(OUTPUT_JSON_PATH, JSON.stringify(outputData));
+  console.log(`Data for ${outputData.pages.length} pages collected (${fileHashCache.size} unique speaker avatars hashed).`);
 }
 
 collectData().catch(err => {

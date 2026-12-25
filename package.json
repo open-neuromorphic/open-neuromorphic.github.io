@@ -17,6 +17,7 @@
     "test": "node --test scripts/tests/*.test.js",
     "verify:build": "node scripts/verifyBuild.js",
     "verify:build:strict": "node scripts/verifyBuild.js --strict-fragments",
+    "verify:runtime": "node scripts/verifyRuntime.js",
     "check": "npm run normalize && npm run build-graph && npm run validate && npm test",
     "hugo-build": "hugo --noBuildLock --gc --minify --buildFuture --cleanDestinationDir --printPathWarnings --templateMetrics --templateMetricsHints --forceSyncStatic -e production",
     "build": "npm run normalize && npm run fetch-stars && npm run update-mission-board && npm run build-graph && npm run validate && npm test && npm run og-images && npm run hugo-build && npm run verify:build",
@@ -36,7 +37,7 @@
     "mime-types": "^3.0.1",
     "postcss": "^8.5.4",
     "postcss-cli": "^11.0.1",
-    "puppeteer": "^24.10.1",
+    "puppeteer": "^26.3.0",
     "tailwindcss": "^3.4.17"
   }
 }

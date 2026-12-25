@@ -206,7 +206,7 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  window.__applyEventSizing = function () {
     const speakerContainer = document.querySelector('.speakers-container');
     const descriptionEl = document.querySelector('.description');
     const titleEl = document.querySelector('.title');
@@ -216,9 +216,13 @@
     const speakerItems = speakerContainer.querySelectorAll('.speaker-item');
     const speakerCount = speakerItems.length;
 
-    if (descriptionEl && (!descriptionEl.textContent || descriptionEl.textContent.trim() === '')) {
-      descriptionEl.style.display = 'none';
+    if (descriptionEl) {
+      descriptionEl.style.display = '';
+      if (!descriptionEl.textContent || descriptionEl.textContent.trim() === '') {
+        descriptionEl.style.display = 'none';
+      }
     }
+    if (eventDetailsEl) eventDetailsEl.style.fontSize = '';
 
     if (speakerCount >= 1 && speakerCount <= 6) {
       let imgSize, nameSize;
@@ -276,7 +280,8 @@
         }
       });
     }
-  });
+  };
+  document.addEventListener('DOMContentLoaded', window.__applyEventSizing);
 </script>
 </body>
 </html>
