@@ -1,25 +1,28 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
 
   <section class="section pt-8">
     <div class="container">
-      <div class="row gx-5 lg:items-stretch">
-        <div class="lg:col-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+        <div class="lg:col-span-8 min-w-0">
           {{ with .Content }}
             <div class="content mb-8">
               {{ . }}
             </div>
           {{ end }}
+
+          {{ partial "components/software-categories.html" (dict "ctx" . "variant" "pills") }}
+
           {{ partial "components/software-list.html" . }}
         </div>
 
-        <aside class="lg:col-4 mt-10 lg:mt-0">
+        <aside class="lg:col-span-4 mt-10 lg:mt-0">
           <div class="mb-6">
             {{ partial "components/og-preview.html" . }}
           </div>
           <div class="sticky top-24 space-y-6">
-            {{ partial "components/software-categories.html" . }}
+            {{ partial "components/software-categories.html" (dict "ctx" . "variant" "sidebar") }}
             {{ partial "components/page-maintainers.html" . }}
           </div>
         </aside>

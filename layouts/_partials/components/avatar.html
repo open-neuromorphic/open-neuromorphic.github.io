@@ -4,8 +4,10 @@ name              (string) optional — contributor display name
 fill              (string) optional — Hugo image Fill spec, default "80x80 Smart Lanczos"
 class             (string) optional — sizing/border classes applied to img or placeholder div
 rounded_class     (string) optional — border-radius class, default "rounded-full"
-placeholder_class (string) optional — fallback background class, default "bg-gray-200 dark:bg-darkmode-theme-dark"
+placeholder_class (string) optional — fallback background/text class
 icon_class        (string) optional — classes for fallback user icon
+initials_class    (string) optional — classes for fallback initials text, default "text-xs font-bold"
+hide_initials     (bool)   optional — render generic user icon instead of monogram initials
 alt               (string) optional — alt text override
 title             (string) optional — title attribute override
 */}}
@@ -20,8 +22,11 @@ title             (string) optional — title attribute override
 {{- end -}}
 {{- $class := .class | default "w-10 h-10" -}}
 {{- $roundedClass := .rounded_class | default "rounded-full" -}}
+{{- $hasCustomPlaceholder := isset . "placeholder_class" -}}
 {{- $placeholderClass := .placeholder_class | default "bg-gray-200 dark:bg-darkmode-theme-dark" -}}
 {{- $iconClass := .icon_class | default "text-base text-gray-400" -}}
+{{- $initialsClass := .initials_class | default "text-xs font-bold" -}}
+{{- $hideInitials := .hide_initials | default false -}}
 {{- $displayName := $name -}}
 {{- if and (not $displayName) $contrib $contrib.page -}}
   {{- $displayName = $contrib.page.Title -}}
@@ -30,21 +35,49 @@ title             (string) optional — title attribute override
 {{- $title := $displayName -}}
 {{- if isset . "title" -}}{{- $title = .title -}}{{- end -}}
 
-{{- $imgUrl := "" -}}
-{{- if and $contrib $contrib.image_resource -}}
-  {{- $img := partial "helpers/resolve-image.html" (dict "resource" $contrib.image_resource "command" "Fill" "size" $fill) -}}
-  {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
-{{- else if and $contrib $contrib.page $contrib.page.Params.image -}}
-  {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" $fill) -}}
-  {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
+{{- $hideAvatar := false -}}
+{{- if and $contrib $contrib.page $contrib.page.Params.hide_avatar -}}
+  {{- $hideAvatar = true -}}
 {{- end -}}
-{{- if and (not $imgUrl) $contrib $contrib.page $contrib.page.Params.Email -}}
-  {{- $sizePart := index (split $fill "x") 0 | default "80" -}}
-  {{- $imgUrl = printf "https://www.gravatar.com/avatar/%s?s=%s&pg&d=identicon" (md5 $contrib.page.Params.Email) $sizePart -}}
+
+{{- $imgUrl := "" -}}
+{{- if not $hideAvatar -}}
+  {{- if and $contrib $contrib.image_resource -}}
+    {{- $img := partial "helpers/resolve-image.html" (dict "resource" $contrib.image_resource "command" "Fill" "size" $fill) -}}
+    {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
+  {{- else if and $contrib $contrib.page $contrib.page.Params.image -}}
+    {{- $img := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" $fill) -}}
+    {{- if $img.found -}}{{- $imgUrl = $img.url -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $initials := "" -}}
+{{- if and (not $imgUrl) (not $hideInitials) $displayName (ne (lower $displayName) "anonymous") -}}
+  {{- $cleanName := $displayName | replaceRE `(?i)^(dr|prof|mr|ms|mrs)\.?\s+` "" | strings.TrimSpace -}}
+  {{- $words := slice -}}
+  {{- range (split $cleanName " ") -}}
+    {{- $w := strings.TrimSpace . -}}
+    {{- if ne $w "" -}}{{- $words = $words | append $w -}}{{- end -}}
+  {{- end -}}
+  {{- if gt (len $words) 0 -}}
+    {{- $firstChars := split (index $words 0) "" -}}
+    {{- $firstChar := cond (gt (len $firstChars) 0) (index $firstChars 0) "" -}}
+    {{- $lastChar := "" -}}
+    {{- if gt (len $words) 1 -}}
+      {{- $lastChars := split (index $words (sub (len $words) 1)) "" -}}
+      {{- if gt (len $lastChars) 0 -}}{{- $lastChar = index $lastChars 0 -}}{{- end -}}
+    {{- end -}}
+    {{- $initials = upper (printf "%s%s" $firstChar $lastChar) -}}
+  {{- end -}}
 {{- end -}}
 
 {{- if $imgUrl -}}
   <img src="{{ $imgUrl }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} class="{{ $class }} {{ $roundedClass }} object-cover">
+{{- else if ne $initials "" -}}
+  {{- $tintClass := cond $hasCustomPlaceholder (printf "%s text-indigo-700 dark:text-indigo-200" $placeholderClass) "bg-indigo-100/85 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200" -}}
+  <div class="{{ $class }} {{ $roundedClass }} {{ $tintClass }} flex items-center justify-center select-none"{{ with $title }} title="{{ . }}"{{ end }} role="img" aria-label="{{ $alt }}">
+    <span class="{{ $initialsClass }} leading-none tracking-tight" aria-hidden="true">{{ $initials }}</span>
+  </div>
 {{- else -}}
   <div class="{{ $class }} {{ $roundedClass }} {{ $placeholderClass }} flex items-center justify-center"{{ with $title }} title="{{ . }}"{{ end }}>
     {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" $iconClass) }}

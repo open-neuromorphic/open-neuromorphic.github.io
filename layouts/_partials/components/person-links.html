@@ -4,7 +4,7 @@ class    (string) optional — CSS class applied to each anchor link
 fallback (string) optional — text rendered when people is empty
 */ -}}
 {{- $people := partial "helpers/to-slice.html" .people -}}
-{{- $class := .class | default "" -}}
+{{- $class := .class | default "styled-link" -}}
 {{- $fallback := .fallback | default "" -}}
 {{- $count := len $people -}}
 {{- if gt $count 0 -}}
@@ -13,7 +13,12 @@ fallback (string) optional — text rendered when people is empty
     {{- if $contrib.page -}}
       <a href="{{ $contrib.page.RelPermalink }}"{{ with $class }} class="{{ . }}"{{ end }}>{{ $contrib.name }}</a>
     {{- else -}}
-      {{- $contrib.name -}}
+      {{- $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) -}}
+      {{- if and $org.found $org.website -}}
+        <a href="{{ $org.website | safeURL }}" target="_blank" rel="noopener"{{ with $class }} class="{{ . }}"{{ end }}>{{ $org.name }}</a>
+      {{- else -}}
+        {{- $contrib.name -}}
+      {{- end -}}
     {{- end -}}
     {{- if lt $i (sub $count 1) -}}, {{ end -}}
   {{- end -}}

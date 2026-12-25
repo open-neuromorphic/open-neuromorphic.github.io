@@ -1,60 +1,7 @@
 {{/* INPUT CONTRACT
-. (Page) required — the page context to find related content for
+. (Page) required — the page context to render related content for
 */}}
-{{ $ctx := . }}
-{{ $related_items := slice }}
-
-{{ $current_type := $ctx.Type }}
-{{ $current_slug := partial "helpers/page-slug.html" $ctx }}
-{{ $tagIndex := partialCached "logic/get-tag-index.html" . }}
-
-{{ if ne $current_slug "" }}
-  {{ if eq $current_type "neuromorphic-hardware" }}
-    {{ range (index $tagIndex.by_hardware_tag $current_slug | default slice) }}
-      {{ if ne .Permalink $ctx.Permalink }}
-        {{ $related_items = $related_items | append . }}
-      {{ end }}
-    {{ end }}
-  {{ else if eq $current_type "neuromorphic-software" }}
-    {{ range (index $tagIndex.by_software_tag $current_slug | default slice) }}
-      {{ if ne .Permalink $ctx.Permalink }}
-        {{ $related_items = $related_items | append . }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ with $ctx.Params.software_tags }}
-  {{ $slugs := partial "helpers/to-slice.html" . }}
-  {{ range $slugs }}
-    {{ with index $tagIndex.software_by_slug (string .) }}
-      {{ if ne .Permalink $ctx.Permalink }}
-        {{ $related_items = $related_items | append . }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ with $ctx.Params.hardware_tags }}
-  {{ $slugs := partial "helpers/to-slice.html" . }}
-  {{ range $slugs }}
-    {{ with index $tagIndex.hardware_by_slug (string .) }}
-      {{ if ne .Permalink $ctx.Permalink }}
-        {{ $related_items = $related_items | append . }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
-
-{{ $unique_related_items := slice }}
-{{ $seen_permalinks := slice }}
-{{ range $related_items }}
-  {{ if not (in $seen_permalinks .Permalink) }}
-    {{ $unique_related_items = $unique_related_items | append . }}
-    {{ $seen_permalinks = $seen_permalinks | append .Permalink }}
-  {{ end }}
-{{ end }}
-{{ $sorted_related_items := sort $unique_related_items "Date" "desc" }}
+{{ $sorted_related_items := partial "logic/get-related-content.html" . }}
 
 {{ if $sorted_related_items }}
   <div class="related-content-section mt-12 pt-8 pb-8">
@@ -66,11 +13,11 @@
           <div class="flex flex-col md:flex-row items-start gap-5">
 
             {{ with $item.Params.image }}
-              {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "320x180 Lanczos") }}
+              {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $item "command" "Fill" "size" "320x180 webp Lanczos") }}
               {{ if $img.found }}
                 <div class="flex-shrink-0 w-full md:w-40 text-center">
                   <a href="{{ $item.RelPermalink }}">
-                    <img src="{{ $img.url }}" alt="{{ $item.Title }}" class="w-full h-auto aspect-video rounded-md object-cover">
+                    <img src="{{ $img.url }}" alt="{{ $item.Title }}" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="w-full h-auto aspect-video rounded-md object-cover">
                   </a>
                 </div>
               {{ end }}
@@ -89,15 +36,13 @@
                   {{ end }}
                 </div>
                 <span class="timeline-item-badge flex-shrink-0">
-                  {{- $item_type := "" -}}
                   {{- if eq $item.Type "neuromorphic-hardware" -}}
-                    {{- $item_type = "Hardware" -}}
+                    Hardware
                   {{- else if eq $item.Type "neuromorphic-software" -}}
-                    {{- $item_type = "Software" -}}
+                    Software
                   {{- else -}}
-                    {{- $item_type = $item.Type | default $item.Section | humanize | title -}}
+                    {{ $item.Type | default $item.Section | humanize | title }}
                   {{- end -}}
-                  {{- $item_type -}}
                 </span>
               </div>
               {{ if $item.Description }}

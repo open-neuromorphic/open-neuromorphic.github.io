@@ -1,6 +1,5 @@
 ---
 title: NESTML
-type: neuromorphic-software
 description: >-
   A domain-specific language and code generation toolchain for neuron and
   synapse models in spiking neural network simulation

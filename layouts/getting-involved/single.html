@@ -3,12 +3,12 @@
   {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
   <section class="section pt-6">
     <div class="container">
-      <div class="row lg:items-stretch">
-        <article class="{{ if $showToc }}lg:col-8{{ else }}lg:col-10 mx-auto{{ end }}">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+        <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0">
           {{ $image := .Params.image }}
           {{ if $image }}
             <div class="mb-6">
-              {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
+              {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop" "loading" "eager" "fetchpriority" "high") }}
             </div>
           {{ end }}
           <div class="content mb-10">

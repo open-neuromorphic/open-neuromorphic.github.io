@@ -1,0 +1,23 @@
+{{- /* INPUT CONTRACT
+. (Page) required — event Page with optional Params.production_credits and Params.author
+OUTPUT: slice — deduplicated host contributor refs excluding featured authors
+*/ -}}
+{{- $ctx := . -}}
+{{- $authorKeys := slice -}}
+{{- range (partial "helpers/to-slice.html" $ctx.Params.author) -}}
+  {{- $ac := partial "helpers/resolve-contributor.html" . -}}
+  {{- $authorKeys = $authorKeys | append ($ac.slug | default (lower $ac.name)) -}}
+{{- end -}}
+{{- $hosts := slice -}}
+{{- $seen := slice -}}
+{{- range ($ctx.Params.production_credits | default slice) -}}
+  {{- if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) -}}
+    {{- $hc := partial "helpers/resolve-contributor.html" .name -}}
+    {{- $key := $hc.slug | default (lower $hc.name) -}}
+    {{- if and (not (in $authorKeys $key)) (not (in $seen $key)) -}}
+      {{- $seen = $seen | append $key -}}
+      {{- $hosts = $hosts | append .name -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $hosts -}}

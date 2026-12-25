@@ -1,6 +1,5 @@
 ---
 title: Brian
-type: neuromorphic-software
 description: >-
   Free, open-source simulator for SNNs, written in Python, focusing on ease of
   use and flexibility.

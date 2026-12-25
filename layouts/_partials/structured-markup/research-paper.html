@@ -1,0 +1,23 @@
+{{- /* INPUT CONTRACT
+. (Page) required — research-papers Page
+OUTPUT: dict — Schema.org ScholarlyArticle JSON-LD payload
+*/ -}}
+{{- $page_context := . -}}
+{{- $paperLD := partial "structured-markup/article-base.html" (dict
+  "ctx" $page_context
+  "schema_type" "ScholarlyArticle"
+) -}}
+
+{{- with $page_context.Params.resource_link -}}
+  {{- $paperLD = merge $paperLD (dict "sameAs" .) -}}
+{{- end -}}
+{{- with $page_context.Params.doi -}}
+  {{- $doi := strings.TrimSpace (string .) -}}
+  {{- $doiUrl := cond (or (hasPrefix $doi "http://") (hasPrefix $doi "https://")) $doi (printf "https://doi.org/%s" $doi) -}}
+  {{- $paperLD = merge $paperLD (dict "identifier" $doiUrl) -}}
+{{- end -}}
+{{- with $page_context.Params.publication_venue -}}
+  {{- $paperLD = merge $paperLD (dict "isPartOf" (dict "@type" "CreativeWork" "name" .)) -}}
+{{- end -}}
+
+{{- return $paperLD -}}

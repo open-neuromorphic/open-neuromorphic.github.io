@@ -2,12 +2,10 @@
 title: 'Alexandre Marcireau: Faery Release v0.3.0'
 author:
   - "alexandre-marcireau"
-  - "jens-e-pedersen"
 date: 2024-11-05T00:00:00.000Z
 description: "Discover the architectural decisions behind Faery v0.3.0, including its new MP4 conversion pipeline, dynamic CLI reflection, and Rust-based build challenges."
 video: Wz1s0dFp1II
 image: alexandre-marcireau-faery-release-v0-3-0.jpg
-type: hacking-hours
 software_tags:
   - faery
 experience_tags:
@@ -15,15 +13,11 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
-summary_points:
-  - "Faery v0.3.0 introduces native MP4 video conversion for neuromorphic event streams, crossing a major milestone for standardizing event camera outputs."
-  - "Building the Rust-based video dependency across multiple operating systems requires navigating complex path heuristics and isolated build environments."
-  - "The new Command Line Interface relies on dynamic reflection (via Python's inspect tool) to automatically expose new library filters without duplicating API code."
-  - "Color map implementations now include simulated color-blindness rendering, ensuring event-based visualizations remain accessible in research publications."
-  - "Releasing Python packages with compiled Rust binaries necessitates careful CI/CD orchestration to ensure cross-platform wheel distribution."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-release-v0-3-0/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Deploying high-performance neuromorphic software requires bridging the gap between low-level compiled languages and accessible Python APIs. In this Hacking Hour, Alexandre Marcireau reviews the v0.3.0 release of the Faery event processing library, detailing the process of pushing complex Rust-Python bindings to production and establishing a robust Continuous Integration and Deployment (CI/CD) workflow.

@@ -1,0 +1,107 @@
+# Canonical domain schema shared by Hugo templates, Node.js tooling, and AI agents.
+
+[enums]
+initiative_statuses = ["active", "paused", "completed", "foundational"]
+governance_sources = ["core_leadership_team", "founders"]
+organization_kinds = ["company", "university", "research-lab", "community", "government", "nonprofit"]
+
+[contributor_fields]
+person_keys = ["author", "maintainer", "maintainers"]
+string_fields = ["role", "affiliation", "bio_summary", "location", "pronouns", "highlight_quote"]
+bool_fields = ["hide_avatar", "hide_from_directory"]
+
+[links]
+required = [
+  "github_repo",
+  "github_dev_content",
+  "github_edit_content",
+  "github_issues",
+  "github_new_issue",
+  "github_new_hardware",
+  "github_new_software",
+  "discord_invite",
+  "youtube_channel",
+  "contact_email",
+]
+
+[[section_cascades]]
+section = "neuromorphic-computing/hardware"
+type = "neuromorphic-hardware"
+
+[[section_cascades]]
+section = "neuromorphic-computing/software"
+type = "neuromorphic-software"
+
+[[section_cascades]]
+section = "neuromorphic-computing/initiatives"
+type = "initiatives"
+
+[[section_cascades]]
+section = "neuromorphic-computing/community-resources"
+type = "community-resources"
+
+[[section_cascades]]
+section = "neuromorphic-computing/research/papers"
+type = "research-papers"
+
+[[content_types]]
+id = "blog"
+match = "section"
+singular = "Blog Post"
+plural = "Blog Posts"
+
+[[content_types]]
+id = "community-resources"
+match = "type"
+singular = "Community Resource"
+plural = "Community Resources"
+
+[[content_types]]
+id = "research-papers"
+match = "type"
+singular = "Approved Research"
+plural = "Research Papers"
+
+[[deprecated_keys]]
+key = "active_contributors"
+replacement = "contributors"
+
+[[deprecated_keys]]
+key = "program_lead"
+replacement = "contributors"
+
+[[deprecated_keys]]
+key = "author_label"
+replacement = "contributors[].role"
+
+[[deprecated_keys]]
+key = "legacy"
+replacement = "status: \"completed\" | \"foundational\""
+
+[[deprecated_keys]]
+key = "active_product"
+replacement = "product.status.{announced, released, retired}"
+
+[[deprecated_keys]]
+key = "version_badge_url_override"
+replacement = "remove (unused legacy badge override)"
+
+[[deprecated_keys]]
+key = "content_source"
+replacement = "remove (unused generation metadata)"
+
+[[deprecated_keys]]
+key = "discord_event_url"
+replacement = "upcoming_url"
+
+[[deprecated_keys]]
+key = "summary_points"
+replacement = "remove (unused event metadata)"
+
+[[deprecated_keys]]
+key = "exclude_sitemap"
+replacement = "sitemap: { disable: true }"
+
+[[deprecated_keys]]
+key = "taxonomy"
+replacement = "tags (remove unused key)"

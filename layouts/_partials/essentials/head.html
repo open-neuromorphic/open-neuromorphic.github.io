@@ -41,6 +41,15 @@
 <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}">
+{{- range (slice "fonts/inter-v19-latin-regular.woff2" "fonts/roboto-slab-v35-latin-700.woff2") }}
+  {{- with resources.Get . }}
+<link rel="preload" href="{{ .RelPermalink }}" as="font" type="font/woff2" crossorigin>
+  {{- else }}
+    {{- if fileExists (printf "static/%s" .) }}
+<link rel="preload" href="{{ . | relURL }}" as="font" type="font/woff2" crossorigin>
+    {{- end }}
+  {{- end }}
+{{- end }}
 
 {{ partial "components/base-seo.html" . }}
 
@@ -76,12 +85,22 @@
 <style>
   :root {
     --color-primary: {{ hugo.Data.theme.colors.default.theme_color.primary }};
+    --color-primary-strong: {{ hugo.Data.theme.colors.default.theme_color.primary_strong }};
+    --color-primary-hover: {{ hugo.Data.theme.colors.default.theme_color.primary_hover }};
+    --color-primary-soft: {{ hugo.Data.theme.colors.default.theme_color.primary_soft }};
     --color-secondary: {{ hugo.Data.theme.colors.default.theme_color.secondary }};
     --color-accent: {{ hugo.Data.theme.colors.default.theme_color.accent }};
+    --color-link: {{ hugo.Data.theme.colors.default.theme_color.link }};
+    --color-link-hover: {{ hugo.Data.theme.colors.default.theme_color.link_hover }};
   }
   .dark {
     --color-primary: {{ hugo.Data.theme.colors.darkmode.theme_color.primary }};
+    --color-primary-strong: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_strong }};
+    --color-primary-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_hover }};
+    --color-primary-soft: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_soft }};
     --color-secondary: {{ hugo.Data.theme.colors.darkmode.theme_color.secondary }};
     --color-accent: {{ hugo.Data.theme.colors.darkmode.theme_color.accent }};
+    --color-link: {{ hugo.Data.theme.colors.darkmode.theme_color.link }};
+    --color-link-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.link_hover }};
   }
 </style>

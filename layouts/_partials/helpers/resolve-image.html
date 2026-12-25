@@ -4,7 +4,7 @@ resource (Resource) optional — pre-resolved Hugo Resource (bypasses lookup whe
 ctx      (Page)     optional — Page bundle to search first
 command  (string)   optional — "Fill" | "Fit" | "Crop" | "Resize"
 size     (string)   optional — Hugo imaging spec (e.g. "160x160 Lanczos")
-OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string), permalink (string), found (bool)
+OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string), permalink (string), found (bool), width (int), height (int), is_svg (bool)
 */ -}}
 {{- $src := .src | default "" -}}
 {{- $resource := .resource | default "" -}}
@@ -14,6 +14,9 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
 {{- $url := "" -}}
 {{- $permalink := "" -}}
 {{- $found := false -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- $isSvg := false -}}
 
 {{- if $resource -}}
   {{- $found = true -}}
@@ -33,6 +36,27 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
         {{- end -}}
       {{- end -}}
     {{- end -}}
+    {{- if and (not $resource) .ctx (hasPrefix $src "../") -}}
+      {{- $rem := $src -}}
+      {{- $basePage := .ctx -}}
+      {{- range seq 3 -}}
+        {{- if and (hasPrefix $rem "../") $basePage.Parent -}}
+          {{- $rem = strings.TrimPrefix "../" $rem -}}
+          {{- $basePage = $basePage.Parent -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if not (hasPrefix $rem "../") -}}
+        {{- $parts := split $rem "/" -}}
+        {{- if gt (len $parts) 1 -}}
+          {{- $assetSubpath := delimit (after 1 $parts) "/" -}}
+          {{- with $basePage.GetPage (index $parts 0) -}}
+            {{- with .Resources.GetMatch $assetSubpath -}}{{- $resource = . -}}{{- end -}}
+          {{- end -}}
+        {{- else -}}
+          {{- with $basePage.Resources.GetMatch $rem -}}{{- $resource = . -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
     {{- if not $resource -}}
       {{- with resources.Get $trimmed -}}
         {{- $resource = . -}}
@@ -41,7 +65,7 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
 
     {{- if $resource -}}
       {{- $found = true -}}
-    {{- else if fileExists (printf "static/%s" $trimmed) -}}
+    {{- else if and (not (in $trimmed "..")) (fileExists (printf "static/%s" $trimmed)) -}}
       {{- $found = true -}}
       {{- $url = $trimmed | relURL -}}
       {{- $permalink = $trimmed | absURL -}}
@@ -52,7 +76,8 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
 {{- if $resource -}}
   {{- $subType := lower $resource.MediaType.SubType -}}
   {{- $ext := lower (path.Ext $resource.Name) -}}
-  {{- $skipProcess := or (eq $subType "svg") (eq $subType "svg+xml") (eq $subType "gif") (eq $ext ".svg") (eq $ext ".gif") -}}
+  {{- $isSvg = or (eq $subType "svg") (eq $subType "svg+xml") (eq $ext ".svg") -}}
+  {{- $skipProcess := or $isSvg (eq $subType "gif") (eq $ext ".gif") -}}
   {{- if and (not $skipProcess) (ne $size "") (ne $command "") -}}
     {{- $hasBothDims := findRE `^\d+x\d+` $size -}}
     {{- if and (in (slice "fill" "fit" "crop") $command) (not $hasBothDims) -}}
@@ -76,6 +101,10 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
     {{- $url = $resource.RelPermalink -}}
     {{- $permalink = $resource.Permalink -}}
   {{- end -}}
+  {{- if and $processed (not $isSvg) (eq $processed.ResourceType "image") (not (in (slice "x-icon" "vnd.microsoft.icon") $subType)) -}}
+    {{- $width = $processed.Width -}}
+    {{- $height = $processed.Height -}}
+  {{- end -}}
 {{- end -}}
 
 {{- return (dict
@@ -84,4 +113,7 @@ OUTPUT: dict — resource (Resource|nil), processed (Resource|nil), url (string)
   "url" $url
   "permalink" $permalink
   "found" $found
+  "width" $width
+  "height" $height
+  "is_svg" $isSvg
 ) -}}

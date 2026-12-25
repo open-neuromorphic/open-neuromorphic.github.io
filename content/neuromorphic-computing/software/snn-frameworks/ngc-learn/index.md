@@ -1,6 +1,6 @@
 ---
 title: NGC Learn
-type: neuromorphic-software
+org_slug: "neural-adaptive-computing-laboratory-nac-lab"
 description: >-
   JAX-based library for spiking and rate models, biologically plausible
   learning, and reproducible neuroscience via the Model Museum.
