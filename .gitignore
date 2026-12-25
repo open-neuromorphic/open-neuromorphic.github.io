@@ -40,3 +40,5 @@ onm_*_bundle.*
 *_bundle.md
 .venv/
 venv/
+
+data/site_graph.json
