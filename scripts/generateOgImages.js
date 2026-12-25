@@ -1,8 +1,8 @@
 "use strict";
 
 const http = require('http');
-const { join, relative, resolve, isAbsolute, sep } = require('path');
-const { readFile, writeFile, unlink } = require('fs/promises');
+const { join, relative, resolve, dirname, isAbsolute, sep } = require('path');
+const { readFile, writeFile, unlink, rmdir } = require('fs/promises');
 const mimeTypes = require('mime-types');
 const { pathExists } = require('./lib/utils');
 const { launchHeadlessBrowser } = require('./ensureChrome');
@@ -321,6 +321,7 @@ async function generateImages() {
     const diskPath = isAbsolute(staleKey) ? staleKey : join(PROJECT_ROOT, staleKey);
     if (!(normalizedKey in newCache) && (await pathExists(diskPath))) {
       try { await unlink(diskPath); } catch {}
+      try { await rmdir(dirname(diskPath)); } catch {}
     }
   }
 

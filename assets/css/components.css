@@ -85,7 +85,7 @@
   }
 
   .content {
-    @apply prose max-w-none;
+    @apply prose max-w-none min-w-0;
     --tw-prose-body: var(--color-prose-body);
     --tw-prose-bullets: var(--color-prose-muted);
     --tw-prose-counters: var(--color-prose-counters);
@@ -168,6 +168,14 @@
       &.img-center {
         display: block;
         text-align: center;
+      }
+    }
+
+    .table-wrapper {
+      @apply my-8 w-full max-w-full overflow-x-auto rounded-xl shadow-md;
+
+      > table {
+        @apply my-0 rounded-none shadow-none;
       }
     }
 

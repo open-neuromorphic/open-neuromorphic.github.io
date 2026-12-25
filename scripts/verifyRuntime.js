@@ -163,6 +163,7 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
   const checks = [
     { name: 'homepage', route: basePath, action: 'home' },
     { name: 'hardware', route: `${basePath}neuromorphic-computing/hardware/` },
+    { name: 'hardware-detail', route: `${basePath}neuromorphic-computing/hardware/loihi-2-intel/` },
     { name: 'software', route: `${basePath}neuromorphic-computing/software/` },
     { name: 'contributors', route: `${basePath}contributors/`, action: 'contributors' },
   ];
@@ -269,6 +270,17 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
         );
         detail.lightboxRoundTrip = true;
       }
+
+      await page.setViewport({ width: 390, height: 844 });
+      const overflow = await page.evaluate(() => ({
+        vw: document.documentElement.clientWidth,
+        sw: document.documentElement.scrollWidth,
+      }));
+      detail.mobileOverflow = overflow.sw > overflow.vw + 1;
+      if (detail.mobileOverflow) {
+        record('mobile-overflow', `scrollWidth ${overflow.sw} > clientWidth ${overflow.vw} at 390px`);
+      }
+      await page.setViewport({ width: 1280, height: 900 });
 
       routeResults.push({
         name: check.name,
