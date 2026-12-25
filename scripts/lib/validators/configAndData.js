@@ -35,8 +35,14 @@ async function auditConfigAndDataLinks(root, validPaths) {
 
   const hugoCfgPath = path.join(root, 'config/_default/hugo.toml');
   let hugoCfg = null;
+  let taxonomiesDisabled = false;
   if (await pathExists(hugoCfgPath)) {
     hugoCfg = toml.parse(await fs.readFile(hugoCfgPath, 'utf8'));
+    const disabledKinds = new Set(
+      (Array.isArray(hugoCfg.disableKinds) ? hugoCfg.disableKinds : [])
+        .map((k) => String(k).toLowerCase())
+    );
+    taxonomiesDisabled = disabledKinds.has('taxonomy') && disabledKinds.has('term');
     for (const pm of hugoCfg.permalinks || []) {
       if (pm && typeof pm.pattern === 'string') {
         const base = pm.pattern.replace(/\/:[^/]+.*$/, '').replace(/^\/+|\/+$/g, '');
@@ -54,7 +60,7 @@ async function auditConfigAndDataLinks(root, validPaths) {
       if (/^(https?:\/\/|mailto:|tel:|#)/.test(rawLink)) continue;
       const pathOnly = rawLink.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
       if (extendedPaths.has(pathOnly)) continue;
-      if (taxonomyPrefixes.some((prefix) => pathOnly.startsWith(prefix))) continue;
+      if (!taxonomiesDisabled && taxonomyPrefixes.some((prefix) => pathOnly.startsWith(prefix))) continue;
       broken.push([toPosixRel(root, filePath), rawLink]);
     }
   }

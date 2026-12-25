@@ -20,6 +20,7 @@
 
 * **Declarative Schema Registry (`data/schema.toml`)**: Single source of truth for content enums, contributor fields, required site links, section cascades, non-event deliverable labels, and deprecated front-matter keys—consumed by Hugo (`content-type-label.html`, `author-card.html`) and Node (`validateContent.js`, `normalizeContent.js`, `buildSiteGraph.js`).
 * **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides or redundant cascaded `type:` keys (pruned automatically by `normalizeContent.js`). `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `config/_default/hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
+* **Taxonomies Disabled Pending Redesign**: `disableKinds = ["taxonomy", "term"]` in `config/_default/hugo.toml` suppresses all `/tags/` and `/categories/` taxonomy/term pages, feeds, and sitemap entries until a structured site-wide taxonomy is designed. Front-matter `tags` remains a plain page parameter used by `[related]`, `logic/get-onr-updates.html`, and `home.KnowledgeGraph.json`.
 
 ## Contributor, Governance & Initiative Schema
 

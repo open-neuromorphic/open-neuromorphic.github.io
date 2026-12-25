@@ -3,6 +3,7 @@ title = "Open Neuromorphic"
 timeZone = "America/New_York"
 summaryLength = 10
 hasCJKLanguage = false
+disableKinds = ["taxonomy", "term"]
 
 [pagination]
 pagerSize = 12
@@ -223,9 +224,6 @@ path = "{/getting-involved,/getting-involved/**}"
 
 [sitemap]
 filename = 'sitemap.xml'
-
-[Taxonomies]
-tag = "tags"
 
 [related]
 includeNewer = true

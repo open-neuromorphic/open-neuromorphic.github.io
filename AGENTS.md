@@ -31,7 +31,7 @@ TOML/JSON. Automation: Node.js 22+ + Python 3.
 
 | Area | Path | Notes |
 | :--- | :--- | :--- |
-| Hugo config | `config/_default/` | `hugo.toml` (`[search]`, `[related]`, `[[permalinks]]`, `[[cascade]]`), `params.toml` (`[params.links]`), `menus.en.toml` (`pageRef`), `module.toml`. |
+| Hugo config | `config/_default/` | `hugo.toml` (`disableKinds = ["taxonomy", "term"]`, `[search]`, `[related]`, `[[permalinks]]`, `[[cascade]]`), `params.toml` (`[params.links]`), `menus.en.toml` (`pageRef`), `module.toml`. |
 | Schema & data | `data/` | `schema.toml` (SSOT enums/cascades/deprecated keys), `organizations.toml`, `governance.toml`, `event-types.toml`, `theme.json`, `used_icons.yml`, `supporters.toml`, `community_projects.toml`, `nav_sidebars.toml`, `redirects.toml`. |
 | Styles | `assets/css/` | `main.css`, `tokens.css` (templated from `data/theme.json`), `fonts.css`, `base.css`, `components.css`, `buttons.css`, `navigation.css`, `cards.css`, `features.css`, `typography.css`, `lightbox.css`. Concatenated in `layouts/_partials/essentials/style.html`. |
 | Browser JS | `assets/js/` | ES modules bundled via `js.Build`: `main.js` (global), `ui-core.js` (shared modal/focus helpers), plus page-scoped scripts via `helpers/page-script.html`. |

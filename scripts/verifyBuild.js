@@ -140,13 +140,37 @@ function lookupRoute(targetPath, routeSet, redirectMatchers) {
 async function loadSiteConfig(root, baseUrlOverride = '') {
   let baseUrlStr = String(baseUrlOverride || '').trim();
   const hugoToml = path.join(root, 'config', '_default', 'hugo.toml');
-  if (!baseUrlStr && (await pathExists(hugoToml))) {
+  let disableKinds = [];
+  let taxonomyPlurals = ['tags', 'categories'];
+  if (await pathExists(hugoToml)) {
     const raw = await fs.readFile(hugoToml, 'utf8');
     if (toml) {
-      try { baseUrlStr = String(toml.parse(raw).baseURL || ''); } catch {}
+      try {
+        const parsed = toml.parse(raw);
+        if (!baseUrlStr) baseUrlStr = String(parsed.baseURL || '');
+        if (Array.isArray(parsed.disableKinds)) {
+          disableKinds = parsed.disableKinds.map((k) => String(k).toLowerCase());
+        }
+        const taxCfg = parsed.taxonomies || parsed.Taxonomies;
+        if (taxCfg && typeof taxCfg === 'object') {
+          const plurals = Object.values(taxCfg)
+            .map((v) => String(v || '').trim().toLowerCase())
+            .filter(Boolean);
+          if (plurals.length > 0) {
+            taxonomyPlurals = Array.from(new Set([...taxonomyPlurals, ...plurals]));
+          }
+        }
+      } catch {}
     } else {
-      const m = raw.match(/^\s*baseURL\s*=\s*["']([^"']+)["']/m);
+      const m = !baseUrlStr && raw.match(/^\s*baseURL\s*=\s*["']([^"']+)["']/m);
       if (m) baseUrlStr = m[1];
+      const dk = raw.match(/^\s*disableKinds\s*=\s*\[([^\]]*)\]/m);
+      if (dk) {
+        disableKinds = Array.from(
+          dk[1].matchAll(/["']([^"']+)["']/g),
+          (x) => x[1].toLowerCase()
+        );
+      }
     }
   }
   let baseOrigin = 'https://open-neuromorphic.org';
@@ -166,7 +190,7 @@ async function loadSiteConfig(root, baseUrlOverride = '') {
       if (Array.isArray(parsed.redirects)) redirects = parsed.redirects;
     } catch {}
   }
-  return { baseOrigin, basePath, redirects };
+  return { baseOrigin, basePath, redirects, disableKinds, taxonomyPlurals };
 }
 
 async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl = '', strictFragments = false } = {}) {
@@ -181,8 +205,12 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
     return { ok: false, counts: { html_pages: 0, alias_pages: 0, search_files: 0, errors: errors.length, warnings: 0 }, errors, warnings };
   }
 
-  const { baseOrigin, basePath, redirects } = await loadSiteConfig(root, baseUrl);
+  const { baseOrigin, basePath, redirects, disableKinds, taxonomyPlurals } =
+    await loadSiteConfig(root, baseUrl);
   const redirectMatchers = compileRedirectMatchers(redirects);
+  const disabledKinds = new Set(disableKinds);
+  const taxonomiesDisabled = disabledKinds.has('taxonomy') && disabledKinds.has('term');
+  const disabledTaxonomyDirs = new Set(taxonomyPlurals);
 
   const allFiles = [];
   const walkAll = async (dir) => {
@@ -203,6 +231,17 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
 
   for (const full of allFiles) {
     const rel = toPosixRel(pubRoot, full);
+    if (
+      taxonomiesDisabled &&
+      rel.includes('/') &&
+      disabledTaxonomyDirs.has(rel.split('/')[0].toLowerCase())
+    ) {
+      addErr(
+        rel,
+        'unexpected-taxonomy-output',
+        'Taxonomy/term output published while disableKinds disables taxonomy and term'
+      );
+    }
     routeSet.add(`/${rel}`);
     if (rel === 'index.html') routeSet.add('/');
     else if (rel.endsWith('/index.html')) routeSet.add(`/${rel.slice(0, -'index.html'.length)}`);

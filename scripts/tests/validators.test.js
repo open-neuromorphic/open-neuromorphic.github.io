@@ -12,6 +12,7 @@ const {
   auditDomBindings,
   auditAssets,
 } = require('../lib/validators/assetsAndTemplates');
+const { auditConfigAndDataLinks } = require('../lib/validators/configAndData');
 const { verifyBuild, parseTagAttrs, resolveInternalUrl } = require('../verifyBuild');
 
 async function makeTempTree(files) {
@@ -140,6 +141,51 @@ describe('verifyBuild artifact checks', () => {
       assert.ok(rules.has('broken-link'));
       assert.ok(rules.has('missing-svg-symbol'));
       assert.ok(rules.has('template-leak'));
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects taxonomy outputs and links when disableKinds disables them', async () => {
+    const validCss =
+      '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}'
+      + '.cookie-box-hide{}.is-active{}.contribution-bubble{}';
+    const html = (title, canonical) =>
+      `<!doctype html><html><head><title>${title}</title><meta name=description content="Desc">`
+      + `<link rel=canonical href=${canonical}></head><body>OK</body></html>`;
+    const dir = await makeTempTree({
+      'config/_default/hugo.toml':
+        'baseURL = "https://open-neuromorphic.org/"\ndisableKinds = ["taxonomy", "term"]\n',
+      'data/homepage.toml': '[[journey_ribbons]]\ncta_link = "/tags/onr/"\n',
+      'public/index.html': html('Home', 'https://open-neuromorphic.org/'),
+      'public/404.html': html('404', 'https://open-neuromorphic.org/404.html'),
+      'public/tags/index.html': html('Tags', 'https://open-neuromorphic.org/tags/'),
+      'public/css/style.min.css': validCss,
+      'public/_search/client.js': 'export function createSearch(){}',
+      'public/sitemap.xml': '<urlset><url><loc>https://open-neuromorphic.org/</loc></url></urlset>',
+      'public/video-sitemap.xml': '<urlset></urlset>',
+      'public/index.xml': '<rss><channel><item><title>Post</title></item></channel></rss>',
+      'public/graph.json': JSON.stringify({
+        schema_version: 1, organizations: [1], contributors: [1],
+        software: [1], hardware: [1], events: [1],
+      }),
+      'public/llms.txt': '# Open Neuromorphic\n- https://open-neuromorphic.org/graph.json\n',
+    });
+    try {
+      const badRes = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.equal(badRes.ok, false);
+      assert.ok(badRes.errors.some(
+        (e) => e.rule === 'unexpected-taxonomy-output' && e.file === 'tags/index.html'
+      ));
+
+      await fs.rm(path.join(dir, 'public/tags'), { recursive: true, force: true });
+      const okRes = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.equal(okRes.ok, true, JSON.stringify(okRes.errors));
+
+      const broken = await auditConfigAndDataLinks(dir, new Set(['']));
+      assert.ok(broken.some(
+        ([src, link]) => src === 'data/homepage.toml' && link === '/tags/onr/'
+      ));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
