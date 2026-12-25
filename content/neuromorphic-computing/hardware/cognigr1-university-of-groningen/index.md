@@ -5,7 +5,6 @@ description: >-
   Explore CogniGr1, a 180 nm subthreshold analog/mixed-signal neuromorphic ASIC
   from the University of Groningen's BICS Lab / CogniGron implementing scalable
   event-driven spatiotemporal feature extraction circuits.
-type: neuromorphic-hardware
 organization:
   group_name: Bio-Inspired Circuits and Systems Lab / CogniGron
   org_logo: university-of-groningen.png
