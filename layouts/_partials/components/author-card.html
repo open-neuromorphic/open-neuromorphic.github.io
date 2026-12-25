@@ -18,11 +18,10 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
 {{ $show_bio := .show_bio | default false }}
 
   {{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
-  {{ $singularMap := merge $eventsIndex.singular_by_label (dict
-    "Blog Posts" "Blog Post"
-    "Community Resources" "Community Resource"
-    "Research Papers" "Research Paper"
-  ) }}
+  {{ $singularMap := $eventsIndex.singular_by_label }}
+  {{ range (hugo.Data.schema.content_types | default slice) }}
+    {{ $singularMap = merge $singularMap (dict .plural .singular) }}
+  {{ end }}
   {{ $statParts := slice }}
   {{ range $badge_title, $badge_count := $contribution_badges }}
     {{ $cnt := int $badge_count }}

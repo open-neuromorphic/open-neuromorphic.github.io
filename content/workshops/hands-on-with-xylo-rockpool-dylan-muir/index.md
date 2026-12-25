@@ -8,7 +8,6 @@ video: WsAqVuQ3B-I
 image: hands-on-xylo-rockpool.png
 speaker_slides: https://github.com/synsense/OpenNeuromorphic_26042023/raw/main/slides.pdf
 speaker_code: https://github.com/synsense/OpenNeuromorphic_26042023
-type: workshops
 software_tags: ["rockpool", "tonic"]
 hardware_tags: ["xylo-synsense", "speck-synsense"]
 experience_tags: ["practitioner", "intermediate"]

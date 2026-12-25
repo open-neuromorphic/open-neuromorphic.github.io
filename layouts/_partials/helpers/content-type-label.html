@@ -10,15 +10,12 @@ OUTPUT: dict — singular (string), plural (string), fallback (string)
   {{- $plural = .label -}}
   {{- $singular = .singular_label | default .label -}}
 {{- else -}}
-  {{- if eq $page.Section "blog" -}}
-    {{- $singular = "Blog Post" -}}
-    {{- $plural = "Blog Posts" -}}
-  {{- else if eq (lower $page.Type) "community-resources" -}}
-    {{- $singular = "Community Resource" -}}
-    {{- $plural = "Community Resources" -}}
-  {{- else if eq (lower $page.Type) "research-papers" -}}
-    {{- $singular = "Approved Research" -}}
-    {{- $plural = "Research Papers" -}}
+  {{- range (hugo.Data.schema.content_types | default slice) -}}
+    {{- $matched := cond (eq .match "section") (eq $page.Section .id) (eq (lower $page.Type) .id) -}}
+    {{- if and (eq $singular "") $matched -}}
+      {{- $singular = .singular -}}
+      {{- $plural = .plural -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $fallback := $singular | default ($page.Type | default $page.Section | humanize | title) -}}

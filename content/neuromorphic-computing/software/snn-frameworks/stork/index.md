@@ -1,6 +1,5 @@
 ---
 title: Stork
-type: neuromorphic-software
 org_slug: "fmi-zenke-lab"
 description: >-
   Library designed for training spiking neural networks with backpropagation

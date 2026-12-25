@@ -3,7 +3,6 @@ title: "Software Directory"
 description: "Curating and maintaining the Open Neuromorphic Software Guide across SNN frameworks, simulators, compilers, benchmarks, FPGA tools, and data utilities."
 date: 2026-01-01
 draft: false
-type: initiatives
 status: "active"
 stewardship_target: "neuromorphic-computing/software"
 contributors:

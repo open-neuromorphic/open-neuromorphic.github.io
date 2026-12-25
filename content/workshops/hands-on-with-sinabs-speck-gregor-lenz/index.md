@@ -8,7 +8,6 @@ video: kOiyRtvPO2Q
 image: hands-on-sinabs-speck.png
 software_tags: ["sinabs", "snntorch"]
 hardware_tags: ["speck-synsense"]
-type: workshops
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "digital-hardware", "snn", "computer-vision", "sensory"]
 field_of_application_tags: ["iot", "consumer-electronics"]

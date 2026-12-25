@@ -5,7 +5,6 @@ aliases:
   - "/neuromorphic-computing/initiatives/discord-moderation-team/"
 date: 2026-01-01
 draft: false
-type: initiatives
 status: "active"
 contributors:
   - slug: "shashank-sharma"

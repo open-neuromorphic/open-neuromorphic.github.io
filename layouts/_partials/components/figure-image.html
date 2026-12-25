@@ -51,6 +51,7 @@ max_size (int)    optional — max raster lightbox dimension, default 1600
   {{- if $lb.found -}}
     {{- $wrapLink = true -}}
     {{- $lbUrl = $lb.url -}}
+    {{- if $ctx -}}{{- $ctx.Store.Set "has_lightbox" true -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $linkClass := "glightbox lb-trigger no-underline not-prose inline-block" -}}

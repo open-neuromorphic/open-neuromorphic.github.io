@@ -6,7 +6,6 @@ date: 2024-12-20
 description: "Deploying a Legendre Delay Network on Loihi-2's Lakemont cores with quantized 32-bit operations outperforms LSTMs on 3 of 15 time-series datasets."
 video: GE2GefISrME
 image: poster.png
-type: "student-talks"
 experience_tags:
   - researcher
   - advanced

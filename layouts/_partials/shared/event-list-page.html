@@ -27,6 +27,7 @@
   <div class="container">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14">
       {{ with $featured_event }}
+        {{ if .Params.video }}{{ $ctx.Store.Set "has_youtube" true }}{{ end }}
         <div class="lg:col-span-8 min-w-0">
           {{ partial "components/event-card.html" (dict "ctx" . "variant" "featured") }}
         </div>

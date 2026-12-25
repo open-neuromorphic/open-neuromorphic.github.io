@@ -14,10 +14,15 @@
       mobilePanel.setAttribute("aria-hidden", initOpen ? "false" : "true");
     }
 
+    let previousFocus = null;
+
     const setNavOpen = (open, restoreFocus = true) => {
       const wasOpen = body.classList.contains("is-mobile-nav-open");
       if (wasOpen === open) return;
-      if (open && window.ONM) window.ONM.closeOtherModals("mobile-nav");
+      if (open) {
+        previousFocus = document.activeElement;
+        if (window.ONM) window.ONM.closeOtherModals("mobile-nav");
+      }
       body.classList.toggle("is-mobile-nav-open", open);
       if (navToggler) {
         navToggler.setAttribute("aria-expanded", open ? "true" : "false");
@@ -28,8 +33,10 @@
       }
       if (open && navCloseBtn) {
         navCloseBtn.focus();
-      } else if (!open && restoreFocus !== false && navToggler) {
-        navToggler.focus();
+      } else if (!open) {
+        const target = previousFocus && typeof previousFocus.focus === "function" ? previousFocus : navToggler;
+        if (restoreFocus !== false && target) target.focus();
+        previousFocus = null;
       }
     };
     if (window.ONM) window.ONM.registerModal("mobile-nav", () => setNavOpen(false, false));

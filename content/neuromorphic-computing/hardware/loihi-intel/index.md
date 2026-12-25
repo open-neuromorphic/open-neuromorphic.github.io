@@ -1,18 +1,10 @@
 ---
 description: 'Learn about Intel''s neuromorphic hardware: Loihi 1'
-type: neuromorphic-hardware
 org_slug: "intel"
 image: loihi-nahuku-board.jpg
 organization:
-  group_name: null
   org_logo: intel.png
-  org_name: Intel
-  org_website: 'https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html'
   product_page_link: 'https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/intel-corporation/'
-    twitter: 'https://twitter.com/intel'
-    wikipedia: 'https://en.wikipedia.org/wiki/Cognitive_computer#Intel_Loihi_chip'
 product:
   announced_date: 2018-12-01T00:00:00.000Z
   applications: Research

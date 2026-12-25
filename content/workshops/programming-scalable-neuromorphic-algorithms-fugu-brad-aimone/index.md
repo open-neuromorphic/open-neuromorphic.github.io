@@ -8,7 +8,6 @@ description: "Discover how the Fugu framework provides a hardware-agnostic inter
 image: fugu-neuromorphic-algorithyms.png
 speaker_code: https://github.com/sandialabs/Fugu
 speaker_slides: Fugu_Aimone.pdf
-type: workshops
 experience_tags:
   - researcher
   - advanced

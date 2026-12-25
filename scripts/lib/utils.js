@@ -14,6 +14,12 @@ const TZ_IANA_MAP = {
   PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
 };
 
+async function loadSchema(root) {
+  const filePath = join(root, 'data', 'schema.toml');
+  if (!(await pathExists(filePath))) return {};
+  return toml.parse(await readFile(filePath, 'utf8'));
+}
+
 async function loadEventTypes(root) {
   const filePath = join(root, 'data', 'event-types.toml');
   const all = [];
@@ -304,6 +310,7 @@ module.exports = {
   parseFrontMatter,
   getCascadedType,
   loadContributors,
+  loadSchema,
   loadEventTypes,
   extractPersonRefsFromFrontMatter,
   extractGithubRepoPath,

@@ -2,7 +2,6 @@
 title: Spiking Neural Network (SNN) Frameworks
 linkTitle: "SNN Frameworks"
 description: Discover essential SNN frameworks for neuromorphic software development.
-type: neuromorphic-software
 image: image.jpeg
 weight: 1
 icon: "fas fa-brain"

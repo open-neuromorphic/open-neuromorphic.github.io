@@ -11,7 +11,6 @@ video: "gk-ieigCkmM"
 aliases:
   - /workshops/tsp1-neural-chip-chris-eliasmith/
 image: "ABR-TSP1-Chip.jpg"
-type: "workshops"
 hardware_tags:
   - tsp1-time-series-processor-applied-brain-research
 experience_tags:

@@ -6,7 +6,6 @@ date: 2024-10-15T00:00:00.000Z
 description: "Discover how optimizing recurrent SNN loops with JAX's scan operation yields a 5x speedup over unrolled functions without needing low-level Pallas code."
 video: pRqRYcjufjA
 image: kade-heckel-jax-pallas-optimization.jpg
-type: hacking-hours
 software_tags:
   - spyx
 experience_tags:

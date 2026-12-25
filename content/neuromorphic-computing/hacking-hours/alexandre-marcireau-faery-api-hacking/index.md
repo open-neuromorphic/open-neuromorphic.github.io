@@ -6,7 +6,6 @@ date: 2024-10-29T00:00:00.000Z
 description: "See how the Faery API handles event-stream regularization and custom CLI parsers to efficiently render uncalibrated neuromorphic event data into MP4 video."
 video: bkwC0ygMous
 image: alexandre-marcireau-faery-api-hacking.jpg
-type: hacking-hours
 software_tags:
   - faery
 experience_tags:

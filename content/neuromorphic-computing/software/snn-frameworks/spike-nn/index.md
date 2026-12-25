@@ -1,6 +1,5 @@
 ---
 title: SpikeNN
-type: neuromorphic-software
 description: >-
   A Python library for CPU-based SNN simulation using first-spike coding and
   supervised STDP.

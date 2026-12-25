@@ -5,7 +5,6 @@ author:
 date: 2023-03-10
 video: TPChp-O6qXM
 image: thumbnail.png
-type: "workshops"
 software_tags: ["tonic"]
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "machine-learning"]

@@ -7,7 +7,6 @@ description: "PEPITA is a biologically plausible learning algorithm that replace
 video: RKgdUrCun5w
 image: pepita.png
 speaker_slides: 2023-02-14-Giorgia-Dellaferrera.pdf
-type: workshops
 software_tags: []
 hardware_tags: []
 experience_tags: ["researcher", "practitioner", "advanced"]

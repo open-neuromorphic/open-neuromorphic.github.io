@@ -14,7 +14,6 @@ description: "Nine neuromorphic tool maintainers navigate open-source funding, s
 video: "kZqVe3547r8"
 image: "tools.png"
 software_tags: ["neuromorphic-intermediate-representation", "bindsnet", "snntorch", "brian", "genn", "jaxsnn", "nengo", "norse", "rockpool", "tonic", "nest"]
-type: "workshops"
 experience_tags: ["student", "researcher", "industry", "practitioner"]
 expertise_tags: ["software", "snn", "machine-learning", "neuroscience"]
 field_of_application_tags: ["education"]

@@ -6,7 +6,6 @@ date: 2023-06-08
 description: "The Microbrain architecture combines asynchronous processing and Forward Propagation Through Time (FPTT) to train 6.2-million-neuron SNNs."
 video: xiYUVzdwDIA
 image: low-power-snn-processing.png
-type: workshops
 experience_tags:
   - researcher
   - industry

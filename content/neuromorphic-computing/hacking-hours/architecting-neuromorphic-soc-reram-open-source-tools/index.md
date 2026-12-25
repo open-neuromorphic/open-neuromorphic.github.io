@@ -5,7 +5,6 @@ author:
 date: 2025-10-19T00:00:00.000Z
 description: "Discover how combining ReRAM non-volatile memory IP with open-source Caravel and OpenLane platforms enables students to tape out energy-efficient edge SoCs."
 video: Z8dR05q7hII
-type: hacking-hours
 experience_tags:
   - student
   - researcher

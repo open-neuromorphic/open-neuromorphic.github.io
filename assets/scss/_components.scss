@@ -146,9 +146,6 @@ main {
     height: auto;
     display: inline-block;
 
-    &.glightbox {
-      cursor: pointer;
-    }
     &.img-center {
       display: block;
       margin-left: auto;
@@ -222,7 +219,7 @@ main {
   @apply not-italic font-primary font-normal;
   background-color: #e5edf0;
   border: 0;
-  border-left: 4px solid #4f46e5;
+  border-left: 4px solid var(--color-primary-strong);
   border-radius: 0 0.75rem 0.75rem 0;
   padding: 1.25rem 1.5rem;
   margin: 1.75rem 0;

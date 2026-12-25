@@ -7,7 +7,6 @@ start_datetime: "2025-09-29T20:00:00+02:00"
 end_datetime: "2025-09-29T21:30:00+02:00"
 time_zone: "CEST"
 video: kh2KE8aprAQ
-type: "workshops"
 software_tags: ["tonic"]
 experience_tags: ["practitioner", "beginner", "intermediate"]
 expertise_tags: ["software", "machine-learning", "computer-vision"]

@@ -7,7 +7,6 @@ draft: false
 video: q0shX-zCk4c
 image: elm-neuron-expressive-leaky-memory.png
 description: "The Expressive Leaky Memory (ELM) neuron leverages few memory states and nonlinear dendritic processing to solve long-horizon tasks efficiently."
-type: workshops
 experience_tags:
   - researcher
   - advanced

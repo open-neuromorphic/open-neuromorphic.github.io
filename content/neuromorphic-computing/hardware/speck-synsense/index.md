@@ -1,18 +1,10 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: Speck'
-type: neuromorphic-hardware
 org_slug: "synsense"
 image: speck.jpg
 organization:
-  group_name: null
   org_logo: ../xylo/synsense.png
-  org_name: SynSense
-  org_website: 'https://www.synsense.ai/'
   product_page_link: 'https://www.synsense.ai/products/speck/'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/synsense-neuromorphic/'
-    twitter: 'https://twitter.com/SynSenseNeuro'
-    wikipedia: null
 product:
   announced_date: 2019-01-08T00:00:00.000Z
   applications: Smart sensing

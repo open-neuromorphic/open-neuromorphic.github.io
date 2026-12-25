@@ -1,6 +1,5 @@
 ---
 title: jaxsnn
-type: neuromorphic-software
 org_slug: "electronic-visions-group"
 description: >-
   Event-based training of spiking neural networks with support for BrainScaleS-2

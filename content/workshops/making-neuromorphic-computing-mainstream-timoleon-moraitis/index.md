@@ -6,7 +6,6 @@ date: 2023-11-16
 video: 5qctRLrVTKg
 description: "SoftHebb learning and short-term plasticity mechanisms improve state-of-the-art AI performance on dynamic tasks without relying on non-local backpropagation."
 image: workshop-thumbnail-default.png
-type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning", "machine-learning"]
 production_credits:

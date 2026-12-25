@@ -7,29 +7,14 @@ const {
   parseFrontMatter,
   getCascadedType,
   toPosixRel,
+  loadSchema,
   loadEventTypes,
   extractPersonRefsFromFrontMatter,
 } = require('../utils');
 
-const VALID_INITIATIVE_STATUSES = new Set(['active', 'paused', 'completed', 'foundational']);
-const VALID_GOVERNANCE_SOURCES = new Set(['core_leadership_team', 'founders']);
-const CONTRIBUTOR_STRING_FIELDS = ['role', 'affiliation', 'bio_summary', 'location', 'pronouns', 'highlight_quote'];
-const CONTRIBUTOR_BOOL_FIELDS = ['hide_avatar', 'hide_from_directory'];
-const DEPRECATED_FRONTMATTER_KEYS = [
-  ['active_contributors', 'contributors'],
-  ['program_lead', 'contributors'],
-  ['author_label', 'contributors[].role'],
-  ['legacy', 'status: "completed" | "foundational"'],
-  ['active_product', 'product.status.{announced, released, retired}'],
-  ['version_badge_url_override', 'remove (unused legacy badge override)'],
-  ['content_source', 'remove (unused generation metadata)'],
-  ['discord_event_url', 'upcoming_url'],
-  ['summary_points', 'remove (unused event metadata)'],
-  ['exclude_sitemap', 'sitemap: { disable: true }'],
-  ['taxonomy', 'tags (remove unused key)'],
-];
-
-function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons) {
+function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons, schema) {
+  const stringFields = (schema.contributor_fields && schema.contributor_fields.string_fields) || [];
+  const boolFields = (schema.contributor_fields && schema.contributor_fields.bool_fields) || [];
   if (Array.isArray(fm.social)) {
     for (const [idx, socialItem] of fm.social.entries()) {
       if (!socialItem || typeof socialItem !== 'object') {
@@ -68,12 +53,12 @@ function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks,
       }
     }
   }
-  for (const field of CONTRIBUTOR_STRING_FIELDS) {
+  for (const field of stringFields) {
     if (field in fm && fm[field] != null && typeof fm[field] !== 'string') {
       taxonomyErrors.push([rel, `${field} must be a string`]);
     }
   }
-  for (const field of CONTRIBUTOR_BOOL_FIELDS) {
+  for (const field of boolFields) {
     if (field in fm && fm[field] != null && typeof fm[field] !== 'boolean') {
       taxonomyErrors.push([rel, `${field} must be a boolean`]);
     }
@@ -124,6 +109,10 @@ async function auditContentFiles({
   recordPersonRef,
 }) {
   const mdFiles = (await findFilesWithExt(contentDir, ['.md'])).sort();
+  const schema = await loadSchema(root);
+  const validInitiativeStatuses = new Set((schema.enums && schema.enums.initiative_statuses) || []);
+  const validGovernanceSources = new Set((schema.enums && schema.enums.governance_sources) || []);
+  const deprecatedKeys = (schema.deprecated_keys || []).map((d) => [d.key, d.replacement]);
   const eventTypes = await loadEventTypes(root);
   const indexCache = new Map();
   const validPaths = new Set(['']);
@@ -179,7 +168,7 @@ async function auditContentFiles({
     if (fm.layout === 'community_projects') {
       deprecatedParams.push([rel, 'layout: community_projects (use community-projects)']);
     }
-    for (const [oldKey, replacement] of DEPRECATED_FRONTMATTER_KEYS) {
+    for (const [oldKey, replacement] of deprecatedKeys) {
       if (oldKey in fm) deprecatedParams.push([rel, `${oldKey} (use ${replacement})`]);
     }
     if ('url' in fm) {
@@ -193,7 +182,7 @@ async function auditContentFiles({
     }
 
     if (rel.startsWith('content/contributors/') && fileName === 'index.md') {
-      validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons);
+      validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons, schema);
     }
 
     let expectedEventType = null;
@@ -209,12 +198,12 @@ async function auditContentFiles({
       if (fileName !== 'index.md') {
         taxonomyErrors.push([rel, 'initiative entries must be leaf bundles (<slug>/index.md)']);
       }
-      if ('status' in fm && fm.status != null && !VALID_INITIATIVE_STATUSES.has(String(fm.status).trim())) {
+      if ('status' in fm && fm.status != null && !validInitiativeStatuses.has(String(fm.status).trim())) {
         taxonomyErrors.push([rel, `invalid initiative status ${JSON.stringify(fm.status)}`]);
       }
       if ('governance_source' in fm && fm.governance_source != null) {
         const gs = String(fm.governance_source).trim();
-        if (!VALID_GOVERNANCE_SOURCES.has(gs)) {
+        if (!validGovernanceSources.has(gs)) {
           taxonomyErrors.push([rel, `invalid governance_source ${JSON.stringify(fm.governance_source)}`]);
         }
         if (Array.isArray(fm.contributors) && fm.contributors.length > 0) {

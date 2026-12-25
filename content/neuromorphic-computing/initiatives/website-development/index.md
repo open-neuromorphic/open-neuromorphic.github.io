@@ -3,7 +3,6 @@ title: "Website Development & Maintenance"
 description: "Continuous improvement and development of the Open Neuromorphic website (open-neuromorphic.org) to provide a central hub for resources, news, and community engagement. Includes content updates, feature enhancements, and technical maintenance."
 date: 2023-01-02
 draft: false
-type: initiatives
 # image: "images/initiatives/website-dev-banner.png" # Optional
 status: "active"
 contributors:

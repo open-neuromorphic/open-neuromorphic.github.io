@@ -3,7 +3,6 @@ title: "Core Leadership Team"
 description: "The elected Core Leadership Team of Open Neuromorphic, responsible for guiding the community and its initiatives."
 date: 2026-02-14
 draft: false
-type: initiatives
 aliases:
   - "/neuromorphic-computing/initiatives/executive-committee/"
 status: "active"

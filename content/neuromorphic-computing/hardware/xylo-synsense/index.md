@@ -1,18 +1,10 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: Xylo'
-type: neuromorphic-hardware
 org_slug: "synsense"
 image: xylo.png
 organization:
-  group_name: null
   org_logo: synsense.png
-  org_name: SynSense
-  org_website: 'https://www.synsense.ai/'
   product_page_link: 'https://www.synsense.ai/products/xylo/'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/synsense-neuromorphic/'
-    twitter: 'https://twitter.com/SynSenseNeuro'
-    wikipedia: null
 product:
   announced_date: 2022
   applications: Smart sensing

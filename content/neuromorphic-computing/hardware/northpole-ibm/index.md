@@ -3,18 +3,12 @@ description: >-
   Explore IBM's NorthPole, a neural inference architecture that eliminates
   off-chip memory by intertwining compute with memory on-chip for
   state-of-the-art energy efficiency.
-type: neuromorphic-hardware
 org_slug: "ibm"
 image: northpole.png
 organization:
   group_name: Brain-Inspired Computing Group
   org_logo: ibm.jpg
-  org_name: IBM
-  org_website: 'https://www.ibm.com/'
   product_page_link: 'https://research.ibm.com/blog/northpole-ibm-ai-chip'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/ibm/'
-    wikipedia: 'https://en.wikipedia.org/wiki/IBM_NorthPole'
 product:
   announced_date: '2023-10-20'
   applications: 'Neural inference, Image classification, Object detection'

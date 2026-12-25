@@ -1,6 +1,6 @@
 ---
 title: "Software Name - Purpose"
-type: "neuromorphic-software" # Inherited from section cascade; do not change
+# type: "neuromorphic-software" is inherited via section cascade
 # Home category is determined by the parent folder under content/neuromorphic-computing/software/
 # Optional additional category slugs (benchmarks, compilers, data-tools, fpga-implementations, simulators, snn-frameworks)
 secondary_categories: []

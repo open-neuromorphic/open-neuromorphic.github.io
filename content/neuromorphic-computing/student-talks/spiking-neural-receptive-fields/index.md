@@ -8,7 +8,6 @@ end_datetime: "2025-12-05T09:15:00-05:00"
 time_zone: "EST"    
 description: "See how leaky integrators provide scale-space covariance for SNNs, boosting event-based tracking by 42% when initialized with spatio-temporal priors."
 video: "YfCmJPR8P24"       
-type: "student-talks" 
 speaker_slides: "https://jepedersen.dk/posts/talks/202512_onm_nrf/"
 speaker_paper: "https://www.nature.com/articles/s41467-025-63493-0" 
 production_credits:

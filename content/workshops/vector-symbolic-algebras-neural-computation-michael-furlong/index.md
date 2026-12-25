@@ -6,7 +6,6 @@ date: 2026-07-09
 time_zone: "CEST"
 description: "Discover how Vector Symbolic Algebras enable Bayesian optimization that matches state-of-the-art robotics results without cubic scaling in sample count."
 image: "vsa-workshop-banner.png"
-type: "workshops"
 production_credits:
   - name: "alexandre-marcireau"
     role: "Host"

@@ -1,6 +1,5 @@
 ---
 title: Kaspersky Neuromorphic Platform
-type: neuromorphic-software
 description: >-
   A platform for creating and training Spiking Neural Networks (SNNs),
   supporting various data types and neuromorphic processors.

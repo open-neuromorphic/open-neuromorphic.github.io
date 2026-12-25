@@ -14,6 +14,7 @@
           {{ $thumb := partial "helpers/resolve-thumbnail.html" $page_context }}
 
           {{ if $page_context.Params.video }}
+            {{ $page_context.Store.Set "has_youtube" true }}
             {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
           {{ else }}
             {{ partial "image.html" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded" "loading" "eager" "fetchpriority" "high") }}

@@ -7,7 +7,6 @@ date: 2024-10-08T00:00:00.000Z
 description: "Faery's stream-based API and the Neuromorphic Intermediate Representation (NIR) enable deploying models to Innatera's mixed-signal edge chips."
 video: 1Jz3cj2y1k0
 image: faery-innatera-nir-hacking.jpg
-type: hacking-hours
 software_tags:
   - nengo
   - aestream

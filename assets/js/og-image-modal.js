@@ -5,46 +5,16 @@
     const modal = document.getElementById('og-image-modal');
     const modalContent = document.getElementById('og-modal-content');
     const closeBtn = document.getElementById('og-modal-close');
-    if (!modal || !modalContent || !closeBtn) return;
+    if (!modal || !modalContent || !closeBtn || !window.ONM) return;
 
-    let previousFocus = null;
-
-    const showModal = () => {
-      if (window.ONM) window.ONM.closeOtherModals('og-image');
-      if (modal.classList.contains('hidden')) previousFocus = document.activeElement;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      closeBtn.focus();
-    };
-
-    const hideModal = (restoreFocus = true) => {
-      if (modal.classList.contains('hidden')) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === 'function') {
-        previousFocus.focus();
-      }
-      previousFocus = null;
-    };
-    if (window.ONM) window.ONM.registerModal('og-image', () => hideModal(false));
-
-    closeBtn.addEventListener('click', () => hideModal());
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        hideModal();
-      }
+    const dialog = window.ONM.createDialog({
+      id: 'og-image',
+      root: modal,
+      initialFocus: closeBtn,
+      focusSelector: 'a[href], button:not([disabled])',
     });
-    document.addEventListener('keydown', (e) => {
-      if (modal.classList.contains('hidden')) return;
-      if (e.key === 'Escape') { hideModal(); return; }
-      if (e.key === 'Tab' && window.ONM) {
-        window.ONM.trapFocus(modal, e, 'a[href], button:not([disabled])');
-      }
-    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
 
     const openOgModal = (imageUrls) => {
       modalContent.textContent = '';
@@ -54,7 +24,7 @@
         emptyMsg.textContent = 'No social media assets found for this page.';
         modalContent.appendChild(emptyMsg);
       } else {
-        imageUrls.forEach(img => {
+        imageUrls.forEach((img) => {
           const card = document.createElement('div');
           card.className = 'og-image-card text-center';
 
@@ -89,18 +59,16 @@
           modalContent.appendChild(card);
         });
       }
-      showModal();
+      dialog.open();
     };
 
-    document.querySelectorAll('[data-og-assets]').forEach(trigger => {
+    document.querySelectorAll('[data-og-assets]').forEach((trigger) => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        const assetsJson = trigger.dataset.ogAssets;
         try {
-          const assets = JSON.parse(assetsJson);
-          openOgModal(assets);
+          openOgModal(JSON.parse(trigger.dataset.ogAssets));
         } catch (error) {
-          console.error("Could not parse OG assets JSON:", error);
+          console.error('Could not parse OG assets JSON:', error);
           openOgModal([]);
         }
       });

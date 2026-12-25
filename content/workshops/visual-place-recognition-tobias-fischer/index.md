@@ -7,7 +7,6 @@ description: "Sampling a tiny subset of high-variance event pixels allows roboti
 draft: false
 video: dTE6eDzwSJU
 image: advances-in-neuromorphic-visual-place-rec.png
-type: "workshops"
 experience_tags: ["researcher", "practitioner"]
 expertise_tags: ["robotics", "computer-vision", "sensory"]
 production_credits:

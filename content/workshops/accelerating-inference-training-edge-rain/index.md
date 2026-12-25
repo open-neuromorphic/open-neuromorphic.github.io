@@ -6,7 +6,6 @@ date: 2024-03-05
 description: "Digital in-memory computing and INT8 quantization directly accelerate efficient edge training and inference for small vision models on neuromorphic hardware."
 video: _Jyhu97HiP4
 image: rain-ai-workshop-inference.png
-type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "analog-hardware", "algorithms-learning", "computer-vision"]
 field_of_application_tags: ["iot", "consumer-electronics"]

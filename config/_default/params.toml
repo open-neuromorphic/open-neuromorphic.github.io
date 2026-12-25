@@ -61,5 +61,3 @@ expire_days = 60
 content = "This site uses cookies & analytics. By continuing to use this website, you agree to their use."
 button = "I Accept"
 
-[[plugins.js]]
-link = "plugins/youtube-lite.js"

@@ -1,6 +1,5 @@
 ---
 title: NeuroBench
-type: neuromorphic-software
 description: >-
   Python harness for running the NeuroBench algorithm benchmarks, with
   workload and static metrics for evaluating PyTorch and snnTorch models.

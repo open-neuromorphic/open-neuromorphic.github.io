@@ -222,7 +222,7 @@ function computeInitiativeStatus(page, governance, nowYear, nowMs) {
   };
 }
 
-function classifyDeliverable(page, eventMetaById, leafEventIds) {
+function classifyDeliverable(page, eventMetaById, leafEventIds, contentTypes = []) {
   const evMeta = eventMetaById.get(page.type) || eventMetaById.get(page.section) || null;
   if (evMeta && leafEventIds.has(evMeta.id)) {
     const plural = evMeta.label || '';
@@ -230,9 +230,10 @@ function classifyDeliverable(page, eventMetaById, leafEventIds) {
     return { kind: 'event', singular, plural, fallback: singular || humanizeTitle(page.type) };
   }
   const t = page.type.toLowerCase();
-  if (page.section === 'blog') return { kind: 'blog', singular: 'Blog Post', plural: 'Blog Posts', fallback: 'Blog Post' };
-  if (t === 'community-resources') return { kind: 'resource', singular: 'Community Resource', plural: 'Community Resources', fallback: 'Community Resource' };
-  if (t === 'research-papers') return { kind: 'paper', singular: 'Approved Research', plural: 'Research Papers', fallback: 'Approved Research' };
+  for (const ct of contentTypes) {
+    const matched = ct.match === 'section' ? page.section === ct.id : t === ct.id;
+    if (matched) return { kind: ct.id, singular: ct.singular, plural: ct.plural, fallback: ct.singular };
+  }
   return null;
 }
 

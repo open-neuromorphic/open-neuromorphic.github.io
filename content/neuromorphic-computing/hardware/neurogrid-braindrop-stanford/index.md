@@ -1,18 +1,11 @@
 ---
 description: 'Learn about Stanford''s neuromorphic hardware: NeuroGrid (BrainDrop)'
-type: neuromorphic-hardware
 org_slug: "stanford"
 image: neurogrid.jpg
 organization:
   group_name: Brains in Silicon
   org_logo: stanford.png
-  org_name: Stanford
-  org_website: 'https://web.stanford.edu/group/brainsinsilicon/'
   product_page_link: null
-  social_media_links:
-    linkedin: null
-    twitter: null
-    wikipedia: 'https://en.wikipedia.org/wiki/Neurogrid'
 product:
   announced_date: 2014-04-24T00:00:00.000Z
   applications: Real-time SNN emulation

@@ -8,18 +8,11 @@ const {
   toPosixRel,
   loadContributors,
   loadEventTypes,
+  loadSchema,
 } = require('./lib/utils');
 
 const ROOT = process.cwd();
 const CONTENT = path.join(ROOT, 'content');
-const PERSON_KEYS = new Set(['author', 'maintainer', 'maintainers']);
-const STATIC_SECTION_CASCADES = {
-  'content/neuromorphic-computing/hardware/_index.md': 'neuromorphic-hardware',
-  'content/neuromorphic-computing/software/_index.md': 'neuromorphic-software',
-  'content/neuromorphic-computing/initiatives/_index.md': 'initiatives',
-  'content/neuromorphic-computing/community-resources/_index.md': 'community-resources',
-  'content/neuromorphic-computing/research/papers/_index.md': 'research-papers',
-};
 
 function splitFrontMatter(text) {
   const nl = text.includes('\r\n') ? '\r\n' : '\n';
@@ -115,7 +108,7 @@ function normalizeInlineList(valPart, slugs, titleToSlug) {
   return [`[${newItems.join(', ')}]`, changed];
 }
 
-function normalizeYaml(lines, slugs, titleToSlug, cascadeType) {
+function normalizeYaml(lines, slugs, titleToSlug, cascadeType, ancestorCascadeType, personKeys) {
   const out = [];
   let changed = false;
   let currentKey = null;
@@ -139,6 +132,14 @@ function normalizeYaml(lines, slugs, titleToSlug, cascadeType) {
       }
 
       const [valPart, commentPart] = splitValueAndComment(rest);
+      if (ancestorCascadeType && key === 'type' && unquote(valPart) === ancestorCascadeType) {
+        changed = true;
+        currentKey = null;
+        inProductionCredits = false;
+        inContributors = false;
+        continue;
+      }
+
       if (key === 'layout' && unquote(valPart) === 'community_projects') {
         out.push(`layout: ${quoteYaml('community-projects')}${commentPart}`);
         changed = true;
@@ -152,7 +153,7 @@ function normalizeYaml(lines, slugs, titleToSlug, cascadeType) {
       inContributors = key === 'contributors';
       currentKey = key;
 
-      if (PERSON_KEYS.has(key) && valPart) {
+      if (personKeys.has(key) && valPart) {
         if (valPart.startsWith('[') && valPart.endsWith(']')) {
           const [newList, listChanged] = normalizeInlineList(valPart, slugs, titleToSlug);
           if (listChanged) {
@@ -187,7 +188,7 @@ function normalizeYaml(lines, slugs, titleToSlug, cascadeType) {
       continue;
     }
 
-    if (PERSON_KEYS.has(currentKey)) {
+    if (personKeys.has(currentKey)) {
       const mItem = line.match(/^(\s*-\s+)(.+)$/);
       if (mItem) {
         const [, prefix, itemRest] = mItem;
@@ -265,11 +266,20 @@ async function main() {
   const check = args.has('--check');
 
   const { slugs, titleToSlug } = await loadContributors(CONTENT);
+  const schema = await loadSchema(ROOT);
+  const personKeys = new Set((schema.contributor_fields && schema.contributor_fields.person_keys) || ['author', 'maintainer', 'maintainers']);
   const eventTypes = await loadEventTypes(ROOT);
-  const sectionCascades = { ...STATIC_SECTION_CASCADES };
+  const sectionCascades = {};
+  const cascadePrefixes = [];
+  for (const sc of schema.section_cascades || []) {
+    sectionCascades[`content/${sc.section}/_index.md`] = sc.type;
+    cascadePrefixes.push([`content/${sc.section}/`, `content/${sc.section}/_index.md`, sc.type]);
+  }
   for (const et of eventTypes.leafEventTypes) {
     sectionCascades[`content/${et.section}/_index.md`] = et.id;
+    cascadePrefixes.push([`content/${et.section}/`, `content/${et.section}/_index.md`, et.id]);
   }
+  cascadePrefixes.sort((a, b) => b[0].length - a[0].length);
 
   const mdFiles = (await findFilesWithExt(CONTENT, ['.md'])).sort();
   const modified = [];
@@ -281,8 +291,10 @@ async function main() {
     if (!kind || !lines) continue;
 
     const cascadeType = sectionCascades[rel] || null;
+    const anc = cascadePrefixes.find(([prefix, idxRel]) => rel.startsWith(prefix) && rel !== idxRel);
+    const ancestorCascadeType = anc ? anc[2] : null;
     const [newLines, changed] = kind === 'yaml'
-      ? normalizeYaml(lines, slugs, titleToSlug, cascadeType)
+      ? normalizeYaml(lines, slugs, titleToSlug, cascadeType, ancestorCascadeType, personKeys)
       : normalizeToml(lines, cascadeType);
 
     if (changed) {

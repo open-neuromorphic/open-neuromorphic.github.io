@@ -4,7 +4,6 @@ description: "Enhancing and streamlining the internal tools and platforms used b
 date: 2025-01-05
 draft: false
 date_end: "2026-02-08"
-type: initiatives
 # image: "images/initiatives/internal-tools-banner.png" # Optional
 status: "completed"
 contributors:

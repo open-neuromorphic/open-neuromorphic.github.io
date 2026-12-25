@@ -7,7 +7,6 @@ description: "snnTorch applies surrogate gradients to overcome the non-different
 video: aUjWRpisRRg
 image: hands-on-snntorch.png
 speaker_notebook: https://github.com/open-neuromorphic/hands--session-snntorch-230302
-type: workshops
 software_tags: ["snntorch", "tonic"]
 hardware_tags: []
 experience_tags: ["practitioner", "intermediate"]

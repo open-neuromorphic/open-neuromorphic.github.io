@@ -1,29 +1,12 @@
 {{/* INPUT CONTRACT
-. (any) — concatenates global plugin & assets/js bundles and renders cookie consent banner
+. (any) — concatenates core site-wide assets/js bundle and renders cookie consent banner
 */}}
-{{ $scripts := slice }}
-{{ range site.Params.plugins.js }}
-  {{ if findRE "^http" .link }}
-    <script
-      src="{{ .link | relURL }}"
-      type="application/javascript"
-      {{ .attributes | safeHTMLAttr }}></script>
-  {{ else }}
-    {{ $scripts = $scripts | append (resources.Get .link) }}
-  {{ end }}
-{{ end }}
-
-{{ $scripts = $scripts | append (resources.Get "js/ui-core.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/nav.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/copy-code.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/og-image-modal.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/toc-scrollspy.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/local-time.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/calendar-dropdown.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/theme-switcher.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/cookie-consent.js") }}
-{{ $scripts = $scripts | append (resources.Get "js/lightbox-init.js") }}
-
+{{ $scripts := slice
+  (resources.Get "js/ui-core.js")
+  (resources.Get "js/nav.js")
+  (resources.Get "js/theme-switcher.js")
+  (resources.Get "js/cookie-consent.js")
+}}
 {{ $concatenatedScripts := $scripts | resources.Concat "js/script.js" }}
 {{ if hugo.IsProduction }}
   {{ $concatenatedScripts = $concatenatedScripts | minify | fingerprint }}

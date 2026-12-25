@@ -6,6 +6,7 @@
 
         <div class="lg:col-span-8 min-w-0">
           {{ if .Params.video }}
+            {{ .Store.Set "has_youtube" true }}
             <div class="mb-6">
               <div class="rounded-lg overflow-hidden shadow-lg">
                 {{ partial "youtube-lite.html" (dict "id" .Params.video) }}

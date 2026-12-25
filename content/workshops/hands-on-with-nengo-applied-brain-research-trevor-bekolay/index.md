@@ -7,7 +7,6 @@ date: 2023-01-26
 video: sgu9l_bqAHM
 image: hands-on-nengo.png
 software_tags: ["nengo"]
-type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "snn", "algorithms-learning"]
 production_credits:

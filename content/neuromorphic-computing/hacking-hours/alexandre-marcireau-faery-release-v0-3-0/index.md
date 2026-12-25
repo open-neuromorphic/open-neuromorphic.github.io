@@ -6,7 +6,6 @@ date: 2024-11-05T00:00:00.000Z
 description: "Discover the architectural decisions behind Faery v0.3.0, including its new MP4 conversion pipeline, dynamic CLI reflection, and Rust-based build challenges."
 video: Wz1s0dFp1II
 image: alexandre-marcireau-faery-release-v0-3-0.jpg
-type: hacking-hours
 software_tags:
   - faery
 experience_tags:

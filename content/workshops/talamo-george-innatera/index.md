@@ -7,7 +7,6 @@ video: DN-b8Ra_mD4
 image: workshop-thumbnail-default.png
 description: "Innatera's Talamo SDK streamlines deploying spiking neural network architectures to mixed-signal neuromorphic hardware for low-power edge audio processing."
 hardware_tags: ["pulsar-by-innatera","snp-by-innatera"]
-type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["analog-hardware", "software", "sensory", "machine-learning"]
 field_of_application_tags: ["iot"]

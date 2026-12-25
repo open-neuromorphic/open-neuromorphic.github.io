@@ -3,7 +3,6 @@ title: "Hacking Hours"
 description: "Live coding sessions exploring neuromorphic software, tackling challenges, and discussing the latest in neuromorphic development. Often features guest developers for deep dives into specific topics."
 date: 2024-01-01
 draft: false
-type: initiatives
 # Add an image if you want one specific to this initiative's card/page
 # image: "images/hacking-hours-logo.png" 
 status: "paused"

@@ -103,6 +103,8 @@ type (string) optional — "general" | "blog" | "event", default "general"
         {{ end }}
 
         {{ if $is_upcoming }}
+          {{ $ctx.Store.Set "has_calendar" true }}
+          {{ $ctx.Store.Set "has_event_time" true }}
           {{ $event_url := partial "helpers/resolve-event-url.html" $ctx }}
 
           {{ $urls := partial "logic/get-calendar-urls.html" (dict "title" $ctx.Title "description" $ctx.Description "permalink" $ctx.Permalink "start" $times.start "end" $times.end "location" $event_url "official_gcal" $ctx.Params.official_gcal) }}

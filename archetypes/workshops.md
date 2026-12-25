@@ -11,7 +11,7 @@ video: "" # YouTube video ID after the event (e.g., "dQw4w9WgXcQ")
 # upcoming_url: "" # Stream/registration URL used before video ID is added
 # official_gcal: "" # Optional Google Calendar event URL override
 image: "workshop-banner.png" # 1200x630px recommended; place in this folder
-type: "workshops" # Do not change
+# type: "workshops" is inherited via section cascade
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
 software_tags: []
 # hardware_tags: []

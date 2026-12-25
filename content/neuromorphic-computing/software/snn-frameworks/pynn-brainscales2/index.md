@@ -1,6 +1,5 @@
 ---
 title: PyNN.brainscales2
-type: neuromorphic-software
 org_slug: "electronic-visions-group"
 description: >-
   Spiking neural networks with complex plasticity on BrainScaleS-2 neuromorphic

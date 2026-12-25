@@ -19,7 +19,7 @@ contributors:
     # until: "YYYY-MM-DD" # Set when the role concludes
     active: true
 draft: true
-type: "initiatives" # Do not change
+# type: "initiatives" is inherited via section cascade
 # image: "initiative-banner.png"
 ---
 

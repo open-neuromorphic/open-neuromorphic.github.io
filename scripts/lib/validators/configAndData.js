@@ -3,20 +3,7 @@
 const fs = require('fs/promises');
 const path = require('path');
 const toml = require('@iarna/toml');
-const { pathExists, toPosixRel } = require('../utils');
-
-const REQUIRED_SITE_LINKS = [
-  'github_repo',
-  'github_dev_content',
-  'github_edit_content',
-  'github_issues',
-  'github_new_issue',
-  'github_new_hardware',
-  'github_new_software',
-  'discord_invite',
-  'youtube_channel',
-  'contact_email',
-];
+const { pathExists, toPosixRel, loadSchema } = require('../utils');
 
 function extractTomlLinksFromObject(node, keySet, found) {
   if (Array.isArray(node)) {
@@ -150,17 +137,19 @@ async function loadTomlPeopleRefs(root) {
 async function auditParamsLinks(root) {
   const paramsFile = path.join(root, 'config/_default/params.toml');
   if (!(await pathExists(paramsFile))) return ['missing config/_default/params.toml'];
+  const schema = await loadSchema(root);
+  const required = (schema.links && schema.links.required) || [];
   const parsed = toml.parse(await fs.readFile(paramsFile, 'utf8'));
   const links = parsed && parsed.links && typeof parsed.links === 'object' ? parsed.links : {};
-  return REQUIRED_SITE_LINKS.filter((k) => !String(links[k] || '').trim());
+  return required.filter((k) => !String(links[k] || '').trim());
 }
-
-const VALID_ORG_KINDS = new Set(['company', 'university', 'research-lab', 'community', 'government', 'nonprofit']);
 
 async function auditOrganizationsData(root) {
   const errors = [];
   const orgFile = path.join(root, 'data/organizations.toml');
   if (!(await pathExists(orgFile))) return errors;
+  const schema = await loadSchema(root);
+  const validKinds = new Set((schema.enums && schema.enums.organization_kinds) || []);
   const parsed = toml.parse(await fs.readFile(orgFile, 'utf8'));
   const seen = new Set();
   for (const [idx, org] of (parsed.organizations || []).entries()) {
@@ -176,7 +165,7 @@ async function auditOrganizationsData(root) {
     }
     if (seen.has(slug)) errors.push(['data/organizations.toml', `duplicate organization slug ${JSON.stringify(slug)}`]);
     seen.add(slug);
-    if (org.kind && !VALID_ORG_KINDS.has(String(org.kind).trim())) {
+    if (org.kind && !validKinds.has(String(org.kind).trim())) {
       errors.push(['data/organizations.toml', `invalid kind ${JSON.stringify(org.kind)} on ${slug}`]);
     }
   }
@@ -221,7 +210,10 @@ async function auditThemeConfig(root) {
   const themeFile = path.join(root, 'data/theme.json');
   if (!(await pathExists(themeFile))) return ['missing data/theme.json'];
   const theme = JSON.parse(await fs.readFile(themeFile, 'utf8'));
-  const themeKeys = ['primary', 'secondary', 'accent', 'body', 'border', 'theme_light', 'theme_dark'];
+  const themeKeys = [
+    'primary', 'primary_strong', 'primary_hover', 'primary_soft',
+    'secondary', 'accent', 'link', 'link_hover', 'body', 'border', 'theme_light', 'theme_dark',
+  ];
   const textKeys = ['default', 'dark', 'light'];
 
   for (const mode of ['default', 'darkmode']) {
@@ -245,7 +237,6 @@ async function auditThemeConfig(root) {
 }
 
 module.exports = {
-  REQUIRED_SITE_LINKS,
   extractTomlLinksFromObject,
   auditConfigAndDataLinks,
   auditGovernanceData,

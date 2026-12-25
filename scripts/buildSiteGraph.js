@@ -6,7 +6,7 @@ const path = require('path');
 const toml = require('@iarna/toml');
 const {
   pathExists, findFilesWithExt, parseFrontMatter, getCascadedType,
-  toPosixRel, loadContributors, loadEventTypes, loadOrganizations,
+  toPosixRel, loadContributors, loadEventTypes, loadOrganizations, loadSchema,
 } = require('./lib/utils');
 const {
   cmpStr, toSlice, urlize, formatTopic, parseDate, fmtMonDay, fmtFullShort,
@@ -29,6 +29,8 @@ async function buildGraph() {
   const governance = (await pathExists(govPath)) ? toml.parse(await fs.readFile(govPath, 'utf8')) : {};
   const starsRaw = (await pathExists(starsPath)) ? JSON.parse(await fs.readFile(starsPath, 'utf8')) : {};
   const starsByLower = new Map(Object.entries(starsRaw).map(([k, v]) => [k.toLowerCase(), v]));
+  const schema = await loadSchema(ROOT);
+  const contentTypes = schema.content_types || [];
   const eventTypes = await loadEventTypes(ROOT);
   const eventMetaById = new Map(eventTypes.all.map((et) => [et.id, et]));
   const orgIndex = await loadOrganizations(ROOT);
@@ -157,7 +159,7 @@ async function buildGraph() {
     }
 
     if (page.fm.noindex === true) continue;
-    const ctl = classifyDeliverable(page, eventMetaById, eventTypes.leafIds);
+    const ctl = classifyDeliverable(page, eventMetaById, eventTypes.leafIds, contentTypes);
     if (!ctl) continue;
     if (ctl.kind === 'event') eventCount += 1;
     if (!page.date) continue;

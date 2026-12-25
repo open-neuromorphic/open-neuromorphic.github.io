@@ -6,7 +6,6 @@ date: 2023-07-11
 description: "Examining the biological plausibility of gradient descent reveals how node perturbation and feedback alignment successfully bypass the weight transport problem."
 video: E5hATeCZQnU
 image: does-the-brain-do-gradient-descent.png
-type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning"]
 production_credits:

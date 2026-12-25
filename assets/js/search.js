@@ -2,349 +2,299 @@
   'use strict';
 
   const initSearch = () => {
-  const searchModal = document.querySelector('[data-search-modal]');
-  const searchTriggers = document.querySelectorAll('[data-target="search-modal"]');
-  const searchClose = document.querySelector('[data-search-close]');
-  const searchInput = document.getElementById('search-input');
-  const searchResults = document.getElementById('search-results');
-  const searchPlaceholder = document.getElementById('search-placeholder');
+    const searchModal = document.querySelector('[data-search-modal]');
+    const searchTriggers = document.querySelectorAll('[data-target="search-modal"]');
+    const searchClose = document.querySelector('[data-search-close]');
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const searchPlaceholder = document.getElementById('search-placeholder');
 
-  if (!searchModal || !searchResults) return;
+    if (!searchModal || !searchResults || !window.ONM) return;
 
-  const fuseJSSrc = searchModal.dataset.fuseJsSrc;
-  const searchIndexURL = searchModal.dataset.searchIndexUrl;
+    const fuseJSSrc = searchModal.dataset.fuseJsSrc;
+    const searchIndexURL = searchModal.dataset.searchIndexUrl;
 
-  let fuse;
-  let searchData;
-  let isFuseInitialized = false;
-  let initPromise = null;
-  let debounceTimer;
-  let previousFocus = null;
-  let activeResultIndex = -1;
+    let fuse;
+    let searchData;
+    let isFuseInitialized = false;
+    let initPromise = null;
+    let debounceTimer;
+    let activeResultIndex = -1;
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error('Failed to load ' + src));
-      document.head.appendChild(script);
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Failed to load ' + src));
+        document.head.appendChild(script);
+      });
+    }
+
+    function showStatusMessage(message) {
+      searchResults.textContent = '';
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'text-center text-gray-500 py-4';
+      msgDiv.textContent = message;
+      searchResults.appendChild(msgDiv);
+    }
+
+    function resetResults() {
+      activeResultIndex = -1;
+      if (searchInput) {
+        searchInput.removeAttribute('aria-activedescendant');
+        searchInput.setAttribute('aria-expanded', 'false');
+      }
+      searchResults.textContent = '';
+      if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
+    }
+
+    function appendHighlightedText(parent, text, indices) {
+      if (!text) return;
+      if (!indices || indices.length === 0) {
+        parent.appendChild(document.createTextNode(text));
+        return;
+      }
+      const sortedIndices = [...indices].sort((a, b) => a[0] - b[0]);
+      const frag = document.createDocumentFragment();
+      let lastIndex = 0;
+      sortedIndices.forEach(([start, end]) => {
+        if (start > lastIndex) {
+          frag.appendChild(document.createTextNode(text.substring(lastIndex, start)));
+        }
+        const matchStart = Math.max(lastIndex, start);
+        if (end >= matchStart) {
+          const mark = document.createElement('mark');
+          mark.className = 'bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5';
+          mark.textContent = text.substring(matchStart, end + 1);
+          frag.appendChild(mark);
+          lastIndex = end + 1;
+        }
+      });
+      if (lastIndex < text.length) {
+        frag.appendChild(document.createTextNode(text.substring(lastIndex)));
+      }
+      parent.appendChild(frag);
+    }
+
+    function runSearch(query) {
+      if (query.length < 2) {
+        resetResults();
+        return;
+      }
+      if (typeof gtag === 'function') {
+        gtag('event', 'search', { search_term: query });
+      }
+      renderResults(fuse.search(query, { limit: 20 }), query);
+    }
+
+    function initFuse() {
+      if (isFuseInitialized) return Promise.resolve();
+      if (initPromise) return initPromise;
+
+      initPromise = (async () => {
+        try {
+          if (!searchIndexURL) throw new Error('Search index URL not provided');
+          const tasks = [
+            fetch(searchIndexURL).then((response) => {
+              if (!response.ok) throw new Error('Search index not found at ' + searchIndexURL);
+              return response.json();
+            }),
+          ];
+          if (typeof Fuse === 'undefined') {
+            if (!fuseJSSrc) throw new Error('Fuse.js library source URL not provided');
+            tasks.push(loadScript(fuseJSSrc));
+          }
+
+          const [loadedData] = await Promise.all(tasks);
+          searchData = loadedData;
+          fuse = new Fuse(searchData, {
+            keys: [
+              { name: 'title', weight: 1.0 },
+              { name: 'tags', weight: 0.5 },
+              { name: 'description', weight: 0.4 },
+              { name: 'section_label', weight: 0.3 },
+              { name: 'content', weight: 0.2 },
+            ],
+            includeMatches: true,
+            minMatchCharLength: 2,
+            threshold: 0.2,
+            sortFn: (a, b) => {
+              if (a.score !== b.score) return a.score - b.score;
+              if (a.item.priority !== b.item.priority) return a.item.priority - b.item.priority;
+              return a.refIndex - b.refIndex;
+            },
+          });
+          isFuseInitialized = true;
+
+          if (dialog.isOpen() && searchInput) {
+            const pendingQuery = searchInput.value.trim();
+            if (pendingQuery.length >= 2) runSearch(pendingQuery);
+          }
+        } catch (e) {
+          initPromise = null;
+          console.error('Failed to initialize Fuse.js:', e);
+          if (dialog.isOpen()) {
+            showStatusMessage('Search is temporarily unavailable. Please try again.');
+          }
+        }
+      })();
+
+      return initPromise;
+    }
+
+    function updateActiveResult(links, nextIndex) {
+      if (!links.length) return;
+      links.forEach((link) => {
+        link.parentElement.classList.remove('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+        link.setAttribute('aria-selected', 'false');
+      });
+      activeResultIndex = (nextIndex + links.length) % links.length;
+      const activeLink = links[activeResultIndex];
+      activeLink.parentElement.classList.add('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
+      activeLink.setAttribute('aria-selected', 'true');
+      if (searchInput && activeLink.id) searchInput.setAttribute('aria-activedescendant', activeLink.id);
+      activeLink.scrollIntoView({ block: 'nearest' });
+    }
+
+    const dialog = window.ONM.createDialog({
+      id: 'search',
+      root: searchModal,
+      initialFocus: searchInput,
+      focusSelector: 'a[href], button:not([disabled]), input:not([disabled])',
+      onOpen: () => initFuse(),
+      onClose: () => {
+        clearTimeout(debounceTimer);
+        if (searchInput) searchInput.value = '';
+        resetResults();
+      },
+      onKeyDown: (e) => {
+        const links = Array.from(searchResults.querySelectorAll('a[href]'));
+        if (!links.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          updateActiveResult(links, activeResultIndex + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          updateActiveResult(links, activeResultIndex <= 0 ? links.length - 1 : activeResultIndex - 1);
+        } else if (e.key === 'Enter' && activeResultIndex >= 0 && links[activeResultIndex]) {
+          e.preventDefault();
+          links[activeResultIndex].click();
+        }
+      },
     });
-  }
 
-  function showStatusMessage(message) {
-    searchResults.textContent = '';
-    const msgDiv = document.createElement('div');
-    msgDiv.className = 'text-center text-gray-500 py-4';
-    msgDiv.textContent = message;
-    searchResults.appendChild(msgDiv);
-  }
+    searchTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        dialog.open();
+      });
+    });
 
-  function resetResults() {
-    activeResultIndex = -1;
+    if (searchClose) searchClose.addEventListener('click', () => dialog.close());
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.isOpen()) dialog.close();
+        else dialog.open();
+      }
+    });
+
     if (searchInput) {
-      searchInput.removeAttribute('aria-activedescendant');
-      searchInput.setAttribute('aria-expanded', 'false');
-    }
-    searchResults.textContent = '';
-    if (searchPlaceholder) searchResults.appendChild(searchPlaceholder);
-  }
-
-  function appendHighlightedText(parent, text, indices) {
-    if (!text) return;
-    if (!indices || indices.length === 0) {
-      parent.appendChild(document.createTextNode(text));
-      return;
-    }
-    const sortedIndices = [...indices].sort((a, b) => a[0] - b[0]);
-    const frag = document.createDocumentFragment();
-    let lastIndex = 0;
-    sortedIndices.forEach(([start, end]) => {
-      if (start > lastIndex) {
-        frag.appendChild(document.createTextNode(text.substring(lastIndex, start)));
-      }
-      const matchStart = Math.max(lastIndex, start);
-      if (end >= matchStart) {
-        const mark = document.createElement('mark');
-        mark.className = 'bg-fuchsia-200/75 dark:bg-fuchsia-500/50 rounded px-1 py-0.5';
-        mark.textContent = text.substring(matchStart, end + 1);
-        frag.appendChild(mark);
-        lastIndex = end + 1;
-      }
-    });
-    if (lastIndex < text.length) {
-      frag.appendChild(document.createTextNode(text.substring(lastIndex)));
-    }
-    parent.appendChild(frag);
-  }
-
-  function runSearch(query) {
-    if (query.length < 2) {
-      resetResults();
-      return;
-    }
-
-    if (typeof gtag === 'function') {
-      gtag('event', 'search', { search_term: query });
-    }
-
-    const results = fuse.search(query, { limit: 20 });
-    renderResults(results, query);
-  }
-
-  function initFuse() {
-    if (isFuseInitialized) return Promise.resolve();
-    if (initPromise) return initPromise;
-
-    initPromise = (async () => {
-      try {
-        if (!searchIndexURL) {
-          throw new Error('Search index URL not provided');
-        }
-        const tasks = [
-          fetch(searchIndexURL).then((response) => {
-            if (!response.ok) {
-              throw new Error('Search index not found at ' + searchIndexURL);
-            }
-            return response.json();
-          })
-        ];
-        if (typeof Fuse === 'undefined') {
-          if (!fuseJSSrc) {
-            throw new Error('Fuse.js library source URL not provided');
+      searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          const query = searchInput.value.trim();
+          if (query.length < 2) {
+            resetResults();
+            return;
           }
-          tasks.push(loadScript(fuseJSSrc));
-        }
-
-        const [loadedData] = await Promise.all(tasks);
-        searchData = loadedData;
-        const options = {
-          keys: [
-            { name: 'title', weight: 1.0 },
-            { name: 'tags', weight: 0.5 },
-            { name: 'description', weight: 0.4 },
-            { name: 'section_label', weight: 0.3 },
-            { name: 'content', weight: 0.2 }
-          ],
-          includeMatches: true,
-          minMatchCharLength: 2,
-          threshold: 0.2,
-          sortFn: (a, b) => {
-            if (a.score !== b.score) {
-              return a.score - b.score;
-            }
-            if (a.item.priority !== b.item.priority) {
-              return a.item.priority - b.item.priority;
-            }
-            return a.refIndex - b.refIndex;
+          if (!isFuseInitialized) {
+            showStatusMessage('Initializing search...');
+            initFuse();
+            return;
           }
-        };
-        fuse = new Fuse(searchData, options);
-        isFuseInitialized = true;
+          runSearch(query);
+        }, 150);
+      });
+    }
 
-        if (!searchModal.classList.contains('hidden') && searchInput) {
-          const pendingQuery = searchInput.value.trim();
-          if (pendingQuery.length >= 2) {
-            runSearch(pendingQuery);
-          }
-        }
-      } catch (e) {
-        initPromise = null;
-        console.error('Failed to initialize Fuse.js:', e);
-        if (!searchModal.classList.contains('hidden')) {
-          showStatusMessage('Search is temporarily unavailable. Please try again.');
-        }
+    function renderResults(results, query) {
+      activeResultIndex = -1;
+      searchResults.textContent = '';
+      if (results.length === 0) {
+        if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
+        showStatusMessage(`No results found for "${query}"`);
+        return;
       }
-    })();
+      if (searchInput) searchInput.setAttribute('aria-expanded', 'true');
 
-    return initPromise;
-  }
+      const resultList = document.createElement('ul');
+      resultList.setAttribute('role', 'listbox');
+      resultList.className = 'divide-y divide-border dark:divide-darkmode-border';
 
-  const showModal = () => {
-    if (!searchModal.classList.contains('hidden')) return;
-    if (window.ONM) window.ONM.closeOtherModals('search');
-    previousFocus = document.activeElement;
-    searchModal.classList.remove('hidden');
-    searchModal.classList.add('flex');
-    searchModal.setAttribute('aria-hidden', 'false');
-    if (searchInput) searchInput.focus();
-    document.body.style.overflow = 'hidden';
-    initFuse();
-  };
+      results.forEach(({ item, matches = [] }, idx) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'presentation');
+        li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
 
-  const hideModal = (restoreFocus = true) => {
-    if (searchModal.classList.contains('hidden')) return;
-    clearTimeout(debounceTimer);
-    searchModal.classList.add('hidden');
-    searchModal.classList.remove('flex');
-    searchModal.setAttribute('aria-hidden', 'true');
-    if (searchInput) searchInput.value = '';
-    resetResults();
-    document.body.style.overflow = '';
-    if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === 'function') {
-      previousFocus.focus();
-    }
-    previousFocus = null;
-  };
-  if (window.ONM) window.ONM.registerModal('search', () => hideModal(false));
+        const linkEl = document.createElement('a');
+        linkEl.id = `search-result-${idx}`;
+        linkEl.setAttribute('role', 'option');
+        linkEl.setAttribute('aria-selected', 'false');
+        linkEl.href = item.permalink || '#';
+        linkEl.className = 'block';
 
-  function updateActiveResult(links, nextIndex) {
-    if (!links.length) return;
-    links.forEach((link) => {
-      link.parentElement.classList.remove('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
-      link.setAttribute('aria-selected', 'false');
-    });
-    activeResultIndex = (nextIndex + links.length) % links.length;
-    const activeLink = links[activeResultIndex];
-    activeLink.parentElement.classList.add('bg-theme-light', 'dark:bg-darkmode-theme-dark/50');
-    activeLink.setAttribute('aria-selected', 'true');
-    if (searchInput && activeLink.id) searchInput.setAttribute('aria-activedescendant', activeLink.id);
-    activeLink.scrollIntoView({ block: 'nearest' });
-  }
+        const headingEl = document.createElement('h4');
+        headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
+        const titleMatch = matches.find((m) => m.key === 'title');
+        appendHighlightedText(headingEl, item.title || '', titleMatch ? titleMatch.indices : []);
 
-  searchTriggers.forEach(trigger => {
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      showModal();
-    });
-  });
+        const descEl = document.createElement('p');
+        descEl.className = 'text-sm text-text dark:text-darkmode-text mt-1';
+        const rawDescription = item.description || (item.content ? item.content.substring(0, 150) + '...' : '');
+        const descriptionMatch = matches.find((m) => m.key === 'description');
 
-  if (searchClose) searchClose.addEventListener('click', () => hideModal());
-
-  searchModal.addEventListener('click', (e) => {
-    if (e.target === searchModal) {
-      hideModal();
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    const isOpen = !searchModal.classList.contains('hidden');
-    if (e.key === 'Escape' && isOpen) {
-      hideModal();
-      return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (isOpen) {
-        hideModal();
-      } else {
-        showModal();
-      }
-      return;
-    }
-    if (!isOpen) return;
-    if (e.key === 'Tab') {
-      if (window.ONM) window.ONM.trapFocus(searchModal, e, 'a[href], button:not([disabled]), input:not([disabled])');
-      return;
-    }
-    const links = Array.from(searchResults.querySelectorAll('a[href]'));
-    if (!links.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      updateActiveResult(links, activeResultIndex + 1);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      updateActiveResult(links, activeResultIndex <= 0 ? links.length - 1 : activeResultIndex - 1);
-    } else if (e.key === 'Enter' && activeResultIndex >= 0 && links[activeResultIndex]) {
-      e.preventDefault();
-      links[activeResultIndex].click();
-    }
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        const query = searchInput.value.trim();
-        if (query.length < 2) {
-          resetResults();
-          return;
-        }
-        if (!isFuseInitialized) {
-          showStatusMessage('Initializing search...');
-          initFuse();
-          return;
-        }
-        runSearch(query);
-      }, 150);
-    });
-  }
-
-  function renderResults(results, query) {
-    activeResultIndex = -1;
-    searchResults.textContent = '';
-    if (results.length === 0) {
-      if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
-      showStatusMessage(`No results found for "${query}"`);
-      return;
-    }
-    if (searchInput) searchInput.setAttribute('aria-expanded', 'true');
-
-    const resultList = document.createElement('ul');
-    resultList.setAttribute('role', 'listbox');
-    resultList.className = 'divide-y divide-border dark:divide-darkmode-border';
-
-    results.forEach(({ item, matches = [] }, idx) => {
-      const li = document.createElement('li');
-      li.setAttribute('role', 'presentation');
-      li.className = 'p-4 hover:bg-theme-light dark:hover:bg-darkmode-theme-dark/50 rounded-md';
-
-      const linkEl = document.createElement('a');
-      linkEl.id = `search-result-${idx}`;
-      linkEl.setAttribute('role', 'option');
-      linkEl.setAttribute('aria-selected', 'false');
-      linkEl.href = item.permalink || '#';
-      linkEl.className = 'block';
-
-      const headingEl = document.createElement('h4');
-      headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
-      const titleMatch = matches.find(m => m.key === 'title');
-      appendHighlightedText(headingEl, item.title || '', titleMatch ? titleMatch.indices : []);
-
-      const descEl = document.createElement('p');
-      descEl.className = 'text-sm text-text dark:text-darkmode-text mt-1';
-      const rawDescription = item.description || (item.content ? item.content.substring(0, 150) + '...' : '');
-      const descriptionMatch = matches.find(m => m.key === 'description');
-
-      if (descriptionMatch && descriptionMatch.indices.length > 0) {
-        appendHighlightedText(descEl, rawDescription, descriptionMatch.indices);
-      } else {
-        const contentMatch = matches.find(m => m.key === 'content');
-        if (contentMatch && contentMatch.indices.length > 0 && item.content) {
-          const firstStart = contentMatch.indices.reduce((min, [i]) => Math.min(min, i), contentMatch.indices[0][0]);
-          const firstEnd = contentMatch.indices.reduce((min, [i, j]) => (i === firstStart ? j : min), contentMatch.indices[0][1]);
-          const start = Math.max(0, firstStart - 30);
-          const end = Math.min(item.content.length, firstEnd + 30);
-          const snippet = item.content.substring(start, end);
-          const adjustedIndices = contentMatch.indices
-            .map(([i, j]) => [i - start, j - start])
-            .filter(([i, j]) => j >= 0 && i < snippet.length)
-            .map(([i, j]) => [Math.max(0, i), Math.min(snippet.length - 1, j)]);
-          if (start > 0) descEl.appendChild(document.createTextNode('...'));
-          appendHighlightedText(descEl, snippet, adjustedIndices);
-          if (end < item.content.length) descEl.appendChild(document.createTextNode('...'));
+        if (descriptionMatch && descriptionMatch.indices.length > 0) {
+          appendHighlightedText(descEl, rawDescription, descriptionMatch.indices);
         } else {
-          descEl.textContent = rawDescription;
+          const contentMatch = matches.find((m) => m.key === 'content');
+          if (contentMatch && contentMatch.indices.length > 0 && item.content) {
+            const firstStart = contentMatch.indices.reduce((min, [i]) => Math.min(min, i), contentMatch.indices[0][0]);
+            const firstEnd = contentMatch.indices.reduce((min, [i, j]) => (i === firstStart ? j : min), contentMatch.indices[0][1]);
+            const start = Math.max(0, firstStart - 30);
+            const end = Math.min(item.content.length, firstEnd + 30);
+            const snippet = item.content.substring(start, end);
+            const adjustedIndices = contentMatch.indices
+              .map(([i, j]) => [i - start, j - start])
+              .filter(([i, j]) => j >= 0 && i < snippet.length)
+              .map(([i, j]) => [Math.max(0, i), Math.min(snippet.length - 1, j)]);
+            if (start > 0) descEl.appendChild(document.createTextNode('...'));
+            appendHighlightedText(descEl, snippet, adjustedIndices);
+            if (end < item.content.length) descEl.appendChild(document.createTextNode('...'));
+          } else {
+            descEl.textContent = rawDescription;
+          }
         }
-      }
 
-      const headerRow = document.createElement('div');
-      headerRow.className = 'flex items-center justify-between gap-3';
-      headerRow.appendChild(headingEl);
-      if (item.section_label) {
-        const badgeEl = document.createElement('span');
-        badgeEl.className = 'flex-shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full '
-          + 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200';
-        badgeEl.textContent = item.section_label;
-        headerRow.appendChild(badgeEl);
-      }
-      linkEl.appendChild(headerRow);
-      linkEl.appendChild(descEl);
-      li.appendChild(linkEl);
-      resultList.appendChild(li);
-    });
-    searchResults.appendChild(resultList);
-  }
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center justify-between gap-3';
+        headerRow.appendChild(headingEl);
+        if (item.section_label) {
+          const badgeEl = document.createElement('span');
+          badgeEl.className = 'flex-shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full '
+            + 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200';
+          badgeEl.textContent = item.section_label;
+          headerRow.appendChild(badgeEl);
+        }
+        linkEl.appendChild(headerRow);
+        linkEl.appendChild(descEl);
+        li.appendChild(linkEl);
+        resultList.appendChild(li);
+      });
+      searchResults.appendChild(resultList);
+    }
   };
 
   if (window.ONM) window.ONM.onReady(initSearch);

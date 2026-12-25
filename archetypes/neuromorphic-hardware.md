@@ -4,19 +4,13 @@ product_name: "{{ replace .Name "-" " " | title }}"
 description: "Explore [Hardware Name] by [Manufacturer], a neuromorphic chip designed for [key application like 'real-time AI processing' or 'low-power edge computing'] featuring [unique characteristic like 'on-chip learning']."
 image: "hardware-image.png"
 draft: true
-type: "neuromorphic-hardware"
-# org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml
+# type: "neuromorphic-hardware" is inherited via section cascade
+org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml (supplies org name, website, social links)
 
 organization:
-  group_name: "Optional Research Group Name"
+  # group_name: "Optional Research Group Name"
   org_logo: "manufacturer-logo.png"
-  org_name: "Manufacturer/Organization Name"
-  org_website: "https://manufacturer.com"
   product_page_link: "https://manufacturer.com/product-page"
-  social_media_links:
-    linkedin: "https://linkedin.com/company/manufacturer"
-    twitter: "https://twitter.com/manufacturer_handle"
-    wikipedia: "https://en.wikipedia.org/wiki/HardwareName"
 
 product:
   announced_date: "YYYY-MM-DD"

@@ -3,7 +3,6 @@ title: "Hardware Directory"
 description: "Curating and expanding the Open Neuromorphic Hardware Guide with architecture specs, benchmarks, and publication records."
 date: 2024-01-01
 draft: false
-type: initiatives
 status: "active"
 stewardship_target: "neuromorphic-computing/hardware"
 contributors:

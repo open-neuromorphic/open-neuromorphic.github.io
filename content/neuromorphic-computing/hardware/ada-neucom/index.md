@@ -5,18 +5,10 @@ description: >-
   preprocessing, using interval-coded computation to process DVS streams at
   sub-milliwatt power with sub-millisecond latency.
 image: ada.png
-type: neuromorphic-hardware
 org_slug: "neucom"
 organization:
-  group_name: null
   org_logo: neucom.png
-  org_name: Neucom
-  org_website: 'https://www.neucom.ai'
   product_page_link: 'https://www.neucom.ai'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/neucom-dk'
-    twitter: null
-    wikipedia: null
 product:
   announced_date: '2025-11-01'
   applications: 'Event-based Vision, Robotics, Automotive, AR/VR, Industrial IoT'

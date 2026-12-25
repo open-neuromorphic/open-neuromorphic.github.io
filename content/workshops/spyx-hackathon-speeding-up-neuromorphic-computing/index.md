@@ -8,7 +8,6 @@ software_tags: ["spyx", "snntorch", "norse", "nengo"]
 speaker_code: https://github.com/kmheckel/spyx
 image: workshop-thumbnail-default.png
 description: "Spyx is a JAX-based SNN framework that leverages JIT compilation to fuse training loops and execute entirely on the GPU, reducing training times to minutes."
-type: "workshops"
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["snn", "software", "machine-learning"]
 production_credits:

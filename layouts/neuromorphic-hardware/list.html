@@ -17,7 +17,19 @@
           {{ end }}
         </div>
 
-        {{ partial "components/hardware-list.html" . }}
+        {{ $hw := partialCached "logic/get-sorted-hardware.html" . }}
+        <ul class="list-none p-0">
+          {{ range $year := $hw.years }}
+          <li class="year-section mb-12">
+            <h2 class="text-3xl font-bold mb-6 pb-2 border-b border-border dark:border-darkmode-border text-center lg:text-left">{{ $year }}</h2>
+            <ul class="space-y-6 list-none p-0">
+              {{ range (index $hw.groups $year) }}
+              <li>{{ partial "components/hardware-card-wide.html" . }}</li>
+              {{ end }}
+            </ul>
+          </li>
+          {{ end }}
+        </ul>
 
         <div class="mt-12 mb-16">
           {{ partial "components/content-contribute-cta.html" (dict

@@ -36,7 +36,7 @@ nav.sidebar-nav {
 
   li.active > a,
   a.is-active {
-    color: #4338ca;
+    color: var(--color-primary-hover);
     font-weight: 600;
     background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
     border-left-color: var(--color-primary);
@@ -120,7 +120,7 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
 }
 
 @include prose-links {
-  color: #2e3268;
+  color: var(--color-link);
   border-bottom: 0;
   background-image: none;
   text-decoration-line: underline;
@@ -137,21 +137,21 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
   }
 
   &:hover {
-    color: #4338ca;
-    text-decoration-color: #4338ca;
+    color: var(--color-link-hover);
+    text-decoration-color: var(--color-link-hover);
     text-decoration-thickness: 2px;
   }
 }
 
 .dark {
   @include prose-links {
-    color: #e2e6ff;
-    text-decoration-color: #a5b4fc;
+    color: var(--color-link);
+    text-decoration-color: var(--color-primary-hover);
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
 
     &:hover {
-      color: #c7d2fe;
+      color: var(--color-link-hover);
       text-decoration-color: #e0e7ff;
     }
   }
@@ -190,7 +190,7 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
     margin: 0;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: #4338ca;
+    color: var(--color-primary-hover);
     border-bottom: 0;
     background-image: none;
     text-decoration-line: none;
@@ -204,7 +204,7 @@ h1 a, h2 a, h3 a, h4 a, h5 a {
 
   a.footnote-backref {
     margin-left: 0.25em;
-    color: #4338ca;
+    color: var(--color-primary-hover);
     border-bottom: 0;
     text-decoration-line: none;
   }

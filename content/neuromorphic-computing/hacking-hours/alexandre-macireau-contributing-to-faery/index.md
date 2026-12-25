@@ -6,7 +6,6 @@ date: 2025-10-14T00:00:00.000Z
 description: "Implementing ROSBag format support in Faery demonstrates how compiling Rust modules into a Python API ensures high-performance event data decoding."
 video: Wt8JPTs-fA8
 image: logo.png
-type: hacking-hours
 software_tags:
   - faery
   - tonic

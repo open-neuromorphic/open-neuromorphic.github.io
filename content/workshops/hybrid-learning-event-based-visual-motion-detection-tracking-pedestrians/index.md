@@ -8,7 +8,6 @@ image: visual-motion-tracking.png
 video: W9JTcTJ4eBU
 speaker_code: https://studio.edgeimpulse.com/public/265655/latest
 speaker_slides: SPICES_Lab_Hybrid_Learning_VisionZero_THN.pdf
-type: "workshops"
 software_tags: []
 experience_tags: ["researcher", "practitioner", "industry"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "algorithms-learning", "robotics"]

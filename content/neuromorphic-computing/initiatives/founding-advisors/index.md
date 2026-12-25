@@ -3,7 +3,6 @@ title: "Founding Advisors"
 description: "Supported the initial conception of Open Neuromorphic"
 date: 2023-01-01
 draft: false
-type: initiatives
 status: "foundational"
 profile_badge:
   label: "Founding Advisor"

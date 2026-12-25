@@ -3,7 +3,6 @@
 
   const getCaptionFragment = (trigger) => {
     const frag = document.createDocumentFragment();
-
     const figure = trigger.closest("figure");
     const figcaption = figure ? figure.querySelector("figcaption") : null;
     if (figcaption && figcaption.textContent.trim()) {
@@ -12,13 +11,11 @@
       });
       return frag;
     }
-
     const fallbackText = trigger.getAttribute("data-description") || trigger.getAttribute("data-title") || "";
     if (fallbackText.trim()) {
       frag.appendChild(document.createTextNode(fallbackText.trim()));
       return frag;
     }
-
     return null;
   };
 
@@ -35,10 +32,10 @@
   };
 
   const initLightbox = () => {
-    if (!document.querySelector(".glightbox")) return;
+    if (!document.querySelector(".glightbox") || !window.ONM) return;
 
     let overlay = null;
-    let dialog = null;
+    let dialogEl = null;
     let stage = null;
     let imgEl = null;
     let captionEl = null;
@@ -46,25 +43,10 @@
     let closeBtn = null;
     let prevBtn = null;
     let nextBtn = null;
+    let modal = null;
 
     let activeGallery = [];
     let activeIndex = 0;
-    let previousFocus = null;
-
-    const isOpen = () => Boolean(overlay && overlay.classList.contains("lb-open"));
-
-    const closeModal = (restoreFocus = true) => {
-      if (!isOpen()) return;
-      overlay.classList.remove("lb-open");
-      overlay.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-      activeGallery = [];
-      if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === "function") {
-        previousFocus.focus();
-      }
-      previousFocus = null;
-    };
-    if (window.ONM) window.ONM.registerModal("lightbox", () => closeModal(false));
 
     const renderSlide = (index) => {
       if (!activeGallery.length) return;
@@ -111,11 +93,11 @@
       overlay.className = "lb-overlay";
       overlay.setAttribute("aria-hidden", "true");
 
-      dialog = document.createElement("div");
-      dialog.className = "lb-dialog";
-      dialog.setAttribute("role", "dialog");
-      dialog.setAttribute("aria-modal", "true");
-      dialog.setAttribute("aria-label", "Image preview");
+      dialogEl = document.createElement("div");
+      dialogEl.className = "lb-dialog";
+      dialogEl.setAttribute("role", "dialog");
+      dialogEl.setAttribute("aria-modal", "true");
+      dialogEl.setAttribute("aria-label", "Image preview");
 
       closeBtn = document.createElement("button");
       closeBtn.id = "lb-close";
@@ -123,7 +105,6 @@
       closeBtn.className = "lb-close";
       closeBtn.setAttribute("aria-label", "Close image preview");
       closeBtn.textContent = "\u00d7";
-      closeBtn.addEventListener("click", () => closeModal());
 
       prevBtn = document.createElement("button");
       prevBtn.type = "button";
@@ -154,40 +135,35 @@
       counterEl.setAttribute("aria-live", "polite");
 
       stage.appendChild(imgEl);
-      dialog.appendChild(closeBtn);
-      dialog.appendChild(prevBtn);
-      dialog.appendChild(nextBtn);
-      dialog.appendChild(stage);
-      dialog.appendChild(captionEl);
-      dialog.appendChild(counterEl);
-      overlay.appendChild(dialog);
-
-      overlay.addEventListener("click", (e) => {
-        if (e.target === overlay || e.target === dialog || e.target === stage) closeModal();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (!isOpen()) return;
-        if (e.key === "Escape") {
-          closeModal();
-          return;
-        }
-        if (activeGallery.length > 1 && e.key === "ArrowLeft") {
-          e.preventDefault();
-          renderSlide(activeIndex - 1);
-          return;
-        }
-        if (activeGallery.length > 1 && e.key === "ArrowRight") {
-          e.preventDefault();
-          renderSlide(activeIndex + 1);
-          return;
-        }
-        if (e.key === "Tab" && window.ONM) {
-          window.ONM.trapFocus(dialog, e);
-        }
-      });
-
+      dialogEl.appendChild(closeBtn);
+      dialogEl.appendChild(prevBtn);
+      dialogEl.appendChild(nextBtn);
+      dialogEl.appendChild(stage);
+      dialogEl.appendChild(captionEl);
+      dialogEl.appendChild(counterEl);
+      overlay.appendChild(dialogEl);
       document.body.appendChild(overlay);
+
+      modal = window.ONM.createDialog({
+        id: "lightbox",
+        root: overlay,
+        focusContainer: dialogEl,
+        initialFocus: closeBtn,
+        openClasses: ["lb-open"],
+        closedClasses: [],
+        isBackdrop: (target) => target === overlay || target === dialogEl || target === stage,
+        onClose: () => { activeGallery = []; },
+        onKeyDown: (e) => {
+          if (activeGallery.length > 1 && e.key === "ArrowLeft") {
+            e.preventDefault();
+            renderSlide(activeIndex - 1);
+          } else if (activeGallery.length > 1 && e.key === "ArrowRight") {
+            e.preventDefault();
+            renderSlide(activeIndex + 1);
+          }
+        },
+      });
+      closeBtn.addEventListener("click", () => modal.close());
     };
 
     document.addEventListener("click", (e) => {
@@ -198,8 +174,6 @@
       e.preventDefault();
       ensureModal();
 
-      if (window.ONM) window.ONM.closeOtherModals("lightbox");
-
       const galleryName = trigger.getAttribute("data-gallery");
       if (galleryName) {
         activeGallery = Array.from(document.querySelectorAll(".glightbox")).filter(
@@ -208,16 +182,8 @@
       } else {
         activeGallery = [trigger];
       }
-      const startIndex = Math.max(0, activeGallery.indexOf(trigger));
-
-      if (!isOpen()) {
-        previousFocus = document.activeElement;
-      }
-      renderSlide(startIndex);
-      overlay.classList.add("lb-open");
-      overlay.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-      closeBtn.focus();
+      renderSlide(Math.max(0, activeGallery.indexOf(trigger)));
+      modal.open();
     });
   };
 

@@ -3,7 +3,6 @@ title: "Student Talks"
 description: "Hosting regular academic discussions and presentations by students and researchers on cutting-edge topics in neuromorphic computing. A platform for learning, critical analysis, and sharing insights."
 date: 2025-06-17
 draft: false
-type: initiatives
 last_active_year: 2025
 # image: "images/initiatives/student-talks-banner.png" 
 status: "paused"

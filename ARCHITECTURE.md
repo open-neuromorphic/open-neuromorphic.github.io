@@ -11,14 +11,15 @@
 | `neuromorphic-hardware` | `content/neuromorphic-computing/hardware/<slug>/` | `archetypes/neuromorphic-hardware.md` | `cascade.type = "neuromorphic-hardware"` | `layouts/neuromorphic-hardware/list.html`, `single.html` |
 | `neuromorphic-software` | `content/neuromorphic-computing/software/<category>/<slug>/` | `archetypes/neuromorphic-software.md` | `cascade.type = "neuromorphic-software"` | `layouts/neuromorphic-software/list.html`, `single.html` |
 | `initiatives` | `content/neuromorphic-computing/initiatives/<slug>/` | `archetypes/initiatives.md` | `cascade.type = "initiatives"` | `layouts/initiatives/list.html`, `single.html` |
-| `community-resources` | `content/neuromorphic-computing/community-resources/` | `archetypes/community-resources.md` | `cascade.type = "community-resources"` | `layouts/community-resources/list.html`, `single.html`, `card.html` |
+| `community-resources` | `content/neuromorphic-computing/community-resources/` | `archetypes/community-resources.md` | `cascade.type = "community-resources"` | `layouts/community-resources/list.html`, `single.html` |
 | `research` (ONR guide) | `content/neuromorphic-computing/research/` | — | `type: research` | `layouts/research/list.html`, `single.html` |
-| `research-papers` | `content/neuromorphic-computing/research/papers/` | `archetypes/research-papers.md` | `cascade.type = "research-papers"` | `layouts/research-papers/list.html`, `single.html`, `card.html` |
+| `research-papers` | `content/neuromorphic-computing/research/papers/` | `archetypes/research-papers.md` | `cascade.type = "research-papers"` | `layouts/research-papers/list.html`, `single.html` |
 | `contributors` | `content/contributors/` | `archetypes/contributors.md` | Section `contributors` | `layouts/contributors/list.html`, `single.html` |
 | `volunteer-opportunities` | `content/volunteer-opportunities/` | `archetypes/volunteer-opportunities.md` | Section `volunteer-opportunities` | `layouts/volunteer-opportunities/list.html`, `single.html` |
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
 
-* **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides. `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
+* **Declarative Schema Registry (`data/schema.toml`)**: Single source of truth for content enums, contributor fields, required site links, section cascades, non-event deliverable labels, and deprecated front-matter keys—consumed by Hugo (`content-type-label.html`, `author-card.html`) and Node (`validateContent.js`, `normalizeContent.js`, `buildSiteGraph.js`).
+* **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides or redundant cascaded `type:` keys (pruned automatically by `normalizeContent.js`). `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
 
 ## Contributor, Governance & Initiative Schema
 
@@ -31,7 +32,7 @@
 
 ## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/scss/`)
 
-* **Single source of design tokens**: `data/theme.json` defines light/dark colors and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `layouts/_partials/essentials/head.html` injects `--color-primary`, `--color-secondary`, and `--color-accent` CSS custom properties for runtime light/dark switching.
+* **Single source of design tokens**: `data/theme.json` defines light/dark colors (including accessible `primary_strong`, `primary_hover`, `primary_soft`, `link`, and `link_hover`) and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `layouts/_partials/essentials/head.html` injects them as CSS custom properties consumed by `_buttons.scss`, `_typography.scss`, `_components.scss`, and `_features.scss`.
 * **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs, contributor filters) are never purged.
 * **9-file layered SCSS (`assets/scss/main.scss`)**:
   * `@layer base`: `_fonts.scss` (self-hosted Inter & Roboto Slab), `_base.scss` (element defaults, scroll behavior, headings).
@@ -88,7 +89,7 @@
 * Use `hugo.Data` (never `site.Data` / `.Site.Data`).
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
-* Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` focus-trap/modal helpers; global scripts concatenate in `essentials/script.html` while page-only scripts load via `helpers/page-script.html` and `block "scripts"`).
+* Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` `createDialog`/focus-trap helpers; `essentials/script.html` concatenates only the 4 site-wide scripts while feature scripts—`youtube-lite`, `lightbox-init`, `copy-code`, `calendar-dropdown`, `local-time`, `toc-scrollspy`, `og-image-modal`, `charts`, `katex-init`—and `essentials/og-modal.html` load conditionally via `.Page.Store` flags in `baseof.html` and `helpers/page-script.html`).
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, SCSS collision safety, theme tokens, decorative comments, and partial references).
 * All CI/automation tooling runs on Node.js (`scripts/buildSiteGraph.js`, `scripts/validateContent.js`, `scripts/normalizeContent.js`, `scripts/auditContributors.js`, OG/GitHub pipelines; `normalize_content.py` and `audit_contributors.py` are thin shims). Shared utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `loadEventTypes`, `extractPersonRefsFromFrontMatter`, `TZ_IANA_MAP`, `findFilesWithExt`, `toPosixRel`) live in `scripts/lib/utils.js`, with event types driven centrally from `data/event-types.toml`.
 * Run before committing:

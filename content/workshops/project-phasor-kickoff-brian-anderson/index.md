@@ -13,7 +13,6 @@ date: 2025-01-28
 video: vZ0mlHpSeD0
 speaker_slides: https://drive.google.com/drive/folders/1RHIv9JaBvOLeo0MveBvnEAkqKe2Vc9_I?usp=drive_link
 image: project-phasor-kickoff.png
-type: "workshops"
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["software", "digital-hardware"]
 description: "Project Phasor is a community initiative building shared compilers, behavioral virtual machines, and open datasets to scale neuromorphic computing workloads."

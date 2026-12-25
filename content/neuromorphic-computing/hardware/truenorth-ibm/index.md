@@ -1,18 +1,10 @@
 ---
 description: 'Learn about IBM''s neuromorphic hardware: TrueNorth'
-type: neuromorphic-hardware
 org_slug: "ibm"
 image: truenorth.jpg
 organization:
-  group_name: null
   org_logo: ibm.jpg
-  org_name: IBM
-  org_website: 'https://www.ibm.com/'
   product_page_link: null
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/ibm/'
-    twitter: null
-    wikipedia: 'https://en.wikipedia.org/wiki/Cognitive_computer#IBM_TrueNorth_chip'
 product:
   announced_date: 2014-01-01T00:00:00.000Z
   applications: DNN acceleration

@@ -1,18 +1,13 @@
 ---
 description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-2'
-type: neuromorphic-hardware
 org_slug: "heidelberg-university"
 image: brainscales-2.jpg
 organization:
-  group_name: null
   org_logo: heidelberg.jpg
-  org_name: Heidelberg University
-  org_website: null
   product_page_link: 'https://wiki.ebrains.eu/bin/view/Collabs/neuromorphic/BrainScaleS/'
   social_media_links:
     linkedin: 'https://www.linkedin.com/company/ebrains-eu/'
     twitter: 'https://twitter.com/ebrains_eu'
-    wikipedia: null
 product:
   announced_date: 2020-03-26T00:00:00.000Z
   applications: 'Edge processing, robotics'

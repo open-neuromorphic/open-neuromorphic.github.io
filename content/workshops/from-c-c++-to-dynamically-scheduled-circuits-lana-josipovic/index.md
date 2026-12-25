@@ -5,7 +5,6 @@ author:
 date: 2023-07-19
 video: mQU8iU0HyHw
 image: from-c-c++-to-dynamically-scheduled-circuits.png
-type: "workshops"
 experience_tags: ["researcher", "advanced", "industry"]
 expertise_tags: ["digital-hardware", "software", "algorithms-learning"]
 description: "Dynamically scheduled dataflow circuits overcome static high-level synthesis limits to enable out-of-order memory and speculative execution from C/C++ code."

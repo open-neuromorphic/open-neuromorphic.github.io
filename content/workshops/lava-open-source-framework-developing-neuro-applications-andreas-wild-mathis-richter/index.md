@@ -7,7 +7,6 @@ date: 2023-05-31
 video: vXZukQ6A79k
 image: lava-open-source-framework.png
 speaker_slides: lava-slides.pdf
-type: "workshops"
 software_tags: ["lava"]
 hardware_tags: ["loihi-intel", "loihi-2-intel"]
 experience_tags: ["researcher", "practitioner", "intermediate", "advanced"]

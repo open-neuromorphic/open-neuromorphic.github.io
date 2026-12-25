@@ -2,7 +2,6 @@
 title: Simulators for Neuromorphic Software
 linkTitle: "Simulators"
 description: Discover standalone simulation engines for neuromorphic modeling and biological neural networks.
-type: neuromorphic-software
 weight: 3
 icon: "fas fa-server"
 ---

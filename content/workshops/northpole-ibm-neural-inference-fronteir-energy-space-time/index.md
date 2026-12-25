@@ -6,7 +6,6 @@ date: 2024-01-25
 description: "IBM's NorthPole chip intertwines memory and compute, achieving 25x higher energy and 5x higher space efficiency than conventional architectures."
 video: 7s1M09z_ql8
 image: ibm-northpole-workshop.png
-type: workshops
 hardware_tags: ["northpole-ibm"]
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning"]

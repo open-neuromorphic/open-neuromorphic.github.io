@@ -1,18 +1,10 @@
 ---
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ReckOn'
-type: neuromorphic-hardware
 org_slug: "charlotte-frenkel"
 image: reckon.png
 organization:
-  group_name: null
   org_logo: null
-  org_name: Charlotte Frenkel
-  org_website: null
   product_page_link: 'https://github.com/ChFrenkel/ODIN/'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/in/cfrenkel/'
-    twitter: 'https://twitter.com/C_Frenkel/'
-    wikipedia: null
 product:
   announced_date: 2022-02-01T00:00:00.000Z
   applications: Task-agnostic learning over second-long timescales at the extreme edge

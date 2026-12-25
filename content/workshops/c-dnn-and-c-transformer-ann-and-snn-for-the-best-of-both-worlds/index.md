@@ -6,7 +6,6 @@ date: 2024-05-04
 description: "The C-Transformer architecture dynamically routes language model workloads between ANN and SNN cores based on spike sparsity, reducing LLM energy by up to 72%."
 video: lEl9DPgBqvA
 image: c-dnnandc-transformer.png
-type: workshops
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning", "snn", "algorithms-learning"]
 field_of_application_tags: ["consumer-electronics", "iot"]

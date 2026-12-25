@@ -6,7 +6,6 @@ date: 2024-12-02T00:00:00.000Z
 description: "Learn how extracting computational graphs with torch.fx allows the Neuromorphic Intermediate Representation (NIR) to bridge PyTorch models and SNN hardware."
 video: FIqxexNQX4k
 image: luuk-van-keeken-nir-intro-torch-fx.jpg
-type: hacking-hours
 software_tags:
   - snntorch
   - norse

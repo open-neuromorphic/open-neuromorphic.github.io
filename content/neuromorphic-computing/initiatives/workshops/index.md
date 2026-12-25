@@ -3,7 +3,6 @@ title: "Workshop Hosting"
 description: "Organizing and hosting expert-led live workshops, tutorials, and community panels across neuromorphic hardware, software, and research."
 date: 2023-01-01
 draft: false
-type: initiatives
 status: "active"
 contributors:
   - slug: "alexandre-marcireau"
