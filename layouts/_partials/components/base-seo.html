@@ -13,7 +13,7 @@
 {{ end }}
 
 {{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
-{{ $description := .Params.description | default site.Params.metadata.description }}
+{{ $description := .Description | default site.Params.metadata.description }}
 
 {{ $ogType := "website" }}
 {{ if .IsPage }}
@@ -43,8 +43,8 @@
   <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
 {{ end }}
 
-{{ if .Params.keywords }}
-  <meta name="keywords" content="{{ delimit .Params.keywords `, ` }}" />
+{{ if .Keywords }}
+  <meta name="keywords" content="{{ delimit .Keywords `, ` }}" />
 {{ else if site.Params.metadata.keywords }}
   <meta name="keywords" content="{{ delimit site.Params.metadata.keywords `, ` }}" />
 {{ end }}

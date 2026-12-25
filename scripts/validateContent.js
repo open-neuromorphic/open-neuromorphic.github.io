@@ -31,7 +31,7 @@ const CONTENT = path.join(ROOT, 'content');
 const LAYOUTS = path.join(ROOT, 'layouts');
 const PARTIALS = path.join(LAYOUTS, '_partials');
 const ASSETS_JS = path.join(ROOT, 'assets', 'js');
-const ASSETS_SCSS = path.join(ROOT, 'assets', 'scss');
+const ASSETS_CSS = path.join(ROOT, 'assets', 'css');
 
 async function main() {
   const strict = process.argv.includes('--strict');
@@ -89,7 +89,7 @@ async function main() {
     }
   }
   const templateErrors = await auditLayouts(ROOT, PARTIALS, layoutFiles);
-  const assetErrors = await auditAssets(ROOT, ASSETS_JS, ASSETS_SCSS);
+  const assetErrors = await auditAssets(ROOT, ASSETS_JS, ASSETS_CSS);
 
   console.log(`Contributors indexed: ${slugs.size}, organizations indexed: ${orgIndex.slugs.size}`);
   console.log(`Software categories indexed: ${validSwCats.size}, software tools indexed: ${softwareSlugs.size}`);
@@ -126,7 +126,7 @@ async function main() {
   for (const [src, msg] of iconErrors) console.log(`  - ${src}: ${msg}`);
   console.log(`Template convention/partial errors: ${templateErrors.length}`);
   for (const [src, msg] of templateErrors) console.log(`  - ${src}: ${msg}`);
-  console.log(`Asset convention/SCSS errors: ${assetErrors.length}`);
+  console.log(`Asset convention/CSS errors: ${assetErrors.length}`);
   for (const [src, msg] of assetErrors) console.log(`  - ${src}: ${msg}`);
 
   const hasStrictFailures =

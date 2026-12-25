@@ -44,7 +44,7 @@
               {{ partial "components/link-card.html" (dict
                 "page" .
                 "title" .Title
-                "description" (.Params.description | default $g.fallback)
+                "description" (.Description | default $g.fallback)
               ) }}
               {{ end }}
             {{ end }}

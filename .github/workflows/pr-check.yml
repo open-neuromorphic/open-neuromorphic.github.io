@@ -13,7 +13,7 @@ concurrency:
 
 env:
   HUGO_ENV: production
-  HUGO_VERSION: "0.163.3"
+  HUGO_VERSION: "0.173.1"
   NODE_VERSION: "24.15.0"
 
 jobs:
@@ -29,7 +29,6 @@ jobs:
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: ${{ env.HUGO_VERSION }}
-          extended: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

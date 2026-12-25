@@ -2,7 +2,7 @@
 {{- $sw := partialCached "logic/get-software-index.html" . -}}
 {{- $searchableSections := site.Params.search.include_sections | default (slice "blog") -}}
 {{- range where site.Pages "Kind" "in" (slice "page" "section" "home") -}}
-{{- if and (ne .Params.draft true) (ne .Sitemap.Disable true) (ne .Params.noindex true) -}}
+{{- if and (not .Draft) (ne .Sitemap.Disable true) (ne .Params.noindex true) -}}
 {{- $isSearchable := false -}}
 {{- if .IsHome -}}
   {{- $isSearchable = true -}}

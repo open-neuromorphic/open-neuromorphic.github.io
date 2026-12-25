@@ -12,7 +12,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
         <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0">
-          <p class="mb-6 text-xl">{{ .Params.summary }}</p>
+          <p class="mb-6 text-xl">{{ .RawSummary }}</p>
           <div class="content-panel p-6 shadow-lg mb-8">
             {{ partial "hardware/company-info.html" .Page }}
           </div>

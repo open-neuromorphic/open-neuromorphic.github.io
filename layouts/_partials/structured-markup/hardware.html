@@ -7,7 +7,7 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardwar
   "@type" "Thing"
   "@id" (printf "%s#hardware" $page_context.Permalink)
   "name" ($page_context.Params.product_name | default $page_context.Title)
-  "description" ($page_context.Params.summary | default $page_context.Description)
+  "description" ($page_context.RawSummary | default $page_context.Description)
   "url" $page_context.Permalink
 -}}
 {{- if and $page_context.Params.organization (reflect.IsMap $page_context.Params.organization) -}}
@@ -19,7 +19,7 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardwar
 {{- $hardwareLD := partial "structured-markup/article-base.html" (dict
   "ctx" $page_context
   "schema_type" "TechArticle"
-  "description" ($page_context.Description | default $page_context.Params.summary)
+  "description" ($page_context.Description | default $page_context.RawSummary)
   "include_author" false
 ) -}}
 {{- $hardwareLD = merge $hardwareLD (dict "about" $about) -}}

@@ -1,0 +1,278 @@
+@layer components {
+  .card-surface {
+    @apply bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-darkmode-border rounded-xl shadow-md transition-all duration-300;
+  }
+
+  .card-surface-interactive {
+    @apply card-surface;
+    &:hover {
+      @apply shadow-lg border-primary/50 dark:border-darkmode-primary/50 -translate-y-1;
+    }
+  }
+
+  .date-badge,
+  .event-card .date-badge {
+    background-color: theme('colors.primary');
+    @apply text-white py-2 px-4 rounded-md text-sm font-semibold inline-block;
+  }
+
+  .event-card-simple .date-badge {
+    @apply py-1 px-2.5 text-xs;
+  }
+
+  .author-card__image-wrapper {
+    @apply mx-auto;
+  }
+
+  .author-card__image {
+    @apply rounded-full object-cover;
+  }
+
+  .author-card__image--compact {
+    @apply mb-2;
+    width: 100px;
+    height: 100px;
+  }
+
+  .author-card__image-placeholder {
+    @apply bg-gray-200 dark:bg-darkmode-theme-dark flex items-center justify-center;
+  }
+
+  .author-card__title--compact {
+    @apply text-xl font-bold leading-snug;
+  }
+
+  .author-card__role--compact {
+    @apply text-sm text-text dark:text-darkmode-text mt-1;
+  }
+
+  .author-card-compact {
+    @apply bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-darkmode-border rounded-xl p-5 text-center shadow-sm flex flex-col justify-start items-center h-full transition-all duration-200;
+    &:hover {
+      @apply shadow-md border-primary/40 dark:border-darkmode-primary/40;
+    }
+  }
+
+  .event-card__media-container {
+    @apply relative;
+  }
+
+  .event-card__image-link {
+    @apply block;
+  }
+
+  .event-card--grid .event-card__image-link,
+  .event-card--featured .event-card__image-link {
+    @apply pb-4;
+  }
+
+  .event-card__image {
+    @apply w-full rounded mb-0;
+  }
+
+  .event-card--wide .event-card__content-container {
+    @apply pl-0 lg:pl-4;
+  }
+
+  .event-card__title {
+    @apply mb-3;
+  }
+
+  .event-card--wide .event-card__title {
+    @apply md:pt-4 lg:pt-0;
+  }
+
+  .event-card__meta-list {
+    @apply mb-4;
+  }
+
+  .event-card__meta-item {
+    @apply mr-4 inline-block;
+  }
+
+  .event-card--grid .event-card__description,
+  .event-card--featured .event-card__description {
+    @apply mb-6;
+  }
+
+  .event-card--wide .event-card__description {
+    @apply mb-2;
+  }
+
+  .hardware-card-wide-link {
+    @apply card-surface-interactive p-4;
+    text-decoration: none !important;
+  }
+
+  .involvement-card {
+    @apply card-surface-interactive relative flex h-full flex-col p-8 text-center;
+  }
+
+  .involvement-card__icon {
+    @apply mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  }
+
+  .involvement-card__title {
+    @apply text-2xl font-bold text-dark dark:text-darkmode-dark mb-3;
+  }
+
+  .involvement-card__description {
+    @apply text-text dark:text-darkmode-text mb-6 flex-grow;
+  }
+
+  .involvement-card__cta {
+    @apply font-semibold text-primary dark:text-darkmode-primary;
+  }
+
+  .link-card {
+    @apply card-surface-interactive p-6;
+    text-decoration: none !important;
+  }
+
+  .link-card__title {
+    @apply text-xl font-semibold text-dark dark:text-darkmode-dark styled-link;
+  }
+
+  .link-card__description {
+    @apply text-text dark:text-darkmode-text mt-1;
+    text-decoration: none !important;
+  }
+
+  .link-card__arrow {
+    @apply text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4;
+  }
+
+  .editorial-callout,
+  .news-card {
+    @apply relative rounded-none transition-all duration-300;
+    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 4rem;
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      transition: width 0.3s ease;
+    }
+  }
+
+  .news-card {
+    @apply p-6;
+
+    &:hover {
+      @apply -translate-y-0.5;
+      background-color: color-mix(in srgb, var(--color-primary) 9%, transparent);
+
+      &::before {
+        width: 7rem;
+      }
+    }
+
+    h4 a:hover {
+      @apply text-primary dark:text-darkmode-primary;
+    }
+    .news-meta {
+      @apply text-xs text-gray-500 dark:text-gray-400 mb-2;
+    }
+    .news-summary {
+      @apply text-sm text-gray-600 dark:text-gray-300;
+    }
+  }
+
+  .dark .editorial-callout,
+  .dark .news-card {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-top-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+
+  .dark .news-card:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .journey-ribbon-card {
+    @apply bg-white dark:bg-darkmode-theme-light rounded-xl shadow-lg mb-10 flex flex-col items-center;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .journey-ribbon-card {
+      @apply flex-row items-start;
+      padding: 2rem;
+      &.reverse {
+        @apply flex-row-reverse;
+        .journey-ribbon-image-container {
+          @apply mr-0 ml-8;
+        }
+      }
+    }
+  }
+
+  .journey-ribbon-image-container {
+    @apply flex-shrink-0 w-full mb-6;
+    max-width: 250px;
+  }
+
+  @media (min-width: 768px) {
+    .journey-ribbon-image-container {
+      width: 250px;
+      @apply mr-8 mb-0;
+    }
+  }
+
+  .journey-ribbon-image {
+    @apply w-full h-auto rounded-lg object-cover;
+    max-height: 250px;
+  }
+
+  .journey-ribbon-content {
+    @apply flex-grow text-center;
+  }
+
+  @media (min-width: 768px) {
+    .journey-ribbon-content {
+      @apply text-left;
+    }
+  }
+
+  .journey-ribbon-contributor {
+    @apply text-sm mb-1 italic text-gray-600 dark:text-gray-400;
+  }
+
+  .journey-ribbon-title {
+    @apply text-2xl md:text-3xl font-bold mb-3 text-dark dark:text-darkmode-dark;
+  }
+
+  .journey-ribbon-description {
+    @apply text-base mb-6 text-gray-600 dark:text-gray-400;
+  }
+
+  .journey-ribbon-links-title {
+    @apply text-lg font-semibold mt-4 mb-2 text-dark dark:text-darkmode-light;
+  }
+
+  .journey-ribbon-links {
+    ul {
+      @apply list-none p-0 m-0;
+    }
+    li {
+      @apply mb-1;
+    }
+    a {
+      @apply font-medium no-underline text-secondary dark:text-darkmode-accent;
+      &:hover {
+        @apply underline;
+      }
+    }
+  }
+
+  .journey-ribbon-cta {
+    @apply mt-6;
+  }
+}

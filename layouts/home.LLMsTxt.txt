@@ -51,7 +51,7 @@
 {{- range $hwIdx.flat }}
   {{- $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
   {{- $chip := "" }}{{ with .Params.product }}{{ with .chip_type }}{{ $chip = . }}{{ end }}{{ end }}
-- [{{ .Title }}]({{ .Permalink }}){{ if or $org.name $chip }} ({{ $org.name }}{{ if and $org.name $chip }}, {{ end }}{{ $chip }}){{ end }}: {{ .Params.summary | default .Description }}
+- [{{ .Title }}]({{ .Permalink }}){{ if or $org.name $chip }} ({{ $org.name }}{{ if and $org.name $chip }}, {{ end }}{{ $chip }}){{ end }}: {{ .RawSummary | default .Description }}
 {{- end }}
 
 ## Neuromorphic Software Guide ({{ len $swIdx.all }} tools)

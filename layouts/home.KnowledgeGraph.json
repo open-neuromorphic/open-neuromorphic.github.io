@@ -97,7 +97,7 @@
     "url" .Permalink
     "title" .Title
     "product_name" (.Params.product_name | default .Title)
-    "summary" (.Params.summary | default .Description)
+    "summary" (.RawSummary | default .Description)
     "org_slug" $org.slug
     "organization_name" $org.name
     "product" (.Params.product | default dict)

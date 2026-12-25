@@ -1,13 +1,29 @@
 {{/* INPUT CONTRACT
-. (any) — compiles SCSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
+. (any) — compiles layered CSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
 */}}
-{{ $styles := slice (resources.Get "scss/main.scss" | css.Sass) }}
-{{ with resources.Get "scss/lightbox.scss" }}
-  {{ $styles = $styles | append (. | css.Sass) }}
+{{ $files := slice
+  "css/main.css"
+  "css/fonts.css"
+  "css/base.css"
+  "css/components.css"
+  "css/buttons.css"
+  "css/navigation.css"
+  "css/cards.css"
+  "css/features.css"
+  "css/typography.css"
+  "css/lightbox.css"
+}}
+{{ $styles := slice }}
+{{ range $files }}
+  {{ with resources.Get . }}
+    {{ $styles = $styles | append . }}
+  {{ else }}
+    {{ errorf "style.html: missing stylesheet asset %q" . }}
+  {{ end }}
 {{ end }}
 {{ $styles = $styles | resources.Concat "css/style.css" | css.PostCSS }}
 {{ if hugo.IsProduction }}
-  {{ $styles = $styles | minify | fingerprint | resources.PostProcess }}
+  {{ $styles = $styles | minify | fingerprint }}
 {{ else }}
   {{ $styles = $styles | fingerprint }}
 {{ end }}

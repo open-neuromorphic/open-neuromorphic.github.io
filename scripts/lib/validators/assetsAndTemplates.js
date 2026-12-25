@@ -163,6 +163,9 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
     if (/(?:^|[^A-Za-z0-9_])(?:site|\.Site)\.Data\b/.test(raw)) {
       errors.push([rel, 'deprecated site.Data / .Site.Data found (use hugo.Data)']);
     }
+    if (/\b(?:css\.Sass|resources\.ToCSS|toCSS)\b/.test(raw)) {
+      errors.push([rel, 'Sass pipeline retired; use pure CSS in assets/css/ via css.PostCSS']);
+    }
     if (rel.startsWith('layouts/_partials/')) {
       if (!raw.includes('INPUT CONTRACT')) {
         errors.push([rel, 'partial is missing INPUT CONTRACT header']);
@@ -187,28 +190,27 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
   return errors;
 }
 
-async function auditAssets(root, assetsJsDir, assetsScssDir) {
+async function auditAssets(root, assetsJsDir, assetsCssDir) {
   const errors = [];
-  const assetFiles = [
-    ...(await findFilesWithExt(assetsJsDir, ['.js'])),
-    ...(await findFilesWithExt(assetsScssDir, ['.scss'])),
-  ];
+  const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
+  const cssFiles = await findFilesWithExt(assetsCssDir, ['.css']);
 
-  for (const filePath of assetFiles) {
+  for (const filePath of [...jsFiles, ...cssFiles]) {
     const raw = await fs.readFile(filePath, 'utf8');
-    if (/\/\/\s*---/.test(raw)) {
+    if (/\/\/\s*---|\/\*\s*---/.test(raw)) {
       errors.push([toPosixRel(root, filePath), 'decorative comment found']);
     }
   }
 
-  if (await pathExists(assetsScssDir)) {
-    const entries = await fs.readdir(assetsScssDir, { withFileTypes: true });
-    const scssNames = new Set(entries.filter((e) => e.isFile() && e.name.endsWith('.scss')).map((e) => e.name));
-    for (const name of scssNames) {
-      if (!name.startsWith('_') && name !== 'main.scss' && scssNames.has(`_${name}`)) {
-        errors.push([`assets/scss/${name}`, `duplicates partial assets/scss/_${name} and breaks @import resolution`]);
-      }
+  for (const filePath of cssFiles) {
+    const raw = await fs.readFile(filePath, 'utf8');
+    if (/@(?:mixin|include)\b|\bunquote\(/.test(raw)) {
+      errors.push([toPosixRel(root, filePath), 'Sass-only syntax found in pure CSS asset']);
     }
+  }
+
+  if (await pathExists(path.join(root, 'assets', 'scss'))) {
+    errors.push(['assets/scss', 'legacy assets/scss directory should be removed (use assets/css/)']);
   }
 
   return errors;
