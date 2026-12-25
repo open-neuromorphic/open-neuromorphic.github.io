@@ -5,7 +5,6 @@ description: >-
   Explore Lu.i, a low-cost, CERN-OHL-S-2.0 open-hardware analog Leaky
   Integrate-and-Fire neuron PCB developed at Heidelberg University for hands-on
   neuromorphic education and outreach.
-type: neuromorphic-hardware
 image: lu-i.jpg
 organization:
   group_name: Electronic Visions / Giant Axon
