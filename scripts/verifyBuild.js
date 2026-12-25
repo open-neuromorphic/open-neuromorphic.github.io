@@ -100,10 +100,12 @@ function resolveInternalUrl(rawUrl, pageRoute, baseOrigin, basePath) {
   if (!decoded || decoded === '#') return null;
   if (/^(?:mailto:|tel:|data:|javascript:|\/\/)/i.test(decoded)) return null;
   let rel = decoded;
+  const trimmedBase = basePath && basePath !== '/' ? basePath.replace(/\/+$/, '') : '';
   if (/^https?:\/\//i.test(decoded)) {
     try {
       const u = new URL(decoded);
       if (!baseOrigin || u.origin.toLowerCase() !== baseOrigin.toLowerCase()) return null;
+      if (trimmedBase && u.pathname !== trimmedBase && !u.pathname.startsWith(basePath)) return null;
       rel = `${u.pathname}${u.search}${u.hash}`;
     } catch {
       return { malformed: decoded };
@@ -120,8 +122,12 @@ function resolveInternalUrl(rawUrl, pageRoute, baseOrigin, basePath) {
     const baseDir = pageRoute.endsWith('/') ? pageRoute : path.posix.dirname(pageRoute);
     pathPart = path.posix.resolve(baseDir, pathPart);
   }
-  if (basePath && basePath !== '/' && pathPart.startsWith(basePath)) {
-    pathPart = `/${pathPart.slice(basePath.length)}`.replace(/^\/+/, '/');
+  if (trimmedBase) {
+    if (pathPart === trimmedBase) {
+      pathPart = '/';
+    } else if (pathPart.startsWith(basePath)) {
+      pathPart = `/${pathPart.slice(basePath.length)}`.replace(/^\/+/, '/');
+    }
   }
   try { pathPart = decodeURIComponent(pathPart); } catch {}
   return { path: pathPart, fragment };
@@ -139,8 +145,19 @@ function lookupRoute(targetPath, routeSet, redirectMatchers) {
   return null;
 }
 
-async function loadSiteConfig(root, baseUrlOverride = '') {
+async function loadSiteConfig(root, baseUrlOverride = '', pubRoot = '') {
   let baseUrlStr = String(baseUrlOverride || '').trim();
+  if (!baseUrlStr && pubRoot) {
+    const builtGraph = path.join(pubRoot, 'graph.json');
+    if (await pathExists(builtGraph)) {
+      try {
+        const g = JSON.parse(await fs.readFile(builtGraph, 'utf8'));
+        if (g && g.site && typeof g.site.url === 'string' && g.site.url.trim()) {
+          baseUrlStr = g.site.url.trim();
+        }
+      } catch {}
+    }
+  }
   const hugoToml = path.join(root, 'config', '_default', 'hugo.toml');
   let disableKinds = [];
   let taxonomyPlurals = ['tags', 'categories'];
@@ -208,7 +225,7 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
   }
 
   const { baseOrigin, basePath, redirects, disableKinds, taxonomyPlurals } =
-    await loadSiteConfig(root, baseUrl);
+    await loadSiteConfig(root, baseUrl, pubRoot);
   const redirectMatchers = compileRedirectMatchers(redirects);
   const disabledKinds = new Set(disableKinds);
   const taxonomiesDisabled = disabledKinds.has('taxonomy') && disabledKinds.has('term');

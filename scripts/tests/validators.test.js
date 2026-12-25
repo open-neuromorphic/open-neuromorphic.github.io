@@ -93,6 +93,18 @@ describe('verifyBuild artifact checks', () => {
       resolveInternalUrl('/repo/about/#team', '/', 'https://owner.github.io', '/repo/'),
       { path: '/about/', fragment: 'team' }
     );
+    assert.deepEqual(
+      resolveInternalUrl('/repo', '/about/', 'https://owner.github.io', '/repo/'),
+      { path: '/', fragment: '' }
+    );
+    assert.deepEqual(
+      resolveInternalUrl('/repo/', '/about/', 'https://owner.github.io', '/repo/'),
+      { path: '/', fragment: '' }
+    );
+    assert.equal(
+      resolveInternalUrl('https://owner.github.io/other-repo/', '/', 'https://owner.github.io', '/repo/'),
+      null
+    );
   });
 
   it('passes a valid minified build and catches broken links, JSON-LD, sprites, and template leaks', async () => {
