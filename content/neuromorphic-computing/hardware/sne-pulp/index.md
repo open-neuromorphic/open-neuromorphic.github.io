@@ -5,7 +5,6 @@ description: >-
   Explore SNE, an open-RTL 22 nm FD-SOI energy-proportional digital spiking
   neural network accelerator developed by the PULP Platform at ETH Zurich and
   the University of Bologna for sparse event-based vision.
-type: neuromorphic-hardware
 organization:
   group_name: PULP Platform (Integrated Systems Laboratory)
   org_logo: null
