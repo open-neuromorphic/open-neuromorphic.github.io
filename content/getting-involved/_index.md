@@ -1,7 +1,6 @@
 ---
 title: Getting Involved with Open Neuromorphic
 description: "Join ONM's collaborative community. Find your path as a student, practitioner, or industry expert to contribute to open-source neuromorphic computing."
-image: "images/getting-involved/getting-involved-og.jpg" 
 ---
 
 Welcome to the Open Neuromorphic community! We thrive on collaboration and welcome contributions from everyone, regardless of background or expertise. Below are the primary ways you can join our mission to advance the field of neuromorphic computing. Find the path that best suits your interests and skills.

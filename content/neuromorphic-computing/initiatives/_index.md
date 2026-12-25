@@ -1,7 +1,6 @@
 ---
 title: "ONM Initiatives"
 description: "Explore ongoing efforts, projects, and contributions by the Open Neuromorphic community, driving innovation and collaboration in neuromorphic computing."
-image: "/images/initiatives-banner.png" # Make sure this image path is correct relative to static or assets
 draft: false
 type: "initiatives" # Use 'initiatives' for layout lookup consistency
 cascade:

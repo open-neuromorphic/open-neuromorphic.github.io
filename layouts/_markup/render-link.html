@@ -2,52 +2,21 @@
 {{- $href := $dest -}}
 {{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
 {{- if not (strings.Contains $dest "HAHAHUGOSHORTCODE") -}}
-{{- with try (urls.Parse $dest) -}}
-  {{- with .Err -}}
-    {{- warnf "render-link: malformed URL %q in %s" $dest (cond (ne $.Page.File nil) $.Page.File.Path $.Page.Title) -}}
-  {{- else -}}
-    {{- $u := .Value -}}
-    {{- $href = $u.String -}}
-    {{- if eq $u.Scheme "site-link" -}}
-      {{- $resolvedSite := partial "helpers/resolve-link.html" (dict "url" $dest "ctx" $.PageInner) -}}
-      {{- $href = $resolvedSite.url -}}
-      {{- $isExternal = $resolvedSite.is_external -}}
+  {{- with try (urls.Parse $dest) -}}
+    {{- with .Err -}}
+      {{- warnf "render-link: malformed URL %q in %s" $dest (cond (ne $.Page.File nil) $.Page.File.Path $.Page.Title) -}}
     {{- else -}}
-      {{- $isExternal = or (eq $u.Scheme "http") (eq $u.Scheme "https") -}}
-    {{- end -}}
-    {{- if and (not $isExternal) (not $u.Scheme) $u.Path -}}
-      {{- $p := "" -}}
-      {{- if eq $u.Path "/" -}}
-        {{- $p = site.Home -}}
+      {{- $u := .Value -}}
+      {{- $href = $u.String -}}
+      {{- if or (eq $u.Scheme "site-link") (and (not $u.Scheme) $u.Path) -}}
+        {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $dest "ctx" $.PageInner) -}}
+        {{- $href = $resolved.url -}}
+        {{- $isExternal = $resolved.is_external -}}
       {{- else -}}
-        {{- $p = $.PageInner.GetPage $u.Path -}}
-        {{- if and (not $p) (or (strings.HasPrefix $u.Path "../") (strings.HasPrefix $u.Path "./")) -}}
-          {{- $joined := path.Join $.PageInner.RelPermalink $u.Path -}}
-          {{- $homeRel := site.Home.RelPermalink -}}
-          {{- if and (ne $homeRel "/") (strings.HasPrefix $joined $homeRel) -}}
-            {{- $joined = strings.TrimPrefix $homeRel $joined -}}
-          {{- end -}}
-          {{- $p = site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
-        {{- end -}}
-        {{- if not $p -}}
-          {{- $p = site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $u.Path)) -}}
-        {{- end -}}
+        {{- $isExternal = or (eq $u.Scheme "http") (eq $u.Scheme "https") -}}
       {{- end -}}
-      {{- if $p -}}
-        {{- $href = $p.RelPermalink -}}
-      {{- else -}}
-        {{- with $.PageInner.Resources.Get (strings.TrimPrefix "./" $u.Path) -}}
-          {{- $href = .RelPermalink -}}
-        {{- else -}}
-          {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $u.Path "ctx" $.PageInner) -}}
-          {{- $href = $resolved.url -}}
-        {{- end -}}
-      {{- end -}}
-      {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end -}}
-      {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
     {{- end -}}
   {{- end -}}
-{{- end -}}
 {{- end -}}
 <a href="{{ $href | safeURL }}"
    {{- with .Title }} title="{{ . }}"{{ end -}}

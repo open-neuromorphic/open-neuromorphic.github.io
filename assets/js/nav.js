@@ -31,10 +31,10 @@ const initNav = () => {
       mobilePanel.setAttribute("aria-hidden", open ? "false" : "true");
     }
     if (open && navCloseBtn) {
-      navCloseBtn.focus();
+      navCloseBtn.focus({ preventScroll: true });
     } else if (!open) {
       const target = previousFocus && typeof previousFocus.focus === "function" ? previousFocus : navToggler;
-      if (restoreFocus !== false && target) target.focus();
+      if (restoreFocus !== false && target) target.focus({ preventScroll: true });
       previousFocus = null;
     }
   };
@@ -128,7 +128,7 @@ const initNav = () => {
       if (activeDd) {
         const btn = activeDd.querySelector(":scope > button");
         setDropdownState(activeDd, false, true);
-        if (btn) btn.focus();
+        if (btn) btn.focus({ preventScroll: true });
       }
     }
   });

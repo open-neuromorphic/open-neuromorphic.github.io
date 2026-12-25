@@ -32,7 +32,7 @@
             {{ if $isMega }}
               {{ partialCached "components/mega-menu.html" . .Identifier }}
             {{ else }}
-              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
+              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:group-focus-within:visible lg:group-focus-within:opacity-100 lg:group-focus-within:pointer-events-auto">
                 {{ range .Children.ByWeight }}
                   {{ $isCurrent := $page.IsMenuCurrent "main" . }}
                   {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}

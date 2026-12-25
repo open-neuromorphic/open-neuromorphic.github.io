@@ -3,6 +3,7 @@
 OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
 */ -}}
 {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
 {{- $projects := slice -}}
 {{- $withIssues := slice -}}
 {{- $s := newScratch -}}
@@ -26,8 +27,9 @@ OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
   {{- end -}}
   {{- $repo := .repo | default "" -}}
   {{- if and (not $repo) $swPage -}}
-    {{- $repoInfo := partial "logic/get-repo-info.html" $swPage -}}
-    {{- if $repoInfo.is_github -}}{{- $repo = $repoInfo.repo_path -}}{{- end -}}
+    {{- with index $swIdx.by_permalink $swPage.RelPermalink -}}
+      {{- if .is_github -}}{{- $repo = .repo_path -}}{{- end -}}
+    {{- end -}}
   {{- end -}}
 
   {{- $allIssues := slice -}}

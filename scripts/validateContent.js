@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require('fs/promises');
 const path = require('path');
 const { findFilesWithExt, loadContributors, loadOrganizations } = require('./lib/utils');
 const {
@@ -83,7 +84,15 @@ async function main() {
   const brokenDataLinks = await auditConfigAndDataLinks(ROOT, contentAudit.validPaths);
   const missingSiteLinks = await auditParamsLinks(ROOT);
   const themeErrors = await auditThemeConfig(ROOT);
-  const { errors: iconErrors, declared: declaredIcons } = await auditIcons(ROOT, layoutFiles);
+  const assetFiles = [
+    ...layoutFiles,
+    ...(await findFilesWithExt(ASSETS_JS, ['.js'])),
+    ...(await findFilesWithExt(ASSETS_CSS, ['.css'])),
+  ];
+  const fileCache = new Map(
+    await Promise.all(assetFiles.map(async (f) => [f, await fs.readFile(f, 'utf8')]))
+  );
+  const { errors: iconErrors, declared: declaredIcons } = await auditIcons(ROOT, layoutFiles, fileCache);
   for (const [srcRel, rawIcon] of contentAudit.contributorSocialIcons) {
     const { style, name } = parseIconSpec(rawIcon);
     if (name && !declaredIcons.has(`${style}:${name}`)) {
@@ -91,12 +100,12 @@ async function main() {
     }
   }
   const templateErrors = [
-    ...(await auditLayouts(ROOT, PARTIALS, layoutFiles)),
-    ...(await auditPartialContracts(ROOT, PARTIALS, layoutFiles)),
+    ...(await auditLayouts(ROOT, PARTIALS, layoutFiles, fileCache)),
+    ...(await auditPartialContracts(ROOT, PARTIALS, layoutFiles, fileCache)),
   ];
   const assetErrors = [
-    ...(await auditAssets(ROOT, ASSETS_JS, ASSETS_CSS)),
-    ...(await auditDomBindings(ROOT, layoutFiles, ASSETS_JS)),
+    ...(await auditAssets(ROOT, ASSETS_JS, ASSETS_CSS, fileCache)),
+    ...(await auditDomBindings(ROOT, layoutFiles, ASSETS_JS, fileCache)),
   ];
 
   const hasStrictFailures =

@@ -22,6 +22,8 @@ required = [
   "discord_invite",
   "youtube_channel",
   "contact_email",
+  "voting_member_nomination",
+  "core_leadership_nomination",
 ]
 
 [[section_cascades]]

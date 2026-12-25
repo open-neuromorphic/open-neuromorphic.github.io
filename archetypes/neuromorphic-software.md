@@ -19,6 +19,7 @@ maintainer:
   - "contributor-slug" # Single slug or list of contributor slugs (or external names)
 # stars: 0 # Optional fallback star count for non-GitHub repositories
 # org_slug: "" # Optional canonical organization/lab slug from data/organizations.toml
+# software_tags: [] # Optional related software folder slugs
 # hardware_tags: [] # Optional related hardware folder slugs
 draft: true
 ---

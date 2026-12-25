@@ -7,6 +7,13 @@ const toml = require('@iarna/toml');
 const { pathExists, findFilesWithExt, toPosixRel } = require('../utils');
 const { extractTomlLinksFromObject } = require('./configAndData');
 
+async function readCached(filePath, fileCache) {
+  if (fileCache && fileCache.has(filePath)) return fileCache.get(filePath);
+  const content = await fs.readFile(filePath, 'utf8');
+  if (fileCache) fileCache.set(filePath, content);
+  return content;
+}
+
 const FA_MODIFIERS = new Set([
   'fa', 'fa-fw', 'fa-lg', 'fa-sm', 'fa-xs', 'fa-2xs', 'fa-xl', 'fa-2xl',
   'fa-spin', 'fa-pulse', 'fa-beat', 'fa-bounce', 'fa-fade', 'fa-shake',
@@ -67,7 +74,7 @@ async function loadDeclaredIcons(root) {
   return { errors, declared };
 }
 
-async function auditIcons(root, layoutFiles) {
+async function auditIcons(root, layoutFiles, fileCache = null) {
   const { errors, declared } = await loadDeclaredIcons(root);
   if (declared.size === 0 && errors.length > 0) return { errors, declared };
 
@@ -117,7 +124,7 @@ async function auditIcons(root, layoutFiles) {
 
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
     for (const match of findBalancedDictCalls(raw, iconCallRe)) {
       const args = match.args;
       const nameMatch = args.match(/"name"\s+"([^"]+)"/);
@@ -145,13 +152,13 @@ async function auditIcons(root, layoutFiles) {
   return { errors, declared };
 }
 
-async function auditLayouts(root, partialsDir, layoutFiles) {
+async function auditLayouts(root, partialsDir, layoutFiles, fileCache = null) {
   const errors = [];
   const partialRe = /\{\{-?\s*(?:partial|partialCached)\s+"([^"]+)"/g;
 
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
 
     if (/\{\{\/\*\s*---|\/\/\s*---/.test(raw)) {
       errors.push([rel, 'decorative comment found (forbidden by CI)']);
@@ -242,13 +249,13 @@ function parseDictCallKeys(args) {
   return keys;
 }
 
-async function auditPartialContracts(root, partialsDir, layoutFiles) {
+async function auditPartialContracts(root, partialsDir, layoutFiles, fileCache = null) {
   const errors = [];
   const contracts = new Map();
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
     if (!rel.startsWith('layouts/_partials/')) continue;
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
     const hdrMatch = raw.match(/\{\{-?\s*\/\*([\s\S]*?)\*\/\s*-?\}\}/);
     if (!hdrMatch) continue;
     const keys = new Map();
@@ -265,7 +272,7 @@ async function auditPartialContracts(root, partialsDir, layoutFiles) {
   const callRe = /partial(?:Cached)?\s+"([^"]+)"\s+\(dict\b/g;
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
     for (const hit of findBalancedDictCalls(raw, callRe)) {
       const target = hit.match[1].endsWith('.html') ? hit.match[1] : `${hit.match[1]}.html`;
       const spec = contracts.get(target);
@@ -284,12 +291,12 @@ async function auditPartialContracts(root, partialsDir, layoutFiles) {
   return errors;
 }
 
-async function auditDomBindings(root, layoutFiles, assetsJsDir) {
+async function auditDomBindings(root, layoutFiles, assetsJsDir, fileCache = null) {
   const errors = [];
   const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
   if (jsFiles.length === 0 || layoutFiles.length === 0) return errors;
-  const layoutBlob = (await Promise.all(layoutFiles.map((f) => fs.readFile(f, 'utf8')))).join('\n');
-  const jsEntries = await Promise.all(jsFiles.map(async (f) => [toPosixRel(root, f), await fs.readFile(f, 'utf8')]));
+  const layoutBlob = (await Promise.all(layoutFiles.map((f) => readCached(f, fileCache)))).join('\n');
+  const jsEntries = await Promise.all(jsFiles.map(async (f) => [toPosixRel(root, f), await readCached(f, fileCache)]));
 
   const jsCreatedIds = new Set();
   const jsCreatedClasses = new Set();
@@ -333,20 +340,20 @@ async function auditDomBindings(root, layoutFiles, assetsJsDir) {
   return errors;
 }
 
-async function auditAssets(root, assetsJsDir, assetsCssDir) {
+async function auditAssets(root, assetsJsDir, assetsCssDir, fileCache = null) {
   const errors = [];
   const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
   const cssFiles = await findFilesWithExt(assetsCssDir, ['.css']);
 
   for (const filePath of [...jsFiles, ...cssFiles]) {
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
     if (/\/\/\s*---|\/\*\s*---/.test(raw)) {
       errors.push([toPosixRel(root, filePath), 'decorative comment found']);
     }
   }
 
   for (const filePath of cssFiles) {
-    const raw = await fs.readFile(filePath, 'utf8');
+    const raw = await readCached(filePath, fileCache);
     if (/@(?:mixin|include)\b|\bunquote\(/.test(raw)) {
       errors.push([toPosixRel(root, filePath), 'Sass-only syntax found in pure CSS asset']);
     }

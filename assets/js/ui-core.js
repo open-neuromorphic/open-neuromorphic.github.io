@@ -10,6 +10,17 @@ const onReady = (fn) => {
   }
 };
 
+const getElementByHash = (hash) => {
+  if (!hash || !hash.startsWith("#") || hash.length < 2) return null;
+  const id = hash.slice(1);
+  let el = document.getElementById(id);
+  if (!el) {
+    try { el = document.getElementById(decodeURIComponent(id)); }
+    catch { return null; }
+  }
+  return el;
+};
+
 const trapFocus = (container, e, selector = DEFAULT_FOCUSABLE) => {
   if (!container || e.key !== "Tab") return;
   const focusables = Array.from(container.querySelectorAll(selector)).filter(
@@ -66,7 +77,7 @@ const createDialog = ({
     if (lockScroll) document.body.style.overflow = "";
     if (onClose) onClose();
     if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === "function") {
-      previousFocus.focus();
+      previousFocus.focus({ preventScroll: true });
     }
     previousFocus = null;
   };
@@ -82,7 +93,7 @@ const createDialog = ({
     if (lockScroll) document.body.style.overflow = "hidden";
     if (onOpen) onOpen();
     const target = typeof initialFocus === "function" ? initialFocus() : initialFocus;
-    if (target && typeof target.focus === "function") target.focus();
+    if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
   };
 
   registerModal(id, () => close(false));
@@ -107,4 +118,4 @@ const createDialog = ({
   return { open: show, close, isOpen: () => open };
 };
 
-export { onReady, trapFocus, registerModal, closeOtherModals, createDialog };
+export { onReady, getElementByHash, trapFocus, registerModal, closeOtherModals, createDialog };

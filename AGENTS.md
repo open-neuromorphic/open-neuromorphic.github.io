@@ -48,7 +48,7 @@ Do not conflate the two `schema_version: 1` JSON graphs:
 ## Known Architectural Traps
 
 * **`<head>` `.Store` timing:** `essentials/head.html` forces `.WordCount` so Markdown render hooks execute before `<head>` completes. Flags read in `<head>` (`has_math`, `has_chroma` for `chroma-styles.html`) are not visible if set later inside `{{ define "main" }}`.
-* **Conditional assets (`layouts/baseof.html`):** Feature JS/CSS loads via `.Store.Get "has_*"` (`has_og_preview`, `has_youtube`, `has_lightbox`, `has_chroma`, `has_copy_code`, `has_calendar`, `has_event_time`, `has_toc`) and `.HasShortcode "chart"`. When reusing components (`youtube-lite.html`, `components/event-time.html`, `components/add-to-calendar.html`), verify the page sets the required `.Store` flag.
+* **Conditional assets (`layouts/baseof.html`):** Feature JS/CSS loads via `.Store.Get "has_*"` (`has_og_preview`, `has_youtube`, `has_lightbox`, `has_chroma`, `has_copy_code`, `has_calendar`, `has_event_time`, `has_toc`, `has_chart`). When reusing components (`youtube-lite.html`, `components/event-time.html`, `components/add-to-calendar.html`), verify the page sets the required `.Store` flag.
 * **Tailwind CSS tree-shaking:** `tailwind.config.js` scans `hugo_stats.json`, `layouts/**/*.html`, `assets/js/**/*.js`, and `content/**/*.md`. Keep dynamic/conditional class tokens separated by spaces in templates so Tailwind extracts them reliably.
 * **Editorial ownership:** Never infer institutional `org_slug` / `organization` ownership for an individual-maintained software repository unless explicitly declared by the project itself.
 

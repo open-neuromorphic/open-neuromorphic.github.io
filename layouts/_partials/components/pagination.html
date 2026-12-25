@@ -32,7 +32,7 @@
 
   {{ if eq $page_number_flag true }}
   {{ if eq . $paginator }}
-  <span aria-current="page" class="bg-primary dark:bg-darkmode-primary dark:text-dark rounded px-4 py-2 text-white">{{ .PageNumber }}</span>
+  <span aria-current="page" class="bg-primary-strong text-on-primary dark:bg-darkmode-primary-strong dark:text-darkmode-on-primary rounded px-4 py-2 font-semibold">{{ .PageNumber }}</span>
   {{ else }}
   <a href="{{ .URL }}" class="text-dark hover:bg-theme-light dark:text-darkmode-dark dark:hover:bg-darkmode-theme-light rounded px-4 py-2">{{ .PageNumber }}</a>
   {{ end }}

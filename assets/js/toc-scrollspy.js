@@ -1,20 +1,6 @@
-import { onReady } from './ui-core.js';
+import { onReady, getElementByHash } from './ui-core.js';
 
 const DESKTOP_MQ = "(min-width: 1024px)";
-
-const getTargetElement = (href) => {
-  if (!href || !href.startsWith("#") || href.length < 2) return null;
-  const rawId = href.slice(1);
-  let el = document.getElementById(rawId);
-  if (!el) {
-    try {
-      el = document.getElementById(decodeURIComponent(rawId));
-    } catch (e) {
-      return null;
-    }
-  }
-  return el;
-};
 
 const isVisible = (el) => Boolean(el && el.getClientRects().length > 0);
 
@@ -29,7 +15,7 @@ const initTocScrollspy = () => {
       const scrollContainer = nav.closest("#tableOfContentContainer") || nav;
       const items = [];
       nav.querySelectorAll('a[href^="#"]').forEach((link) => {
-        const target = getTargetElement(link.getAttribute("href"));
+        const target = getElementByHash(link.getAttribute("href"));
         if (target) items.push({ link, target });
       });
       return { aside, scrollContainer, items, activeLink: null };

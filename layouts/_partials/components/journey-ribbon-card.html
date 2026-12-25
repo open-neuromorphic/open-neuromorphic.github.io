@@ -3,13 +3,13 @@
 */}}
 {{ $ribbon := . }}
 {{ $ctx := $ribbon.ctx }}
-{{ $imgSrc := $ribbon.image_path | default $ribbon.default_image_path | default "" }}
+{{ $imgSrc := $ribbon.image_path | default "" }}
 {{ $image_to_display_src := "" }}
 {{ $imgHasResource := false }}
 {{ $alt_text_for_image := $ribbon.alt_text | default $ribbon.title }}
 {{ $contributor_page_resource := "" }}
-{{ $contributor_ref := $ribbon.primary_contributor_slug | default $ribbon.primary_contributor_name | default "" }}
-{{ $contributor_display := $ribbon.primary_contributor_name | default "" }}
+{{ $contributor_ref := $ribbon.primary_contributor_slug | default "" }}
+{{ $contributor_display := "" }}
 
 {{ if $imgSrc }}
   {{ $imgArgs := dict "src" $imgSrc }}

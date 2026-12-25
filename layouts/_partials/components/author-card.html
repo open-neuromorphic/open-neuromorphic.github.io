@@ -19,9 +19,6 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
 
   {{ $eventsIndex := partialCached "logic/get-events.html" $ctx }}
   {{ $singularMap := $eventsIndex.singular_by_label }}
-  {{ range (hugo.Data.schema.content_types | default slice) }}
-    {{ $singularMap = merge $singularMap (dict .plural .singular) }}
-  {{ end }}
   {{ $statParts := slice }}
   {{ range $badge_title, $badge_count := $contribution_badges }}
     {{ $cnt := int $badge_count }}

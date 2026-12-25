@@ -3,8 +3,18 @@
 */}}
 {{ with site.Params.cookies }}
   {{ if .enable }}
-    <div id="cookie-box" class="cookie-box cookie-box-hide">
-      {{ .content | markdownify }}
+    {{ $privacyPage := site.GetPage "privacy" }}
+    {{ $termsPage := site.GetPage "terms-conditions" }}
+    <div id="cookie-box" class="cookie-box cookie-box-hide" role="region" aria-label="Cookie notice">
+      <p class="text-sm text-text dark:text-darkmode-text">{{ .content | markdownify }}</p>
+      {{ if or $privacyPage $termsPage }}
+        <p class="mt-2 text-xs text-gray-600 dark:text-gray-400">
+          See our
+          {{ with $privacyPage }}<a href="{{ .RelPermalink }}" class="styled-link">Privacy Policy</a>{{ end }}
+          {{- if and $privacyPage $termsPage }} and {{ end -}}
+          {{ with $termsPage }}<a href="{{ .RelPermalink }}" class="styled-link">Terms &amp; Conditions</a>{{ end }}.
+        </p>
+      {{ end }}
       <button
         type="button"
         id="cookie-button"

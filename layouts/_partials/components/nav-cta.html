@@ -16,7 +16,7 @@ variant (string) optional — "desktop" | "mobile", default "desktop"
       {{- end -}}
       <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
       {{ with $subClean }}
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
       {{ end }}
     </a>
   {{ end }}

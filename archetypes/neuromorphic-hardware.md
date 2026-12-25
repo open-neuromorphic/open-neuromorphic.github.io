@@ -30,6 +30,7 @@ product:
     announced: true
     released: true
     retired: false
+# software_tags: [] # Optional related software folder slugs
 summary: "A slightly more detailed summary than the meta description (2-3 sentences). This appears on the hardware list page. What makes this hardware notable at a glance?"
 ---
 

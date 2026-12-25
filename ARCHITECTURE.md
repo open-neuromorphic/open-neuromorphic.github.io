@@ -53,8 +53,8 @@
 * `to-slice.html`: Normalizes scalar, slice, or `nil` values into a `slice`.
 * `has-toc.html`: Returns `true` when `.TableOfContents` contains at least one rendered heading.
 * `site-link.html`: Resolves keys from `[params.links]` in `config/_default/params.toml` with canonical defaults.
-* `resolve-link.html`: Resolves internal content paths, relative `./` paths, `#fragments`, and external `http(s)` links via `site.GetPage` / `relURL`.
-* `resolve-supporter-page.html`: Resolves supporter software targets by `slug`, `page_path`, or fallback external `website`.
+* `resolve-link.html`: Resolves internal content paths, relative `./`/`../` paths, local bundle resources, `?query`/`#fragments`, `site-link:` URIs, and external `http(s)` links via `site.GetPage` / `relURL`.
+* `resolve-supporter-page.html`: Resolves supporter targets by software `slug`, organization `org_slug`, or fallback external `website`.
 * `resolve-image.html`: Resolves bundle, `assets/`, `static/`, and external images with SVG/GIF-safe Hugo imaging (`Fill`, `Fit`, `Crop`, `Resize`); also used as the backing resolver for `layouts/_partials/image.html`.
 * `resolve-contributor.html`: Maps contributor slug or display name to `(page, name, slug, image_resource)`.
 * `resolve-thumbnail.html` & `resolve-og-image.html`: Resolves 16:9 event/page thumbnails `(resource, url, alt)` and absolute OG image URLs.
@@ -76,7 +76,7 @@
 * `get-sorted-hardware.html` (`partialCached`): Groups and sorts hardware pages by release year and date.
 * `get-og-assets.html` (cached per page with `.RelPermalink`): Resolves `16x9`, `4x3`, `1x1`, and event `portrait` social assets.
 * `get-event-times.html`, `get-sorted-upcoming-events.html`, `get-calendar-urls.html`: Dated event timing, sorting, and calendar export generation (`snake_case` dicts).
-* `get-breadcrumbs.html`, `get-repo-info.html`: Navigation and repository star lookups.
+* `get-breadcrumbs.html` (cached per page with `.RelPermalink`), `get-repo-info.html`: Navigation and repository star lookups.
 
 ## Partial Layout Organization (`layouts/_partials/`)
 
@@ -91,7 +91,7 @@
 * Use `hugo.Data` (never `site.Data` / `.Site.Data`).
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
-* Interactive behaviors live in `assets/js/` as ES modules compiled via Hugo's built-in `js.Build` (esbuild): `ui-core.js` exports shared `onReady`/`createDialog`/focus-trap helpers; `essentials/script.html` builds `assets/js/main.js` while feature scripts—`youtube-lite`, `lightbox-init`, `copy-code`, `calendar-dropdown`, `local-time`, `toc-scrollspy`, `og-image-modal`, `charts`—and `essentials/og-modal.html` load conditionally via `.Page.Store` flags in `baseof.html` and `helpers/page-script.html`).
+* Interactive behaviors live in `assets/js/` as ES modules compiled via Hugo's built-in `js.Build` (esbuild): `ui-core.js` exports shared `onReady`/`getElementByHash`/`createDialog`/focus-trap helpers; `essentials/script.html` builds `assets/js/main.js` while feature scripts—`youtube-lite`, `lightbox-init`, `copy-code`, `calendar-dropdown`, `local-time`, `toc-scrollspy`, `og-image-modal`, `charts`—and `essentials/og-modal.html` load conditionally via `.Page.Store` flags in `baseof.html` and `helpers/page-script.html`).
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, CSS/asset conventions, theme tokens, decorative comments, and partial references).
 * Canonical AI agent instructions and invariants live in `AGENTS.md` (ingested automatically by `generate_context.py` so repo docs and AI bundle prompts stay in sync).
 * All CI/automation tooling runs on Node.js (`scripts/buildSiteGraph.js`, `scripts/validateContent.js`, `scripts/normalizeContent.js`, `scripts/auditContributors.js`, OG/GitHub pipelines; `normalize_content.py` and `audit_contributors.py` are thin shims). Shared utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `loadEventTypes`, `extractPersonRefsFromFrontMatter`, `TZ_IANA_MAP`, `findFilesWithExt`, `toPosixRel`) live in `scripts/lib/utils.js`, with event types driven centrally from `data/event-types.toml`.

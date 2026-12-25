@@ -1,7 +1,0 @@
-{{- $key := .Get "key" | default (.Get 0) | default "" -}}
-{{- $url := partial "helpers/site-link.html" $key -}}
-{{- if eq (lower (.Get "mailto" | default "false")) "true" -}}
-  {{- printf "mailto:%s" $url -}}
-{{- else -}}
-  {{- $url -}}
-{{- end -}}

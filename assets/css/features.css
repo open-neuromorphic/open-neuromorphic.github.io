@@ -331,7 +331,7 @@
     max-width: calc(100% - 4rem);
     width: 25rem;
     box-shadow: 1px 0px 10px 7px rgba(154, 154, 154, 0.11);
-    @apply rounded-lg;
+    @apply rounded-lg border border-border dark:border-darkmode-border;
   }
 
   .dark .cookie-box {

@@ -35,7 +35,7 @@ const closeMenu = (container, restoreFocus = false) => {
   }, 200));
   if (toggleBtn) {
     toggleBtn.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && focusInside) toggleBtn.focus();
+    if (restoreFocus && focusInside) toggleBtn.focus({ preventScroll: true });
   }
 };
 

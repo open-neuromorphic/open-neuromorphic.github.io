@@ -1,9 +1,14 @@
 {{ define "pre_head" }}
   {{- $active := slice -}}
+  {{- $paused := slice -}}
+  {{- $legacy := slice -}}
   {{- range .RegularPages.ByTitle -}}
     {{- $st := partialCached "logic/get-initiative-status.html" . .RelPermalink -}}
-    {{- if and (not $st.is_ended) (not $st.is_paused) -}}{{- $active = $active | append . -}}{{- end -}}
+    {{- if $st.is_ended -}}{{- $legacy = $legacy | append . -}}
+    {{- else if $st.is_paused -}}{{- $paused = $paused | append . -}}
+    {{- else -}}{{- $active = $active | append . -}}{{- end -}}
   {{- end -}}
+  {{- .Store.Set "initiatives_grouped" (dict "active" $active "paused" $paused "legacy" $legacy) -}}
   {{- if $active -}}
     {{- $p := .Paginate $active -}}
     {{- .Store.Set "page_number" $p.PageNumber -}}
@@ -19,20 +24,10 @@
         {{ .Content }}
       </div>
 
-      {{ $all_initiatives := .RegularPages.ByTitle }}
-      {{ $active_initiatives := slice }}
-      {{ $paused_initiatives := slice }}
-      {{ $legacy_initiatives := slice }}
-      {{ range $all_initiatives }}
-        {{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
-        {{ if $status.is_ended }}
-          {{ $legacy_initiatives = $legacy_initiatives | append . }}
-        {{ else if $status.is_paused }}
-          {{ $paused_initiatives = $paused_initiatives | append . }}
-        {{ else }}
-          {{ $active_initiatives = $active_initiatives | append . }}
-        {{ end }}
-      {{ end }}
+      {{ $grouped := .Store.Get "initiatives_grouped" | default dict }}
+      {{ $active_initiatives := $grouped.active | default slice }}
+      {{ $paused_initiatives := $grouped.paused | default slice }}
+      {{ $legacy_initiatives := $grouped.legacy | default slice }}
 
       {{ $showSecondary := true }}
       {{ if $active_initiatives }}

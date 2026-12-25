@@ -1,15 +1,4 @@
-import { onReady } from './ui-core.js';
-
-const getByHash = (h) => {
-  if (!h || !h.startsWith('#') || h.length < 2) return null;
-  const id = h.slice(1);
-  let el = document.getElementById(id);
-  if (!el) {
-    try { el = document.getElementById(decodeURIComponent(id)); }
-    catch (e) { return null; }
-  }
-  return el;
-};
+import { onReady, getElementByHash } from './ui-core.js';
 
 const initMissionBoardFilters = () => {
   const filterTags = document.querySelectorAll('.filter-tag');
@@ -41,7 +30,7 @@ const initMissionBoardFilters = () => {
     if (targetId && targetId.startsWith('#')) {
       e.preventDefault();
       if (activeTag) clearFilter();
-      const targetElement = getByHash(targetId);
+      const targetElement = getElementByHash(targetId);
       if (targetElement) {
         scrollToElementWithOffset(targetElement);
         history.pushState(null, null, targetId);
@@ -130,7 +119,7 @@ const initMissionBoardFilters = () => {
   const initialHash = window.location.hash;
   if (initialHash) {
     setTimeout(() => {
-      const targetElement = getByHash(initialHash);
+      const targetElement = getElementByHash(initialHash);
       if (targetElement) {
         scrollToElementWithOffset(targetElement);
       }

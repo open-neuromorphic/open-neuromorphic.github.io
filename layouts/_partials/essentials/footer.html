@@ -22,7 +22,7 @@
         <ul class="social-icons flex justify-center md:justify-start space-x-3">
           {{ range hugo.Data.social.main }}
             <li>
-              <a target="_blank" aria-label="{{ .name }}" rel="nofollow noopener" href="{{ .link | safeURL }}" class="bg-gray-700 hover:bg-primary dark:hover:bg-darkmode-primary text-white">
+              <a target="_blank" aria-label="{{ .name }}" rel="nofollow noopener" href="{{ .link | safeURL }}" class="transition-colors duration-200">
                 {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
                 {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}
               </a>
@@ -58,7 +58,7 @@
 
     <div class="footer-bottom-bar">
       <p>
-        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic | Site Built By: <a href="https://visioninit.dev">VisionInit</a>
+        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic
       </p>
       <p class="mt-2">
         Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY-SA 4.0</a> unless otherwise noted.

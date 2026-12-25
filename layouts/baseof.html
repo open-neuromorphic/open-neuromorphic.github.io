@@ -2,7 +2,7 @@
 <html
   itemscope
   lang="{{ site.Language.Locale | default `en-US` }}"
-  itemtype="http://schema.org/WebPage">
+  itemtype="https://schema.org/WebPage">
 <head>
   {{ block "pre_head" . }}{{ end }}
   {{ partial "essentials/head.html" . }}
@@ -29,13 +29,8 @@
 </main>
 
 {{ partialCached "essentials/footer.html" . }}
-{{ if hugo.IsProduction }}
 {{ partialCached "essentials/script.html" . }}
 {{ partialCached "essentials/modals.html" . }}
-{{ else }}
-{{ partial "essentials/script.html" . }}
-{{ partial "essentials/modals.html" . }}
-{{ end }}
 {{ if .Store.Get "has_og_preview" }}
 {{ partialCached "essentials/og-modal.html" . }}
 {{ end }}
@@ -57,7 +52,7 @@
 {{ if .Store.Get "has_toc" }}
 {{ partialCached "helpers/page-script.html" "js/toc-scrollspy.js" "js/toc-scrollspy.js" }}
 {{ end }}
-{{ if .HasShortcode "chart" }}
+{{ if .Store.Get "has_chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
 {{ end }}
 {{ block "scripts" . }}{{ end }}

@@ -66,8 +66,12 @@ describe('assetsAndTemplates validators', () => {
       assert.equal(domErrs.length, 1);
       assert.match(domErrs[0][1], /#ghost-id/);
 
-      const assetErrs = await auditAssets(dir, path.join(dir, 'assets/js'), path.join(dir, 'assets/css'));
+      const sharedCache = new Map();
+      const assetErrs = await auditAssets(dir, path.join(dir, 'assets/js'), path.join(dir, 'assets/css'), sharedCache);
       assert.ok(assetErrs.some(([, m]) => /Sass-only syntax/.test(m)));
+      assert.equal(sharedCache.size, 2);
+      const cachedDomErrs = await auditDomBindings(dir, layoutFiles, path.join(dir, 'assets/js'), sharedCache);
+      assert.equal(cachedDomErrs.length, 1);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
