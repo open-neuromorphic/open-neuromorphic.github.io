@@ -8,17 +8,10 @@ image: visual-motion-tracking.png
 video: W9JTcTJ4eBU
 speaker_code: https://studio.edgeimpulse.com/public/265655/latest
 speaker_slides: SPICES_Lab_Hybrid_Learning_VisionZero_THN.pdf
-type: "workshops"
 software_tags: []
 experience_tags: ["researcher", "practitioner", "industry"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "algorithms-learning", "robotics"]
 field_of_application_tags: ["automotive", "iot", "environmental"]
-content_source: "talk-summary"
-summary_points:
-  - "A dual-pipeline edge solution combines SNNs for detection and event-based Expectation Maximization for tracking."
-  - "The system uses Edge Impulse for rapid SNN deployment on the BrainChip Akida neural processor."
-  - "Achieves robust pedestrian and bicyclist tracking in day and night conditions using sparse event data."
-  - "Total system power draw is approximately 6 watts, allowing for scalable, city-level traffic safety infrastructure."
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

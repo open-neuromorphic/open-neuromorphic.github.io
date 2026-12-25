@@ -8,17 +8,11 @@ video: WsAqVuQ3B-I
 image: hands-on-xylo-rockpool.png
 speaker_slides: https://github.com/synsense/OpenNeuromorphic_26042023/raw/main/slides.pdf
 speaker_code: https://github.com/synsense/OpenNeuromorphic_26042023
-type: workshops
 software_tags: ["rockpool", "tonic"]
 hardware_tags: ["xylo-synsense", "speck-synsense"]
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["snn", "machine-learning", "digital-hardware", "software"]
 field_of_application_tags: ["consumer-electronics", "iot"]
-summary_points:
-  - Rockpool provides a high-level, PyTorch- and JAX-compatible API for training and deploying SNNs.
-  - Xylo is a synchronous digital neuromorphic chip optimized for 1D signal processing, operating on under a milliwatt of power.
-  - Tonic is utilized to streamline the loading and spatial down-sampling of neuromorphic event datasets.
-  - The session demonstrates the full workflow, from floating-point training to 8-bit quantization and real-time hardware inference.
 production_credits:
   - name: "jason-eshraghian"
     role: "Host"

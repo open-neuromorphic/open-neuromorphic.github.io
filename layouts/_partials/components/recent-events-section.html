@@ -69,7 +69,7 @@ view_all_text    (string) required
               </p>
               <div class="mt-4 flex flex-wrap gap-2 items-center justify-center md:justify-start">
                 <a href="{{ $featured_event.RelPermalink }}" class="btn btn-sm btn-outline-primary">Details</a>
-                <a href="{{ $resolved_view_all.url }}" class="btn btn-sm btn-new-primary">{{ $view_all_text }}</a>
+                <a href="{{ $resolved_view_all.url }}" class="btn btn-sm btn-primary">{{ $view_all_text }}</a>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ view_all_text    (string) required
   {{ else }}
     <div class="bg-theme-light dark:bg-darkmode-theme-light p-6 rounded-lg shadow-md text-center">
       <p class="text-gray-600 dark:text-gray-400 mb-4">No recent events to display for this category.</p>
-      <a href="{{ $resolved_view_all.url }}" class="btn btn-new-primary">{{ $view_all_text }}</a>
+      <a href="{{ $resolved_view_all.url }}" class="btn btn-primary">{{ $view_all_text }}</a>
     </div>
   {{ end }}
 </div>

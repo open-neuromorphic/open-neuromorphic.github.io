@@ -7,9 +7,6 @@
 
 {{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
 {{ $all_past_events_sorted := index $eventCols.past_by_type $typeKey | default slice }}
-{{ if and (not (isset $eventCols.past_by_type $typeKey)) (gt (len $ctx.RegularPages) 0) }}
-  {{ $all_past_events_sorted = partial "logic/get-past-events.html" $ctx.RegularPages }}
-{{ end }}
 
 {{ $featured_event := "" }}
 {{ if gt (len $all_past_events_sorted) 0 }}
@@ -28,33 +25,35 @@
 
 <section class="section pt-6">
   <div class="container">
-    <div class="row">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14">
       {{ with $featured_event }}
-        <div class="lg:col-8 md:col-12 mb-8">
+        {{ if .Params.video }}{{ $ctx.Store.Set "has_youtube" true }}{{ end }}
+        <div class="lg:col-span-8 min-w-0">
           {{ partial "components/event-card.html" (dict "ctx" . "variant" "featured") }}
         </div>
       {{ else }}
-        <div class="lg:col-8 md:col-12 mb-8">
+        <div class="lg:col-span-8 min-w-0">
           <p class="p-4 bg-gray-100 dark:bg-gray-700 rounded">No past events to display.</p>
         </div>
       {{ end }}
-      <div class="lg:col-4 md:col-12 mb-14">
+      <div class="lg:col-span-4">
         {{ partial "components/event-sidebar.html" (dict "ctx" $ctx "type" $typeKey) }}
       </div>
     </div>
-    <div class="row">
-      {{ range $wide_card_events }}
-        <div class="col-12 mb-14">
+    {{ if $wide_card_events }}
+      <div class="space-y-12 mb-14">
+        {{ range $wide_card_events }}
           {{ partial "components/event-card.html" (dict "ctx" . "variant" "wide") }}
-        </div>
-      {{ end }}
-
-      {{ range $grid_card_events }}
-        <div class="lg:col-4 mb-14">
+        {{ end }}
+      </div>
+    {{ end }}
+    {{ if $grid_card_events }}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-14">
+        {{ range $grid_card_events }}
           {{ partial "components/event-card.html" (dict "ctx" . "variant" "grid") }}
-        </div>
-      {{ end }}
-    </div>
+        {{ end }}
+      </div>
+    {{ end }}
 
     <div class="mt-8">
       {{ partial "components/content-contribute-cta.html" (dict

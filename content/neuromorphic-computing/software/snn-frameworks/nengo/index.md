@@ -1,6 +1,5 @@
 ---
 title: Nengo
-type: neuromorphic-software
 description: >-
   Python package for building, testing, deploying neural networks, supporting
   many backends for SNN simulation.

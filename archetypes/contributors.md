@@ -2,6 +2,7 @@
 title: "Full Name" # Contributor's full display name
 # role: "Assistant Professor" # Optional current position/title
 # affiliation: "University / Organization" # Optional primary organization
+# org_slug: "" # Optional canonical organization slug from data/organizations.toml
 # bio_summary: "Concise 1-2 sentence summary used on directory cards, author boxes, and JSON-LD."
 description: "Learn more about [Full Name], a contributor to Open Neuromorphic focusing on [expertise]."
 # pronouns: "they/them" # Optional pronouns shown subtly on profile header

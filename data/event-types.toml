@@ -1,8 +1,13 @@
 [[event_types]]
 id = "workshops"
 label = "Workshops"
+singular_label = "Workshop"
 section = "workshops"
 counts_key = "workshops"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "chalkboard-user"
+resource_order = 1
 sidebar_title = "Upcoming Workshops"
 sidebar_limit = 0
 empty_msg_1 = "No workshops are currently scheduled. Check back soon for new events!"
@@ -13,8 +18,13 @@ cta_text = "Present Your Work"
 [[event_types]]
 id = "student-talks"
 label = "Student Talks"
+singular_label = "Student Talk"
 section = "neuromorphic-computing/student-talks"
 counts_key = "student_talks"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "graduation-cap"
+resource_order = 3
 sidebar_title = "Upcoming Student Talks"
 sidebar_limit = 0
 empty_msg_1 = "There are no student talks scheduled at the moment."
@@ -25,8 +35,13 @@ cta_text = "Present Your Work"
 [[event_types]]
 id = "hacking-hours"
 label = "Hacking Hours"
+singular_label = "Hacking Hour"
 section = "neuromorphic-computing/hacking-hours"
 counts_key = "hacking_hours"
+has_leaf_events = true
+icon_style = "solid"
+icon_name = "terminal"
+resource_order = 2
 sidebar_title = "Next Hacking Hour"
 sidebar_limit = 1
 empty_msg_1 = "No Hacking Hours are currently scheduled. Check back soon for new events!"
@@ -37,5 +52,7 @@ cta_text = "View Schedule"
 [[event_types]]
 id = "town-hall"
 label = "Town Hall"
+singular_label = "Town Hall"
 section = "getting-involved/town-hall"
 counts_key = "town_hall"
+has_leaf_events = false

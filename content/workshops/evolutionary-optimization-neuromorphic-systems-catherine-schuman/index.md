@@ -6,7 +6,6 @@ date: 2023-03-21
 description: "The EONS framework applies evolutionary algorithms to co-design spiking neural network topologies and parameters for diverse neuromorphic hardware."
 video: -g5XZDJPoO8
 image: evolutionary-optimization-for-neuromorphic-systems.png
-type: workshops
 software_tags:
   - snntorch
 experience_tags:
@@ -20,12 +19,6 @@ field_of_application_tags:
   - robotics
   - automotive
   - medicine
-content_source: "talk-summary"
-summary_points:
-  - "The EONS framework dynamically evolves both the parameters and the topology (number of neurons/synapses) of spiking neural networks."
-  - "EONS requires no a priori assumptions about network structure, frequently discovering highly recurrent, sparse, and non-layered topologies."
-  - "The approach enables direct application-hardware co-design by optimizing networks around the specific constraints of diverse target hardware."
-  - "EONS achieved state-of-the-art anomaly detection in medical ECG data and autonomous vehicle control using exceptionally small networks (often <100 neurons)."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

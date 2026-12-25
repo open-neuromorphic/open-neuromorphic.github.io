@@ -6,7 +6,7 @@ variant (string) optional — "wide" | "grid", default "grid"
 {{ $isWide := eq (.variant | default "grid") "wide" }}
 {{ $ui := cond $isWide
   (dict
-    "col" "lg:col-8 md:col-10 mb-8 flex w-full"
+    "col" "w-full flex"
     "card_pad" "p-6 pb-4 md:p-8 md:pb-5"
     "body_layout" "flex flex-col md:flex-row gap-6 md:gap-8 flex-grow"
     "main_col" "flex-grow flex flex-col justify-center md:w-2/3"
@@ -23,7 +23,7 @@ variant (string) optional — "wide" | "grid", default "grid"
     "cal_text" "text-sm md:text-base font-bold"
   )
   (dict
-    "col" "md:col-6 lg:col-4 mb-8 flex"
+    "col" "flex"
     "card_pad" "p-5 pb-4"
     "body_layout" "flex flex-col flex-grow"
     "main_col" "flex flex-col flex-grow"
@@ -68,16 +68,7 @@ variant (string) optional — "wide" | "grid", default "grid"
         </p>
 
         {{ if not $isWide }}
-          {{ if $event.is_recurring }}
-            <div class="flex items-center gap-3 mb-4 mt-auto">
-              <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-500 flex-shrink-0 shadow-sm">
-                {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "text-lg") }}
-              </div>
-              <div class="text-sm font-bold text-dark dark:text-darkmode-dark leading-tight line-clamp-2">
-                {{ $event.host }}
-              </div>
-            </div>
-          {{ else if $event.authors }}
+          {{ if $event.authors }}
             <div class="flex items-center gap-3 mb-4 mt-auto">
               {{ partial "components/avatar-stack.html" (dict
                 "people" $event.authors
@@ -97,25 +88,12 @@ variant (string) optional — "wide" | "grid", default "grid"
             {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" $ui.meta_icon) }}
             {{ partial "components/event-time.html" (dict "start" $event.raw_start "end" $event.raw_end "time_zone" $event.time_zone) }}
           </div>
-          {{ if $event.is_recurring }}
-            <div class="flex items-center">
-              {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" $ui.meta_icon) }}
-              <a href="{{ $event.location_url }}" target="_blank" rel="noopener" class="hover:underline text-gray-600 dark:text-gray-400">{{ $event.location_name }}</a> <span class="ml-1 italic opacity-75">(Recurring)</span>
-            </div>
-          {{ end }}
         </div>
       </div>
 
       {{ if $isWide }}
         <div class="flex-shrink-0 flex flex-col items-center justify-center md:w-1/3 md:border-l border-border dark:border-darkmode-border md:pl-8 pt-6 md:pt-0 border-t md:border-t-0 mt-2 md:mt-0">
-          {{ if $event.is_recurring }}
-            <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gray-100 dark:bg-darkmode-theme-dark border-4 border-white dark:border-darkmode-theme-light flex items-center justify-center text-gray-500 shadow-md mb-4">
-              {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "text-4xl") }}
-            </div>
-            <div class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark leading-tight text-center">
-              {{ $event.host }}
-            </div>
-          {{ else if $event.authors }}
+          {{ if $event.authors }}
             <div class="flex flex-wrap justify-center gap-6">
               {{ range $event.authors }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" . }}

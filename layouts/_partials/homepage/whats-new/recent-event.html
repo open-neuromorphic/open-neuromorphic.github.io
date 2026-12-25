@@ -3,23 +3,7 @@
 */}}
 {{ with . }}
   {{ $ev := . }}
-  {{ $authorKeys := slice }}
-  {{ range (partial "helpers/to-slice.html" $ev.Params.author) }}
-    {{ $ac := partial "helpers/resolve-contributor.html" . }}
-    {{ $authorKeys = $authorKeys | append ($ac.slug | default (lower $ac.name)) }}
-  {{ end }}
-  {{ $hosts := slice }}
-  {{ $seenHostKeys := slice }}
-  {{ range ($ev.Params.production_credits | default slice) }}
-    {{ if and .name .role (findRE `(?i)\b(co-?)?host\b` .role) }}
-      {{ $hc := partial "helpers/resolve-contributor.html" .name }}
-      {{ $hKey := $hc.slug | default (lower $hc.name) }}
-      {{ if and (not (in $authorKeys $hKey)) (not (in $seenHostKeys $hKey)) }}
-        {{ $seenHostKeys = $seenHostKeys | append $hKey }}
-        {{ $hosts = $hosts | append .name }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
+  {{ $hosts := partial "helpers/get-event-hosts.html" $ev }}
 
   <h3 class="text-2xl font-bold mb-6 text-center lg:text-left text-text dark:text-darkmode-text">Recent Event</h3>
   <div class="event-card-simple bg-white dark:bg-darkmode-theme-light rounded-xl p-4 shadow-md hover:shadow-lg transition-all duration-300 ease-in-out mb-8">

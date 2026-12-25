@@ -7,15 +7,9 @@ video: DN-b8Ra_mD4
 image: workshop-thumbnail-default.png
 description: "Innatera's Talamo SDK streamlines deploying spiking neural network architectures to mixed-signal neuromorphic hardware for low-power edge audio processing."
 hardware_tags: ["pulsar-by-innatera","snp-by-innatera"]
-type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["analog-hardware", "software", "sensory", "machine-learning"]
 field_of_application_tags: ["iot"]
-content_source: "talk-summary"
-summary_points:
-  - "Innatera's mixed-signal spiking processors target sub-milliwatt, close-to-sensor processing for time-series data."
-  - "The Talamo SDK enables end-to-end deployment, integrating custom PyTorch pipelines with hardware compilation."
-  - "Analog computing benefits are amplified by SNNs, combining high dynamic range with digital robustness."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

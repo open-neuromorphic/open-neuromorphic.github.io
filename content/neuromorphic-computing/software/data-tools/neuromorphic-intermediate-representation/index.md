@@ -1,6 +1,5 @@
 ---
 title: Neuromorphic Intermediate Representation (NIR)
-type: neuromorphic-software
 description: >-
   A graph-based intermediate representation for computational graphs of spiking
   neural networks, enabling interoperability across different simulators and

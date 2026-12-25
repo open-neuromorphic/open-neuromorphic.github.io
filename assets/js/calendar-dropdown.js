@@ -126,9 +126,5 @@
     });
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCalendarDropdowns);
-  } else {
-    initCalendarDropdowns();
-  }
+  if (window.ONM) window.ONM.onReady(initCalendarDropdowns);
 })();

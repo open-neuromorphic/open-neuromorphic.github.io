@@ -7,17 +7,11 @@ description: "PEPITA is a biologically plausible learning algorithm that replace
 video: RKgdUrCun5w
 image: pepita.png
 speaker_slides: 2023-02-14-Giorgia-Dellaferrera.pdf
-type: workshops
 software_tags: []
 hardware_tags: []
 experience_tags: ["researcher", "practitioner", "advanced"]
 expertise_tags: ["algorithms-learning", "neuroscience", "machine-learning"]
 field_of_application_tags: ["education"]
-summary_points:
-  - PEPITA is a biologically plausible learning algorithm that entirely replaces backpropagation.
-  - The algorithm circumvents the weight transport problem by utilizing two distinct forward passes.
-  - Weight updates are calculated locally by measuring the difference between a clean forward pass and a modulated forward pass.
-  - The input is modulated by injecting a small, random projection of the output error back into the input layer.
 production_credits:
   - name: "jason-eshraghian"
     role: "Host"

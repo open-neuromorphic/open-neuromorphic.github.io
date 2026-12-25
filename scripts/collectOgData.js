@@ -6,12 +6,16 @@ const { join, dirname, basename, sep } = require('path');
 const { readFile, mkdir, writeFile } = require('fs/promises');
 const mimeTypes = require('mime-types');
 const crypto = require('crypto');
+const toml = require('@iarna/toml');
 const {
+  TZ_IANA_MAP,
+  toPosixRel,
   pathExists,
   findMarkdownFiles,
   parseFrontMatter,
   getCascadedType,
   loadContributors,
+  loadEventTypes,
 } = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
@@ -27,21 +31,13 @@ const OG_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'template.h
 const EVENT_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html');
 const YOUTUBE_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html');
 const HOMEPAGE_TITLE = "Advancing Neuromorphic Computing, Together.";
-const HOMEPAGE_DESCRIPTION = "Open Neuromorphic (ONM) is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.";
+const DEFAULT_HOMEPAGE_DESCRIPTION = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.";
 const SIZES = [
   { width: 1200, height: 630, suffix: '16x9' },
   { width: 1200, height: 900, suffix: '4x3' },
   { width: 1080, height: 1080, suffix: '1x1' },
 ];
 const EVENT_SIZE = { width: 1280, height: 1600, suffix: 'portrait' };
-const TZ_IANA_MAP = {
-  UTC: 'UTC', GMT: 'Europe/London', BST: 'Europe/London',
-  CET: 'Europe/Berlin', CEST: 'Europe/Berlin',
-  EST: 'America/New_York', EDT: 'America/New_York',
-  CST: 'America/Chicago', CDT: 'America/Chicago',
-  MST: 'America/Denver', MDT: 'America/Denver',
-  PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
-};
 
 async function ensureDir(dirPath) {
   try {
@@ -109,8 +105,6 @@ function processEventDates(fm) {
   const startDatetime = fm['start_datetime'];
   const endDatetime = fm['end_datetime'];
   const timeZone = fm['time_zone'];
-  const startTime = fm['start_time'];
-  const endTime = fm['end_time'];
   const fmDate = fm['date'];
 
   const tz = timeZone ? String(timeZone).trim() : '';
@@ -135,42 +129,38 @@ function processEventDates(fm) {
         eventTimeStr = sTime === eTime ? `${sTime} ${tzLabel}`.trim() : `${sTime} - ${eTime} ${tzLabel}`.trim();
       }
     }
-  } else {
-    const fallbackEnd = fmDate ? toDateValue(fmDate) : new Date();
-    if (endTime) {
-      const [hours, minutes] = String(endTime).split(':');
-      fallbackEnd.setUTCHours(parseInt(hours, 10), parseInt(minutes, 10));
-    }
-    isUpcoming = !Number.isNaN(fallbackEnd.getTime()) && fallbackEnd.getTime() > Date.now();
+  } else if (fmDate) {
+    const fallbackDate = toDateValue(fmDate);
+    isUpcoming = !Number.isNaN(fallbackDate.getTime()) && fallbackDate.getTime() > Date.now();
     if (isUpcoming) {
-      eventDateStr = new Intl.DateTimeFormat('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(toDateValue(fmDate));
-      const sTime = startTime || "00:00";
-      const eTime = endTime || sTime;
-      eventTimeStr = sTime === eTime ? `${sTime} ${tz}`.trim() : `${sTime} - ${eTime} ${tz}`.trim();
+      eventDateStr = new Intl.DateTimeFormat(
+        'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }
+      ).format(fallbackDate);
     }
   }
 
   return { isUpcoming, eventDateStr, eventTimeStr };
 }
 
-async function processMarkdownFile(mdFile, globalHash, outputData, indexCache) {
+async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, eventTypes) {
   const fileName = basename(mdFile);
   if (fileName !== 'index.md' && fileName !== '_index.md') return;
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
-    if (fm['draft'] || fm['exclude_sitemap'] || !fm['title'] || !fm['description']) return;
+    if (fm['draft'] || (fm['sitemap'] && fm['sitemap']['disable']) || !fm['title'] || !fm['description']) return;
 
-    const pathParts = join(dirname(mdFile), fileName).replace(CONTENT_ROOT_DIR + sep, '').split(sep);
+    const relFromContent = toPosixRel(CONTENT_ROOT_DIR, mdFile);
+    const pathParts = relFromContent.split('/');
     let contentType = fm['type'] ? String(fm['type']).trim() : '';
     if (!contentType) contentType = (await getCascadedType(mdFile, CONTENT_ROOT_DIR, indexCache)) || '';
     if (!contentType) {
-      if (pathParts.includes('hacking-hours')) contentType = 'hacking-hours';
-      else if (pathParts.includes('student-talks')) contentType = 'student-talks';
+      const matched = eventTypes.leafEventTypes.find((et) => relFromContent.startsWith(`${et.section}/`));
+      if (matched) contentType = matched.id;
       else if (pathParts.length > 1) contentType = pathParts[0];
     }
 
-    const isSingleEventPage = ['workshops', 'student-talks', 'hacking-hours'].includes(contentType) && fileName === 'index.md';
+    const isSingleEventPage = eventTypes.leafIds.has(contentType) && fileName === 'index.md';
     let pageOutputs = SIZES.map(s => ({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' }));
     let pageData = { title: fm['title'], description: fm['description'], outputs: pageOutputs };
     let contentToHash = fm['title'] + fm['description'];
@@ -262,19 +252,31 @@ async function collectData() {
     pages: [],
   };
 
+  let homepageDescription = DEFAULT_HOMEPAGE_DESCRIPTION;
+  const paramsPath = join(PROJECT_ROOT, 'config', '_default', 'params.toml');
+  if (await pathExists(paramsPath)) {
+    try {
+      const parsedParams = toml.parse(await readFile(paramsPath, 'utf8'));
+      if (parsedParams && typeof parsedParams.homepageTitle === 'string' && parsedParams.homepageTitle.trim()) {
+        homepageDescription = parsedParams.homepageTitle.trim();
+      }
+    } catch {}
+  }
+
   const homepageOgDir = join(STATIC_DIR, 'images');
   await ensureDir(homepageOgDir);
   outputData.pages.push({
     title: HOMEPAGE_TITLE,
-    description: HOMEPAGE_DESCRIPTION,
+    description: homepageDescription,
     outputs: SIZES.map(s => ({ path: join(homepageOgDir, `og-image-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' })),
-    finalHash: createHash(createHash(HOMEPAGE_TITLE + HOMEPAGE_DESCRIPTION) + globalHash)
+    finalHash: createHash(createHash(HOMEPAGE_TITLE + homepageDescription) + globalHash)
   });
 
+  const eventTypes = await loadEventTypes(PROJECT_ROOT);
   const markdownFiles = await findMarkdownFiles(CONTENT_ROOT_DIR);
   const indexCache = new Map();
   for (const mdFile of markdownFiles) {
-    await processMarkdownFile(mdFile, globalHash, outputData, indexCache);
+    await processMarkdownFile(mdFile, globalHash, outputData, indexCache, eventTypes);
   }
 
   await writeFile(OUTPUT_JSON_PATH, JSON.stringify(outputData, null, 2));

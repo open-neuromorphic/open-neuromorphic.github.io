@@ -29,14 +29,14 @@ link_text   (string) optional
       </p>
       <div class="mt-4 flex flex-wrap gap-4 items-center justify-center md:justify-start">
         <a href="{{ $resolved.url }}"
-           class="btn btn-new-primary"
+           class="btn btn-primary"
            {{ if $resolved.is_external }}target="_blank" rel="noopener"{{ end }}>
           {{ $link_text }}
         </a>
 
         {{ if and $ctx $ctx.IsPage }}
           {{ with partial "helpers/github-content-url.html" (dict "ctx" $ctx "mode" "dev") }}
-            <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-outline">
+            <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
               Edit this page
               {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3.5 w-3.5") }}
             </a>

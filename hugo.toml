@@ -7,6 +7,18 @@ hasCJKLanguage = false
 [pagination]
 pagerSize = 12
 
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours"
+kind = "section"
+
+[[permalinks]]
+pattern = "/neuromorphic-computing/software/hacking-hours/:slugorcontentbasename/"
+[permalinks.target]
+path = "/neuromorphic-computing/hacking-hours/**"
+kind = "page"
+
 [module]
 [[module.mounts]]
 source = "assets"
@@ -42,7 +54,7 @@ source = 'assets/.*\.(.*)$'
 target = '$1'
 
 [outputs]
-home = ["HTML", "RSS", "videoSitemap", "SearchIndex"]
+home = ["HTML", "RSS", "videoSitemap", "SearchIndex", "KnowledgeGraph", "LLMsTxt"]
 section = ["HTML", "RSS"]
 
 [imaging]
@@ -82,6 +94,18 @@ notAlternative = true
 mediaType = "application/xml"
 baseName = "video-sitemap"
 isPlainText = false
+notAlternative = true
+
+[outputFormats.KnowledgeGraph]
+mediaType = "application/json"
+baseName = "graph"
+isPlainText = true
+notAlternative = true
+
+[outputFormats.LLMsTxt]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
 notAlternative = true
 
 [sitemap]

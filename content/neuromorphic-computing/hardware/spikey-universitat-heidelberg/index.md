@@ -1,17 +1,12 @@
 ---
-active_product: true
 description: 'Learn about Heidelberg University''s neuromorphic hardware: Spikey'
-type: neuromorphic-hardware
+org_slug: "heidelberg-university"
 image: spikey_cut.jpg
 organization:
-  group_name: null
   org_logo: heidelberg.jpg
-  org_name: Heidelberg University
-  org_website: null
   social_media_links:
     linkedin: 'https://www.linkedin.com/company/ebrains-eu/'
     twitter: 'https://twitter.com/ebrains_eu'
-    wikipedia: null
 product:
   announced_date: 2006-07-21T00:00:00.000Z
   applications: 'Edge processing, robotics'

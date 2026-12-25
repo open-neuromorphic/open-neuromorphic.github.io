@@ -1,7 +1,4 @@
 [[redirects]]
-path = "/tags/*"
-target = "/"
-[[redirects]]
 path = "/resources/"
 target = "/"
 [[redirects]]
@@ -38,5 +35,5 @@ target = "/blog/digital-neuromorphic-hardware-read-list/"
 path = "/p/digital-neuromophic-hardware-read-list/"
 target = "/blog/digital-neuromorphic-hardware-read-list/"
 [[redirects]]
-path = "/neuromorphic-computing/software/hacking-hours/*"
-target = "/neuromorphic-computing/hacking-hours/:splat"
+path = "/neuromorphic-computing/hacking-hours/*"
+target = "/neuromorphic-computing/software/hacking-hours/:splat"

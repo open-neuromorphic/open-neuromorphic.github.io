@@ -1,29 +1,28 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
-{{ $status := partial "logic/get-initiative-status.html" . }}
-{{ $hasUnifiedContributors := gt (len (.Params.contributors | default slice)) 0 }}
+{{ partial "page-header.html" . }}
+{{ $status := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+{{ $hasUnifiedContributors := $status.has_contributors }}
 <section class="section pt-7">
   <div class="container">
-    <div class="row justify-center">
-      <div class="lg:col-10">
+    <div class="lg:w-10/12 mx-auto">
         {{ if .Params.image }}
         <div class="mb-6">
-          {{ partial "image" (dict "src" .Params.image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
+          {{ partial "image.html" (dict "src" .Params.image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Crop") }}
         </div>
         {{ end }}
         <div class="mb-6 flex flex-wrap items-center gap-3">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $status.badge_class }}">
-              {{ $status.badge }}
-            </span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $status.badge_class }}">
+            {{ $status.badge }}
+          </span>
           {{ if and $hasUnifiedContributors .Date (not .Date.IsZero) }}
           <span class="text-xs text-gray-500 dark:text-gray-400">
-                Established {{ .Date.Format "Jan 2006" }}
-              </span>
+            Established {{ .Date.Format "Jan 2006" }}
+          </span>
           {{ end }}
           {{ if $status.is_paused }}
           <span class="text-sm text-gray-600 dark:text-gray-400">
-                Currently inactive — interested in helping restart it? <a href="{{ with site.GetPage "getting-involved/join-an-initiative" }}{{ .RelPermalink }}{{ end }}" class="styled-link">Get involved</a>.
-              </span>
+            Currently inactive — interested in helping restart it? <a href="{{ with site.GetPage "getting-involved/join-an-initiative" }}{{ .RelPermalink }}{{ end }}" class="styled-link">Get involved</a>.
+          </span>
           {{ end }}
         </div>
         {{ if not $hasUnifiedContributors }}
@@ -34,154 +33,34 @@
         </div>
 
         {{ if $hasUnifiedContributors }}
-        {{ $defaultRole := .Params.author_label | default "Contributor" }}
-        {{ $isEnded := $status.is_ended }}
-        {{ $isPaused := $status.is_paused }}
-        {{ $activeEntries := slice }}
-        {{ $pastEntries := slice }}
-        {{ $hasCoreLeadershipShortcode := .HasShortcode "display-core-leadership-team" }}
-
-        {{ range $entry := .Params.contributors }}
-        {{ $ref := $entry.slug | default $entry.name }}
-        {{ if $ref }}
-        {{ $isEntryActive := and (not $isEnded) (not $isPaused) ($entry.active | default false) }}
-        {{ $sinceStr := printf "%v" ($entry.since | default "") }}
-        {{ $untilStr := printf "%v" ($entry.until | default "") }}
-        {{ $span := "" }}
-        {{ if and (ne $sinceStr "") (ne $untilStr "") }}
-        {{ $sDt := time.AsTime $sinceStr }}
-        {{ $uDt := time.AsTime $untilStr }}
-        {{ $isFullYears := and (eq (int $sDt.Month) 1) (eq $sDt.Day 1) (eq (int $uDt.Month) 12) (eq $uDt.Day 31) }}
-        {{ if $isFullYears }}
-        {{ $span = cond (eq $sDt.Year $uDt.Year) (string $sDt.Year) (printf "%d – %d" $sDt.Year $uDt.Year) }}
-        {{ else }}
-        {{ $sFmt := $sDt.Format "Jan 2006" }}
-        {{ $uFmt := $uDt.Format "Jan 2006" }}
-        {{ $span = cond (eq $sFmt $uFmt) $sFmt (printf "%s – %s" $sFmt $uFmt) }}
-        {{ end }}
-        {{ else if ne $sinceStr "" }}
-        {{ $sDt := time.AsTime $sinceStr }}
-        {{ $span = cond (and (eq (int $sDt.Month) 1) (eq $sDt.Day 1)) (printf "Since %d" $sDt.Year) (printf "Since %s" ($sDt.Format "Jan 2006")) }}
-        {{ end }}
-        {{ $item := dict "ref" $ref "role" ($entry.role | default $defaultRole) "span" $span }}
-        {{ if $isEntryActive }}
-        {{ $activeEntries = $activeEntries | append $item }}
-        {{ else }}
-        {{ $pastEntries = $pastEntries | append $item }}
-        {{ end }}
-        {{ end }}
-        {{ end }}
-
-        {{ if or (and $activeEntries (not $hasCoreLeadershipShortcode)) $pastEntries }}
-        <div class="mt-12 pt-8 border-t border-border dark:border-darkmode-border space-y-8">
+          {{ $activeEntries := $status.active_entries }}
+          {{ $pastEntries := $status.past_entries }}
+          {{ $hasCoreLeadershipShortcode := .HasShortcode "display-core-leadership-team" }}
+          {{ $pastHeading := .Params.past_contributors_title | default (cond (eq $status.state "foundational") "Foundational Contributors" (cond (or $activeEntries $hasCoreLeadershipShortcode) "Past Contributors & Terms" "Contributors")) }}
+          {{ $groups := slice }}
           {{ if and $activeEntries (not $hasCoreLeadershipShortcode) }}
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark">Current Contributors</h2>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Active</span>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {{ range $activeEntries }}
-              {{ $contrib := partial "helpers/resolve-contributor.html" .ref }}
-              <div class="flex items-center gap-3 p-3.5 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm">
-                {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "80x80 Lanczos" "class" "w-11 h-11 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
-                <div class="min-w-0">
-                  <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">
-                    {{ if $contrib.page }}
-                    <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
-                    {{ else }}
-                    {{ $contrib.name }}
-                    {{ end }}
-                  </div>
-                  <div class="text-xs text-gray-600 dark:text-gray-300 truncate">{{ .role }}</div>
-                  {{ with .span }}
-                  <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{{ . }}</div>
-                  {{ end }}
-                </div>
-              </div>
-              {{ end }}
-            </div>
-          </div>
+            {{ $groups = $groups | append (dict "heading" "Current Contributors" "entries" $activeEntries "is_active" true) }}
           {{ end }}
-
           {{ if $pastEntries }}
-          {{ $pastHeading := $.Params.past_contributors_title | default (cond (eq $status.state "foundational") "Foundational Contributors" (cond (or $activeEntries $hasCoreLeadershipShortcode) "Past Contributors & Terms" "Contributors")) }}
-          <div>
-            <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-4">
-              {{ $pastHeading }}
-            </h2>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {{ range $pastEntries }}
-              {{ $contrib := partial "helpers/resolve-contributor.html" .ref }}
-              <div class="flex items-center gap-3 p-3.5 rounded-xl content-panel border border-gray-200/80 dark:border-white/10 shadow-sm">
-                {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "80x80 Lanczos" "class" "w-11 h-11 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
-                <div class="min-w-0">
-                  <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">
-                    {{ if $contrib.page }}
-                    <a href="{{ $contrib.page.RelPermalink }}" class="hover:text-primary dark:hover:text-darkmode-primary">{{ $contrib.name }}</a>
-                    {{ else }}
-                    {{ $contrib.name }}
-                    {{ end }}
-                  </div>
-                  <div class="text-xs text-gray-600 dark:text-gray-300 truncate">{{ .role }}</div>
-                  {{ with .span }}
-                  <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{{ . }}</div>
-                  {{ end }}
-                </div>
-              </div>
-              {{ end }}
-            </div>
-          </div>
+            {{ $groups = $groups | append (dict "heading" $pastHeading "entries" $pastEntries "is_active" false) }}
           {{ end }}
-        </div>
-        {{ end }}
-        {{ else }}
-        {{ with .Params.active_contributors }}
-        {{ $isEnded := $status.is_ended }}
-        {{ $maxYear := 0 }}
-        {{ range . }}
-        {{ $yi := int .year }}
-        {{ if gt $yi $maxYear }}{{ $maxYear = $yi }}{{ end }}
-        {{ end }}
-        {{ $sortedBlocks := sort . "year" "desc" }}
-        <div class="mt-12 pt-8 border-t border-border dark:border-darkmode-border">
-          <h2 class="text-2xl font-bold mb-6">Contributors by Year</h2>
-          <div class="space-y-6">
-            {{ range $yb := $sortedBlocks }}
-            {{ $yi := int $yb.year }}
-            {{ $ybActive := false }}
-            {{ if not $isEnded }}
-            {{ if isset $yb "active" }}
-            {{ $ybActive = eq $yb.active true }}
-            {{ else }}
-            {{ $ybActive = and (eq $yi $maxYear) (ge $yi now.Year) }}
-            {{ end }}
-            {{ end }}
-            {{ $defaultRole := $.Params.author_label | default "Contributor" }}
-            {{ $entries := slice }}
-            {{ $seenNames := slice }}
-            {{ range ($yb.roles | default slice) }}
-            {{ $entries = $entries | append (dict "ref" .name "role" (.role | default $defaultRole)) }}
-            {{ $seenNames = $seenNames | append .name }}
-            {{ end }}
-            {{ range ($yb.names | default slice) }}
-            {{ if not (in $seenNames .) }}
-            {{ $entries = $entries | append (dict "ref" . "role" $defaultRole) }}
-            {{ end }}
-            {{ end }}
-            {{ if $entries }}
-            <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+          {{ if $groups }}
+          <div class="mt-12 pt-8 border-t border-border dark:border-darkmode-border space-y-8">
+            {{ range $groups }}
+            <div>
+              {{ if .is_active }}
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-xl font-bold text-dark dark:text-darkmode-dark">{{ $yb.year }}</h3>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ cond $ybActive "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" }}">
-                {{ cond $ybActive "Active" "Past" }}
-                </span>
+                <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark">{{ .heading }}</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Active</span>
               </div>
+              {{ else }}
+              <h2 class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-4">{{ .heading }}</h2>
+              {{ end }}
               <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {{ range $entries }}
+                {{ range .entries }}
                 {{ $contrib := partial "helpers/resolve-contributor.html" .ref }}
-                <div class="flex items-center gap-3 p-2.5 rounded-lg bg-gray-50/80 dark:bg-white/[0.04]">
-                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "64x64 Lanczos" "class" "w-10 h-10 flex-shrink-0" "icon_class" "text-sm text-gray-400") }}
+                <div class="flex items-center gap-3 p-3.5 content-panel">
+                  {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "80x80 Lanczos" "class" "w-11 h-11 flex-shrink-0" "icon_class" "text-base text-gray-400") }}
                   <div class="min-w-0">
                     <div class="font-semibold text-sm text-dark dark:text-darkmode-dark truncate">
                       {{ if $contrib.page }}
@@ -190,19 +69,19 @@
                       {{ $contrib.name }}
                       {{ end }}
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ .role }}</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300 truncate">{{ .role }}</div>
+                    {{ with .span }}
+                    <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{{ . }}</div>
+                    {{ end }}
                   </div>
                 </div>
                 {{ end }}
               </div>
             </div>
             {{ end }}
-            {{ end }}
           </div>
-        </div>
+          {{ end }}
         {{ end }}
-        {{ end }}
-      </div>
     </div>
   </div>
 </section>

@@ -1,23 +1,7 @@
 {{/* INPUT CONTRACT
 . (any) — compiles SCSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
 */}}
-{{ $styles := slice }}
-{{ range site.Params.plugins.css }}
-  {{ if findRE "^http" .link }}
-    <link
-      crossorigin="anonymous"
-      media="all"
-      rel="stylesheet"
-      href="{{ .link | relURL }}"
-      {{ .attributes | safeHTMLAttr }} />
-  {{ else }}
-    {{ $styles = $styles | append (resources.Get .link) }}
-  {{ end }}
-{{ end }}
-{{ $styles = $styles | append (resources.Get "scss/main.scss" | css.Sass) }}
-{{ with resources.Get "scss/links-theme.scss" }}
-  {{ $styles = $styles | append (. | css.Sass) }}
-{{ end }}
+{{ $styles := slice (resources.Get "scss/main.scss" | css.Sass) }}
 {{ with resources.Get "scss/lightbox.scss" }}
   {{ $styles = $styles | append (. | css.Sass) }}
 {{ end }}

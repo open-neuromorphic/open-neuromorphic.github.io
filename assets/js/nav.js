@@ -1,28 +1,6 @@
 (function () {
   "use strict";
 
-  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-  const trapFocus = (container, e) => {
-    if (e.key !== "Tab") return;
-    const focusables = Array.from(container.querySelectorAll(FOCUSABLE)).filter(
-      (el) => el.offsetParent !== null
-    );
-    if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (!container.contains(document.activeElement)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-    } else if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
-
   const initNav = () => {
     const body = document.body;
     const navToggler = document.getElementById("nav-toggler");
@@ -36,9 +14,15 @@
       mobilePanel.setAttribute("aria-hidden", initOpen ? "false" : "true");
     }
 
-    const setNavOpen = (open) => {
+    let previousFocus = null;
+
+    const setNavOpen = (open, restoreFocus = true) => {
       const wasOpen = body.classList.contains("is-mobile-nav-open");
       if (wasOpen === open) return;
+      if (open) {
+        previousFocus = document.activeElement;
+        if (window.ONM) window.ONM.closeOtherModals("mobile-nav");
+      }
       body.classList.toggle("is-mobile-nav-open", open);
       if (navToggler) {
         navToggler.setAttribute("aria-expanded", open ? "true" : "false");
@@ -49,10 +33,13 @@
       }
       if (open && navCloseBtn) {
         navCloseBtn.focus();
-      } else if (!open && navToggler) {
-        navToggler.focus();
+      } else if (!open) {
+        const target = previousFocus && typeof previousFocus.focus === "function" ? previousFocus : navToggler;
+        if (restoreFocus !== false && target) target.focus();
+        previousFocus = null;
       }
     };
+    if (window.ONM) window.ONM.registerModal("mobile-nav", () => setNavOpen(false, false));
 
     const toggleNav = () => setNavOpen(!body.classList.contains("is-mobile-nav-open"));
 
@@ -131,7 +118,7 @@
           setNavOpen(false);
           return;
         }
-        if (mobilePanel) trapFocus(mobilePanel, e);
+        if (mobilePanel && window.ONM) window.ONM.trapFocus(mobilePanel, e);
         return;
       }
 
@@ -148,9 +135,5 @@
     });
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNav);
-  } else {
-    initNav();
-  }
+  if (window.ONM) window.ONM.onReady(initNav);
 })();

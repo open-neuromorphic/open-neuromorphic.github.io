@@ -3,7 +3,7 @@
   .content img.glightbox,
   a.lb-trigger {
     cursor: zoom-in;
-    text-decoration: none !important;
+    text-decoration: none;
   }
 
   .content a.glightbox {
@@ -19,26 +19,6 @@
       width: fit-content;
       margin-left: auto;
       margin-right: auto;
-    }
-    &.img-left {
-      display: block;
-      width: fit-content;
-      margin-left: 0;
-      margin-right: auto;
-    }
-    &.img-right {
-      display: block;
-      width: fit-content;
-      margin-left: auto;
-      margin-right: 0;
-    }
-    &.img-float-left {
-      float: left;
-      margin-right: 1.5rem;
-    }
-    &.img-float-right {
-      float: right;
-      margin-left: 1.5rem;
     }
   }
 

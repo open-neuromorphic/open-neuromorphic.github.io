@@ -50,6 +50,7 @@
           {{ partial "icon.html" (dict "style" "brands" "name" "linkedin") }}
         </a>
         {{ if gt (len $ogImagesForModal) 0 }}
+        {{ $page.Store.Set "has_og_preview" true }}
         <button type="button" data-og-assets="{{ $ogAssetsJson }}" class="social-icon border-0 p-0 cursor-pointer" title="View Social Assets" aria-label="View Social Assets" aria-haspopup="dialog">
           {{ partial "icon.html" (dict "style" "regular" "name" "images") }}
         </button>

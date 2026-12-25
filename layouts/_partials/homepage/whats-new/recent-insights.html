@@ -3,7 +3,7 @@
 */}}
 <h3 class="text-2xl font-bold mb-6 text-center lg:text-left text-text dark:text-darkmode-text">Recent Insights</h3>
 <div class="space-y-6">
-  {{ $recentBlogPosts := first 3 (where site.RegularPages.ByDate.Reverse "Section" "blog") }}
+  {{ $recentBlogPosts := first 3 (partialCached "logic/get-blog-posts.html" .) }}
   {{ range $recentBlogPosts }}
     <article class="news-card">
       <h4 class="text-xl font-semibold mb-1.5">
@@ -37,5 +37,5 @@
   {{ end }}
 </div>
 <div class="text-center lg:text-right mt-8">
-  <a href="{{ with site.GetPage "blog" }}{{ .RelPermalink }}{{ end }}" class="btn btn-new-primary">Explore All Posts</a>
+  <a href="{{ with site.GetPage "blog" }}{{ .RelPermalink }}{{ end }}" class="btn btn-primary">Explore All Posts</a>
 </div>

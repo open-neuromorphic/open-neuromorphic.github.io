@@ -7,15 +7,8 @@ date: 2023-01-26
 video: sgu9l_bqAHM
 image: hands-on-nengo.png
 software_tags: ["nengo"]
-type: "workshops"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "snn", "algorithms-learning"]
-content_source: "talk-summary"
-summary_points:
-  - "Nengo strictly separates its front-end model definition from its back-end hardware compilation."
-  - "The Neural Engineering Framework (NEF) represents mathematical vectors via the distributed activity of neural populations."
-  - "Nodes allow arbitrary Python functions to route non-neural signals or external data directly into spiking networks."
-  - "Nengo translates high-level functions (like multiplication or oscillators) by calculating optimal decoding weights."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

@@ -4,40 +4,21 @@ require('dotenv').config();
 const fs = require('fs/promises');
 const path = require('path');
 const {
-  findMarkdownFiles,
   fetchGithubAPI,
-  parseFrontMatter,
   runWithConcurrency,
+  loadSoftwareRepos,
 } = require('./lib/utils');
 
-const CONTENT_DIR = path.join(process.cwd(), 'content', 'neuromorphic-computing', 'software');
+const CONTENT_ROOT = path.join(process.cwd(), 'content');
 const DATA_FILE = path.join(process.cwd(), 'data', 'github_stars.json');
 const CONCURRENCY = 6;
 
 async function fetchStars() {
   console.log('Fetching GitHub stars...');
-  const softwareDirs = (await fs.readdir(CONTENT_DIR, { withFileTypes: true }))
-    .filter((d) => d.isDirectory())
-    .map((d) => path.join(CONTENT_DIR, d.name));
-
-  const allSoftwareFiles = [];
-  for (const dir of softwareDirs) allSoftwareFiles.push(...(await findMarkdownFiles(dir)));
-
+  const softwareRepos = await loadSoftwareRepos(CONTENT_ROOT);
   const repoMap = new Map();
-  for (const file of allSoftwareFiles) {
-    try {
-      const fm = parseFrontMatter(await fs.readFile(file, 'utf8'));
-      if (fm.draft || !fm.source_code) continue;
-      const parsedUrl = new URL(fm.source_code);
-      if (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'www.github.com') {
-        const repoPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
-        if (repoPath.split('/').length === 2) {
-          repoMap.set(repoPath.toLowerCase(), repoPath);
-        }
-      }
-    } catch (e) {
-      console.warn(`Warning: failed parsing source_code in ${file}: ${e.message}`);
-    }
+  for (const repoPath of softwareRepos.values()) {
+    repoMap.set(repoPath.toLowerCase(), repoPath);
   }
 
   const starsData = new Map();

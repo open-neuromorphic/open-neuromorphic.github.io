@@ -3,30 +3,24 @@
 */}}
 {{ $page := . }}
 {{ $pageTitle := .Title }}
-{{ with .Params.organization }}
+{{ $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
+{{ if or $org.name $org.org_logo $org.product_page_link }}
 <h2 class="text-xl p-0 m-0 font-bold col-span-2">Developed By:</h2>
 <div class="company-info md:flex">
-  {{ if .org_logo }}
+  {{ if $org.org_logo }}
   <div class="mr-6">
-    {{ partial "image" (dict "src" .org_logo "ctx" $page "alt" (.org_name | default $pageTitle) "class" "bg-white p-2 mb-6 rounded" "size" "250x") }}
+    {{ partial "image.html" (dict "src" $org.org_logo "ctx" $page "alt" ($org.name | default $pageTitle) "class" "bg-white p-2 mb-6 rounded" "size" "250x") }}
   </div>
   {{ end }}
   <div class="flex-1">
-    {{ if .org_website }}
-    {{ if .group_name }}
-    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener">{{ .group_name }} at {{ .org_name }}</a></p>
-    {{ else }}
-    <p class="text-xl font-bold mb-2"><a href="{{ .org_website }}" target="_blank" rel="noopener">{{ .org_name }}</a></p>
-    {{ end }}
-    {{ else }}
-    {{ if .group_name }}
-    <p class="text-xl font-bold mb-2">{{ .group_name }} at {{ .org_name }}</p>
-    {{ else }}
-    <p class="text-xl font-bold mb-2">{{ .org_name }}</p>
-    {{ end }}
+    {{ $label := cond (ne $org.group_name "") (printf "%s at %s" $org.group_name $org.name) $org.name }}
+    {{ if $org.website }}
+      <p class="text-xl font-bold mb-2"><a href="{{ $org.website }}" target="_blank" rel="noopener" class="styled-link">{{ $label }}</a></p>
+    {{ else if $label }}
+      <p class="text-xl font-bold mb-2">{{ $label }}</p>
     {{ end }}
     <div class="mb-4">
-      {{ with .social_media_links.linkedin }}
+      {{ with $org.linkedin }}
       {{ $parsed := urls.Parse . }}
       {{ $fullLinkedinUsername := strings.TrimPrefix "/" $parsed.Path | strings.TrimSuffix "/" | default . }}
       {{ $linkedinUsername := $fullLinkedinUsername | truncate 40 }}
@@ -35,7 +29,7 @@
         <span class="social-link-text">{{ $linkedinUsername }}</span>
       </a>
       {{ end }}
-      {{ with .social_media_links.twitter }}
+      {{ with $org.twitter }}
       {{ $parsed := urls.Parse . }}
       {{ $fullTwitterUsername := strings.TrimPrefix "/" $parsed.Path | strings.TrimSuffix "/" | strings.TrimPrefix "@" | default . }}
       {{ $twitterUsername := $fullTwitterUsername | truncate 40 }}
@@ -44,16 +38,16 @@
         <span class="social-link-text">@{{ $twitterUsername }}</span>
       </a>
       {{ end }}
-      {{ with .social_media_links.wikipedia }}
-      <a href="{{ . }}" target="_blank" rel="noopener" class="block social-link-container" title="{{ $.Params.organization.org_name }}">
+      {{ with $org.wikipedia }}
+      <a href="{{ . }}" target="_blank" rel="noopener" class="block social-link-container" title="{{ $org.name }}">
         {{ $iconData := partial "helpers/parse-fa-class.html" "fab fa-wikipedia-w" }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "mr-2") }}
-        <span class="social-link-text">{{ $.Params.organization.org_name }}</span>
+        <span class="social-link-text">{{ $org.name }}</span>
       </a>
       {{ end }}
     </div>
-    {{ if .product_page_link }}
+    {{ if $org.product_page_link }}
     <div class="mt-4 text-right">
-      <a href="{{ .product_page_link }}" target="_blank" rel="noopener" class="btn btn-new-primary">Official Product Page</a>
+      <a href="{{ $org.product_page_link }}" target="_blank" rel="noopener" class="btn btn-primary">Official Product Page</a>
     </div>
     {{ end }}
   </div>

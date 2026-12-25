@@ -1,0 +1,22 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page to classify for badges and summary counts
+OUTPUT: dict — singular (string), plural (string), fallback (string)
+*/ -}}
+{{- $page := . -}}
+{{- $eventsIndex := partialCached "logic/get-events.html" $page -}}
+{{- $singular := "" -}}
+{{- $plural := "" -}}
+{{- with index $eventsIndex.by_permalink $page.RelPermalink -}}
+  {{- $plural = .label -}}
+  {{- $singular = .singular_label | default .label -}}
+{{- else -}}
+  {{- range (hugo.Data.schema.content_types | default slice) -}}
+    {{- $matched := cond (eq .match "section") (eq $page.Section .id) (eq (lower $page.Type) .id) -}}
+    {{- if and (eq $singular "") $matched -}}
+      {{- $singular = .singular -}}
+      {{- $plural = .plural -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $fallback := $singular | default ($page.Type | default $page.Section | humanize | title) -}}
+{{- return (dict "singular" $singular "plural" $plural "fallback" $fallback) -}}

@@ -26,6 +26,7 @@ type (string) optional — event type id in data/event-types.toml (inferred from
   {{ end }}
 
   {{ if gt (len $sorted_events) 0 }}
+    {{ $context.Store.Set "has_event_time" true }}
     {{ range $sorted_events }}
       {{ $displayDate := .times.start | default .page.Date }}
       <div class="mb-4">
@@ -59,6 +60,6 @@ type (string) optional — event type id in data/event-types.toml (inferred from
 
   {{ $resolved_cta := partial "helpers/resolve-link.html" (dict "url" $cta_link "ctx" $context) }}
   <div class="text-right pb-5 pt-5">
-    <a href="{{ $resolved_cta.url }}" class="btn btn-new-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
+    <a href="{{ $resolved_cta.url }}" class="btn btn-primary btn-sm"{{ if $resolved_cta.is_external }} target="_blank" rel="noopener"{{ end }}>{{ $cta_text }}</a>
   </div>
 </div>

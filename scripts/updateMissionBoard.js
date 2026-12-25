@@ -4,10 +4,11 @@ require('dotenv').config();
 const fs = require('fs/promises');
 const path = require('path');
 const toml = require('@iarna/toml');
-const { fetchGithubAPI, runWithConcurrency } = require('./lib/utils');
+const { fetchGithubAPI, runWithConcurrency, loadSoftwareRepos } = require('./lib/utils');
 
-const TOML_PATH = path.join(process.cwd(), 'data', 'community_projects.toml');
-const OUTPUT_JSON_PATH = path.join(process.cwd(), 'data', 'fetched_issues.json');
+const ROOT = process.cwd();
+const TOML_PATH = path.join(ROOT, 'data', 'community_projects.toml');
+const OUTPUT_JSON_PATH = path.join(ROOT, 'data', 'fetched_issues.json');
 const GITHUB_TOKEN = process.env.PAT_FOR_ISSUES || process.env.GITHUB_TOKEN;
 const ALLOWED_TAGS = new Set(['good first issue', 'documentation', 'bug', 'enhancement', 'testing']);
 const CONCURRENCY = 6;
@@ -18,19 +19,29 @@ async function updateMissionBoard() {
     return;
   }
   const data = toml.parse(await fs.readFile(TOML_PATH, 'utf8'));
+  const softwareRepos = await loadSoftwareRepos(path.join(ROOT, 'content'));
 
   let existingData = {};
   try {
     existingData = JSON.parse(await fs.readFile(OUTPUT_JSON_PATH, 'utf8'));
   } catch {}
+  const existingByLower = new Map(Object.entries(existingData).map(([k, v]) => [k.toLowerCase(), v]));
 
-  const projects = (data.projects || []).filter((p) => p && p.repo);
+  const projects = (data.projects || [])
+    .map((p) => {
+      if (!p) return null;
+      const repo = p.repo || (p.slug ? softwareRepos.get(p.slug) : null);
+      return repo ? { ...p, repo } : null;
+    })
+    .filter(Boolean);
+
   const results = new Map();
   let rateLimited = false;
 
   await runWithConcurrency(projects, CONCURRENCY, async (project) => {
+    const cached = existingByLower.get(project.repo.toLowerCase());
     if (rateLimited) {
-      if (project.repo in existingData) results.set(project.repo, existingData[project.repo]);
+      if (cached) results.set(project.repo, cached);
       return;
     }
     console.log(`- Fetching issues for ${project.repo}...`);
@@ -59,17 +70,13 @@ async function updateMissionBoard() {
       } else {
         console.error(`Failed ${project.repo}:`, e.message);
       }
-      if (project.repo in existingData) {
-        results.set(project.repo, existingData[project.repo]);
-      }
+      if (cached) results.set(project.repo, cached);
     }
   });
 
   const fetchedData = {};
   for (const project of projects) {
-    if (results.has(project.repo)) {
-      fetchedData[project.repo] = results.get(project.repo);
-    }
+    if (results.has(project.repo)) fetchedData[project.repo] = results.get(project.repo);
   }
 
   await fs.writeFile(OUTPUT_JSON_PATH, `${JSON.stringify(fetchedData, null, 2)}\n`);

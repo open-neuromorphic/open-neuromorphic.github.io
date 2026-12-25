@@ -6,8 +6,8 @@ variant (string) optional — "desktop" | "mobile", default "desktop"
 {{ $isMobile := eq (.variant | default "desktop") "mobile" }}
 {{ if and $cta $cta.enable }}
   {{ $btnClass := cond $isMobile
-    "btn btn-new-primary w-full inline-flex items-center justify-center gap-2 !py-2.5 !px-4 !rounded-lg !no-underline"
-    "btn btn-new-primary btn-sm hidden lg:inline-flex items-center gap-2 !py-1.5 !px-3.5 !rounded-lg !no-underline"
+    "btn btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg"
+    "btn btn-primary btn-sm hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-lg"
   }}
   <a href="{{ $cta.url }}" class="{{ $btnClass }}"{{ if $cta.is_external }} target="_blank" rel="noopener"{{ end }}>
     {{- if $cta.is_external -}}

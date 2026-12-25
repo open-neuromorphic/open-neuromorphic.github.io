@@ -5,7 +5,6 @@ author:
 date: 2025-10-19T00:00:00.000Z
 description: "Discover how combining ReRAM non-volatile memory IP with open-source Caravel and OpenLane platforms enables students to tape out energy-efficient edge SoCs."
 video: Z8dR05q7hII
-type: hacking-hours
 experience_tags:
   - student
   - researcher
@@ -16,15 +15,6 @@ expertise_tags:
 field_of_application_tags:
   - education
   - medicine
-content_source: "talk-summary"
-summary_points:
-  - "ReRAM (Resistive RAM) mimics biological synapses by moving physical metal ions to form filaments, allowing in-memory computation and extreme energy efficiency."
-  - "The open-source Caravel harness provides a pre-built RISC-V processor and mixed-signal pads, drastically lowering the barrier to integrating custom neuromorphic IP."
-  - "OpenLane automates the ASIC design flow from behavioral Verilog models to final GDSII layout files without requiring expensive, proprietary EDA tools."
-  - "The X1 IP uses a 1T1R (one transistor, one resistor) crossbar array, providing embedded non-volatile memory optimized for ultra-low latency edge tasks."
-  - "Future Compute-in-Memory (CIM) arrays eliminate the need to fetch data from external RAM by performing MAC operations directly inside the memory cells."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/architecting-neuromorphic-soc-reram-open-source-tools/
 production_credits:
   - name: "sundararaman-rengarajan"
     role: "Host"

@@ -17,12 +17,13 @@ OUTPUT: dict — items (slice of resolved menu entries), cta (dict)
         "subpage_url" (cond $isHash (printf "%s%s" $homeRel .URL) $r.url)
         "is_external" $r.is_external
         "is_hash" $isHash
+        "icon" (.Params.icon | default "")
+        "description" (.Params.description | default "")
       ) -}}
     {{- end -}}
     {{- $items = $items | append (dict
       "name" .Name
       "identifier" .Identifier
-      "entry" .
       "has_children" true
       "is_mega" (eq .Identifier "explore-resources")
       "children" $children

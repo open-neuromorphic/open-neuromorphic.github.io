@@ -7,7 +7,6 @@ date: 2024-10-08T00:00:00.000Z
 description: "Faery's stream-based API and the Neuromorphic Intermediate Representation (NIR) enable deploying models to Innatera's mixed-signal edge chips."
 video: 1Jz3cj2y1k0
 image: faery-innatera-nir-hacking.jpg
-type: hacking-hours
 software_tags:
   - nengo
   - aestream
@@ -26,14 +25,6 @@ expertise_tags:
   - software
   - analog-hardware
   - digital-hardware
-content_source: "talk-summary"
-summary_points:
-  - "Overview of Faery's stream-based API for handling continuous and finite event camera data."
-  - "Insights into Innatera's mixed-signal neuromorphic chips and their commercialization for sensor-edge applications."
-  - "Discussion on the Talamo SDK, which leverages a PyTorch-based workflow to optimize models for hardware deployment."
-  - "Exploration of the Neuromorphic Intermediate Representation (NIR) standard and the challenges of hardware interoperability."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-petrut-bogdan-faery-innatera-nir/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

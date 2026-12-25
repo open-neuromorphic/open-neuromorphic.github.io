@@ -6,7 +6,6 @@ date: 2024-10-29T00:00:00.000Z
 description: "See how the Faery API handles event-stream regularization and custom CLI parsers to efficiently render uncalibrated neuromorphic event data into MP4 video."
 video: bkwC0ygMous
 image: alexandre-marcireau-faery-api-hacking.jpg
-type: hacking-hours
 software_tags:
   - faery
 experience_tags:
@@ -15,15 +14,6 @@ experience_tags:
 expertise_tags:
   - software
   - computer-vision
-content_source: "talk-summary"
-summary_points:
-  - "Faery explicitly distinguishes between raw event streams (arbitrary packet durations) and regularized streams (guaranteed packet durations) to enable accurate video framing."
-  - "The `regularize` operator controls temporal resolution, allowing users to output slow-motion or sped-up video by decoupling packet frequency from the output frame rate."
-  - "Frame data can be output via a specialized envelope function that uses floating-point sign bits to efficiently distinguish 'on' and 'off' events."
-  - "A block-based CLI parser groups arguments dynamically, improving composition for complex pipelines involving multiple inputs, filters, and outputs."
-  - "Integrating UDP event protocols like Spinnaker's 'spifferella' requires careful management of variable timestamps and real-time processing constraints."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-api-hacking/
 production_credits:
   - name: "jens-e-pedersen"
     role: "Host"

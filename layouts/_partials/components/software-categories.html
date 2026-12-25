@@ -52,7 +52,7 @@ variant (string) optional — "sidebar" | "pills", default "sidebar"
           "border-indigo-600 bg-indigo-600 text-white dark:border-darkmode-primary dark:bg-darkmode-primary dark:text-gray-950"
           "border-border bg-theme-light text-gray-700 hover:border-primary dark:border-white/15 dark:bg-darkmode-theme-light dark:text-gray-200"
         }}
-        <a href="{{ .href }}"{{ if .is_active }} aria-current="page"{{ end }} class="!no-underline inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors {{ $pillClass }}">
+        <a href="{{ .href }}"{{ if .is_active }} aria-current="page"{{ end }} class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors {{ $pillClass }}">
           <span>{{ .label }}</span>
           <span class="opacity-80">({{ .count }})</span>
         </a>
@@ -60,7 +60,7 @@ variant (string) optional — "sidebar" | "pills", default "sidebar"
     {{ end }}
   </nav>
 {{ else }}
-  <div class="content-panel p-5 rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm">
+  <div class="content-panel p-5">
     <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-3 px-2">Categories</h3>
     <ul class="list-none p-0 space-y-1">
       {{ range $rows }}
@@ -77,7 +77,7 @@ variant (string) optional — "sidebar" | "pills", default "sidebar"
           "bg-gray-100 text-gray-600 border border-gray-200/80 dark:bg-white/[0.08] dark:text-gray-300 dark:border-white/10 group-hover:bg-indigo-100/80 group-hover:text-indigo-700 group-hover:border-indigo-200 dark:group-hover:bg-darkmode-primary/15 dark:group-hover:text-darkmode-primary dark:group-hover:border-darkmode-primary/30"
         }}
         <li{{ if .is_all }} class="pb-2 mb-1 border-b border-gray-200 dark:border-white/10"{{ end }}>
-          <a class="group !no-underline flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-sm transition-colors {{ $rowClass }}"
+          <a class="group flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-sm transition-colors {{ $rowClass }}"
              href="{{ .href }}"{{ if .is_active }} aria-current="page"{{ end }}>
             <span class="flex items-center gap-2.5 min-w-0">
               {{ if .icon_name }}

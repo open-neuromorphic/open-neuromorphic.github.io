@@ -1,9 +1,75 @@
 "use strict";
 
 const { stat, readdir, readFile } = require('fs/promises');
-const { join, dirname, resolve } = require('path');
+const { join, dirname, resolve, relative, sep } = require('path');
 const matter = require('gray-matter');
 const toml = require('@iarna/toml');
+
+const TZ_IANA_MAP = {
+  UTC: 'UTC', GMT: 'Europe/London', BST: 'Europe/London',
+  CET: 'Europe/Berlin', CEST: 'Europe/Berlin',
+  EST: 'America/New_York', EDT: 'America/New_York',
+  CST: 'America/Chicago', CDT: 'America/Chicago',
+  MST: 'America/Denver', MDT: 'America/Denver',
+  PST: 'America/Los_Angeles', PDT: 'America/Los_Angeles',
+};
+
+async function loadSchema(root) {
+  const filePath = join(root, 'data', 'schema.toml');
+  if (!(await pathExists(filePath))) return {};
+  return toml.parse(await readFile(filePath, 'utf8'));
+}
+
+async function loadEventTypes(root) {
+  const filePath = join(root, 'data', 'event-types.toml');
+  const all = [];
+  const leafEventTypes = [];
+  const leafIds = new Set();
+  if (await pathExists(filePath)) {
+    const parsed = toml.parse(await readFile(filePath, 'utf8'));
+    for (const et of parsed.event_types || []) {
+      if (!et || !et.id || !et.section) continue;
+      all.push(et);
+      if (et.has_leaf_events !== false) {
+        leafEventTypes.push(et);
+        leafIds.add(et.id);
+      }
+    }
+  }
+  return { all, leafEventTypes, leafIds };
+}
+
+function extractPersonRefsFromFrontMatter(fm, { includeContributors = true } = {}) {
+  const refs = [];
+  if (!fm || typeof fm !== 'object') return refs;
+  for (const field of ['author', 'maintainer', 'maintainers']) {
+    const val = fm[field];
+    if (!val) continue;
+    for (const person of Array.isArray(val) ? val : [val]) {
+      if (typeof person === 'string' && person.trim()) refs.push([field, person]);
+    }
+  }
+  if (Array.isArray(fm.production_credits)) {
+    for (const entry of fm.production_credits) {
+      if (entry && typeof entry === 'object' && entry.name) {
+        refs.push(['production_credits', String(entry.name)]);
+      }
+    }
+  }
+  if (includeContributors && Array.isArray(fm.contributors)) {
+    for (const entry of fm.contributors) {
+      if (entry && typeof entry === 'object') {
+        const ref = entry.slug || entry.name;
+        if (ref) refs.push(['contributors', String(ref)]);
+      }
+    }
+  }
+  return refs;
+}
+
+function toPosixRel(root, targetPath) {
+  return relative(root, targetPath).split(sep).join('/');
+}
 
 async function pathExists(filePath) {
   try {
@@ -148,25 +214,29 @@ async function loadContributors(contentRoot) {
   const slugs = new Set();
   const titleToSlug = new Map();
   const byKey = new Map();
+  const profiles = new Map();
   const contributorsDir = join(contentRoot, 'contributors');
   if (await pathExists(contributorsDir)) {
-    const entries = await readdir(contributorsDir, { withFileTypes: true });
+    const entries = (await readdir(contributorsDir, { withFileTypes: true }))
+      .filter((e) => e.isDirectory())
+      .sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
       const dirPath = join(contributorsDir, entry.name);
       const idxPath = join(dirPath, 'index.md');
       if (!(await pathExists(idxPath))) continue;
       const slug = entry.name;
       slugs.add(slug);
+      const rawText = await readFile(idxPath, 'utf8');
       let fm = {};
       try {
-        fm = parseFrontMatter(await readFile(idxPath, 'utf8'));
+        fm = parseFrontMatter(rawText);
       } catch {}
       const title = fm.title ? String(fm.title).trim() : '';
       const displayName = title || slug;
       const imagePath = fm.image ? join(dirPath, fm.image) : null;
       const info = { name: displayName, imagePath };
       byKey.set(slug.toLowerCase(), info);
+      profiles.set(slug, { slug, title: displayName, indexPath: idxPath, dir: dirPath, fm, rawText, imagePath });
       if (title) {
         const lowerTitle = title.toLowerCase();
         titleToSlug.set(lowerTitle, slug);
@@ -174,10 +244,64 @@ async function loadContributors(contentRoot) {
       }
     }
   }
-  return { slugs, titleToSlug, byKey };
+  return { slugs, titleToSlug, byKey, profiles };
+}
+
+function extractGithubRepoPath(urlStr) {
+  if (!urlStr) return null;
+  try {
+    const parsed = new URL(String(urlStr).trim());
+    if (parsed.hostname === 'github.com' || parsed.hostname === 'www.github.com') {
+      const repoPath = parsed.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '');
+      if (repoPath.split('/').length === 2) return repoPath;
+    }
+  } catch {}
+  return null;
+}
+
+async function loadOrganizations(root) {
+  const slugs = new Set();
+  const bySlug = new Map();
+  const byName = new Map();
+  const all = [];
+  const filePath = join(root, 'data', 'organizations.toml');
+  if (await pathExists(filePath)) {
+    const parsed = toml.parse(await readFile(filePath, 'utf8'));
+    for (const org of parsed.organizations || []) {
+      if (!org || !org.slug || !org.name) continue;
+      const slug = String(org.slug).trim();
+      const name = String(org.name).trim();
+      slugs.add(slug);
+      bySlug.set(slug, org);
+      byName.set(name.toLowerCase(), org);
+      for (const alias of Array.isArray(org.aliases) ? org.aliases : []) {
+        if (typeof alias === 'string' && alias.trim()) byName.set(alias.trim().toLowerCase(), org);
+      }
+      all.push(org);
+    }
+  }
+  return { slugs, bySlug, byName, all };
+}
+
+async function loadSoftwareRepos(contentRoot) {
+  const repos = new Map();
+  const swDir = join(contentRoot, 'neuromorphic-computing', 'software');
+  if (!(await pathExists(swDir))) return repos;
+  for (const mdPath of await findMarkdownFiles(swDir)) {
+    if (mdPath.endsWith('_index.md')) continue;
+    try {
+      const fm = parseFrontMatter(await readFile(mdPath, 'utf8'));
+      if (fm.draft || !fm.source_code) continue;
+      const repoPath = extractGithubRepoPath(fm.source_code);
+      if (repoPath) repos.set(dirname(mdPath).split(sep).pop(), repoPath);
+    } catch {}
+  }
+  return repos;
 }
 
 module.exports = {
+  TZ_IANA_MAP,
+  toPosixRel,
   pathExists,
   findFilesWithExt,
   findMarkdownFiles,
@@ -186,4 +310,10 @@ module.exports = {
   parseFrontMatter,
   getCascadedType,
   loadContributors,
+  loadSchema,
+  loadEventTypes,
+  extractPersonRefsFromFrontMatter,
+  extractGithubRepoPath,
+  loadOrganizations,
+  loadSoftwareRepos,
 };

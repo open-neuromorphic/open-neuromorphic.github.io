@@ -6,15 +6,9 @@ date: 2024-03-05
 description: "Digital in-memory computing and INT8 quantization directly accelerate efficient edge training and inference for small vision models on neuromorphic hardware."
 video: _Jyhu97HiP4
 image: rain-ai-workshop-inference.png
-type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["digital-hardware", "analog-hardware", "algorithms-learning", "computer-vision"]
 field_of_application_tags: ["iot", "consumer-electronics"]
-content_source: "talk-summary"
-summary_points:
-  - "Digital in-memory computing (SRAM) offers immediate energy efficiency gains over purely analog systems."
-  - "Edge training requires capabilities like test-time adaptation and federated learning using integer quantization."
-  - "Physical and mathematical principles are prioritized over strict biological inspiration for hardware design."
 production_credits:
   - name: "gregor-lenz"
     role: "Host"

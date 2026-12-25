@@ -1,18 +1,10 @@
 ---
-active_product: false
 description: 'Learn about Tsinghua University''s neuromorphic hardware: Tianjic'
-type: neuromorphic-hardware
+org_slug: "tsinghua-university"
 image: tianjic.jpg
 organization:
-  group_name: null
   org_logo: tsinghua.png
-  org_name: Tsinghua University
-  org_website: 'https://www.tsinghua.edu.cn/en/index.htm'
   product_page_link: null
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/school/tsinghua-university/'
-    twitter: null
-    wikipedia: 'https://en.wikipedia.org/wiki/Tsinghua_University'
 product:
   announced_date: 2019-08-01T00:00:00.000Z
   applications: ANN/SNN acceleration

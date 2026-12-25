@@ -1,54 +1,60 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — neuromorphic-software Page
-OUTPUT: dict — Schema.org SoftwareSourceCode/SoftwareApplication JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $softwareLD := dict
-  "@context" "https://schema.org"
+OUTPUT: dict — Schema.org SoftwareSourceCode/SoftwareApplication JSON-LD node with canonical @id
+*/ -}}
+{{- $page_context := . -}}
+{{- $softwareLD := dict
   "@type" (slice "SoftwareSourceCode" "SoftwareApplication")
+  "@id" (printf "%s#software" $page_context.Permalink)
   "name" $page_context.Title
   "url" $page_context.Permalink
   "description" $page_context.Description
   "applicationCategory" (slice "DeveloperApplication" "ScienceApplication")
   "operatingSystem" "Linux, macOS, Windows"
-  "offers" (dict
-    "@type" "Offer"
-    "price" "0"
-    "priceCurrency" "USD"
-  )
-}}
+  "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
+-}}
 
-{{ with $page_context.Params.license }}
-  {{ $licenseStr := string . }}
-  {{ if findRE "^[A-Za-z0-9.-]+$" $licenseStr }}
-    {{ $softwareLD = merge $softwareLD (dict "license" (printf "https://spdx.org/licenses/%s.html" $licenseStr)) }}
-  {{ else }}
-    {{ $softwareLD = merge $softwareLD (dict "license" $licenseStr) }}
-  {{ end }}
-{{ end }}
-{{ with $page_context.Params.source_code }}
-  {{ $softwareLD = merge $softwareLD (dict "codeRepository" .) }}
-{{ end }}
-{{ with $page_context.Params.website }}
-  {{ $softwareLD = merge $softwareLD (dict "softwareHelp" (dict "@type" "CreativeWork" "url" .)) }}
-{{ end }}
-{{ with $page_context.Params.language }}
-  {{ $softwareLD = merge $softwareLD (dict "programmingLanguage" .) }}
-{{ end }}
+{{- with $page_context.Params.license -}}
+  {{- $licenseStr := string . -}}
+  {{- if findRE "^[A-Za-z0-9.-]+$" $licenseStr -}}
+    {{- $softwareLD = merge $softwareLD (dict "license" (printf "https://spdx.org/licenses/%s.html" $licenseStr)) -}}
+  {{- else -}}
+    {{- $softwareLD = merge $softwareLD (dict "license" $licenseStr) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $page_context.Params.source_code -}}
+  {{- $softwareLD = merge $softwareLD (dict "codeRepository" .) -}}
+{{- end -}}
+{{- with $page_context.Params.website -}}
+  {{- $softwareLD = merge $softwareLD (dict "softwareHelp" (dict "@type" "CreativeWork" "url" .)) -}}
+{{- end -}}
+{{- with $page_context.Params.language -}}
+  {{- $softwareLD = merge $softwareLD (dict "programmingLanguage" .) -}}
+{{- end -}}
+{{- with $page_context.Params.logo -}}
+  {{- $resolvedLogo := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) -}}
+  {{- if $resolvedLogo.found -}}
+    {{- $softwareLD = merge $softwareLD (dict "logo" (dict "@type" "ImageObject" "url" $resolvedLogo.permalink)) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $page_context.Params.maintainer -}}
+  {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
+  {{- if gt (len $authorsLD) 0 -}}
+    {{- $authorValue := cond (eq (len $authorsLD) 1) (index $authorsLD 0) $authorsLD -}}
+    {{- $softwareLD = merge $softwareLD (dict "author" $authorValue) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $page_context.Params.org_slug -}}
+  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" .) -}}
+  {{- if $org.found -}}
+    {{- $pubOrg := dict "@type" "Organization" "@id" $org.id "name" $org.name -}}
+    {{- with $org.website -}}{{- $pubOrg = merge $pubOrg (dict "url" .) -}}{{- end -}}
+    {{- $softwareLD = merge $softwareLD (dict "publisher" $pubOrg) -}}
+  {{- end -}}
+{{- end -}}
+{{- $mentions := partial "structured-markup/resolve-mentions.html" $page_context -}}
+{{- if gt (len $mentions) 0 -}}
+  {{- $softwareLD = merge $softwareLD (dict "mentions" $mentions) -}}
+{{- end -}}
 
-{{ with $page_context.Params.logo }}
-  {{ $resolvedLogo := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page_context) }}
-  {{ if $resolvedLogo.found }}
-    {{ $softwareLD = merge $softwareLD (dict "logo" (dict "@type" "ImageObject" "url" $resolvedLogo.permalink)) }}
-  {{ end }}
-{{ end }}
-
-{{ with $page_context.Params.maintainer }}
-  {{ $authorsLD := partial "structured-markup/person-list.html" . }}
-  {{ if gt (len $authorsLD) 0 }}
-    {{ $authorValue := cond (eq (len $authorsLD) 1) (index $authorsLD 0) $authorsLD }}
-    {{ $softwareLD = merge $softwareLD (dict "author" $authorValue) }}
-  {{ end }}
-{{ end }}
-
-{{ return $softwareLD }}
+{{- return $softwareLD -}}

@@ -124,6 +124,10 @@ async function generateImages() {
         }
 
         await page.setContent(html, { waitUntil: 'domcontentloaded' });
+        await Promise.race([
+          page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve())),
+          new Promise((r) => setTimeout(r, 3000)),
+        ]);
         await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
         successCount++;
         newCache[relKey] = pData.finalHash;

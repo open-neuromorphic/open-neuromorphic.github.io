@@ -139,9 +139,5 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMissionBoardFilters);
-  } else {
-    initMissionBoardFilters();
-  }
+  if (window.ONM) window.ONM.onReady(initMissionBoardFilters);
 })();

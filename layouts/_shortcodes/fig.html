@@ -1,44 +1,15 @@
-{{- $width := replace (replace (.Get "width") "px" "") "x" "" -}}
-{{- $height := replace (replace (.Get "height") "px" "") "x" "" -}}
-{{- $size := "" -}}
-{{- if or $width $height -}}
-  {{- $size = printf "%sx%s" $width $height -}}
-{{- end -}}
 {{- $caption := .Get "caption" | default "" -}}
-{{- $captionHtml := "" -}}
-{{- if $caption -}}
-  {{- $captionHtml = .Page.RenderString (dict "display" "inline") $caption -}}
-{{- end -}}
-{{- $alt := .Get "alt" | default ($captionHtml | plainify) -}}
-{{- $rendered := partial "image.html" (dict
-  "src"     (.Get "src")
-  "alt"     $alt
-  "ctx"     .Page
-  "command" (.Get "command" | default "resize" | lower)
-  "size"    $size
-  "class"   (.Get "class" | default "m-0 p-4 bg-white rounded")
-  "webp"    (.Get "webp")
+{{- partial "components/figure-image.html" (dict
+  "ctx" .Page
+  "src" (.Get "src" | default "")
+  "caption" $caption
+  "alt" (.Get "alt" | default "")
+  "position" (cond (ne $caption "") "center" "")
+  "width" (.Get "width" | default "")
+  "height" (.Get "height" | default "")
+  "command" (.Get "command" | default "resize")
+  "class" (.Get "class" | default "m-0 p-4 bg-white rounded")
+  "webp" (.Get "webp")
+  "zoomable" (.Get "zoomable" | default "false")
+  "max_size" (int (.Get "max_size" | default 1600))
 ) -}}
-{{- $wrapLink := false -}}
-{{- $lbUrl := "" -}}
-{{- if eq (lower (.Get "zoomable" | default "false")) "true" -}}
-  {{- $lb := partial "helpers/resolve-lightbox-image.html" (dict "src" (.Get "src") "ctx" .Page "max_size" (int (.Get "max_size" | default 1600))) -}}
-  {{- if $lb.found -}}
-    {{- $wrapLink = true -}}
-    {{- $lbUrl = $lb.url -}}
-  {{- end -}}
-{{- end -}}
-{{- if $caption -}}
-<figure class="img-center">
-  {{- if $wrapLink -}}
-  <a href="{{ $lbUrl }}" class="glightbox lb-trigger no-style no-underline not-prose inline-block" data-gallery="page-gallery" data-type="image">{{- $rendered -}}</a>
-  {{- else -}}
-  {{- $rendered -}}
-  {{- end -}}
-  <figcaption>{{ $captionHtml }}</figcaption>
-</figure>
-{{- else if $wrapLink -}}
-<a href="{{ $lbUrl }}" class="glightbox lb-trigger no-style no-underline not-prose inline-block" data-gallery="page-gallery" data-type="image">{{- $rendered -}}</a>
-{{- else -}}
-{{- $rendered -}}
-{{- end -}}

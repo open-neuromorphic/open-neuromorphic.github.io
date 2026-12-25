@@ -91,6 +91,16 @@ PRESET_RULES = {
         "default_sample_limit": 2,
         "content_mode": "compact",
     },
+    "ui": {
+        "files": {
+            "ARCHITECTURE.md", "hugo.toml", "postcss.config.js", "tailwind.config.js",
+        },
+        "prefixes": (
+            "layouts/", "assets/scss/", "assets/js/", "config/_default/", "data/", "i18n/",
+        ),
+        "default_sample_limit": 0,
+        "content_mode": "none",
+    },
     "data": {
         "files": {"ARCHITECTURE.md", "hugo.toml"},
         "prefixes": (
@@ -113,13 +123,18 @@ PRESET_RULES = {
     },
 }
 
+LEGACY_FM_KEYS = ("active_contributors", "program_lead", "author_label", "legacy")
 OPTIONAL_FM_KEYS = [
-    "active_contributors", "program_lead", "author_label", "legacy", "date_end",
-    "last_active_year", "stewardship_target", "profile_badge", "featured_items",
+    "date_end", "last_active_year", "stewardship_target", "profile_badge", "featured_items",
     "hide_avatar", "hide_from_directory", "pronouns", "highlight_quote",
     "secondary_categories", "official_gcal", "upcoming_url", "speaker_slides",
     "speaker_notebook", "speaker_code", "speaker_paper", "math", "canonical", "meta_title",
 ]
+HUGO_BUILTIN_FM_KEYS = {
+    "title", "linkTitle", "description", "date", "lastmod", "publishDate", "expiryDate",
+    "draft", "aliases", "url", "slug", "weight", "cascade", "layout", "type", "sitemap",
+    "tags", "categories", "outputs", "keywords", "summary", "headless", "build",
+}
 LOW_CARD_ENUM_KEYS = (
     "status", "type", "layout", "org_type", "region", "resource_type",
     "content_source", "collaboration_network.status", "product.chip_type", "draft",
@@ -143,6 +158,11 @@ HTML_EMBED_RE = re.compile(r"<(?:img|video|iframe|figure|figcaption|source)\b[^>
 USED_ICON_RE = re.compile(r"-\s*\{\s*style:\s*([a-z0-9_-]+)\s*,\s*name:\s*([a-z0-9_-]+)\s*\}")
 FA_CLASS_RE = re.compile(r"\bfa-(solid|regular|brands)\s+fa-([a-z0-9-]+)|\bfa([srb])\s+fa-([a-z0-9-]+)")
 SCSS_CLASS_RE = re.compile(r"\.([a-zA-Z_][a-zA-Z0-9_-]*)")
+PARTIAL_CALL_RE = re.compile(r'\b(partialCached|partial)\s+"([^"]+)"')
+SCSS_IMPORT_RE = re.compile(r'@import\s+"([^"]+)"')
+RES_GET_RE = re.compile(r'resources\.Get\s+"([^"]+)"')
+PAGE_SCRIPT_RE = re.compile(r'helpers/page-script\.html"\s+"([^"]+)"')
+RECENT_COMMIT_FILES_CAP = 10
 
 STACK_HEADER = (
     "STACK: Hugo (Extended v0.163+, v0.146+ layout structure: layouts/_partials, "
@@ -170,7 +190,7 @@ RULES:
    - Never overwrite an excerpted (`compact`/`sampled`/`parsed`) file wholesale without requesting the full file first.
 3. Hugo invariants:
 {HUGO_INVARIANTS}
-4. Always include verification commands (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
+4. Always include verification commands (`python3 scripts/normalize_content.py --check`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
 
 SPEC_DIRECTIVE = f"""# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
 
@@ -181,7 +201,7 @@ RULES:
 2. Do NOT emit giant bash heredoc scripts, full-file dumps, or commit messages unless explicitly asked. Output:
    - Exact affected file paths, partial `INPUT CONTRACT` signatures, and frontmatter schema diffs.
    - Edge cases (dark/light mode, `partialCached` keys, `data/used_icons.yml`, caching, explicit DO NOT TOUCH boundaries).
-   - Verification checklist (`python3 scripts/normalize_content.py`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual QA).
+   - Verification checklist (`python3 scripts/normalize_content.py --check`, `node scripts/validateContent.js --strict`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, dark/light visual QA).
 3. Hugo invariants:
 {HUGO_INVARIANTS}"""
 
@@ -340,6 +360,9 @@ def get_git_metadata(cwd: str, extra_excludes: set[str], include_history: bool, 
                 if len(header) != 3:
                     continue
                 files_mod = [ln.strip() for ln in lines[1:] if re.match(r"^[A-Z][0-9]*\s+(.+)", ln.strip())]
+                if len(files_mod) > RECENT_COMMIT_FILES_CAP:
+                    extra = len(files_mod) - RECENT_COMMIT_FILES_CAP
+                    files_mod = files_mod[:RECENT_COMMIT_FILES_CAP] + [f"... (+{extra} more)"]
                 commits.append({"date": header[0], "sha": header[1], "subject": header[2], "files": files_mod})
         info["recent_commits"] = commits
     if is_meta:
@@ -374,6 +397,19 @@ def collect_hugo_stats_summary(root_dir: str) -> dict:
             raw = json.load(f)
         els = raw.get("htmlElements") or {}
         stat_classes = set(els.get("classes") or [])
+        counts = {
+            "tags": len(els.get("tags") or []),
+            "classes": len(stat_classes),
+            "ids": len(els.get("ids") or []),
+        }
+        if not stat_classes:
+            return {
+                "present": True,
+                "status": "empty_or_stale",
+                "mtime_utc": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
+                "bytes": st.st_size,
+                "counts": counts,
+            }
         scss_classes: set[str] = set()
         scss_root = os.path.join(root_dir, "assets", "scss")
         if os.path.isdir(scss_root):
@@ -396,11 +432,8 @@ def collect_hugo_stats_summary(root_dir: str) -> dict:
             "present": True,
             "mtime_utc": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
             "bytes": st.st_size,
-            "counts": {
-                "tags": len(els.get("tags") or []),
-                "classes": len(stat_classes),
-                "ids": len(els.get("ids") or []),
-            },
+            "status": "ok",
+            "counts": counts,
             "scss_custom_classes_missing_from_stats": missing[:60],
         }
     except Exception as exc:
@@ -474,14 +507,20 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
             diag["validate_content"] = {"exit_code": res.returncode, "output": lines[:80]}
 
     if os.path.isfile(os.path.join(root_dir, "scripts", "normalize_content.py")):
-        res = run_cmd([sys.executable, "scripts/normalize_content.py"], root_dir, timeout=15)
+        res = run_cmd([sys.executable, "scripts/normalize_content.py", "--check"], root_dir, timeout=15)
         if res is not None:
             lines = [ln.rstrip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()]
             diag["normalize_content"] = {"exit_code": res.returncode, "output": lines[:40]}
 
-    audit_path = os.path.join(root_dir, "scripts", "audit_contributors.py")
-    if os.path.isfile(audit_path):
-        res = run_cmd([sys.executable, "scripts/audit_contributors.py", "--json"], root_dir, timeout=15)
+    audit_js = os.path.join(root_dir, "scripts", "auditContributors.js")
+    audit_py = os.path.join(root_dir, "scripts", "audit_contributors.py")
+    audit_cmd = (
+        ["node", "scripts/auditContributors.js", "--json"]
+        if (os.path.isfile(audit_js) and shutil.which("node"))
+        else ([sys.executable, "scripts/audit_contributors.py", "--json"] if os.path.isfile(audit_py) else None)
+    )
+    if audit_cmd:
+        res = run_cmd(audit_cmd, root_dir, timeout=15)
         if res is not None:
             entry: dict = {"exit_code": res.returncode}
             try:
@@ -492,7 +531,7 @@ def collect_diagnostics(root_dir: str, preset: str | None, with_build_metrics: b
                 entry["error"] = (res.stderr or res.stdout).strip()[:200]
             diag["audit_contributors"] = entry
 
-    if preset in ("site", "meta"):
+    if preset in ("site", "ui", "meta"):
         diag["hugo_stats"] = collect_hugo_stats_summary(root_dir)
     if with_build_metrics:
         diag["build_metrics"] = collect_build_metrics(root_dir)
@@ -564,7 +603,7 @@ def extract_internal_links(segments: list[str]) -> list[str]:
     return sorted(found)
 
 
-def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_lines: int = 12) -> tuple[str, str | None]:
+def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_lines: int = 12) -> tuple[str, dict | None]:
     fm, body = split_frontmatter(content)
     if not body.strip():
         return content, None
@@ -627,11 +666,10 @@ def compact_markdown_content(content: str, min_body_chars: int = 600, min_body_l
         scan_plain(seg[pos:])
     if omitted_lines == 0 and omitted_blocks == 0:
         return content, None
-    parts = [pluralize(omitted_lines, "line"), f"~{omitted_words} words"]
+    omitted: dict = {"lines": omitted_lines, "words": omitted_words}
     if omitted_blocks:
-        parts.append(pluralize(omitted_blocks, "code block"))
-    note = f"compact-content: {', '.join(parts)} omitted; frontmatter, headings, shortcodes & image embeds retained"
-    return "\n\n".join(([fm] if fm else []) + (["\n".join(kept_blocks)] if kept_blocks else [])), note
+        omitted["code_blocks"] = omitted_blocks
+    return "\n\n".join(([fm] if fm else []) + (["\n".join(kept_blocks)] if kept_blocks else [])), omitted
 
 
 def clean_toml_content(content: str) -> str:
@@ -959,7 +997,7 @@ def _compute_unused_icons(root_dir: str, reg_icons: list[tuple[str, str]], parse
         esc = re.escape(name)
         pat = re.compile(
             rf"(?:fa-{esc}(?![a-z0-9-])|(?:solid|regular|brands)\s+{esc}(?![a-z0-9-])"
-            rf"|icon-(?:solid|regular|brands)-{esc}(?![a-z0-9-])|\"name\"\s+\"{esc}\""
+            rf"|icon-(?:solid|regular|brands)-{esc}(?![a-z0-9-])|\"(?:icon|icon_name|name)\"\s+\"{esc}\""
             rf"|(?:icon|name)\s*[:=]\s*[\"']?(?:fa[srb]?\s+|fa-(?:solid|regular|brands)\s+|(?:solid|regular|brands)\s+)?(?:fa-)?{esc}[\"']?(?![a-z0-9-]))",
             re.IGNORECASE,
         )
@@ -968,12 +1006,169 @@ def _compute_unused_icons(root_dir: str, reg_icons: list[tuple[str, str]], parse
     return sorted(unused)
 
 
+def _find_unread_fm_keys(root_dir: str, all_fm_keys: Counter) -> dict[str, int]:
+    layouts_dir = os.path.join(root_dir, "layouts")
+    if not os.path.isdir(layouts_dir):
+        return {}
+    chunks = [
+        Path(r, fn).read_text(encoding="utf-8", errors="replace")
+        for r, _, fs in os.walk(layouts_dir) for fn in fs
+        if fn.endswith((".html", ".xml", ".json"))
+    ]
+    blob = "\n".join(chunks)
+    unread: dict[str, int] = {}
+    for k, cnt in all_fm_keys.most_common():
+        if k in HUGO_BUILTIN_FM_KEYS:
+            continue
+        if not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(k)}(?![a-zA-Z0-9_-])", blob):
+            unread[k] = cnt
+    return unread
+
+
+def build_partial_graph(root_dir: str) -> dict:
+    layouts_dir = os.path.join(root_dir, "layouts")
+    partials_dir = os.path.join(layouts_dir, "_partials")
+    if not os.path.isdir(partials_dir):
+        return {}
+    partials: dict[str, dict] = {}
+    for r, _, fs in os.walk(partials_dir):
+        for fn in sorted(fs):
+            if not fn.endswith(".html"):
+                continue
+            full = os.path.join(r, fn)
+            key = os.path.relpath(full, partials_dir).replace("\\", "/")
+            txt = Path(full).read_text(encoding="utf-8", errors="replace")
+            m_out = re.search(r"OUTPUT:\s*(.+)", txt)
+            partials[key] = {
+                "cached": False,
+                "output": m_out.group(1).strip() if m_out else None,
+                "calls": set(),
+                "called_by": set(),
+            }
+    all_blobs: list[str] = []
+    for r, _, fs in os.walk(layouts_dir):
+        for fn in sorted(fs):
+            if not fn.endswith((".html", ".xml", ".json")):
+                continue
+            full = os.path.join(r, fn)
+            rel = os.path.relpath(full, root_dir).replace("\\", "/")
+            txt = Path(full).read_text(encoding="utf-8", errors="replace")
+            all_blobs.append(txt)
+            caller_p = rel[len("layouts/_partials/"):] if rel.startswith("layouts/_partials/") else None
+            for kind, raw_tgt in PARTIAL_CALL_RE.findall(txt):
+                tgt = raw_tgt if raw_tgt.endswith(".html") else f"{raw_tgt}.html"
+                if tgt in partials:
+                    if kind == "partialCached":
+                        partials[tgt]["cached"] = True
+                    partials[tgt]["called_by"].add(rel)
+                    if caller_p and caller_p in partials:
+                        partials[caller_p]["calls"].add(tgt)
+    blob = "\n".join(all_blobs)
+    out_partials: dict[str, dict] = {}
+    unreferenced: list[str] = []
+    for key in sorted(partials):
+        rec = partials[key]
+        callers = sorted(rec["called_by"])
+        if not callers and f'"{key}"' in blob:
+            callers = ["(dynamic)"]
+        entry: dict = {"callers": len(callers)}
+        if 0 < len(callers) <= 3:
+            entry["called_by"] = [c.removeprefix("layouts/") for c in callers]
+        if rec["cached"]:
+            entry["cached"] = True
+        if rec["calls"]:
+            entry["calls"] = sorted(rec["calls"])
+        if rec["output"]:
+            entry["output"] = rec["output"]
+        out_partials[key] = entry
+        if not callers:
+            unreferenced.append(key)
+    res: dict = {"total_partials": len(out_partials), "partials": out_partials}
+    if unreferenced:
+        res["unreferenced"] = unreferenced
+    return res
+
+
+def build_asset_graph(root_dir: str, parsed_content: dict[str, dict]) -> dict:
+    style_p = os.path.join(root_dir, "layouts", "_partials", "essentials", "style.html")
+    scss_pipeline = (
+        [x for x in RES_GET_RE.findall(Path(style_p).read_text(encoding="utf-8", errors="replace")) if x.startswith("scss/")]
+        if os.path.isfile(style_p) else []
+    )
+    main_scss = os.path.join(root_dir, "assets", "scss", "main.scss")
+    main_imports = (
+        SCSS_IMPORT_RE.findall(Path(main_scss).read_text(encoding="utf-8", errors="replace"))
+        if os.path.isfile(main_scss) else []
+    )
+    script_p = os.path.join(root_dir, "layouts", "_partials", "essentials", "script.html")
+    js_global = (
+        [x for x in RES_GET_RE.findall(Path(script_p).read_text(encoding="utf-8", errors="replace")) if x.startswith(("js/", "plugins/"))]
+        if os.path.isfile(script_p) else []
+    )
+    js_page_scoped: dict[str, list[str]] = defaultdict(list)
+    ref_blobs: list[str] = []
+    layouts_dir = os.path.join(root_dir, "layouts")
+    if os.path.isdir(layouts_dir):
+        for r, _, fs in os.walk(layouts_dir):
+            for fn in sorted(fs):
+                if fn.endswith((".html", ".xml")):
+                    full = os.path.join(r, fn)
+                    txt = Path(full).read_text(encoding="utf-8", errors="replace")
+                    ref_blobs.append(txt)
+                    rel = os.path.relpath(full, root_dir).replace("\\", "/")
+                    for js_path in PAGE_SCRIPT_RE.findall(txt):
+                        js_page_scoped[js_path].append(rel)
+    js_dir = os.path.join(root_dir, "assets", "js")
+    if os.path.isdir(js_dir):
+        for r, _, fs in os.walk(js_dir):
+            for fn in fs:
+                if fn.endswith(".js"):
+                    ref_blobs.append(Path(r, fn).read_text(encoding="utf-8", errors="replace"))
+    for info in parsed_content.values():
+        ref_blobs.append(info["raw_content"])
+    scss_classes: set[str] = set()
+    apply_refs: list[str] = []
+    scss_dir = os.path.join(root_dir, "assets", "scss")
+    if os.path.isdir(scss_dir):
+        for r, _, fs in os.walk(scss_dir):
+            for fn in fs:
+                if fn.endswith(".scss"):
+                    raw_lines = Path(r, fn).read_text(encoding="utf-8", errors="replace").splitlines()
+                    kept = []
+                    for ln in raw_lines:
+                        st = ln.strip()
+                        if st.startswith("@apply"):
+                            apply_refs.append(st)
+                        elif not st.startswith("//"):
+                            kept.append(ln)
+                    clean = re.sub(r"/\*[\s\S]*?\*/|'[^']*'|\"[^\"]*\"", "", "\n".join(kept))
+                    scss_classes.update(SCSS_CLASS_RE.findall(clean))
+    ref_blob = "\n".join(ref_blobs + apply_refs)
+    ignore = {
+        "dark", "group", "prose", "not-prose", "hover", "focus", "active",
+        "visible", "hidden", "reverse", "footnote-ref", "footnote-backref",
+    }
+    unused_scss = sorted(
+        c for c in scss_classes
+        if c not in ignore and not re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(c)}(?![a-zA-Z0-9_-])", ref_blob)
+    )
+    return {
+        "scss_pipeline": scss_pipeline,
+        "main_scss_imports": main_imports,
+        "js_global": js_global,
+        "js_page_scoped": {k: sorted(v) for k, v in sorted(js_page_scoped.items())},
+        "unused_scss_classes": unused_scss[:40],
+    }
+
+
 def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], include_graph: bool) -> tuple[dict, dict | None, list[tuple[str, str]]]:
     by_section: dict[str, dict] = {}
     sc_dir = os.path.join(root_dir, "layouts", "_shortcodes")
     defined_sc = sorted(os.path.splitext(f)[0] for f in os.listdir(sc_dir) if f.endswith((".html", ".md"))) if os.path.isdir(sc_dir) else []
     sc_usage: dict[str, dict] = {s: {"files": 0, "uses": 0, "samples": []} for s in defined_sc}
+    legacy_hits: dict[str, list[str]] = {k: [] for k in LEGACY_FM_KEYS}
     opt_hits: dict[str, list[str]] = {k: [] for k in OPTIONAL_FM_KEYS}
+    all_fm_keys: Counter = Counter()
     content_icons: set[str] = set()
 
     contributors: dict[str, dict] = {}
@@ -996,6 +1191,7 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
                 srec["subcategories"][sub_parts[0]] += 1
         for k in info["fm_keys"]:
             srec["fm_keys"][k] += 1
+            all_fm_keys[k] += 1
         for ek in LOW_CARD_ENUM_KEYS:
             val = _nested_get(fm, ek)
             if isinstance(val, (str, bool)) and str(val) != "":
@@ -1007,6 +1203,9 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
             if len(rec["samples"]) < 3:
                 rec["samples"].append(rel)
         content_icons.update(info["content_icons"])
+        for lk in LEGACY_FM_KEYS:
+            if _has_nonempty_key(fm, lk):
+                legacy_hits[lk].append(rel)
         for ok in OPTIONAL_FM_KEYS:
             if _has_nonempty_key(fm, ok):
                 opt_hits[ok].append(rel)
@@ -1105,6 +1304,8 @@ def build_census_and_graph(root_dir: str, parsed_content: dict[str, dict], inclu
         "shortcode_usage": dict(sorted(sc_usage.items())),
         "content_icons": sorted(content_icons),
         "unused_registered_icons": unused_icons,
+        "legacy_key_hits": {k: {"count": len(v), "paths": v[:10]} for k, v in legacy_hits.items() if v},
+        "unread_fm_keys": _find_unread_fm_keys(root_dir, all_fm_keys),
         "optional_key_hits": {
             k: ({"count": len(v), "paths": v} if len(v) <= 10 else {"count": len(v)})
             for k, v in opt_hits.items()
@@ -1310,11 +1511,11 @@ def assemble_files(
                     raw_content = raw_bytes.decode("utf-8", errors="replace").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
                     if not raw_content.strip():
                         continue
-                    content, mode, note = raw_content, "full", None
+                    content, mode, note, omitted = raw_content, "full", None, None
                     internal_links: list[str] = []
                     if content_mode == "compact" and is_leaf_md and not explicit_hit:
-                        content, note = compact_markdown_content(raw_content)
-                        if note:
+                        content, omitted = compact_markdown_content(raw_content)
+                        if omitted:
                             mode = "compact"
                             internal_links = (parsed_content.get(rel_path) or {}).get("internal_links") or []
                     if ext == ".toml":
@@ -1326,6 +1527,8 @@ def assemble_files(
                             mode, note = "sampled", f"sampled: auto-generated cache capped at {max_k} top-level keys"
                     byte_len = len(content.encode("utf-8"))
                     entry = {"mode": mode, "bytes": byte_len, "lines": content.count("\n") + 1, "sha256": raw_sha, "content": content}
+                    if omitted:
+                        entry["omitted"] = omitted
                     if note:
                         entry["note"] = note
                     if rel_path in inventory["siblings"]:
@@ -1359,7 +1562,8 @@ def assemble_files(
                 unbundled.append(f"{sd}/... ({rem} of {rem} leaf files elided)")
     unbundled.sort()
 
-    svgs_root = os.path.join(root_dir, "static", "plugins", "font-awesome", "svgs")
+    npm_svgs = os.path.join(root_dir, "node_modules", "@fortawesome", "fontawesome-free", "svgs")
+    svgs_root = npm_svgs if os.path.isdir(npm_svgs) else os.path.join(root_dir, "static", "plugins", "font-awesome", "svgs")
     svg_count = 0
     fa_catalog: dict[str, list[str]] = {}
     if os.path.isdir(svgs_root):
@@ -1436,11 +1640,11 @@ def build_meta_blocks(
         largest.append((fsize, lines, rel_path))
     repo_manifest = {"files": manifest_files, "binary_and_bulk_dirs": inventory["bulk_dirs"]}
     manifest_bytes = len(json.dumps(repo_manifest, separators=(",", ":")).encode("utf-8"))
-    extra_overhead = {"site": 8_000, "data": 35_000, "meta": manifest_bytes + 12_000}
+    extra_overhead = {"site": 15_000, "ui": 12_000, "data": 35_000, "meta": manifest_bytes + 18_000}
 
     preset_matrix: dict[str, dict] = {}
     site_coverage: dict[str, dict] = {}
-    for p_name in ("site", "data", "meta"):
+    for p_name in ("site", "ui", "data", "meta"):
         rule = PRESET_RULES[p_name]
         sel, el, cov, tl = compute_selection(inventory, parsed_content, p_name, [], None, rule["default_sample_limit"])
         bf, btd, _, _ = assemble_files(inventory, parsed_content, sel, rule["content_mode"], False, False, el, tl, reg_icons, root_dir, False, build_entries=True)
@@ -1485,9 +1689,14 @@ def build_system_prompt(preset: str | None, is_spec: bool, git_meta: dict, paylo
             f"destined for a `main` PR, warn the user about staging drift and recommend "
             f"regenerating on a clean `main` worktree or using `--spec` handoff to Antigravity."
         )
-    key_notes = ["`files[path]` (`mode`, `bytes`, `lines`, `sha256`, plus `content` or `fm` for `parsed` leaves, optional `note`/`siblings`/`og_variants`/`internal_links`/`headings`/`shortcodes`)"]
+    key_notes = [
+        "`files[path]` (`mode`, `bytes`, `lines`, `sha256`, `content` or `fm` for `parsed`, "
+        "`omitted` prose counts for `compact` leaves keeping FM/headings/shortcodes/embeds)"
+    ]
     for k, desc in (
-        ("content_census", "`content_census` (section counts, shortcode uses, unused icons, optional keys, KG summary)"),
+        ("partial_graph", "`partial_graph` (Hugo partial contracts, `cached`, `calls`, `callers`, `unreferenced`)"),
+        ("asset_graph", "`asset_graph` (SCSS pipeline, global vs page-scoped JS, `unused_scss_classes`)"),
+        ("content_census", "`content_census` (section counts, shortcodes, unused icons, `legacy_key_hits`, `unread_fm_keys`, optional keys, KG summary)"),
         ("entity_graph", "`entity_graph` (full contributors/orgs/hardware/software graph + `coverage_gaps`)"),
         ("repo_manifest", "`repo_manifest` (synthetic `/tmp` dry-run index + binary dir stats)"),
         ("meta_telemetry", "`meta_telemetry` (`preset_matrix`, `largest_files_repo`, `sampling_coverage`, `rule_hit_counts`, `usage_summary`)"),
@@ -1496,7 +1705,7 @@ def build_system_prompt(preset: str | None, is_spec: bool, git_meta: dict, paylo
     ):
         if k in payload_keys:
             key_notes.append(desc)
-    addendum = "JSON BUNDLE (schema v4): " + "; ".join(key_notes) + "."
+    addendum = "BUNDLE (schema v5): " + "; ".join(key_notes) + "."
     if not is_spec and preset != "meta":
         addendum += " When Python code execution is enabled, query the attached JSON and dry-run every patch anchor (`assert content.count(old) == 1`) against `files[path][\"content\"]` before emitting bash commands."
     parts.append(addendum)
@@ -1549,7 +1758,7 @@ def print_run_summary(
     files_lbl = f"{bundled_count} bundled" + (f", {elided_total} elided" if elided_total else "")
 
     print()
-    print(f"{bold('ONM Context Bundle')} {dim('(schema v4)')}  {cyan(f'[{preset_tag} / {mode_lbl}]')}  {dim(git_ref)}")
+    print(f"{bold('ONM Context Bundle')} {dim('(schema v5)')}  {cyan(f'[{preset_tag} / {mode_lbl}]')}  {dim(git_ref)}")
     print(f"  {dim('Output ')}  {output_file}")
     print(f"  {dim('Stats  ')}  {bold(f'{size_kb:,.1f} KB')}  |  ~{est_tokens:,} tokens  |  {files_lbl}  |  mode={content_mode}  |  {elapsed_ms:,} ms")
 
@@ -1582,7 +1791,8 @@ def print_run_summary(
             checks.append(f"contributors={ac['stats'].get('total_profiles', '?')}")
         hs = diagnostics.get("hugo_stats")
         if hs and hs.get("present"):
-            checks.append(f"hugo_stats={green('present')}")
+            hs_lbl = yellow("empty") if hs.get("status") == "empty_or_stale" else green("present")
+            checks.append(f"hugo_stats={hs_lbl}")
         bm = diagnostics.get("build_metrics")
         if bm and bm.get("build_ms") is not None:
             checks.append(f"hugo_build={bm['build_ms']}ms")
@@ -1601,12 +1811,36 @@ def print_run_summary(
     print()
 
 
+def render_text_bundle(ordered_payload: dict) -> str:
+    manifest = {k: v for k, v in ordered_payload.items() if k != "files"}
+    files_map = ordered_payload.get("files") or {}
+    chunks = [
+        '<manifest format="json">',
+        json.dumps(manifest, ensure_ascii=False, separators=(",", ":")),
+        "</manifest>",
+    ]
+    for rel_path, entry in files_map.items():
+        attrs = f'path="{rel_path}" mode="{entry.get("mode", "full")}" lines="{entry.get("lines", 0)}"'
+        body = (
+            entry["content"]
+            if "content" in entry
+            else json.dumps(
+                {k: v for k, v in entry.items() if k not in ("mode", "bytes", "lines", "sha256")},
+                ensure_ascii=False, separators=(",", ":"),
+            )
+        )
+        chunks.append(f"<file {attrs}>\n{body}\n</file>")
+    return "\n".join(chunks) + "\n"
+
+
 def parse_args() -> argparse.Namespace:
-    description = """Generate a schema v4 JSON context bundle (.txt) for AI Studio and Antigravity.
+    description = """Generate a schema v5 context bundle (.txt) for AI Studio and Antigravity.
 
 PRESETS (pick one, or omit for 'site'):
   site   (default) Full layouts/SCSS/JS/config/data/scripts + schema-coverage
-                   content exemplars (best for UI, refactors, SEO/JSON-LD, audits).
+                   content exemplars (best for cross-cutting refactors & audits).
+  ui               Focused layouts/SCSS/JS/config/data + partial/asset graphs
+                   (no scripts/content/CI; ~25-40% smaller for template/style/JS work).
   data             All content frontmatter parsed as JSON + entity graph + logic
                    partials & schemas (best for HW/SW PRs, ORCID & KG research).
   meta             generate_context.py + CI/scripts + repo_manifest + preset
@@ -1632,10 +1866,10 @@ Legacy aliases still accepted with deprecation notice: feature/core/redesign -> 
     g_preset = parser.add_argument_group("Presets & Handoff")
     g_preset.add_argument(
         "--preset",
-        choices=["site", "data", "meta", "feature", "core", "redesign", "bulk-content"],
-        metavar="{site,data,meta}",
+        choices=["site", "ui", "data", "meta", "feature", "core", "redesign", "bulk-content"],
+        metavar="{site,ui,data,meta}",
         default=None,
-        help="Bundle preset: site (default), data, or meta.",
+        help="Bundle preset: site (default), ui, data, or meta.",
     )
     g_preset.add_argument("--spec", action="store_true", help="Emit an Antigravity Handoff Spec directive instead of bash patches.")
     g_preset.add_argument("--mode", choices=["code", "spec"], default=None, help="Sibling-repo alias for --spec ('code' or 'spec').")
@@ -1655,6 +1889,7 @@ Legacy aliases still accepted with deprecation notice: feature/core/redesign -> 
 
     g_out = parser.add_argument_group("Output & Delivery")
     g_out.add_argument("-o", "--output", "--out", dest="output", default=None, help="Override output file path.")
+    g_out.add_argument("--format", choices=["json", "text"], default="json", help="Output format: json (default, Python dry-runnable) or text (unescaped file blocks).")
     g_out.add_argument("--clipboard", action=argparse.BooleanOptionalAction, default=True, help="Copy output file URI to Linux clipboard. (default: on)")
     g_out.add_argument("--prompt", action=argparse.BooleanOptionalAction, default=True, help="Include system_prompt in the bundle JSON. (default: on)")
     return parser.parse_args()
@@ -1710,6 +1945,9 @@ def main() -> None:
     inventory = walk_repo(SCRIPT_DIR, extra_excludes)
     parsed_content = parse_all_content(SCRIPT_DIR, inventory["content_md_files"])
     content_census, entity_graph, reg_icons = build_census_and_graph(SCRIPT_DIR, parsed_content, effective_preset == "data")
+    include_graphs = effective_preset in ("site", "ui", "meta")
+    partial_graph = build_partial_graph(SCRIPT_DIR) if include_graphs else None
+    asset_graph = build_asset_graph(SCRIPT_DIR, parsed_content) if include_graphs else None
     changed_files = get_changed_files_since(args.since, SCRIPT_DIR) if since_active else None
     selected, elided, _, total_leaves = compute_selection(inventory, parsed_content, effective_preset, args.paths, changed_files, sample_limit)
     bundled_files, by_top_dir, unbundled_paths, asset_map = assemble_files(
@@ -1728,7 +1966,7 @@ def main() -> None:
     )
 
     payload: dict = {
-        "schema_version": 4,
+        "schema_version": 5,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "generate_context.py",
         "git": git_meta,
@@ -1736,12 +1974,16 @@ def main() -> None:
             "preset": effective_preset, "is_spec": is_spec, "paths": args.paths,
             "since": args.since, "sample_limit": sample_limit, "full_content": args.full_content,
             "full_data": args.full_data, "diagnostics": args.diagnostics,
-            "build_metrics": args.build_metrics, "icon_catalog": args.icon_catalog,
+            "build_metrics": args.build_metrics, "icon_catalog": args.icon_catalog, "format": args.format,
         },
         "stats": {"bundled_files": len(bundled_files), "by_top_dir": by_top_dir, "elided_content": elided},
     }
     if diagnostics is not None:
         payload["diagnostics"] = diagnostics
+    if partial_graph is not None:
+        payload["partial_graph"] = partial_graph
+    if asset_graph is not None:
+        payload["asset_graph"] = asset_graph
     payload["content_census"] = content_census
     if entity_graph is not None:
         payload["entity_graph"] = entity_graph
@@ -1761,7 +2003,11 @@ def main() -> None:
         if k not in ordered_payload:
             ordered_payload[k] = v
 
-    output = json.dumps(ordered_payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    output = (
+        render_text_bundle(ordered_payload)
+        if args.format == "text"
+        else json.dumps(ordered_payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    )
     if os.path.dirname(output_file):
         os.makedirs(os.path.dirname(output_file), exist_ok=True)
     with open(output_file, "w", encoding="utf-8") as f:

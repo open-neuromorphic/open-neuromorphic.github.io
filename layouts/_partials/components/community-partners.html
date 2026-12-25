@@ -10,16 +10,24 @@
 
   {{- $items := slice -}}
   {{- range $supporter := $supporters -}}
-    {{- $display_name := $supporter.name -}}
-    {{- $display_page_path := $supporter.page_path -}}
-    {{- $display_slug := $supporter.slug | default "" -}}
+    {{- $primary := partial "helpers/resolve-supporter-page.html" (dict
+      "slug" ($supporter.slug | default "")
+      "org_slug" ($supporter.org_slug | default "")
+      "page_path" ($supporter.page_path | default "")
+      "website" ($supporter.website | default "")
+      "name" ($supporter.name | default "")
+      "logo" ($supporter.logo | default "")
+    ) -}}
+    {{- $target := $primary -}}
     {{- if $supporter.hero_display -}}
-      {{- $display_name = $supporter.hero_display.name -}}
-      {{- $display_page_path = $supporter.hero_display.page_path -}}
-      {{- $display_slug = $supporter.hero_display.slug | default $display_slug -}}
+      {{- $target = partial "helpers/resolve-supporter-page.html" (dict
+        "slug" ($supporter.hero_display.slug | default ($supporter.slug | default ""))
+        "page_path" ($supporter.hero_display.page_path | default "")
+        "name" ($supporter.hero_display.name | default $primary.name)
+        "logo" ($supporter.logo | default $primary.logo)
+      ) -}}
     {{- end -}}
 
-    {{- $target := partial "helpers/resolve-supporter-page.html" (dict "slug" $display_slug "page_path" $display_page_path "name" $display_name) -}}
     {{- with $target.page -}}
       {{- $page := . -}}
       {{- $slug := partial "helpers/page-slug.html" $page -}}
@@ -33,12 +41,16 @@
           {{- end -}}
         {{- end -}}
       {{- end -}}
-      {{- with $supporter.logo -}}
-        {{- $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
+      {{- $logoSrc := $supporter.logo | default $target.logo | default $primary.logo -}}
+      {{- if $logoSrc -}}
+        {{- $img := partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
+        {{- if and (not $img.found) $primary.page -}}
+          {{- $img = partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $primary.page "command" "Fit" "size" "150x50 webp Lanczos") -}}
+        {{- end -}}
         {{- if $img.found -}}
           {{- $items = $items | append (dict
             "href" $page.RelPermalink
-            "name" $display_name
+            "name" $target.name
             "description" $page.Description
             "contributions" (delimit $contribution_strings "<br>")
             "img_url" $img.url

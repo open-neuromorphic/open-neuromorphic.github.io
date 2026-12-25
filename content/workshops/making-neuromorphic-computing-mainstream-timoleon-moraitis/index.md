@@ -6,15 +6,8 @@ date: 2023-11-16
 video: 5qctRLrVTKg
 description: "SoftHebb learning and short-term plasticity mechanisms improve state-of-the-art AI performance on dynamic tasks without relying on non-local backpropagation."
 image: workshop-thumbnail-default.png
-type: "workshops"
 experience_tags: ["researcher", "advanced"]
 expertise_tags: ["neuroscience", "algorithms-learning", "machine-learning"]
-content_source: "talk-summary"
-summary_points:
-  - "Approximating standard deep learning purely for energy efficiency inherently limits neuromorphic computing's potential."
-  - "SoftHebb uses localized Hebbian plasticity and Winner-Take-All competition to train deep networks without backpropagation."
-  - "Networks trained with SoftHebb demonstrate striking natural resilience to adversarial attacks compared to standard backprop models."
-  - "Implementing short-term plasticity optimally models dynamic environments, solving tasks historically out of reach for neuromorphic systems."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

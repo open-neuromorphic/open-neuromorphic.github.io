@@ -8,15 +8,9 @@ video: kOiyRtvPO2Q
 image: hands-on-sinabs-speck.png
 software_tags: ["sinabs", "snntorch"]
 hardware_tags: ["speck-synsense"]
-type: workshops
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "digital-hardware", "snn", "computer-vision", "sensory"]
 field_of_application_tags: ["iot", "consumer-electronics"]
-summary_points:
-  - "End-to-end demonstration of training an SNN in PyTorch using Sinabs and deploying it to the Speck chip."
-  - "Event camera data is converted into sparse frames to leverage standard batching and stateless deep learning layers."
-  - "Using the Exodus backend drastically accelerates Backpropagation Through Time (BPTT) training speeds."
-  - "On-chip deployment includes post-training quantization to 8-bit weights and automated mapping of model layers to physical cores."
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"

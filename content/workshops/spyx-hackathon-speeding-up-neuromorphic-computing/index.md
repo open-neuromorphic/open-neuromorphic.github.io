@@ -8,14 +8,8 @@ software_tags: ["spyx", "snntorch", "norse", "nengo"]
 speaker_code: https://github.com/kmheckel/spyx
 image: workshop-thumbnail-default.png
 description: "Spyx is a JAX-based SNN framework that leverages JIT compilation to fuse training loops and execute entirely on the GPU, reducing training times to minutes."
-type: "workshops"
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["snn", "software", "machine-learning"]
-summary_points:
-  - "Spyx is a JAX-based SNN framework that uses Just-In-Time (JIT) compilation to run entire training loops on the GPU."
-  - "By avoiding CPU-GPU data transfers, Spyx enables training spiking networks for hundreds of epochs in a matter of minutes."
-  - "The library integrates smoothly with the broader JAX ecosystem, including Optax for deep learning optimization and Evosax for neuroevolution."
-  - "Spyx supports the Neuromorphic Intermediate Representation (NIR), allowing seamless deployment to low-power hardware."
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"

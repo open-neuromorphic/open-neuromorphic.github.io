@@ -1,3 +1,4 @@
+{{- .Page.Store.Set "has_codeblock" true -}}
 <div class="code-block-wrapper group relative">
   {{ highlight .Inner .Type .Options }}
   <button type="button" class="copy-code-button" aria-label="Copy code to clipboard">

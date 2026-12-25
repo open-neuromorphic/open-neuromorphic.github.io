@@ -246,8 +246,8 @@
 .contrib-filter-btn {
   @apply cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/50 dark:hover:text-darkmode-primary dark:focus-visible:ring-darkmode-primary;
   &.is-active {
-    background-color: #4f46e5;
-    border-color: #4f46e5;
+    background-color: var(--color-primary-strong);
+    border-color: var(--color-primary-strong);
     @apply text-white;
   }
 }
@@ -410,15 +410,11 @@
 }
 
 .content-panel {
-  @apply bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md;
+  @apply bg-theme-light dark:bg-darkmode-theme-light rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm;
 }
 
 .support-badge {
   @apply bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300 border border-blue-400;
-}
-
-.meta-icon-img {
-  @apply inline h-[30px];
 }
 
 .section-title {
@@ -444,12 +440,6 @@ div.chart {
   margin-bottom: 1rem;
   overflow-x: auto;
   svg { display: inherit; }
-}
-
-.toc {
-  position: sticky;
-  top: 7rem;
-  align-self: start;
 }
 
 #tableOfContentContainer {
