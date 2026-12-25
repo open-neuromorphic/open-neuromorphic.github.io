@@ -1,5 +1,4 @@
 ---
-active_product: false
 title: μBrain by imec
 product_name: μBrain
 description: >-
