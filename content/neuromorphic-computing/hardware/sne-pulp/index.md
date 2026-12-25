@@ -1,5 +1,4 @@
 ---
-active_product: true
 title: SNE - PULP Platform (ETH Zurich & University of Bologna)
 product_name: SNE (Sparse Neural Engine)
 description: >-
