@@ -10,8 +10,10 @@
 {{- with site.Home.OutputFormats.Get "KnowledgeGraph" }}
 - [Site Knowledge Graph (JSON)]({{ .Permalink }}): Structured entities and cross-references for organizations, contributors, software, hardware, events, initiatives, blog posts, and ONR papers.
 {{- end }}
-{{- with site.Home.OutputFormats.Get "SearchIndex" }}
-- [Search Index (JSON)]({{ .Permalink }}): Full-text search index across all site sections.
+{{- with site.SearchClient }}
+  {{- $sc := . }}
+  {{- if hugo.IsProduction }}{{- $sc = $sc | minify | fingerprint }}{{- end }}
+- [Search Client (ESM)]({{ $sc.Permalink }}): Native Hugo chunked full-text search client across all site sections.
 {{- end }}
 - [XML Sitemap]({{ "sitemap.xml" | absURL }})
 {{- with site.Home.OutputFormats.Get "videoSitemap" }}
