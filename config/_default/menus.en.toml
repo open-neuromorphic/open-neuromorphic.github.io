@@ -1,14 +1,12 @@
 [[main]]
 name = "Explore Resources"
-url = "/neuromorphic-computing/"
 weight = 1
-hasChildren = true
 identifier = "explore-resources"
 
 [[main]]
 parent = "explore-resources"
 name = "Computing Hub"
-url = "/neuromorphic-computing/"
+pageRef = "/neuromorphic-computing"
 weight = 1
 [main.params]
 icon = "fas fa-brain"
@@ -17,7 +15,7 @@ description = "Your central guide to the world of neuromorphic computing."
 [[main]]
 parent = "explore-resources"
 name = "Hardware Guide"
-url = "/neuromorphic-computing/hardware/"
+pageRef = "/neuromorphic-computing/hardware"
 weight = 2
 [main.params]
 icon = "fas fa-microchip"
@@ -26,7 +24,7 @@ description = "Explore specs and papers for cutting-edge neuromorphic hardware."
 [[main]]
 parent = "explore-resources"
 name = "Software Guide"
-url = "/neuromorphic-computing/software/"
+pageRef = "/neuromorphic-computing/software"
 weight = 3
 [main.params]
 icon = "fas fa-code"
@@ -35,7 +33,7 @@ description = "Discover SNN frameworks and event-based data tools."
 [[main]]
 parent = "explore-resources"
 name = "Key Challenges Mission Board"
-url = "/getting-involved/solving-neuromorphic-computings-key-challenges/"
+pageRef = "/getting-involved/solving-neuromorphic-computings-key-challenges"
 weight = 4
 [main.params]
 icon = "fas fa-bullseye"
@@ -44,7 +42,7 @@ description = "Tackle key problems in neuromorphic computing with community-driv
 [[main]]
 parent = "explore-resources"
 name = "Community Peer Review (ONR)"
-url = "/neuromorphic-computing/research/"
+pageRef = "/neuromorphic-computing/research"
 weight = 5
 [main.params]
 icon = "fas fa-award"
@@ -53,7 +51,7 @@ description = "A community-driven peer review program for open and reproducible 
 [[main]]
 parent = "explore-resources"
 name = "Hacking Hours"
-url = "/neuromorphic-computing/hacking-hours/"
+pageRef = "/neuromorphic-computing/hacking-hours"
 weight = 6
 [main.params]
 icon = "fas fa-terminal"
@@ -62,7 +60,7 @@ description = "Live coding sessions exploring neuromorphic software."
 [[main]]
 parent = "explore-resources"
 name = "Student Talks"
-url = "/neuromorphic-computing/student-talks/"
+pageRef = "/neuromorphic-computing/student-talks"
 weight = 7
 [main.params]
 icon = "fas fa-graduation-cap"
@@ -71,7 +69,7 @@ description = "Presentations by students and early-career researchers."
 [[main]]
 parent = "explore-resources"
 name = "Workshops"
-url = "/workshops/"
+pageRef = "/workshops"
 weight = 8
 [main.params]
 icon = "fas fa-chalkboard-user"
@@ -80,7 +78,7 @@ description = "Expert-led workshops on key neuromorphic topics."
 [[main]]
 parent = "explore-resources"
 name = "Contributors"
-url = "/contributors/"
+pageRef = "/contributors"
 weight = 9
 [main.params]
 icon = "fas fa-user-group"
@@ -88,105 +86,104 @@ description = "Meet the people building the Open Neuromorphic community."
 
 [[main]]
 name = "Blog"
-url = "/blog/"
+pageRef = "/blog"
 weight = 2
 
 [[main]]
 name = "About"
 identifier = "about"
-hasChildren = true
 weight = 3
 
 [[main]]
 parent = "about"
 name = "About Open Neuromorphic"
-url = "/about/"
+pageRef = "/about"
 weight = 1
 
 [[main]]
 parent = "about"
 name = "Getting Involved"
-url = "/getting-involved/"
+pageRef = "/getting-involved"
 weight = 2
 
 [[main]]
 parent = "about"
 name = "Volunteer Opportunities"
-url = "/volunteer-opportunities/"
+pageRef = "/volunteer-opportunities"
 weight = 3
 
 [[main]]
 parent = "about"
 name = "Supporters"
-url = "/supporters/"
+pageRef = "/supporters"
 weight = 4
 
 [[main]]
 parent = "about"
 name = "ONM Initiatives"
-url = "/neuromorphic-computing/initiatives/"
+pageRef = "/neuromorphic-computing/initiatives"
 weight = 5
 
 [[main]]
 parent = "about"
 name = "Community Resources"
-url = "/neuromorphic-computing/community-resources/"
+pageRef = "/neuromorphic-computing/community-resources"
 weight = 6
 
 [[main]]
 parent = "about"
 name = "Governance"
-url = "/about/governance/"
+pageRef = "/about/governance"
 weight = 7
 
 [[footer_explore]]
 name = "Neuromorphic Computing Hub"
-url = "/neuromorphic-computing/"
+pageRef = "/neuromorphic-computing"
 weight = 1
 [[footer_explore]]
 name = "Hardware Guide"
-url = "/neuromorphic-computing/hardware/"
+pageRef = "/neuromorphic-computing/hardware"
 weight = 2
 [[footer_explore]]
 name = "Software Guide"
-url = "/neuromorphic-computing/software/"
+pageRef = "/neuromorphic-computing/software"
 weight = 3
 [[footer_explore]]
 name = "ONM Blog"
-url = "/blog/"
+pageRef = "/blog"
 weight = 4
 [[footer_explore]]
 name = "Community Peer Review (ONR)"
-url = "/neuromorphic-computing/research/"
+pageRef = "/neuromorphic-computing/research"
 weight = 5
 [[footer_explore]]
 name = "ONM Initiatives"
-url = "/neuromorphic-computing/initiatives/"
+pageRef = "/neuromorphic-computing/initiatives"
 weight = 6
 
 [[footer_community]]
 name = "Get Involved"
-url = "/getting-involved/"
+pageRef = "/getting-involved"
 weight = 1
 [[footer_community]]
 name = "Workshops"
-url = "/workshops/"
+pageRef = "/workshops"
 weight = 2
 [[footer_community]]
 name = "Student Talks"
-url = "/neuromorphic-computing/student-talks/"
+pageRef = "/neuromorphic-computing/student-talks"
 weight = 3
 [[footer_community]]
 name = "Hacking Hours"
-url = "/neuromorphic-computing/hacking-hours/"
+pageRef = "/neuromorphic-computing/hacking-hours"
 weight = 4
 [[footer_community]]
 name = "Contributors"
-url = "/contributors/"
+pageRef = "/contributors"
 weight = 5
 [[footer_community]]
 name = "Community Peer Review (ONR)"
-url = "/neuromorphic-computing/research/"
+pageRef = "/neuromorphic-computing/research"
 weight = 6
 [[footer_community]]
 name = "Join Our Discord"
@@ -195,17 +192,17 @@ weight = 7
 
 [[footer_legal]]
 name = "About Open Neuromorphic"
-url = "/about/"
+pageRef = "/about"
 weight = 1
 [[footer_legal]]
 name = "Code of Conduct"
-url = "/code-of-conduct/"
+pageRef = "/code-of-conduct"
 weight = 2
 [[footer_legal]]
 name = "Privacy Policy"
-url = "/privacy/"
+pageRef = "/privacy"
 weight = 3
 [[footer_legal]]
 name = "Terms & Conditions"
-url = "/terms-conditions/"
+pageRef = "/terms-conditions"
 weight = 4

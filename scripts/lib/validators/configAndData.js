@@ -27,7 +27,7 @@ async function auditConfigAndDataLinks(root, validPaths) {
     [path.join(root, 'data/nav_sidebars.toml'), ['path']],
     [path.join(root, 'data/homepage.toml'), ['cta_link', 'url', 'link']],
     [path.join(root, 'data/supporters.toml'), ['page_path']],
-    [path.join(root, 'config/_default/menus.en.toml'), ['url']],
+    [path.join(root, 'config/_default/menus.en.toml'), ['url', 'pageRef']],
   ];
   const taxonomyPrefixes = ['tags/', 'categories/', 'authors/'];
   const broken = [];

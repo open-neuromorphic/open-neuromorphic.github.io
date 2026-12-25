@@ -37,6 +37,8 @@ noJSConfigInAssets = false
 useResourceCacheWhen = 'fallback'
 [build.buildStats]
 enable = true
+[build.cleanDestinationDir]
+enable = true
 [[build.cachebusters]]
 source = '(postcss|tailwind)\.config\.js'
 target = 'css'
@@ -78,6 +80,12 @@ maxAge = "720h"
 [markup.goldmark.renderer]
 unsafe = true
 
+[markup.goldmark.extensions.passthrough]
+enable = true
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]'], ['$$', '$$']]
+inline = [['\(', '\)'], ['$', '$']]
+
 [markup.highlight]
 style = 'github-dark'
 
@@ -116,6 +124,35 @@ filename = 'sitemap.xml'
 
 [Taxonomies]
 tag = "tags"
+
+[related]
+includeNewer = true
+threshold = 1
+toLower = true
+
+[[related.indices]]
+name = "software_tags"
+weight = 100
+
+[[related.indices]]
+name = "hardware_tags"
+weight = 100
+
+[[related.indices]]
+name = "expertise_tags"
+weight = 80
+
+[[related.indices]]
+name = "field_of_application_tags"
+weight = 80
+
+[[related.indices]]
+name = "tags"
+weight = 80
+
+[[related.indices]]
+name = "date"
+weight = 10
 
 [services]
 [services.rss]

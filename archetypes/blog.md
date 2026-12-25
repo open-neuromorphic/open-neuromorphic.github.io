@@ -12,7 +12,7 @@ draft: true
 author:
   - "contributor-slug" # Folder slug under content/contributors/, or full name for external authors
 showTableOfContents: true
-math: false # Set to true to load KaTeX math rendering
+math: false # Set to true to enable inline $...$ LaTeX ($$...$$ works automatically)
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
 # software_tags: []
 # hardware_tags: []

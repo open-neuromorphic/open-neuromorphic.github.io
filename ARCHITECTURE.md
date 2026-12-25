@@ -19,7 +19,7 @@
 | `community-projects` | `content/getting-involved/solving-neuromorphic-computings-key-challenges/` | — | `layout: "community-projects"` | `layouts/community-projects.html` |
 
 * **Declarative Schema Registry (`data/schema.toml`)**: Single source of truth for content enums, contributor fields, required site links, section cascades, non-event deliverable labels, and deprecated front-matter keys—consumed by Hugo (`content-type-label.html`, `author-card.html`) and Node (`validateContent.js`, `normalizeContent.js`, `buildSiteGraph.js`).
-* **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides or redundant cascaded `type:` keys (pruned automatically by `normalizeContent.js`). `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
+* **Uniform Bundles & Permalinks**: All leaf entries (including `initiatives`) live as leaf bundles (`<slug>/index.md`) without front-matter `url:` overrides or redundant cascaded `type:` keys (pruned automatically by `normalizeContent.js`). `content/neuromorphic-computing/hacking-hours/` publishes under `/neuromorphic-computing/software/hacking-hours/` via `[[permalinks]]` in `config/_default/hugo.toml`, with `/neuromorphic-computing/hacking-hours/*` redirecting there via `_index.md` alias and `data/redirects.toml`.
 
 ## Contributor, Governance & Initiative Schema
 
@@ -32,7 +32,7 @@
 
 ## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/css/`)
 
-* **Single source of design tokens**: `data/theme.json` defines light/dark colors (including accessible `primary_strong`, `primary_hover`, `primary_soft`, `link`, and `link_hover`) and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `layouts/_partials/essentials/head.html` injects them as CSS custom properties consumed by `buttons.css`, `typography.css`, `components.css`, and `features.css`.
+* **Single source of design tokens**: `data/theme.json` defines light/dark colors (including accessible `primary_strong`, `primary_hover`, `primary_soft`, `link`, and `link_hover`) and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `assets/css/tokens.css` (compiled via `resources.ExecuteAsTemplate` in `style.html`) injects them as CSS custom properties consumed by `buttons.css`, `typography.css`, `components.css`, and `features.css`.
 * **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs, contributor filters) are never purged.
 * **Layered pure CSS (`assets/css/` + `tailwindcss/nesting`)**: Concatenated in
   `layouts/_partials/essentials/style.html` (`main.css` + layered stylesheets) and compiled via `css.PostCSS`.
@@ -60,7 +60,7 @@
 * `parse-fa-class.html`: Splits Font Awesome class strings into `(style, name)` for `icon.html`.
 * `get-event-hosts.html`: Extracts deduplicated host credits from `production_credits` excluding featured authors.
 * `content-type-label.html`: Resolves singular/plural badge labels for events, blog posts, resources, and papers.
-* `katex.html`: Emits KaTeX stylesheet and deferred auto-render scripts when `math: true`.
+* `katex.html`: Emits KaTeX CSS when build-time `transform.ToMath` (`render-passthrough.html` / `math.html`) sets `has_math` or `math: true`.
 
 ## Cached Logic Partials (`layouts/_partials/logic/`)
 
@@ -90,7 +90,7 @@
 * Use `hugo.Data` (never `site.Data` / `.Site.Data`).
 * Resolve all internal links via `helpers/resolve-link.html` or `site.GetPage` (never `relLangURL`).
 * Keep business logic in `layouts/_partials/logic/` (`partialCached` where site-wide) using `newScratch` and strict `INPUT CONTRACT` headers (`snake_case` keys with `ctx` for `Page` context; no legacy parameter fallbacks).
-* Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` `createDialog`/focus-trap helpers; `essentials/script.html` concatenates only the 4 site-wide scripts while feature scripts—`youtube-lite`, `lightbox-init`, `copy-code`, `calendar-dropdown`, `local-time`, `toc-scrollspy`, `og-image-modal`, `charts`, `katex-init`—and `essentials/og-modal.html` load conditionally via `.Page.Store` flags in `baseof.html` and `helpers/page-script.html`).
+* Interactive behaviors live in `assets/js/` (`ui-core.js` provides shared `window.ONM` `createDialog`/focus-trap helpers; `essentials/script.html` concatenates only the 4 site-wide scripts while feature scripts—`youtube-lite`, `lightbox-init`, `copy-code`, `calendar-dropdown`, `local-time`, `toc-scrollspy`, `og-image-modal`, `charts`—and `essentials/og-modal.html` load conditionally via `.Page.Store` flags in `baseof.html` and `helpers/page-script.html`).
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, CSS/asset conventions, theme tokens, decorative comments, and partial references).
 * All CI/automation tooling runs on Node.js (`scripts/buildSiteGraph.js`, `scripts/validateContent.js`, `scripts/normalizeContent.js`, `scripts/auditContributors.js`, OG/GitHub pipelines; `normalize_content.py` and `audit_contributors.py` are thin shims). Shared utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `loadEventTypes`, `extractPersonRefsFromFrontMatter`, `TZ_IANA_MAP`, `findFilesWithExt`, `toPosixRel`) live in `scripts/lib/utils.js`, with event types driven centrally from `data/event-types.toml`.
 * Run before committing:

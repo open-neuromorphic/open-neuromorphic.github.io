@@ -78,29 +78,7 @@
 {{ end }}
 {{ end }}
 
-{{ if .Params.math }}
+{{ if and .IsPage (ne .Kind "404") }}{{ $noop := .WordCount }}{{ end }}
+{{ if or .Params.math (.Store.Get "has_math") }}
 {{ partial "helpers/katex.html" . }}
 {{ end }}
-
-<style>
-  :root {
-    --color-primary: {{ hugo.Data.theme.colors.default.theme_color.primary }};
-    --color-primary-strong: {{ hugo.Data.theme.colors.default.theme_color.primary_strong }};
-    --color-primary-hover: {{ hugo.Data.theme.colors.default.theme_color.primary_hover }};
-    --color-primary-soft: {{ hugo.Data.theme.colors.default.theme_color.primary_soft }};
-    --color-secondary: {{ hugo.Data.theme.colors.default.theme_color.secondary }};
-    --color-accent: {{ hugo.Data.theme.colors.default.theme_color.accent }};
-    --color-link: {{ hugo.Data.theme.colors.default.theme_color.link }};
-    --color-link-hover: {{ hugo.Data.theme.colors.default.theme_color.link_hover }};
-  }
-  .dark {
-    --color-primary: {{ hugo.Data.theme.colors.darkmode.theme_color.primary }};
-    --color-primary-strong: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_strong }};
-    --color-primary-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_hover }};
-    --color-primary-soft: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_soft }};
-    --color-secondary: {{ hugo.Data.theme.colors.darkmode.theme_color.secondary }};
-    --color-accent: {{ hugo.Data.theme.colors.darkmode.theme_color.accent }};
-    --color-link: {{ hugo.Data.theme.colors.darkmode.theme_color.link }};
-    --color-link-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.link_hover }};
-  }
-</style>

@@ -1,8 +1,18 @@
 {{/* INPUT CONTRACT
 . (any) — compiles layered CSS + TailwindCSS via PostCSS into site-wide cached stylesheet link
 */}}
+{{ $styles := slice }}
+{{ with resources.Get "css/main.css" }}
+  {{ $styles = $styles | append . }}
+{{ else }}
+  {{ errorf "style.html: missing stylesheet asset \"css/main.css\"" }}
+{{ end }}
+{{ with resources.Get "css/tokens.css" }}
+  {{ $styles = $styles | append (. | resources.ExecuteAsTemplate "css/tokens.rendered.css" dict) }}
+{{ else }}
+  {{ errorf "style.html: missing stylesheet asset \"css/tokens.css\"" }}
+{{ end }}
 {{ $files := slice
-  "css/main.css"
   "css/fonts.css"
   "css/base.css"
   "css/components.css"
@@ -13,7 +23,6 @@
   "css/typography.css"
   "css/lightbox.css"
 }}
-{{ $styles := slice }}
 {{ range $files }}
   {{ with resources.Get . }}
     {{ $styles = $styles | append . }}

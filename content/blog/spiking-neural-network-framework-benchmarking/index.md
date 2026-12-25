@@ -13,6 +13,8 @@ author:
 image: neurons-race.png
 tags: ["snn", "framework", "library", "pytorch", "JAX"]
 software_tags: ["spyx", "snntorch", "lava", "sinabs", "rockpool", "norse"]
+aliases:
+  - "/p/snn-library-benchmarks/"
 ---
 
 ## Introduction 

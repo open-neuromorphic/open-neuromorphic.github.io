@@ -9,6 +9,8 @@ author:
 image: banner.png
 tags: ["hardware", "digital", "spiking", "snn", "rtl", "verilog", "AI", "machine learning"]
 hardware_tags: ["loihi-2-intel", "loihi-intel"]
+aliases:
+  - "/p/spiking-neurons-a-digital-hardware-implementation/"
 ---
 
 ## Introduction

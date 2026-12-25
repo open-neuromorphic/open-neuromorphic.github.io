@@ -42,11 +42,11 @@
           <nav aria-label="{{ .aria_label }}">
             <ul class="footer-link-list">
               {{ range .menu.ByWeight }}
-                {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+                {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
                 <li>
-                  <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
+                  <a href="{{ .URL }}" class="footer-link" {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}>
                     {{- .Name -}}
-                    {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
+                    {{- if $isExternal -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
                   </a>
                 </li>
               {{ end }}

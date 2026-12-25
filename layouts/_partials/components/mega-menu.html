@@ -1,18 +1,19 @@
 {{/* INPUT CONTRACT
-. (dict) required — resolved nav item dict from logic/get-main-nav.html containing .children
+. (MenuEntry) required — parent menu entry from site.Menus.main with .Children
 */}}
 <div class="mega-menu invisible opacity-0 pointer-events-none">
   <div class="container mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
-      {{ range .children }}
-        <a href="{{ .url }}" class="mega-menu-item"{{ if .is_external }} target="_blank" rel="noopener"{{ end }}>
+      {{ range .Children.ByWeight }}
+        {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+        <a href="{{ .URL }}" class="mega-menu-item"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
           <div class="flex items-start">
-            {{ with .icon }}
+            {{ with .Params.icon }}
               {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-2xl text-primary dark:text-darkmode-primary mr-4 mt-1 flex-shrink-0") }}
             {{ end }}
             <div>
-              <span class="font-semibold text-lg text-dark dark:text-darkmode-dark leading-tight">{{ .name }}</span>
-              {{ with .description }}
+              <span class="font-semibold text-lg text-dark dark:text-darkmode-dark leading-tight">{{ .Name }}</span>
+              {{ with .Params.description }}
                 <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                   {{ . }}
                 </p>

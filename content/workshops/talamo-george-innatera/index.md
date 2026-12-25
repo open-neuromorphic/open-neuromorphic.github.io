@@ -15,6 +15,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+aliases:
+  - "/workshops/innatera/"
 ---
 
 George Vathakkattil Joseph, Product Architect at Innatera, breaks down the Talamo SDK—a software stack designed to bridge the gap between spiking neural network (SNN) development and deployment on mixed-signal neuromorphic hardware. The session covers how developers can transition from standard PyTorch environments to fully optimized edge AI pipelines operating close to the sensor.
