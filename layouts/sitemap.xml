@@ -3,7 +3,7 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   {{- range .Data.Pages }}
     {{- $isEmptyTaxonomy := and (or (eq .Kind "taxonomy") (eq .Kind "term")) (eq (len .Pages) 0) -}}
-    {{- if and .Permalink (not .Params.noindex) (not .Params.exclude_sitemap) (not $isEmptyTaxonomy) }}
+    {{- if and .Permalink (not .Params.noindex) (not .Sitemap.Disable) (not $isEmptyTaxonomy) }}
   <url>
     <loc>{{ .Permalink }}</loc>
     {{- if not .Lastmod.IsZero }}

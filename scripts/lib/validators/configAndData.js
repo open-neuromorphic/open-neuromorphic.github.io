@@ -119,11 +119,31 @@ async function auditTownHallsData(root, recordPersonRef) {
   }
 }
 
+async function auditHomepageAndEndorsementsData(root, recordPersonRef) {
+  const hpFile = path.join(root, 'data/homepage.toml');
+  if (await pathExists(hpFile)) {
+    const parsed = toml.parse(await fs.readFile(hpFile, 'utf8'));
+    for (const r of parsed.journey_ribbons || []) {
+      const ref = r && (r.primary_contributor_slug || r.primary_contributor_name);
+      if (ref) recordPersonRef('data/homepage.toml', 'journey_ribbons', String(ref));
+    }
+  }
+  const endFile = path.join(root, 'data/endorsements.toml');
+  if (await pathExists(endFile)) {
+    const parsed = toml.parse(await fs.readFile(endFile, 'utf8'));
+    for (const e of parsed.endorsements || []) {
+      const ref = e && (e.slug || e.name);
+      if (ref) recordPersonRef('data/endorsements.toml', 'endorsements', String(ref));
+    }
+  }
+}
+
 async function loadTomlPeopleRefs(root) {
   const refs = [];
   const collect = (_src, _field, ref) => refs.push(ref);
   await auditGovernanceData(root, collect);
   await auditTownHallsData(root, collect);
+  await auditHomepageAndEndorsementsData(root, collect);
   return refs;
 }
 
@@ -230,6 +250,7 @@ module.exports = {
   auditConfigAndDataLinks,
   auditGovernanceData,
   auditTownHallsData,
+  auditHomepageAndEndorsementsData,
   loadTomlPeopleRefs,
   auditOrganizationsData,
   auditSupportersAndProjectsData,

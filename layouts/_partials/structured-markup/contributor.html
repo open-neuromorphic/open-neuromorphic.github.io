@@ -1,77 +1,84 @@
-{{/* INPUT CONTRACT
+{{- /* INPUT CONTRACT
 . (Page) required — contributor profile Page
-OUTPUT: dict — Schema.org ProfilePage JSON-LD payload
-*/}}
-{{ $page_context := . }}
-{{ $profilePageLD := dict
-  "@context" "https://schema.org"
+OUTPUT: dict — Schema.org ProfilePage JSON-LD node with canonical Person and Organization @id IRIs
+*/ -}}
+{{- $page_context := . -}}
+{{- $profilePageLD := dict
   "@type" "ProfilePage"
-}}
-{{ if and $page_context.Date (not $page_context.Date.IsZero) }}
-  {{ $profilePageLD = merge $profilePageLD (dict "dateCreated" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
-{{ if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) }}
-  {{ $profilePageLD = merge $profilePageLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) }}
-{{ end }}
+  "@id" (printf "%s#profile" $page_context.Permalink)
+  "url" $page_context.Permalink
+-}}
+{{- if and $page_context.Date (not $page_context.Date.IsZero) -}}
+  {{- $profilePageLD = merge $profilePageLD (dict "dateCreated" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
+{{- if and $page_context.Lastmod (not $page_context.Lastmod.IsZero) -}}
+  {{- $profilePageLD = merge $profilePageLD (dict "dateModified" ($page_context.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
 
-{{ $slug := partial "helpers/page-slug.html" $page_context }}
+{{- $slug := partial "helpers/page-slug.html" $page_context -}}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $entry := index $summaries.by_slug $slug | default dict -}}
+{{- $postCount := int ($entry.authored_count | default 0) -}}
 
-{{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
-{{ $entry := index $summaries.by_slug $slug | default dict }}
-{{ $postCount := int ($entry.authored_count | default 0) }}
-
-{{ $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description }}
-{{ $mainEntity := dict
+{{- $desc := $page_context.Params.bio_summary | default ($page_context.Content | plainify | truncate 250) | default $page_context.Description -}}
+{{- $mainEntity := dict
   "@type" "Person"
+  "@id" (printf "%s#person" $page_context.Permalink)
   "name" $page_context.Title
+  "url" $page_context.Permalink
   "description" $desc
   "identifier" $slug
-}}
+-}}
 
-{{ with $page_context.Params.role }}
-  {{ $mainEntity = merge $mainEntity (dict "jobTitle" .) }}
-{{ end }}
+{{- with $page_context.Params.role -}}
+  {{- $mainEntity = merge $mainEntity (dict "jobTitle" .) -}}
+{{- end -}}
 
-{{ with $page_context.Params.affiliation }}
-  {{ $mainEntity = merge $mainEntity (dict "affiliation" (dict "@type" "Organization" "name" .)) }}
-{{ end }}
+{{- if or $page_context.Params.org_slug $page_context.Params.affiliation -}}
+  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" ($page_context.Params.org_slug | default "") "name" ($page_context.Params.affiliation | default "")) -}}
+  {{- if $org.name -}}
+    {{- $aff := dict "@type" "Organization" "name" $org.name -}}
+    {{- with $org.id -}}{{- $aff = merge $aff (dict "@id" .) -}}{{- end -}}
+    {{- with $org.website -}}{{- $aff = merge $aff (dict "url" .) -}}{{- end -}}
+    {{- $mainEntity = merge $mainEntity (dict "affiliation" $aff) -}}
+  {{- end -}}
+{{- end -}}
 
-{{ with $page_context.Params.location }}
-  {{ $mainEntity = merge $mainEntity (dict "homeLocation" (dict "@type" "Place" "name" .)) }}
-{{ end }}
+{{- with $page_context.Params.location -}}
+  {{- $mainEntity = merge $mainEntity (dict "homeLocation" (dict "@type" "Place" "name" .)) -}}
+{{- end -}}
 
-{{ $knowsAbout := partial "helpers/to-slice.html" $page_context.Params.expertise }}
-{{ if and (eq (len $knowsAbout) 0) $entry $entry.footprint $entry.footprint.topics }}
-  {{ $knowsAbout = $entry.footprint.topics }}
-{{ end }}
-{{ if gt (len $knowsAbout) 0 }}
-  {{ $mainEntity = merge $mainEntity (dict "knowsAbout" $knowsAbout) }}
-{{ end }}
+{{- $knowsAbout := partial "helpers/to-slice.html" $page_context.Params.expertise -}}
+{{- if and (eq (len $knowsAbout) 0) $entry $entry.footprint $entry.footprint.topics -}}
+  {{- $knowsAbout = $entry.footprint.topics -}}
+{{- end -}}
+{{- if gt (len $knowsAbout) 0 -}}
+  {{- $mainEntity = merge $mainEntity (dict "knowsAbout" $knowsAbout) -}}
+{{- end -}}
 
-{{ if and $page_context.Params.image (ne $page_context.Params.hide_avatar true) }}
-  {{ $resolvedImg := partial "helpers/resolve-image.html" (dict "src" $page_context.Params.image "ctx" $page_context) }}
-  {{ if $resolvedImg.found }}
-    {{ $mainEntity = merge $mainEntity (dict "image" $resolvedImg.permalink) }}
-  {{ end }}
-{{ end }}
+{{- if and $page_context.Params.image (ne $page_context.Params.hide_avatar true) -}}
+  {{- $resolvedImg := partial "helpers/resolve-image.html" (dict "src" $page_context.Params.image "ctx" $page_context) -}}
+  {{- if $resolvedImg.found -}}
+    {{- $mainEntity = merge $mainEntity (dict "image" $resolvedImg.permalink) -}}
+  {{- end -}}
+{{- end -}}
 
-{{ with $page_context.Params.social }}
-  {{ $socialLinks := slice }}
-  {{ range . }}
-    {{ with .link }}{{ $socialLinks = $socialLinks | append . }}{{ end }}
-  {{ end }}
-  {{ if $socialLinks }}{{ $mainEntity = merge $mainEntity (dict "sameAs" $socialLinks) }}{{ end }}
-{{ end }}
+{{- with $page_context.Params.social -}}
+  {{- $socialLinks := slice -}}
+  {{- range . -}}
+    {{- with .link -}}{{- $socialLinks = $socialLinks | append . -}}{{- end -}}
+  {{- end -}}
+  {{- if $socialLinks -}}{{- $mainEntity = merge $mainEntity (dict "sameAs" $socialLinks) -}}{{- end -}}
+{{- end -}}
 
-{{ if gt $postCount 0 }}
-  {{ $agentStats := dict
+{{- if gt $postCount 0 -}}
+  {{- $agentStats := dict
     "@type" "InteractionCounter"
     "interactionType" "https://schema.org/WriteAction"
     "userInteractionCount" $postCount
-  }}
-  {{ $mainEntity = merge $mainEntity (dict "agentInteractionStatistic" $agentStats) }}
-{{ end }}
+  -}}
+  {{- $mainEntity = merge $mainEntity (dict "agentInteractionStatistic" $agentStats) -}}
+{{- end -}}
 
-{{ $profilePageLD = merge $profilePageLD (dict "mainEntity" $mainEntity) }}
-
-{{ return $profilePageLD }}
+{{- $profilePageLD = merge $profilePageLD (dict "mainEntity" $mainEntity) -}}
+{{- return $profilePageLD -}}

@@ -15,6 +15,9 @@ type: "workshops" # Do not change
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
 software_tags: []
 # hardware_tags: []
+experience_tags: [] # e.g. ["student", "practitioner", "researcher", "industry", "intermediate", "advanced"]
+expertise_tags: [] # e.g. ["snn", "machine-learning", "digital-hardware", "software"]
+# field_of_application_tags: [] # e.g. ["robotics", "iot", "computer-vision"]
 # Optional resources (use a local bundle filename or full https:// URL)
 # speaker_slides: "slides.pdf"
 # speaker_code: "https://github.com/example/repo"

@@ -25,6 +25,8 @@ const DEPRECATED_FRONTMATTER_KEYS = [
   ['content_source', 'remove (unused generation metadata)'],
   ['discord_event_url', 'upcoming_url'],
   ['summary_points', 'remove (unused event metadata)'],
+  ['exclude_sitemap', 'sitemap: { disable: true }'],
+  ['taxonomy', 'tags (remove unused key)'],
 ];
 
 function validateContributorProfile(rel, fm, taxonomyErrors, featuredItemChecks, contributorSocialIcons) {

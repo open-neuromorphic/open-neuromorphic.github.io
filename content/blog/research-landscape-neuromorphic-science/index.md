@@ -3,11 +3,6 @@ title: "The Research Landscape of Neuromorphic Science"
 date: 2026-12-23
 description: "Neuromorphic science spans independent disciplines, from spintronics and event-based sensing to predictive processing and biohybrid computing. Here's a map of the research landscape and the connections between its communities."
 tags: []
-taxonomy:
-  - neuroscience
-  - hardware
-  - materials-science
-  - algorithms
 image: fields-of-neuromorphics.png
 draft: false
 author:

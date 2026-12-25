@@ -7,6 +7,7 @@ const {
   auditConfigAndDataLinks,
   auditGovernanceData,
   auditTownHallsData,
+  auditHomepageAndEndorsementsData,
   auditOrganizationsData,
   auditSupportersAndProjectsData,
   auditParamsLinks,
@@ -73,6 +74,7 @@ async function main() {
   taxonomyErrors.push(...(await auditOrganizationsData(ROOT)));
   taxonomyErrors.push(...(await auditSupportersAndProjectsData(ROOT, softwareSlugs, orgIndex.slugs)));
   await auditTownHallsData(ROOT, recordPersonRef);
+  await auditHomepageAndEndorsementsData(ROOT, recordPersonRef);
 
   const brokenDataLinks = await auditConfigAndDataLinks(ROOT, contentAudit.validPaths);
   const missingSiteLinks = await auditParamsLinks(ROOT);

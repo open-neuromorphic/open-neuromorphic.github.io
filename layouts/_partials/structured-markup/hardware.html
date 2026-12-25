@@ -1,12 +1,14 @@
 {{- /* INPUT CONTRACT
 . (Page) required — neuromorphic-hardware Page
-OUTPUT: dict — Schema.org TechArticle JSON-LD payload
+OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardware and organization @id IRIs
 */ -}}
 {{- $page_context := . -}}
 {{- $about := dict
   "@type" "Thing"
+  "@id" (printf "%s#hardware" $page_context.Permalink)
   "name" ($page_context.Params.product_name | default $page_context.Title)
   "description" ($page_context.Params.summary | default $page_context.Description)
+  "url" $page_context.Permalink
 -}}
 {{- with $page_context.Params.organization -}}
   {{- with .product_page_link -}}
@@ -25,9 +27,11 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD payload
 {{- $resolvedOrg := partial "helpers/resolve-organization.html" (dict "slug" ($page_context.Params.org_slug | default "") "page_org" $page_context.Params.organization) -}}
 {{- if $resolvedOrg.name -}}
   {{- $org := dict "@type" "Organization" "name" $resolvedOrg.name -}}
+  {{- with $resolvedOrg.id -}}{{- $org = merge $org (dict "@id" .) -}}{{- end -}}
   {{- with $resolvedOrg.website -}}{{- $org = merge $org (dict "url" .) -}}{{- end -}}
   {{- if gt (len $resolvedOrg.same_as) 0 -}}{{- $org = merge $org (dict "sameAs" $resolvedOrg.same_as) -}}{{- end -}}
-  {{- $hardwareLD = merge $hardwareLD (dict "mentions" $org) -}}
+  {{- $existingMentions := index $hardwareLD "mentions" | default slice -}}
+  {{- $hardwareLD = merge $hardwareLD (dict "mentions" ($existingMentions | append $org)) -}}
 {{- end -}}
 
 {{- return $hardwareLD -}}

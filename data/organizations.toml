@@ -1,7 +1,7 @@
 [[organizations]]
 slug = "applied-brain-research"
 name = "Applied Brain Research"
-kind = "research-lab"
+kind = "company"
 website = "https://www.appliedbrainresearch.com/"
 linkedin = "https://www.linkedin.com/company/applied-brain-research/"
 twitter = "https://x.com/abr_inc"
@@ -28,7 +28,7 @@ kind = "company"
 [[organizations]]
 slug = "charlotte-frenkel"
 name = "Charlotte Frenkel"
-kind = "company"
+kind = "research-lab"
 linkedin = "https://www.linkedin.com/in/cfrenkel/"
 twitter = "https://twitter.com/C_Frenkel/"
 
@@ -46,8 +46,8 @@ kind = "research-lab"
 slug = "heidelberg-university"
 name = "Heidelberg University"
 kind = "university"
-linkedin = "https://www.linkedin.com/company/ebrains-eu/"
-twitter = "https://twitter.com/ebrains_eu"
+website = "https://www.uni-heidelberg.de/en"
+wikipedia = "https://en.wikipedia.org/wiki/Heidelberg_University"
 
 [[organizations]]
 slug = "ibm"
@@ -55,21 +55,16 @@ name = "IBM"
 kind = "company"
 website = "https://www.ibm.com/"
 linkedin = "https://www.linkedin.com/company/ibm/"
-wikipedia = "https://en.wikipedia.org/wiki/IBM_NorthPole"
+wikipedia = "https://en.wikipedia.org/wiki/IBM"
 
 [[organizations]]
 slug = "imec"
 name = "imec"
-kind = "company"
+kind = "research-lab"
 website = "https://www.imec-int.com/en/the-netherlands"
 linkedin = "https://www.linkedin.com/company/imec-the-netherlands"
 twitter = "https://twitter.com/imec_int"
 wikipedia = "https://en.wikipedia.org/wiki/IMEC"
-
-[[organizations]]
-slug = "ini"
-name = "INI"
-kind = "company"
 
 [[organizations]]
 slug = "innatera"
@@ -82,6 +77,7 @@ linkedin = "https://www.linkedin.com/company/innatera/"
 slug = "institute-of-neuroinformatics"
 name = "Institute of Neuroinformatics"
 kind = "research-lab"
+aliases = ["INI"]
 website = "https://www.ini.uzh.ch/en.html"
 linkedin = "https://www.linkedin.com/company/institute-of-neuroinformatics-uni-eth-zurich/"
 
@@ -89,15 +85,11 @@ linkedin = "https://www.linkedin.com/company/institute-of-neuroinformatics-uni-e
 slug = "intel"
 name = "Intel"
 kind = "company"
+aliases = ["Intel NC team"]
 website = "https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html"
 linkedin = "https://www.linkedin.com/company/intel-corporation/"
 twitter = "https://twitter.com/intel"
-wikipedia = "https://en.wikipedia.org/wiki/Cognitive_computer#Intel_Loihi_chip"
-
-[[organizations]]
-slug = "intel-nc-team"
-name = "Intel NC team"
-kind = "company"
+wikipedia = "https://en.wikipedia.org/wiki/Intel"
 
 [[organizations]]
 slug = "neucom"
@@ -113,10 +105,11 @@ kind = "research-lab"
 
 [[organizations]]
 slug = "stanford"
-name = "Stanford"
-kind = "company"
+name = "Stanford University"
+kind = "university"
+aliases = ["Stanford"]
 website = "https://web.stanford.edu/group/brainsinsilicon/"
-wikipedia = "https://en.wikipedia.org/wiki/Neurogrid"
+wikipedia = "https://en.wikipedia.org/wiki/Stanford_University"
 
 [[organizations]]
 slug = "synsense"
@@ -131,7 +124,7 @@ slug = "technische-universitat-dresden"
 name = "Technische Universität Dresden"
 kind = "university"
 website = "https://tu-dresden.de/"
-wikipedia = "https://en.wikipedia.org/wiki/SpiNNaker"
+wikipedia = "https://en.wikipedia.org/wiki/TU_Dresden"
 
 [[organizations]]
 slug = "tsinghua-university"

@@ -1,7 +1,7 @@
 ---
 title: Lava
 type: neuromorphic-software
-org_slug: "intel-nc-team"
+org_slug: "intel"
 description: >-
   Framework for developing neuro-inspired applications, mapping them to
   neuromorphic hardware.

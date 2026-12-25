@@ -15,6 +15,9 @@ type: "student-talks" # Do not change
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
 software_tags: []
 # hardware_tags: []
+experience_tags: [] # e.g. ["student", "researcher", "intermediate", "advanced"]
+expertise_tags: [] # e.g. ["snn", "machine-learning", "neuroscience", "computer-vision"]
+# field_of_application_tags: []
 # Optional resources (use a local bundle filename or full https:// URL)
 # speaker_slides: "slides.pdf"
 # speaker_code: "https://github.com/example/repo"

@@ -92,7 +92,12 @@
                   {{ if $contrib.page }}
                     <a href="{{ $contrib.page.RelPermalink }}" class="hover:underline text-primary dark:text-darkmode-primary">{{ $contrib.name }}</a>
                   {{ else }}
-                    {{ $contrib.name }}
+                    {{ $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) }}
+                    {{ if and $org.found $org.website }}
+                      <a href="{{ $org.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $org.name }}</a>
+                    {{ else }}
+                      {{ $contrib.name }}
+                    {{ end }}
                   {{ end }}
                 </span>
               {{ end }}
@@ -102,6 +107,21 @@
       </div>
       {{ end }}
 
+      {{ with .org_slug }}
+        {{ $swOrg := partial "helpers/resolve-organization.html" (dict "slug" .) }}
+        {{ if $swOrg.name }}
+        <div class="flex justify-between items-start">
+          <dt class="font-semibold shrink-0 pr-2">Organization:</dt>
+          <dd class="text-right">
+            {{ if $swOrg.website }}
+              <a href="{{ $swOrg.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary dark:text-darkmode-primary">{{ $swOrg.name }}</a>
+            {{ else }}
+              {{ $swOrg.name }}
+            {{ end }}
+          </dd>
+        </div>
+        {{ end }}
+      {{ end }}
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">Language:</dt>
         <dd class="text-right">{{ .language | default "N/A" }}</dd>

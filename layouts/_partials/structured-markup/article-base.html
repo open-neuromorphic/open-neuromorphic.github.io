@@ -3,7 +3,7 @@ ctx            (Page)   required — Hugo Page rendered for Schema.org Article-f
 schema_type    (string) required — Schema.org @type ("BlogPosting" | "TechArticle" | "ScholarlyArticle" | "Article")
 description    (string) optional — description override (default ctx.Description)
 include_author (bool)   optional — attach author via person-list when Params.author is set (default true)
-OUTPUT: dict — base Schema.org Article-family JSON-LD payload
+OUTPUT: dict — base Schema.org Article-family JSON-LD node with canonical @id and linked mentions
 */ -}}
 {{- $ctx := .ctx -}}
 {{- $desc := .description | default $ctx.Description -}}
@@ -13,8 +13,8 @@ OUTPUT: dict — base Schema.org Article-family JSON-LD payload
 {{- $pub := partialCached "structured-markup/publisher.html" $ctx -}}
 
 {{- $ld := dict
-  "@context" "https://schema.org"
   "@type" .schema_type
+  "@id" (printf "%s#%s" $ctx.Permalink (lower .schema_type))
   "headline" $ctx.Title
   "description" $desc
   "url" $ctx.Permalink
@@ -35,5 +35,9 @@ OUTPUT: dict — base Schema.org Article-family JSON-LD payload
       {{- $ld = merge $ld (dict "author" $authorsLD) -}}
     {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- $mentions := partial "structured-markup/resolve-mentions.html" $ctx -}}
+{{- if gt (len $mentions) 0 -}}
+  {{- $ld = merge $ld (dict "mentions" $mentions) -}}
 {{- end -}}
 {{- return $ld -}}

@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (Page) required — event Page (workshops, student-talks, or hacking-hours)
-OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
+OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with canonical @id
 */ -}}
 {{- $page_context := . -}}
 {{- $eventCols := partialCached "logic/get-event-collections.html" $page_context -}}
@@ -8,6 +8,7 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
 {{- if not $times -}}
   {{- $times = partialCached "logic/get-event-times.html" $page_context (cond (ne $page_context.RelPermalink "") $page_context.RelPermalink $page_context.Title) -}}
 {{- end -}}
+{{- $mentions := partial "structured-markup/resolve-mentions.html" $page_context -}}
 
 {{- $schemaToReturn := dict -}}
 {{- if $times.is_upcoming -}}
@@ -15,8 +16,8 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
   {{- $pub := partialCached "structured-markup/publisher.html" $page_context -}}
   {{- $eventUrl := partial "helpers/resolve-event-url.html" $page_context -}}
   {{- $eventLD := dict
-    "@context" "https://schema.org"
     "@type" "Event"
+    "@id" (printf "%s#event" $page_context.Permalink)
     "name" $page_context.Title
     "description" $page_context.Description
     "url" $page_context.Permalink
@@ -32,15 +33,17 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
     {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
     {{- if gt (len $authorsLD) 0 -}}{{- $eventLD = merge $eventLD (dict "performer" $authorsLD) -}}{{- end -}}
   {{- end -}}
+  {{- if gt (len $mentions) 0 -}}{{- $eventLD = merge $eventLD (dict "mentions" $mentions) -}}{{- end -}}
   {{- $schemaToReturn = $eventLD -}}
 {{- else if $page_context.Params.video -}}
   {{- $imageUrls := partial "structured-markup/resolve-images.html" $page_context -}}
   {{- $pub := partialCached "structured-markup/publisher.html" $page_context -}}
   {{- $videoLD := dict
-    "@context" "https://schema.org"
     "@type" "VideoObject"
+    "@id" (printf "%s#video" $page_context.Permalink)
     "name" $page_context.Title
     "description" $page_context.Description
+    "url" $page_context.Permalink
     "thumbnailUrl" $imageUrls
     "contentUrl" (printf "https://www.youtube.com/watch?v=%s" $page_context.Params.video)
     "embedUrl" (printf "https://www.youtube.com/embed/%s" $page_context.Params.video)
@@ -53,6 +56,7 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD payload
     {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
     {{- if gt (len $authorsLD) 0 -}}{{- $videoLD = merge $videoLD (dict "author" $authorsLD) -}}{{- end -}}
   {{- end -}}
+  {{- if gt (len $mentions) 0 -}}{{- $videoLD = merge $videoLD (dict "mentions" $mentions) -}}{{- end -}}
   {{- $schemaToReturn = $videoLD -}}
 {{- else -}}
   {{- $schemaToReturn = partial "structured-markup/article-base.html" (dict "ctx" $page_context "schema_type" "Article") -}}

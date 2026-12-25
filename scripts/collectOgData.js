@@ -148,7 +148,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
-    if (fm['draft'] || fm['exclude_sitemap'] || !fm['title'] || !fm['description']) return;
+    if (fm['draft'] || (fm['sitemap'] && fm['sitemap']['disable']) || !fm['title'] || !fm['description']) return;
 
     const relFromContent = toPosixRel(CONTENT_ROOT_DIR, mdFile);
     const pathParts = relFromContent.split('/');

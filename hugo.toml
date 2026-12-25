@@ -54,7 +54,7 @@ source = 'assets/.*\.(.*)$'
 target = '$1'
 
 [outputs]
-home = ["HTML", "RSS", "videoSitemap", "SearchIndex"]
+home = ["HTML", "RSS", "videoSitemap", "SearchIndex", "KnowledgeGraph", "LLMsTxt"]
 section = ["HTML", "RSS"]
 
 [imaging]
@@ -94,6 +94,18 @@ notAlternative = true
 mediaType = "application/xml"
 baseName = "video-sitemap"
 isPlainText = false
+notAlternative = true
+
+[outputFormats.KnowledgeGraph]
+mediaType = "application/json"
+baseName = "graph"
+isPlainText = true
+notAlternative = true
+
+[outputFormats.LLMsTxt]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
 notAlternative = true
 
 [sitemap]

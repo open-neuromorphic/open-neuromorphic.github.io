@@ -1,0 +1,32 @@
+{{- /* INPUT CONTRACT
+. (Page) required — Hugo Page with optional Params.software_tags and Params.hardware_tags
+OUTPUT: slice of Schema.org SoftwareApplication/Thing mention dicts with canonical @id IRIs
+*/ -}}
+{{- $ctx := . -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" $ctx -}}
+{{- $mentions := slice -}}
+{{- range (partial "helpers/to-slice.html" $ctx.Params.software_tags) -}}
+  {{- with index $tagIndex.software_by_slug (string .) -}}
+    {{- if ne .Permalink $ctx.Permalink -}}
+      {{- $mentions = $mentions | append (dict
+        "@type" "SoftwareApplication"
+        "@id" (printf "%s#software" .Permalink)
+        "name" .Title
+        "url" .Permalink
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range (partial "helpers/to-slice.html" $ctx.Params.hardware_tags) -}}
+  {{- with index $tagIndex.hardware_by_slug (string .) -}}
+    {{- if ne .Permalink $ctx.Permalink -}}
+      {{- $mentions = $mentions | append (dict
+        "@type" "Thing"
+        "@id" (printf "%s#hardware" .Permalink)
+        "name" (.Params.product_name | default .Title)
+        "url" .Permalink
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $mentions -}}

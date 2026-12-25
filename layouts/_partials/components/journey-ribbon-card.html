@@ -1,5 +1,5 @@
 {{/* INPUT CONTRACT
-. (dict) required — journey ribbon or pathway card dict (title, description, cta_text, cta_link, layout_class, explore_links, default_image_path/image_path, alt_text, optional ctx, wrapper_class, markdown_description, primary_contributor_name, contributor_text_prefix, contributor_text_suffix)
+. (dict) required — journey ribbon or pathway card dict (title, description, cta_text, cta_link, layout_class, explore_links, image_path, alt_text, optional ctx, wrapper_class, markdown_description, primary_contributor_slug, contributor_text_prefix, contributor_text_suffix)
 */}}
 {{ $ribbon := . }}
 {{ $ctx := $ribbon.ctx }}
@@ -8,6 +8,8 @@
 {{ $imgHasResource := false }}
 {{ $alt_text_for_image := $ribbon.alt_text | default $ribbon.title }}
 {{ $contributor_page_resource := "" }}
+{{ $contributor_ref := $ribbon.primary_contributor_slug | default $ribbon.primary_contributor_name | default "" }}
+{{ $contributor_display := $ribbon.primary_contributor_name | default "" }}
 
 {{ if $imgSrc }}
   {{ $imgArgs := dict "src" $imgSrc }}
@@ -23,9 +25,10 @@
   {{ end }}
 {{ end }}
 
-{{ if $ribbon.primary_contributor_name }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" $ribbon.primary_contributor_name }}
+{{ if $contributor_ref }}
+  {{ $contrib := partial "helpers/resolve-contributor.html" $contributor_ref }}
   {{ $contributor_page_resource = $contrib.page }}
+  {{ if not $contributor_display }}{{ $contributor_display = $contrib.name }}{{ end }}
   {{ if and $contrib.page $contrib.page.Params.image }}
     {{ $avatarImg := partial "helpers/resolve-image.html" (dict "src" $contrib.page.Params.image "ctx" $contrib.page "command" "Fill" "size" "250x250 webp Smart Lanczos") }}
     {{ if $avatarImg.found }}
@@ -45,13 +48,13 @@
     {{ end }}
   </div>
   <div class="journey-ribbon-content">
-    {{ if or $ribbon.contributor_text_prefix $ribbon.primary_contributor_name $ribbon.contributor_text_suffix }}
+    {{ if or $ribbon.contributor_text_prefix $contributor_display $ribbon.contributor_text_suffix }}
       <p class="journey-ribbon-contributor">
         {{ $ribbon.contributor_text_prefix -}}
         {{- if $contributor_page_resource -}}
-          <a href="{{ $contributor_page_resource.RelPermalink }}" class="styled-link">{{ $ribbon.primary_contributor_name }}</a>
+          <a href="{{ $contributor_page_resource.RelPermalink }}" class="styled-link">{{ $contributor_display }}</a>
         {{- else -}}
-          {{- $ribbon.primary_contributor_name -}}
+          {{- $contributor_display -}}
         {{- end -}}
         {{- $ribbon.contributor_text_suffix | safeHTML -}}
       </p>

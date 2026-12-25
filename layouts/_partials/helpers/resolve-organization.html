@@ -1,8 +1,8 @@
 {{- /* INPUT CONTRACT
 slug     (string) optional — canonical organization slug in data/organizations.toml
 name     (string) optional — organization display name or alias
-page_org (dict)   optional — hardware page Params.organization map for local overrides
-OUTPUT: dict — found, slug, name, website, kind, group_name, org_logo, product_page_link, linkedin, twitter, wikipedia, same_as
+page_org (dict)   optional — hardware page Params.organization map for local chip metadata
+OUTPUT: dict — found, id, slug, name, website, kind, group_name, org_logo, product_page_link, linkedin, twitter, wikipedia, same_as
 */ -}}
 {{- $idx := partialCached "logic/get-organization-index.html" . -}}
 {{- $pageOrg := .page_org | default dict -}}
@@ -22,19 +22,23 @@ OUTPUT: dict — found, slug, name, website, kind, group_name, org_logo, product
 {{- end -}}
 
 {{- $social := $pageOrg.social_media_links | default dict -}}
-{{- $finalName := ($pageOrg.org_name | default $canon.name | default $name) -}}
-{{- $website := ($pageOrg.org_website | default $canon.website | default "") -}}
-{{- $linkedin := ($social.linkedin | default $canon.linkedin | default "") -}}
-{{- $twitter := ($social.twitter | default $canon.twitter | default "") -}}
-{{- $wikipedia := ($social.wikipedia | default $canon.wikipedia | default "") -}}
+{{- $canonSlug := $canon.slug | default "" -}}
+{{- $found := ne $canonSlug "" -}}
+{{- $finalName := ($canon.name | default $pageOrg.org_name | default $name) -}}
+{{- $website := ($canon.website | default $pageOrg.org_website | default "") -}}
+{{- $linkedin := ($canon.linkedin | default $social.linkedin | default "") -}}
+{{- $twitter := ($canon.twitter | default $social.twitter | default "") -}}
+{{- $wikipedia := ($canon.wikipedia | default $social.wikipedia | default "") -}}
 {{- $sameAs := slice -}}
 {{- range (slice $linkedin $twitter $wikipedia) -}}
   {{- if . -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
 {{- end -}}
+{{- $orgId := cond $found (printf "%sorganizations/#%s" site.BaseURL $canonSlug) "" -}}
 
 {{- return (dict
-  "found" (ne ($canon.slug | default "") "")
-  "slug" ($canon.slug | default $slug)
+  "found" $found
+  "id" $orgId
+  "slug" ($canonSlug | default $slug)
   "name" $finalName
   "website" $website
   "kind" ($canon.kind | default "")

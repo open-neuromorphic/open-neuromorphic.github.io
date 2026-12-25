@@ -1,17 +1,22 @@
 {{- /* INPUT CONTRACT
 . (any) required — slice or string of contributor slugs/names
-OUTPUT: slice of Schema.org Person dicts
+OUTPUT: slice of Schema.org Person or Organization dicts with canonical @id IRIs
 */ -}}
 {{- $people := partial "helpers/to-slice.html" . -}}
 {{- $res := slice -}}
 {{- range $people -}}
   {{- $contrib := partial "helpers/resolve-contributor.html" . -}}
   {{- if $contrib.page -}}
-    {{- $res = $res | append (dict "@type" "Person" "name" $contrib.name "url" $contrib.page.Permalink) -}}
+    {{- $res = $res | append (dict
+      "@type" "Person"
+      "@id" (printf "%s#person" $contrib.page.Permalink)
+      "name" $contrib.name
+      "url" $contrib.page.Permalink
+    ) -}}
   {{- else -}}
     {{- $org := partial "helpers/resolve-organization.html" (dict "name" $contrib.name) -}}
     {{- if $org.found -}}
-      {{- $orgDict := dict "@type" "Organization" "name" $org.name -}}
+      {{- $orgDict := dict "@type" "Organization" "@id" $org.id "name" $org.name -}}
       {{- with $org.website -}}{{- $orgDict = merge $orgDict (dict "url" .) -}}{{- end -}}
       {{- $res = $res | append $orgDict -}}
     {{- else -}}
