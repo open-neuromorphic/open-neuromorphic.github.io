@@ -57,7 +57,7 @@ source = 'assets/.*\.(.*)$'
 target = '$1'
 
 [outputs]
-home = ["HTML", "RSS", "videoSitemap", "KnowledgeGraph", "LLMsTxt"]
+home = ["HTML", "RSS", "videoSitemap", "KnowledgeGraph", "LLMsTxt", "GitHubProfile"]
 section = ["HTML", "RSS"]
 
 [imaging]
@@ -112,6 +112,12 @@ notAlternative = true
 [outputFormats.LLMsTxt]
 mediaType = "text/plain"
 baseName = "llms"
+isPlainText = true
+notAlternative = true
+
+[outputFormats.GitHubProfile]
+mediaType = "application/json"
+baseName = "github-profile"
 isPlainText = true
 notAlternative = true
 
