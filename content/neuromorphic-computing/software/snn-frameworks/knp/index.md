@@ -1,6 +1,5 @@
 ---
 title: Kaspersky Neuromorphic Platform
-type: neuromorphic-software
 description: >-
   A platform for creating and training Spiking Neural Networks (SNNs),
   supporting various data types and neuromorphic processors.
@@ -11,7 +10,6 @@ field_of_application: Machine Learning
 source_code: 'https://github.com/KasperskyLab/knp'
 license: Apache-2.0
 supports_hardware: true
-version_badge_url_override: 'https://img.shields.io/github/v/tag/KasperskyLab/knp'
 supports_NIR: false
 language: 'Python, C++'
 maintainer: Kaspersky

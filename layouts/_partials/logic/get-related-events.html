@@ -1,0 +1,41 @@
+{{- /* INPUT CONTRACT
+ctx   (Page)   required — current event Page
+type  (string) required — event type id from data/event-types.toml
+limit (int)    optional — max related events to return, default 3
+OUTPUT: Pages — past events of the same type ranked by tag overlap desc, then Date desc
+*/ -}}
+{{- $ctx := .ctx -}}
+{{- $type := .type -}}
+{{- $limit := int (.limit | default 3) -}}
+
+{{- $eventCols := partialCached "logic/get-event-collections.html" $ctx -}}
+{{- $tagKeys := slice "software_tags" "hardware_tags" "expertise_tags" "field_of_application_tags" -}}
+{{- $curTags := slice -}}
+{{- range $tagKeys -}}
+  {{- range (partial "helpers/to-slice.html" (index $ctx.Params .)) -}}
+    {{- $curTags = $curTags | append (lower (string .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $curTags = $curTags | uniq -}}
+
+{{- $scored := slice -}}
+{{- range $cand := (index $eventCols.past_by_type $type | default slice) -}}
+  {{- if ne $cand.Permalink $ctx.Permalink -}}
+    {{- $candTags := slice -}}
+    {{- range $tagKeys -}}
+      {{- range (partial "helpers/to-slice.html" (index $cand.Params .)) -}}
+        {{- $candTags = $candTags | append (lower (string .)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $overlap := len (intersect $curTags ($candTags | uniq)) -}}
+    {{- $scored = $scored | append (dict "page" $cand "score" $overlap "ts" $cand.Date.Unix) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sortedScored := sort (sort $scored "ts" "desc") "score" "desc" -}}
+{{- $related := slice -}}
+{{- range first $limit $sortedScored -}}
+  {{- $related = $related | append .page -}}
+{{- end -}}
+
+{{- return $related -}}

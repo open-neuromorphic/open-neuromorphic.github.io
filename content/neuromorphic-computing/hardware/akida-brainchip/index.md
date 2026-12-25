@@ -1,18 +1,10 @@
 ---
-active_product: true
 description: 'Learn about BrainChip''s neuromorphic hardware: Akida'
-type: neuromorphic-hardware
+org_slug: "brainchip"
 image: akida.png
 organization:
-  group_name: null
   org_logo: brainchip.png
-  org_name: BrainChip
-  org_website: 'https://brainchip.com/'
   product_page_link: 'https://brainchip.com/akida-generations/'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/brainchip-holdings-limited/'
-    twitter: 'https://twitter.com/BrainChip_inc'
-    wikipedia: 'https://en.wikipedia.org/wiki/BrainChip'
 product:
   announced_date: 2022-10-01T00:00:00.000Z
   applications: 'Smart sensing, one-shot learning'

@@ -2,20 +2,22 @@
 . (Page) required — initiatives Page
 */}}
 {{ $item := . }}
-{{ $authors := partial "helpers/to-slice.html" $item.Params.author }}
-<div class="p-6 h-full flex flex-col card-surface-interactive {{ if $item.Params.legacy }}opacity-80{{ end }}">
-  <h3 class="text-2xl font-semibold mb-2">
-    <a href="{{ $item.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
-      {{ $item.Title }}
-    </a>
-  </h3>
-  {{ if $authors }}
+{{ $status := partialCached "logic/get-initiative-status.html" $item $item.RelPermalink }}
+
+<div class="p-6 h-full flex flex-col card-surface-interactive {{ if $status.is_ended }}opacity-80{{ else if $status.is_paused }}opacity-90{{ end }}">
+  <div class="flex items-start justify-between gap-2 mb-2">
+    <h3 class="text-2xl font-semibold leading-snug">
+      <a href="{{ $item.RelPermalink }}" class="text-primary dark:text-darkmode-primary hover:underline">
+        {{ $item.Title }}
+      </a>
+    </h3>
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 {{ $status.badge_class }}">
+      {{ $status.badge }}
+    </span>
+  </div>
+  {{ if $status.display_people }}
   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-    {{ $label := cond (gt (len $authors) 1) "Contributors" "Contributor" }}
-    {{ with $item.Params.author_label }}
-      {{ $label = . }}
-    {{ end }}
-    {{ $label }}: {{ partial "components/author-links.html" $item }}
+    {{ $status.display_label }}: {{ partial "components/person-links.html" (dict "people" $status.display_people) }}
   </p>
   {{ end }}
   <p class="mb-3 text-text dark:text-darkmode-text flex-grow">{{ $item.Description | truncate 150 }}</p>

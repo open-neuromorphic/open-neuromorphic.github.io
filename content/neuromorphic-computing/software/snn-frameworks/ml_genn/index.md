@@ -1,6 +1,5 @@
 ---
 title: mlGeNN
-type: neuromorphic-software
 description: >-
   Framework for machine learning with SNNs built on the GeNN simulator. Focused
   on ease of use in combination with computational efficiency derived from GeNN.

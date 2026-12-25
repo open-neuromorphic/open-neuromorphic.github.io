@@ -1,25 +1,27 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached hardware index grouped by release year
-OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages)
+OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), next_by_permalink (RelPermalink -> next Page)
 */ -}}
 {{- $all_hardware := where site.RegularPages "Type" "neuromorphic-hardware" -}}
 {{- $s := newScratch -}}
 
 {{- range $all_hardware -}}
+  {{- $year := "Undated" -}}
   {{- if and .Params.product .Params.product.release_year -}}
-    {{- $year := printf "%v" .Params.product.release_year -}}
-    {{- $curMap := $s.Get "groups" | default dict -}}
-    {{- $list := index $curMap $year | default slice -}}
-    {{- $s.SetInMap "groups" $year ($list | append .) -}}
+    {{- $year = printf "%v" .Params.product.release_year -}}
   {{- end -}}
+  {{- $curMap := $s.Get "groups" | default dict -}}
+  {{- $list := index $curMap $year | default slice -}}
+  {{- $s.SetInMap "groups" $year ($list | append .) -}}
 {{- end -}}
 
 {{- $groups := $s.Get "groups" | default dict -}}
 {{- $years := slice -}}
 {{- range $k, $_ := $groups -}}
-  {{- $years = $years | append $k -}}
+  {{- if ne $k "Undated" -}}{{- $years = $years | append $k -}}{{- end -}}
 {{- end -}}
 {{- $sorted_years := sort $years "value" "desc" -}}
+{{- if isset $groups "Undated" -}}{{- $sorted_years = $sorted_years | append "Undated" -}}{{- end -}}
 
 {{- $flat := slice -}}
 {{- range $year := $sorted_years -}}
@@ -37,8 +39,15 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages)
   {{- $s.SetInMap "sortedGroups" $year $pages -}}
 {{- end -}}
 
+{{- range $i, $page := $flat -}}
+  {{- if lt (add $i 1) (len $flat) -}}
+    {{- $s.SetInMap "nextByPermalink" $page.RelPermalink (index $flat (add $i 1)) -}}
+  {{- end -}}
+{{- end -}}
+
 {{- return (dict
   "years" $sorted_years
   "groups" ($s.Get "sortedGroups" | default dict)
   "flat" $flat
+  "next_by_permalink" ($s.Get "nextByPermalink" | default dict)
 ) -}}

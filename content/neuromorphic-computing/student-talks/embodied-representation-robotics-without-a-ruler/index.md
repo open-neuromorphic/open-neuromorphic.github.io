@@ -5,7 +5,6 @@ author:
 date: 2025-10-07
 description: "Learn how robots can use Embodied Visuomotor Representation to clear obstacles and jump gaps using action-implied units instead of metric calibration."
 video: "08v-Kyn96SU"
-type: "student-talks"
 experience_tags:
   - researcher
   - practitioner
@@ -15,13 +14,9 @@ expertise_tags:
 field_of_application_tags:
   - space
   - automotive
-content_source: "talk-summary"
-summary_points:
-  - "Standard robotics relies on external metric calibration, creating fragile systems that fail when sensors are misaligned or assumptions change."
-  - "Animals execute complex maneuvers without understanding metric distances by tightly coupling their sensory inputs directly to motor outputs."
-  - "By internally estimating 'time-to-contact' via visual expansion rates, a system can extract a functional transition matrix without knowing its exact distance from an object."
-  - "Embodied representation mathematically cancels out unknown parameters (like a robot's mass or motor strength) directly within the closed control loop."
-  - "Using brief oscillations, a robot can measure gap sizes in units of its own body width, instantly adapting to uncalibrated hardware changes."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Conventional robotic navigation relies heavily on "sense-plan-act" loops tethered to external units like meters. If a sensor is bumped or a motor’s torque changes, the strict metric calibration fails, often resulting in crashes. In contrast, biological agents operate perfectly without knowing what a meter is, evaluating distances implicitly based on what their muscles need to do to reach a target. In this session, Levi Burner introduces *Embodied Visuomotor Representation*, detailing how robots can mathematically infer distance in action-implied units, successfully navigating complex tasks without any prior hardware calibration.

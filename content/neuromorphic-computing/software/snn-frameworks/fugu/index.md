@@ -1,6 +1,5 @@
 ---
 title: Fugu
-type: neuromorphic-software
 description: >-
   Python library for building platform-agnostic spiking neural networks using
   composable computational graphs with support for simulators and neuromorphic

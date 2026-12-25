@@ -7,16 +7,10 @@ date: 2023-05-31
 video: vXZukQ6A79k
 image: lava-open-source-framework.png
 speaker_slides: lava-slides.pdf
-type: "workshops"
 software_tags: ["lava"]
 hardware_tags: ["loihi-intel", "loihi-2-intel"]
 experience_tags: ["researcher", "practitioner", "intermediate", "advanced"]
 expertise_tags: ["software", "snn", "machine-learning", "algorithms-learning"]
-summary_points:
-  - "Lava utilizes an asynchronous, event-based programming model where independent processes communicate strictly via message passing."
-  - "The framework is hardware-agnostic, capable of compiling heterogeneous workloads to CPUs, GPUs, and Loihi neurocores."
-  - "Lava includes specialized algorithm libraries like Lava DL for deep learning and Lava Optim for quadratic and continuous constraint optimization."
-  - "The software stack allows developers to map high-level behaviors to distinct hardware models using a unified API."
 description: "Explore how Intel's Lava framework uses asynchronous message passing and specialized libraries to compile neuromorphic workloads for Loihi 2 and CPUs."
 ---
 
