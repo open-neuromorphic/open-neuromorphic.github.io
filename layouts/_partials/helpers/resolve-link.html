@@ -59,13 +59,15 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
     {{- if and $ctx (or $wasRelative (not (hasPrefix $pathPart "/"))) -}}
       {{- with $ctx.GetPage $strippedRelative -}}
         {{- $page = . -}}
-      {{- else if $wasRelative -}}
+      {{- else -}}
+        {{- if $wasRelative -}}
         {{- $joined := path.Join $ctx.RelPermalink $pathPart -}}
         {{- if and (ne $basePath "/") (hasPrefix $joined $basePath) -}}
           {{- $joined = strings.TrimPrefix $basePath $joined -}}
         {{- end -}}
-        {{- with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
-          {{- $page = . -}}
+          {{- with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
+            {{- $page = . -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
