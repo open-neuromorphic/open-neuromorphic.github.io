@@ -1,5 +1,4 @@
 ---
-active_product: true
 title: M+SDC Memristor - Knowm
 product_name: M+SDC Memristor
 description: >-
