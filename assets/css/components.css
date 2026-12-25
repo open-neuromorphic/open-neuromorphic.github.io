@@ -46,8 +46,9 @@
     li {
       @apply inline-block;
       a {
-        @apply bg-primary dark:bg-darkmode-primary dark:text-dark flex h-9 w-9 items-center justify-center rounded text-center leading-9 text-white;
-        color: #fff !important;
+        @apply flex h-9 w-9 items-center justify-center rounded text-center leading-9;
+        background-color: var(--color-primary-strong);
+        color: var(--color-on-primary) !important;
         svg {
           @apply h-5 w-5;
         }
@@ -55,8 +56,13 @@
     }
   }
 
-  .dark .social-icons a {
-    color: #000 !important;
+  .footer .social-icons li a {
+    background-color: #374151;
+    color: #ffffff !important;
+    &:hover {
+      background-color: var(--color-primary-strong);
+      color: var(--color-on-primary) !important;
+    }
   }
 
   .contributor-socials {
@@ -67,9 +73,9 @@
         @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-body text-text transition-all duration-200 dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-darkmode-light;
         text-decoration: none !important;
         &:hover {
-          border-color: var(--color-primary);
-          background-color: var(--color-primary);
-          @apply text-white dark:text-gray-950;
+          border-color: var(--color-primary-strong);
+          background-color: var(--color-primary-strong);
+          color: var(--color-on-primary);
         }
         svg {
           @apply h-4 w-4;
@@ -100,7 +106,7 @@
     @apply prose-hr:border-border prose-hr:dark:border-darkmode-border;
     @apply prose-p:text-base;
     @apply prose-code:px-1;
-    @apply prose-a:underline hover:prose-a:text-primary hover:prose-a:dark:text-darkmode-primary;
+    @apply prose-a:underline hover:prose-a:text-primary-strong hover:prose-a:dark:text-darkmode-primary;
 
     h2 + h3,
     h3 + h4,

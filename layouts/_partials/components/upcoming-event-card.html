@@ -47,14 +47,14 @@ variant (string) optional — "wide" | "grid", default "grid"
     <div class="{{ $ui.body_layout }}">
       <div class="{{ $ui.main_col }}">
         <div class="flex items-center justify-between {{ $ui.header_mb }} w-full">
-          <span class="date-badge{{ $ui.date_extra }}">{{ $event.date.Format "Jan 2, 2006" }}</span>
+          <span class="date-badge {{ $ui.date_extra }}">{{ $event.date.Format "Jan 2, 2006" }}</span>
           {{ with $event.event_type }}
             {{ $typePage := "" }}
             {{ with $event.event_type_section }}{{ $typePage = site.GetPage . }}{{ end }}
             {{ if $typePage }}
-              <a href="{{ $typePage.RelPermalink }}" class="event-type-tag-link{{ $ui.tag_extra }}">{{ . }}</a>
+              <a href="{{ $typePage.RelPermalink }}" class="event-type-tag-link {{ $ui.tag_extra }}">{{ . }}</a>
             {{ else }}
-              <span class="event-type-tag-link{{ $ui.tag_extra }} cursor-default">{{ . }}</span>
+              <span class="event-type-tag-link {{ $ui.tag_extra }} cursor-default">{{ . }}</span>
             {{ end }}
           {{ end }}
         </div>
@@ -111,7 +111,7 @@ variant (string) optional — "wide" | "grid", default "grid"
     </div>
 
     <div class="{{ $ui.footer_space }} border-t border-border dark:border-darkmode-border flex justify-between items-center w-full">
-      <a href="{{ $event.permalink }}" class="{{ $ui.cta_link }} text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+      <a href="{{ $event.permalink }}" class="{{ $ui.cta_link }} text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
         View Details {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" $ui.cta_arrow) }}
       </a>
 

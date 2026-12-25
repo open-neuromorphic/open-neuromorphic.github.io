@@ -1,16 +1,20 @@
 {{- /* INPUT CONTRACT
 label (string) required — badge text
-tone  (string) optional — "primary" | "purple" | "indigo" | "foundational" | "amber" | "emerald", default "purple"
+tone  (string) optional — "primary" | "standard" | "purple" | "indigo" | "foundational" | "amber" | "emerald" | "slate" | "historical" | "red", default "purple"
 class (string) optional — extra sizing/spacing classes, default "px-2 py-0.5 text-[11px]"
 */ -}}
-{{- $tone := .tone | default "purple" -}}
+{{- $tone := lower (.tone | default "purple") -}}
 {{- $class := .class | default "px-2 py-0.5 text-[11px]" -}}
 {{- $toneClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" -}}
-{{- if eq $tone "primary" -}}
+{{- if or (eq $tone "primary") (eq $tone "indigo") (eq $tone "standard") -}}
   {{- $toneClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" -}}
 {{- else if or (eq $tone "foundational") (eq $tone "amber") -}}
   {{- $toneClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" -}}
 {{- else if eq $tone "emerald" -}}
-  {{- $toneClass = "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300" -}}
+  {{- $toneClass = "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" -}}
+{{- else if or (eq $tone "slate") (eq $tone "historical") -}}
+  {{- $toneClass = "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200" -}}
+{{- else if eq $tone "red" -}}
+  {{- $toneClass = "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200" -}}
 {{- end -}}
 <span class="inline-flex items-center rounded-full font-semibold {{ $class }} {{ $toneClass }}">{{ .label }}</span>

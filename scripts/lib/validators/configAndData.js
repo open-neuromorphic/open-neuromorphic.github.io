@@ -260,7 +260,7 @@ async function auditThemeConfig(root) {
   if (!(await pathExists(themeFile))) return ['missing data/theme.json'];
   const theme = JSON.parse(await fs.readFile(themeFile, 'utf8'));
   const themeKeys = [
-    'primary', 'primary_strong', 'primary_hover', 'primary_soft',
+    'primary', 'primary_strong', 'primary_hover', 'primary_soft', 'on_primary',
     'secondary', 'accent', 'link', 'link_hover', 'body', 'border', 'theme_light', 'theme_dark',
   ];
   const textKeys = ['default', 'dark', 'light'];
@@ -301,9 +301,7 @@ async function auditSchemaAndSiteGraph(root) {
     }
   }
   const graphFile = path.join(root, 'data/site_graph.json');
-  if (!(await pathExists(graphFile))) {
-    errors.push(['data/site_graph.json', 'missing compiled entity graph (run npm run build-graph)']);
-  } else {
+  if (await pathExists(graphFile)) {
     try {
       const g = JSON.parse(await fs.readFile(graphFile, 'utf8'));
       if (!g || !g.meta || g.meta.schema_version !== 1 || !g.contributors || !g.initiatives) {

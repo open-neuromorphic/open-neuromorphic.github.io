@@ -10,7 +10,7 @@ OUTPUT: slice of Schema.org SoftwareApplication/Thing mention dicts with canonic
     {{- if ne .Permalink $ctx.Permalink -}}
       {{- $mentions = $mentions | append (dict
         "@type" "SoftwareApplication"
-        "@id" (printf "%s#software" .Permalink)
+        "@id" (partial "helpers/entity-id.html" (dict "kind" "software" "page" .))
         "name" .Title
         "url" .Permalink
       ) -}}
@@ -22,7 +22,7 @@ OUTPUT: slice of Schema.org SoftwareApplication/Thing mention dicts with canonic
     {{- if ne .Permalink $ctx.Permalink -}}
       {{- $mentions = $mentions | append (dict
         "@type" "Thing"
-        "@id" (printf "%s#hardware" .Permalink)
+        "@id" (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" .))
         "name" (.Params.product_name | default .Title)
         "url" .Permalink
       ) -}}

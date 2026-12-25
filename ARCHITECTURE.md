@@ -33,8 +33,8 @@
 
 ## Design Tokens & Styling (`data/theme.json`, `tailwind.config.js`, `assets/css/`)
 
-* **Single source of design tokens**: `data/theme.json` defines light/dark colors (including accessible `primary_strong`, `primary_hover`, `primary_soft`, `link`, and `link_hover`) and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `assets/css/tokens.css` (compiled via `resources.ExecuteAsTemplate` in `style.html`) injects them as CSS custom properties consumed by `buttons.css`, `typography.css`, `components.css`, and `features.css`.
-* **Production PurgeCSS (`postcss.config.js`)**: Scans both `hugo_stats.json` and `assets/js/**/*.js` so utility classes built dynamically in JS (search highlights, calendar dropdowns, modal dialogs, contributor filters) are never purged.
+* **Single source of design tokens**: `data/theme.json` defines light/dark colors (including WCAG AA compliant `primary_strong`, `primary_hover`, `primary_soft`, `on_primary`, `link`, and `link_hover`) and font scales; `tailwind.config.js` maps them to Tailwind theme colors, `borderRadius`, `boxShadow`, and typography scale; `assets/css/tokens.css` (compiled via `resources.ExecuteAsTemplate` in `style.html`) injects them as CSS custom properties consumed by `buttons.css`, `typography.css`, `components.css`, and `features.css`.
+* **Tailwind CSS Tree-Shaking (`tailwind.config.js`)**: Scans `hugo_stats.json`, `layouts/**/*.html`, `assets/js/**/*.js`, and `content/**/*.md` via Tailwind v3 + PostCSS (`postcss.config.js`) without a separate PurgeCSS pass.
 * **Layered pure CSS (`assets/css/` + `tailwindcss/nesting`)**: Concatenated in
   `layouts/_partials/essentials/style.html` (`main.css` + layered stylesheets) and compiled via `css.PostCSS`.
   * `@layer base`: `fonts.css` (self-hosted Inter & Roboto Slab), `base.css` (element defaults, scroll behavior, headings).
@@ -98,7 +98,7 @@
 * Run before committing:
   * `npm run normalize` (`node scripts/normalizeContent.js --check`; use `npm run normalize:apply` to write fixes)
   * `npm run validate` (`node scripts/validateContent.js --strict`)
-  * `npm run check` (runs `normalize`, `validate --strict`, `build-graph:check`, and `npm test` via `node --test`)
+  * `npm run check` (runs `normalize`, `build-graph`, `validate --strict`, and `npm test` via `node --test`)
   * `hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
   * `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
-  * `npm run verify:build` (verifies `public/` links, assets, JSON-LD, SVG sprites, PurgeCSS classes, `/graph.json`, `/llms.txt`, and `/_search/`)
+  * `npm run verify:build` (verifies `public/` links, assets, JSON-LD, SVG sprites, critical CSS classes, `/graph.json` referential integrity, `/llms.txt`, and `/_search/`)

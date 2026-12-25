@@ -12,8 +12,11 @@
   {{ $title = site.Params.homepageTitle | default site.Title }}
 {{ end }}
 
+{{ $pageNum := int (.Store.Get "page_number" | default 1) }}
+{{ if gt $pageNum 1 }}{{ $title = printf "%s — Page %d" $title $pageNum }}{{ end }}
 {{ $ogTitle := .Params.meta_title | default .Title | default site.Title }}
 {{ $description := .Description | default site.Params.metadata.description }}
+{{ if gt $pageNum 1 }}{{ $ogTitle = printf "%s — Page %d" $ogTitle $pageNum }}{{ $description = printf "%s (Page %d)" $description $pageNum }}{{ end }}
 
 {{ $ogType := "website" }}
 {{ if .IsPage }}

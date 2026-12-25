@@ -285,12 +285,13 @@ const initSearch = () => {
       linkEl.setAttribute('aria-selected', 'false');
       linkEl.href = url;
       linkEl.className = 'search-result-link block';
+      linkEl.addEventListener('click', () => dialog.close(false));
 
       const headerRow = document.createElement('div');
       headerRow.className = 'flex items-center justify-between gap-3';
 
       const headingEl = document.createElement('h4');
-      headingEl.className = 'text-lg font-semibold text-primary dark:text-darkmode-primary';
+      headingEl.className = 'text-lg font-semibold text-primary-strong dark:text-darkmode-primary';
       appendHighlightedText(headingEl, title, query);
       headerRow.appendChild(headingEl);
 
@@ -330,6 +331,7 @@ const initSearch = () => {
           fragLink.href = sh.url || `${url}#${sh.anchor}`;
           fragLink.className = 'text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-700 hover:text-primary dark:bg-white/[0.08] dark:text-gray-300 dark:hover:text-darkmode-primary no-underline';
           fragLink.textContent = `# ${sh.title}`;
+          fragLink.addEventListener('click', () => dialog.close(false));
           fragRow.appendChild(fragLink);
         });
         li.appendChild(fragRow);

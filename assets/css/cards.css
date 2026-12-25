@@ -12,8 +12,9 @@
 
   .date-badge,
   .event-card .date-badge {
-    background-color: theme('colors.primary');
-    @apply text-white py-2 px-4 rounded-md text-sm font-semibold inline-block;
+    background-color: var(--color-primary-strong);
+    color: var(--color-on-primary);
+    @apply py-2 px-4 rounded-md text-sm font-semibold inline-block;
   }
 
   .event-card-simple .date-badge {
@@ -110,7 +111,8 @@
 
   .involvement-card__icon {
     @apply mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    background: linear-gradient(135deg, var(--color-primary-strong) 0%, var(--color-secondary) 100%);
+    color: var(--color-on-primary);
   }
 
   .involvement-card__title {
@@ -122,7 +124,7 @@
   }
 
   .involvement-card__cta {
-    @apply font-semibold text-primary dark:text-darkmode-primary;
+    @apply font-semibold text-primary-strong dark:text-darkmode-primary;
   }
 
   .link-card {
@@ -140,7 +142,7 @@
   }
 
   .link-card__arrow {
-    @apply text-2xl text-primary dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4;
+    @apply text-2xl text-primary-strong dark:text-darkmode-primary transition-transform transform group-hover:translate-x-1 ml-4;
   }
 
   .editorial-callout,
@@ -175,7 +177,7 @@
     }
 
     h4 a:hover {
-      @apply text-primary dark:text-darkmode-primary;
+      @apply text-primary-strong dark:text-darkmode-primary;
     }
     .news-meta {
       @apply text-xs text-gray-500 dark:text-gray-400 mb-2;

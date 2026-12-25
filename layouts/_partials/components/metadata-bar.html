@@ -112,14 +112,14 @@ type (string) optional — "general" | "blog" | "event", default "general"
           {{ with $ctx.File }}{{ $icsFilename = printf "%s.ics" .TranslationBaseName }}{{ end }}
 
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
-            <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+            <a href="{{ $event_url }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
               Event Link {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1.5") }}
             </a>
             {{ partial "components/add-to-calendar.html" (dict "urls" $urls "filename" $icsFilename "text_class" "text-sm") }}
           </div>
         {{ else if $ctx.Params.video }}
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
-            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
+            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
               {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }} Watch on YouTube
             </a>
           </div>

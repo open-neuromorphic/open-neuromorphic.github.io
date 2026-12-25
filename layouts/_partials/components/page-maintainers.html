@@ -83,13 +83,15 @@
     </div>
   </div>
 
+  {{ if $isSubmissionForm }}
   {{ with site.GetPage "volunteer-opportunities/hardware-software-guide-curator" }}
   <a href="{{ .RelPermalink }}" class="group block">
-    <div class="p-4 content-panel border-dashed border-primary/40 dark:border-darkmode-primary/40 hover:border-primary dark:hover:border-darkmode-primary transition-colors text-center">
-      <p class="text-sm font-semibold text-primary dark:text-darkmode-primary mb-1">Passionate about this guide?</p>
+    <div class="p-4 content-panel border-dashed border-primary-strong/40 dark:border-darkmode-primary/40 hover:border-primary-strong dark:hover:border-darkmode-primary transition-colors text-center">
+      <p class="text-sm font-semibold text-primary-strong dark:text-darkmode-primary mb-1">Passionate about this guide?</p>
       <p class="text-xs text-text dark:text-darkmode-text group-hover:underline">We're looking for expert curators. Join the team &rarr;</p>
     </div>
   </a>
+  {{ end }}
   {{ end }}
 </div>
 {{ end }}

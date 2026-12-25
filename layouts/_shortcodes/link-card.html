@@ -1,6 +1,10 @@
+{{- $url := .Get "href" | default "#" -}}
+{{- with .Get "site_link" -}}
+  {{- $url = partial "helpers/site-link.html" . -}}
+{{- end -}}
 {{ partial "components/link-card.html" (dict
   "ctx" .Page
-  "url" (.Get "href" | default "#")
+  "url" $url
   "title" (.Get "title" | default "Missing Title")
   "description" (.Page.RenderString (dict "display" "inline") (strings.TrimSpace .Inner))
   "warn" true

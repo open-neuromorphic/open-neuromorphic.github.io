@@ -15,7 +15,7 @@
           <div class="involvement-card group">
             {{ with .icon }}
               <div class="involvement-card__icon">
-                {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-white") }}
+                {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl") }}
               </div>
             {{ end }}
             <h3 class="involvement-card__title">{{ .title }}</h3>

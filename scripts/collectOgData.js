@@ -8,6 +8,7 @@ const mimeTypes = require('mime-types');
 const crypto = require('crypto');
 const toml = require('@iarna/toml');
 const {
+  HOST_ROLE_RE,
   TZ_IANA_MAP,
   toPosixRel,
   pathExists,
@@ -30,7 +31,7 @@ const BACKGROUND_IMAGE_PATH_IN_ASSETS = 'images/ONM.png';
 const OG_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'template.html');
 const EVENT_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html');
 const YOUTUBE_TEMPLATE_PATH = join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html');
-const HOMEPAGE_TITLE = "Advancing Neuromorphic Computing, Together.";
+const DEFAULT_HOMEPAGE_TITLE = "Advancing Neuromorphic Computing, Together.";
 const DEFAULT_HOMEPAGE_DESCRIPTION = "Open Neuromorphic is a global community fostering education, research, and open-source collaboration in brain-inspired AI and hardware.";
 const SIZES = [
   { width: 1200, height: 630, suffix: '16x9' },
@@ -207,7 +208,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
       for (const credit of credits) {
         if (!credit || typeof credit !== 'object') continue;
         const roleStr = String(credit.role || '').trim();
-        if (!/\b(co-?)?host\b/i.test(roleStr)) continue;
+        if (!HOST_ROLE_RE.test(roleStr)) continue;
         const ref = credit.slug || credit.name;
         if (!ref) continue;
         const normalizedRole = /co-?host/i.test(roleStr) ? 'Co-Host' : 'Host';
@@ -252,6 +253,7 @@ async function collectData() {
     pages: [],
   };
 
+  let homepageTitle = DEFAULT_HOMEPAGE_TITLE;
   let homepageDescription = DEFAULT_HOMEPAGE_DESCRIPTION;
   const paramsPath = join(PROJECT_ROOT, 'config', '_default', 'params.toml');
   if (await pathExists(paramsPath)) {
@@ -260,16 +262,19 @@ async function collectData() {
       if (parsedParams && typeof parsedParams.homepageTitle === 'string' && parsedParams.homepageTitle.trim()) {
         homepageDescription = parsedParams.homepageTitle.trim();
       }
+      if (parsedParams && typeof parsedParams.homepageHeading === 'string' && parsedParams.homepageHeading.trim()) {
+        homepageTitle = parsedParams.homepageHeading.trim();
+      }
     } catch {}
   }
 
   const homepageOgDir = join(STATIC_DIR, 'images');
   await ensureDir(homepageOgDir);
   outputData.pages.push({
-    title: HOMEPAGE_TITLE,
+    title: homepageTitle,
     description: homepageDescription,
     outputs: SIZES.map(s => ({ path: join(homepageOgDir, `og-image-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' })),
-    finalHash: createHash(createHash(HOMEPAGE_TITLE + homepageDescription) + globalHash)
+    finalHash: createHash(createHash(homepageTitle + homepageDescription) + globalHash)
   });
 
   const eventTypes = await loadEventTypes(PROJECT_ROOT);

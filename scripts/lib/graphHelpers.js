@@ -198,25 +198,25 @@ function computeInitiativeStatus(page, governance, nowYear, nowMs) {
   }
 
   let badge = 'Active';
-  let badgeClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+  let badgeTone = 'emerald';
   const startY = page.date ? page.date.year : 0;
   if (isFoundational) {
     badge = startY > 0 ? `Foundational · ${startY}` : 'Foundational';
-    badgeClass = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200';
+    badgeTone = 'amber';
   } else if (isEnded) {
     const endY = endDt ? endDt.year : startY;
     badge = startY > 0 ? (endY > startY ? `Past · ${startY}–${endY}` : `Past · ${startY}`) : 'Past';
-    badgeClass = 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+    badgeTone = 'slate';
   } else if (isPaused) {
     const py = lastActiveYear > 0 ? lastActiveYear : latestYear;
     badge = py > 0 ? `Last Active · ${py}` : 'Paused';
-    badgeClass = 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+    badgeTone = 'slate';
   }
 
   return {
     state: isFoundational ? 'foundational' : isEnded ? 'ended' : isPaused ? 'paused' : 'active',
     is_active: !isEnded && !isPaused, is_paused: isPaused, is_ended: isEnded, is_foundational: isFoundational,
-    badge, badge_class: badgeClass, display_people: displayPeople, display_label: displayLabel,
+    badge, badge_tone: badgeTone, display_people: displayPeople, display_label: displayLabel,
     latest_year: latestYear, has_active_cohort: hasActiveCohort, has_contributors: entries.length > 0,
     entries, active_entries: activeEntries, past_entries: pastEntries,
   };

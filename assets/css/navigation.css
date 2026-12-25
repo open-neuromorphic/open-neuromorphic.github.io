@@ -13,13 +13,13 @@
       @apply text-gray-700 dark:text-darkmode-light px-3 py-2;
       &:hover,
       &.active {
-        color: var(--color-primary);
+        color: var(--color-primary-strong);
       }
     }
   }
 
   .nav-link {
-    @apply text-dark hover:text-primary dark:text-darkmode-dark block p-3 font-semibold transition lg:px-2 lg:py-3;
+    @apply text-dark hover:text-primary-strong dark:text-darkmode-dark dark:hover:text-darkmode-primary block p-3 font-semibold transition lg:px-2 lg:py-3;
   }
 
   .nav-dropdown {
@@ -53,7 +53,7 @@
   }
 
   .nav-dropdown-link {
-    @apply text-dark hover:text-primary dark:text-darkmode-text dark:hover:text-darkmode-primary block py-1 font-semibold transition;
+    @apply text-dark hover:text-primary-strong dark:text-darkmode-text dark:hover:text-darkmode-primary block py-1 font-semibold transition;
   }
 
   .navbar .theme-switcher,

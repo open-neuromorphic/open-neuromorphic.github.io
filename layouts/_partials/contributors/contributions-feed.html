@@ -66,16 +66,11 @@ years    (slice) optional — ordered timeline year strings
                       {{ end }}
                     </p>
                     {{ if and $item.role (ne $item.role "Author") (or (ne $item.role "Contributor") $item.is_historical_initiative) }}
-                      <p class="text-xs text-primary dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.role }}</p>
+                      <p class="text-xs text-primary-strong dark:text-darkmode-primary font-medium mt-1">Role: {{ $item.role }}</p>
                     {{ end }}
                   </div>
-                  {{ $badgeClasses := "timeline-item-badge flex-shrink-0" }}
-                  {{ if eq $item.badge_tone "foundational" }}
-                    {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-amber-100 !text-amber-800 dark:!bg-amber-900/50 dark:!text-amber-200" }}
-                  {{ else if eq $item.badge_tone "historical" }}
-                    {{ $badgeClasses = "timeline-item-badge flex-shrink-0 !bg-slate-200 !text-slate-700 dark:!bg-slate-700 dark:!text-slate-200" }}
-                  {{ end }}
-                  <span class="{{ $badgeClasses }}">{{ $item.badge_label }}</span>
+                  {{ partial "components/badge-pill.html" (dict "label" $item.badge_label "tone" ($item.badge_tone | default "primary") "class" "px-2.5 py-0.5 text-xs flex-shrink-0") }}
+
                 </div>
                 {{ with $page.Description }}
                   <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ . }}</p>

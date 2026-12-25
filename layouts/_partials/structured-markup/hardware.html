@@ -5,7 +5,7 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardwar
 {{- $page_context := . -}}
 {{- $about := dict
   "@type" "Thing"
-  "@id" (printf "%s#hardware" $page_context.Permalink)
+  "@id" (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" $page_context))
   "name" ($page_context.Params.product_name | default $page_context.Title)
   "description" ($page_context.RawSummary | default $page_context.Description)
   "url" $page_context.Permalink

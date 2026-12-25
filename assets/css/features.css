@@ -224,7 +224,7 @@
     &::before {
       content: '';
       @apply absolute -left-[2.1rem] top-1.5 w-4 h-4 rounded-full border-4 border-body dark:border-darkmode-body;
-      background-color: var(--color-primary);
+      background-color: var(--color-primary-strong);
     }
     &:last-child {
       @apply mb-0;
@@ -235,23 +235,17 @@
     @apply p-5 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-md hover:shadow-lg transition-shadow duration-300 ease-in-out;
   }
 
-  .timeline-item-badge {
-    @apply inline-block bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-200 text-xs font-semibold px-2 py-0.5 rounded-full;
-  }
-
   .contrib-filter-btn {
-    @apply cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/50 dark:hover:text-darkmode-primary dark:focus-visible:ring-darkmode-primary;
+    @apply cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 transition-colors hover:border-primary-strong/50 hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-strong dark:border-white/15 dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/50 dark:hover:text-darkmode-primary dark:focus-visible:ring-darkmode-primary;
     &.is-active {
       background-color: var(--color-primary-strong);
       border-color: var(--color-primary-strong);
-      @apply text-white;
+      color: var(--color-on-primary);
     }
   }
 
   .dark .contrib-filter-btn.is-active {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    @apply text-gray-950 font-semibold;
+    @apply font-semibold;
   }
 
   .og-preview-wrapper {
@@ -381,9 +375,10 @@
   }
 
   .filter-tag {
-    @apply cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-800;
+    @apply cursor-pointer text-xs font-medium px-2.5 py-1 rounded-full transition-colors bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200 hover:bg-indigo-200 dark:hover:bg-indigo-800;
     &.is-active {
-      @apply bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white hover:bg-indigo-700 dark:hover:bg-indigo-600;
+      background-color: var(--color-primary-strong);
+      color: var(--color-on-primary);
     }
   }
 
@@ -396,14 +391,14 @@
 
   .event-type-tag-link {
     @apply inline-block font-semibold no-underline rounded-full text-xs transition-transform transform px-2.5 py-0.5;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    color: white !important;
+    background: linear-gradient(135deg, var(--color-primary-strong) 0%, var(--color-secondary) 100%);
+    color: var(--color-on-primary) !important;
     &:hover { @apply -translate-y-px shadow-md; }
   }
 
   .dark .event-type-tag-link {
-    background: linear-gradient(135deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 80%, black) 100%);
-    color: theme('colors.darkmode.text') !important;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+    color: var(--color-on-primary) !important;
   }
 
   .content-panel {

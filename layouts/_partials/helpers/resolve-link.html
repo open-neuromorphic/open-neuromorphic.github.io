@@ -17,6 +17,17 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
     {{- $isExternal = true -}}
   {{- else if or (hasPrefix $raw "#") (hasPrefix $raw "mailto:") (hasPrefix $raw "tel:") -}}
     {{- $resolved = $raw -}}
+  {{- else if hasPrefix $raw "site-link:" -}}
+    {{- $key := strings.TrimPrefix "site-link:" $raw -}}
+    {{- $target := partial "helpers/site-link.html" $key -}}
+    {{- if and $target (strings.Contains $target "@") (not (hasPrefix $target "mailto:")) -}}
+      {{- $resolved = printf "mailto:%s" $target -}}
+    {{- else if $target -}}
+      {{- $resolved = $target -}}
+      {{- $isExternal = or (hasPrefix $target "http://") (hasPrefix $target "https://") -}}
+    {{- else if $warn -}}
+      {{- warnf "resolve-link: unknown site-link key %q" $key -}}
+    {{- end -}}
   {{- else -}}
     {{- $parts := split $raw "#" -}}
     {{- $pathPart := index $parts 0 -}}

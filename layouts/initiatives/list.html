@@ -6,6 +6,7 @@
   {{- end -}}
   {{- if $active -}}
     {{- $p := .Paginate $active -}}
+    {{- .Store.Set "page_number" $p.PageNumber -}}
     {{- if gt $p.PageNumber 1 -}}{{- .Store.Set "canonical_url" ($p.URL | absURL) -}}{{- end -}}
   {{- end -}}
 {{ end }}

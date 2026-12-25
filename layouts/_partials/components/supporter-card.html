@@ -34,9 +34,9 @@
     <h4 class="text-xl font-bold flex-grow">{{ $name }}</h4>
 
     {{ if $page }}
-      <span class="text-sm text-primary dark:text-darkmode-primary mt-2">View Details →</span>
+      <span class="text-sm text-primary-strong dark:text-darkmode-primary mt-2">View Details →</span>
     {{ else if $is_external }}
-      <span class="text-sm text-primary dark:text-darkmode-primary mt-2 flex items-center justify-center">Visit Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3 w-3") }}</span>
+      <span class="text-sm text-primary-strong dark:text-darkmode-primary mt-2 flex items-center justify-center">Visit Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 h-3 w-3") }}</span>
     {{ end }}
   </div>
 </a>

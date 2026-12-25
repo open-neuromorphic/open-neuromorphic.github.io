@@ -42,14 +42,14 @@ TOML/JSON. Automation: Node.js 22+ + Python 3.
 ## Dual Graph Boundary
 
 Do not conflate the two `schema_version: 1` JSON graphs:
-* **`data/site_graph.json`** (internal build cache): Compiled from `content/` + `data/` by `npm run build-graph` (`scripts/buildSiteGraph.js`) and read by Hugo partials (`logic/get-contributor-summaries.html`, `logic/get-initiative-status.html`, `onr/program-lead.html`). Rebuild whenever contributors, initiatives, stewardship, events, software, hardware, or `data/governance.toml` change.
-* **`public/graph.json`** (public Knowledge Graph): Published at build time by `layouts/home.KnowledgeGraph.json` alongside `/llms.txt` (`layouts/home.LLMsTxt.txt`) for external AI/linked-data consumers.
+* **`data/site_graph.json`** (untracked build artifact): Compiled from `content/` + `data/` by `npm run build-graph` (`scripts/buildSiteGraph.js`) and read by Hugo partials (`logic/get-contributor-summaries.html`, `logic/get-initiative-status.html`, `onr/program-lead.html`). Generated automatically by `npm run dev`, `npm run check`, and CI.
+* **`public/graph.json`** (public Knowledge Graph): Published at build time by `layouts/home.KnowledgeGraph.json` (canonical `helpers/entity-id.html` IRIs aligned with JSON-LD) alongside `/llms.txt` (`layouts/home.LLMsTxt.txt`).
 
 ## Known Architectural Traps
 
-* **`<head>` `.Store` timing:** `essentials/head.html` forces `.WordCount` so Markdown render hooks execute before `<head>` completes. Flags read in `<head>` (`has_math`, `has_codeblock` for `chroma-styles.html`) are not visible if set later inside `{{ define "main" }}`.
-* **Conditional assets (`layouts/baseof.html`):** Feature JS/CSS loads via `.Store.Get "has_*"` (`has_og_preview`, `has_youtube`, `has_lightbox`, `has_codeblock`, `has_calendar`, `has_event_time`, `has_toc`) and `.HasShortcode "chart"`. When reusing components (`youtube-lite.html`, `components/event-time.html`, `components/add-to-calendar.html`), verify the page sets the required `.Store` flag.
-* **PurgeCSS + `hugo_stats.json`:** `postcss.config.js` scans `hugo_stats.json` and `assets/js/**/*.js`. Dynamically toggled classes must appear verbatim in `assets/js/` or in the `postcss.config.js` safelist.
+* **`<head>` `.Store` timing:** `essentials/head.html` forces `.WordCount` so Markdown render hooks execute before `<head>` completes. Flags read in `<head>` (`has_math`, `has_chroma` for `chroma-styles.html`) are not visible if set later inside `{{ define "main" }}`.
+* **Conditional assets (`layouts/baseof.html`):** Feature JS/CSS loads via `.Store.Get "has_*"` (`has_og_preview`, `has_youtube`, `has_lightbox`, `has_chroma`, `has_copy_code`, `has_calendar`, `has_event_time`, `has_toc`) and `.HasShortcode "chart"`. When reusing components (`youtube-lite.html`, `components/event-time.html`, `components/add-to-calendar.html`), verify the page sets the required `.Store` flag.
+* **Tailwind CSS tree-shaking:** `tailwind.config.js` scans `hugo_stats.json`, `layouts/**/*.html`, `assets/js/**/*.js`, and `content/**/*.md`. Keep dynamic/conditional class tokens separated by spaces in templates so Tailwind extracts them reliably.
 * **Editorial ownership:** Never infer institutional `org_slug` / `organization` ownership for an individual-maintained software repository unless explicitly declared by the project itself.
 
 ## Verification Commands

@@ -133,7 +133,7 @@
 
       &:hover {
         color: var(--color-link-hover);
-        text-decoration-color: #e0e7ff;
+        text-decoration-color: var(--color-primary-soft);
       }
     }
 
@@ -178,7 +178,7 @@
       transition: color 0.15s ease;
 
       &:hover {
-        color: #312e81;
+        color: var(--color-link);
         text-decoration-line: none;
       }
     }
@@ -203,7 +203,7 @@
         color: var(--color-primary);
 
         &:hover {
-          color: #c7d2fe;
+          color: var(--color-primary-soft);
         }
       }
 

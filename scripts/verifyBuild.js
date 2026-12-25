@@ -15,6 +15,7 @@ const CRITICAL_CSS_CLASSES = [
   'cookie-box-hide',
   'is-active',
   'contribution-bubble',
+  'event-type-tag-link',
 ];
 
 async function pathExists(filePath) {
@@ -271,7 +272,7 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
     const cssText = await fs.readFile(styleCss.full, 'utf8');
     for (const cls of CRITICAL_CSS_CLASSES) {
       if (!new RegExp(`\\.${cls}(?![a-zA-Z0-9_-])`).test(cssText)) {
-        addErr(styleCss.rel, 'purgecss-missing-class', `Critical dynamic CSS class .${cls} was purged or missing`);
+        addErr(styleCss.rel, 'missing-css-class', `Critical CSS class .${cls} was tree-shaken or missing`);
       }
     }
   }
@@ -295,6 +296,22 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
       for (const k of ['organizations', 'contributors', 'software', 'hardware', 'events']) {
         if (!Array.isArray(g[k]) || g[k].length === 0) {
           addErr('graph.json', 'empty-graph-section', `graph.json.${k} is missing or empty`);
+        }
+      }
+      const kgIds = new Set();
+      if (g.site && g.site.id) kgIds.add(g.site.id);
+      const kgSecs = ['organizations', 'contributors', 'software', 'hardware', 'events', 'initiatives', 'blog', 'research_papers', 'community_resources', 'volunteer_opportunities'];
+      for (const sec of kgSecs) {
+        for (const it of Array.isArray(g[sec]) ? g[sec] : []) { if (it && typeof it === 'object' && it.id) kgIds.add(it.id); }
+      }
+      const refKeys = ['author_ids', 'speaker_ids', 'host_ids', 'maintainer_ids', 'software_ids', 'hardware_ids', 'initiative_ids', 'contributor_ids', 'authored_item_ids', 'hosted_event_ids', 'active_initiative_ids', 'past_initiative_ids', 'maintained_software_ids', 'footprint_software_ids', 'footprint_hardware_ids'];
+      for (const sec of kgSecs) {
+        for (const it of Array.isArray(g[sec]) ? g[sec] : []) {
+          if (!it || typeof it !== 'object') continue;
+          if (it.org_id && !kgIds.has(it.org_id)) addErr('graph.json', 'dangling-graph-ref', `${sec} (${it.slug || it.id}) unknown org_id ${it.org_id}`);
+          for (const rk of refKeys) {
+            for (const tid of Array.isArray(it[rk]) ? it[rk] : []) { if (tid && !kgIds.has(tid)) addErr('graph.json', 'dangling-graph-ref', `${sec} (${it.slug || it.id}) ${rk} unknown id ${tid}`); }
+          }
         }
       }
     } catch (e) {

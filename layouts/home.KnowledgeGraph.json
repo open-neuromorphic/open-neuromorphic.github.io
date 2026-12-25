@@ -3,21 +3,17 @@
 {{- $swIdx := partialCached "logic/get-software-index.html" . -}}
 {{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
 {{- $eventsIdx := partialCached "logic/get-events.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
 {{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
 {{- $onr := partialCached "logic/get-onr-updates.html" . -}}
 
 {{- $organizations := slice -}}
 {{- range $orgIdx.all -}}
   {{- $organizations = $organizations | append (dict
-    "id" (printf "%sorganizations/#%s" site.BaseURL .slug)
-    "slug" .slug
-    "name" .name
-    "kind" (.kind | default "")
-    "aliases" (.aliases | default slice)
-    "website" (.website | default "")
-    "linkedin" (.linkedin | default "")
-    "twitter" (.twitter | default "")
-    "wikipedia" (.wikipedia | default "")
+    "id" (partial "helpers/entity-id.html" (dict "kind" "organization" "slug" .slug))
+    "slug" .slug "name" .name "kind" (.kind | default "") "aliases" (.aliases | default slice)
+    "website" (.website | default "") "linkedin" (.linkedin | default "")
+    "twitter" (.twitter | default "") "wikipedia" (.wikipedia | default "")
   ) -}}
 {{- end -}}
 
@@ -25,105 +21,113 @@
 {{- range (where site.RegularPages "Type" "contributors").ByTitle -}}
   {{- $slug := partial "helpers/page-slug.html" . -}}
   {{- $entry := index $summaries.by_slug $slug | default dict -}}
-  {{- $activeSlugs := slice -}}
+  {{- $activeSlugs := slice -}}{{- $activeIds := slice -}}
   {{- range ($entry.active_initiatives | default slice) -}}
-    {{- with site.GetPage .path -}}{{- $activeSlugs = $activeSlugs | append (partial "helpers/page-slug.html" .) -}}{{- end -}}
+    {{- with site.GetPage .path -}}
+      {{- $activeSlugs = $activeSlugs | append (partial "helpers/page-slug.html" .) -}}
+      {{- if eq .Type "initiatives" -}}{{- $activeIds = $activeIds | append (partial "helpers/entity-id.html" (dict "kind" "initiative" "page" .)) -}}{{- end -}}
+    {{- end -}}
   {{- end -}}
-  {{- $swSlugs := slice -}}
+  {{- $swSlugs := slice -}}{{- $swIds := slice -}}
   {{- range ($entry.maintained_software | default slice) -}}
-    {{- with site.GetPage .path -}}{{- $swSlugs = $swSlugs | append (partial "helpers/page-slug.html" .) -}}{{- end -}}
+    {{- with site.GetPage .path -}}
+      {{- $swSlugs = $swSlugs | append (partial "helpers/page-slug.html" .) -}}
+      {{- $swIds = $swIds | append (partial "helpers/entity-id.html" (dict "kind" "software" "page" .)) -}}
+    {{- end -}}
   {{- end -}}
-  {{- $badges := slice -}}
-  {{- range ($entry.profile_badges | default slice) -}}{{- $badges = $badges | append .label -}}{{- end -}}
-  {{- $socials := slice -}}
-  {{- range (.Params.social | default slice) -}}
-    {{- with .link -}}{{- $socials = $socials | append . -}}{{- end -}}
+  {{- $authoredIds := slice -}}{{- $hostedIds := slice -}}{{- $pastInitIds := slice -}}
+  {{- range ($entry.timeline | default slice) -}}
+    {{- $item := . -}}
+    {{- with site.GetPage $item.path -}}
+      {{- $k := cond (isset $eventsIdx.by_permalink .RelPermalink) "event" (cond (eq .Section "blog") "blog" (cond (eq .Type "research-papers") "research-paper" (cond (eq .Type "initiatives") "initiative" ""))) -}}
+      {{- if $k -}}
+        {{- $eid := partial "helpers/entity-id.html" (dict "kind" $k "page" .) -}}
+        {{- if $item.is_historical_initiative -}}{{- if not (in $pastInitIds $eid) -}}{{- $pastInitIds = $pastInitIds | append $eid -}}{{- end -}}
+        {{- else if $item.is_credit -}}{{- if not (in $hostedIds $eid) -}}{{- $hostedIds = $hostedIds | append $eid -}}{{- end -}}
+        {{- else -}}{{- if not (in $authoredIds $eid) -}}{{- $authoredIds = $authoredIds | append $eid -}}{{- end -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
+  {{- $badges := slice -}}{{- range ($entry.profile_badges | default slice) -}}{{- $badges = $badges | append .label -}}{{- end -}}
+  {{- $socials := slice -}}{{- range (.Params.social | default slice) -}}{{- with .link -}}{{- $socials = $socials | append . -}}{{- end -}}{{- end -}}
   {{- $fp := $entry.footprint | default dict -}}
+  {{- $fpSwIds := slice -}}{{- range ($fp.software | default slice) -}}{{- with site.GetPage .path -}}{{- $fpSwIds = $fpSwIds | append (partial "helpers/entity-id.html" (dict "kind" "software" "page" .)) -}}{{- end -}}{{- end -}}
+  {{- $fpHwIds := slice -}}{{- range ($fp.hardware | default slice) -}}{{- with site.GetPage .path -}}{{- $fpHwIds = $fpHwIds | append (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" .)) -}}{{- end -}}{{- end -}}
+  {{- $contribOrgId := "" -}}
+  {{- with .Params.org_slug -}}{{- $r := partial "helpers/resolve-organization.html" (dict "slug" .) -}}{{- if $r.found -}}{{- $contribOrgId = $r.id -}}{{- end -}}{{- end -}}
   {{- $contributors = $contributors | append (dict
-    "id" (printf "%s#person" .Permalink)
-    "slug" $slug
-    "url" .Permalink
-    "name" .Title
-    "role" (.Params.role | default "")
-    "affiliation" (.Params.affiliation | default "")
-    "org_slug" (.Params.org_slug | default "")
+    "id" (partial "helpers/entity-id.html" (dict "kind" "person" "page" .))
+    "slug" $slug "url" .Permalink "name" .Title
+    "role" (.Params.role | default "") "affiliation" (.Params.affiliation | default "")
+    "org_slug" (.Params.org_slug | default "") "org_id" $contribOrgId
     "bio" (.Params.bio_summary | default .Description)
     "expertise" (partial "helpers/to-slice.html" .Params.expertise)
     "footprint_topics" ($fp.topics | default slice)
-    "badges" $badges
-    "authored_count" (int ($entry.authored_count | default 0))
-    "active_initiatives" $activeSlugs
-    "maintained_software" $swSlugs
-    "social" $socials
+    "footprint_software_ids" $fpSwIds "footprint_hardware_ids" $fpHwIds
+    "badges" $badges "authored_count" (int ($entry.authored_count | default 0))
+    "authored_item_ids" $authoredIds "hosted_event_ids" $hostedIds
+    "active_initiatives" $activeSlugs "active_initiative_ids" $activeIds "past_initiative_ids" $pastInitIds
+    "maintained_software" $swSlugs "maintained_software_ids" $swIds "social" $socials
   ) -}}
 {{- end -}}
 
 {{- $software := slice -}}
 {{- range $swIdx.all -}}
   {{- $p := .page -}}
-  {{- $slug := partial "helpers/page-slug.html" $p -}}
+  {{- $swOrgId := "" -}}
+  {{- with $p.Params.org_slug -}}{{- $r := partial "helpers/resolve-organization.html" (dict "slug" .) -}}{{- if $r.found -}}{{- $swOrgId = $r.id -}}{{- end -}}{{- end -}}
   {{- $software = $software | append (dict
-    "id" (printf "%s#software" $p.Permalink)
-    "slug" $slug
-    "url" $p.Permalink
-    "title" $p.Title
-    "description" $p.Description
-    "categories" .categories
-    "language" ($p.Params.language | default "")
-    "license" ($p.Params.license | default "")
-    "dependencies" ($p.Params.dependencies | default "")
-    "field_of_application" ($p.Params.field_of_application | default "")
-    "source_code" .repo_url
-    "website" ($p.Params.website | default "")
-    "pypi_id" ($p.Params.pypi_id | default "")
-    "stars" (int .stars)
-    "supports_hardware" (eq $p.Params.supports_hardware true)
-    "supports_nir" (eq $p.Params.supports_NIR true)
-    "org_slug" ($p.Params.org_slug | default "")
+    "id" (partial "helpers/entity-id.html" (dict "kind" "software" "page" $p))
+    "slug" (partial "helpers/page-slug.html" $p) "url" $p.Permalink "title" $p.Title "description" $p.Description
+    "categories" .categories "language" ($p.Params.language | default "") "license" ($p.Params.license | default "")
+    "dependencies" ($p.Params.dependencies | default "") "field_of_application" ($p.Params.field_of_application | default "")
+    "source_code" .repo_url "website" ($p.Params.website | default "") "pypi_id" ($p.Params.pypi_id | default "")
+    "stars" (int .stars) "supports_hardware" (eq $p.Params.supports_hardware true) "supports_nir" (eq $p.Params.supports_NIR true)
+    "org_slug" ($p.Params.org_slug | default "") "org_id" $swOrgId
     "maintainers" (partial "helpers/to-slice.html" $p.Params.maintainer)
+    "maintainer_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" $p.Params.maintainer))
     "hardware_tags" (partial "helpers/to-slice.html" $p.Params.hardware_tags)
+    "hardware_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "hardware" "values" $p.Params.hardware_tags))
     "software_tags" (partial "helpers/to-slice.html" $p.Params.software_tags)
+    "software_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "software" "values" $p.Params.software_tags))
   ) -}}
 {{- end -}}
 
 {{- $hardware := slice -}}
 {{- range $hwIdx.flat -}}
-  {{- $slug := partial "helpers/page-slug.html" . -}}
   {{- $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) -}}
   {{- $hardware = $hardware | append (dict
-    "id" (printf "%s#hardware" .Permalink)
-    "slug" $slug
-    "url" .Permalink
-    "title" .Title
-    "product_name" (.Params.product_name | default .Title)
-    "summary" (.RawSummary | default .Description)
-    "org_slug" $org.slug
-    "organization_name" $org.name
-    "product" (.Params.product | default dict)
+    "id" (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" .))
+    "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title
+    "product_name" (.Params.product_name | default .Title) "summary" (.RawSummary | default .Description)
+    "org_slug" $org.slug "org_id" $org.id "organization_name" $org.name "product" (.Params.product | default dict)
     "software_tags" (partial "helpers/to-slice.html" .Params.software_tags)
+    "software_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "software" "values" .Params.software_tags))
   ) -}}
 {{- end -}}
 
 {{- $events := slice -}}
 {{- range (sort $eventsIdx.all "Date" "desc") -}}
   {{- if not .Params.noindex -}}
-    {{- $meta := index $eventsIdx.by_permalink .RelPermalink | default dict -}}
+    {{- $meta := index $eventCols.times_by_permalink .RelPermalink -}}
+    {{- $isUpcoming := cond $meta $meta.is_upcoming false -}}
+    {{- $schemaType := cond $isUpcoming "Event" (cond (ne (.Params.video | default "") "") "VideoObject" "Article") -}}
+    {{- $typeMeta := index $eventsIdx.by_permalink .RelPermalink | default dict -}}
+    {{- $hosts := partial "helpers/get-event-hosts.html" . -}}
     {{- $events = $events | append (dict
-      "id" (printf "%s#%s" .Permalink (cond (ne (.Params.video | default "") "") "video" "event"))
-      "slug" (partial "helpers/page-slug.html" .)
-      "url" .Permalink
-      "event_type" ($meta.id | default .Type)
-      "title" .Title
-      "description" .Description
+      "id" (partial "helpers/entity-id.html" (dict "kind" "event" "page" .)) "schema_type" $schemaType
+      "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "event_type" ($typeMeta.id | default .Type)
+      "title" .Title "description" .Description
       "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
-      "start_datetime" (.Params.start_datetime | default "")
-      "end_datetime" (.Params.end_datetime | default "")
+      "start_datetime" (.Params.start_datetime | default "") "end_datetime" (.Params.end_datetime | default "")
       "video" (.Params.video | default "")
       "speakers" (partial "helpers/to-slice.html" .Params.author)
-      "hosts" (partial "helpers/get-event-hosts.html" .)
+      "speaker_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" .Params.author))
+      "hosts" $hosts "host_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" $hosts))
       "software_tags" (partial "helpers/to-slice.html" .Params.software_tags)
+      "software_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "software" "values" .Params.software_tags))
       "hardware_tags" (partial "helpers/to-slice.html" .Params.hardware_tags)
+      "hardware_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "hardware" "values" .Params.hardware_tags))
       "expertise_tags" (partial "helpers/to-slice.html" .Params.expertise_tags)
       "experience_tags" (partial "helpers/to-slice.html" .Params.experience_tags)
       "field_of_application_tags" (partial "helpers/to-slice.html" .Params.field_of_application_tags)
@@ -134,16 +138,13 @@
 {{- $initiatives := slice -}}
 {{- range (where site.RegularPages "Type" "initiatives").ByTitle -}}
   {{- $status := partialCached "logic/get-initiative-status.html" . .RelPermalink -}}
+  {{- $contribRefs := $status.display_people | default slice -}}
   {{- $initiatives = $initiatives | append (dict
-    "id" (printf "%s#initiative" .Permalink)
-    "slug" (partial "helpers/page-slug.html" .)
-    "url" .Permalink
-    "title" .Title
-    "description" .Description
-    "state" ($status.state | default "")
-    "badge" ($status.badge | default "")
+    "id" (partial "helpers/entity-id.html" (dict "kind" "initiative" "page" .))
+    "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title "description" .Description
+    "state" ($status.state | default "") "badge" ($status.badge | default "")
     "stewardship_target" (.Params.stewardship_target | default "")
-    "contributors" ($status.display_people | default slice)
+    "contributors" $contribRefs "contributor_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" $contribRefs))
   ) -}}
 {{- end -}}
 
@@ -151,16 +152,16 @@
 {{- range $blogPosts -}}
   {{- if not .Params.noindex -}}
     {{- $blog = $blog | append (dict
-      "id" (printf "%s#blogposting" .Permalink)
-      "slug" (partial "helpers/page-slug.html" .)
-      "url" .Permalink
-      "title" .Title
-      "description" .Description
+      "id" (partial "helpers/entity-id.html" (dict "kind" "blog" "page" .))
+      "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title "description" .Description
       "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
       "authors" (partial "helpers/to-slice.html" .Params.author)
+      "author_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" .Params.author))
       "tags" (partial "helpers/to-slice.html" .Params.tags)
       "software_tags" (partial "helpers/to-slice.html" .Params.software_tags)
+      "software_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "software" "values" .Params.software_tags))
       "hardware_tags" (partial "helpers/to-slice.html" .Params.hardware_tags)
+      "hardware_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "hardware" "values" .Params.hardware_tags))
     ) -}}
   {{- end -}}
 {{- end -}}
@@ -169,17 +170,13 @@
 {{- range $onr.papers -}}
   {{- if not .Params.noindex -}}
     {{- $papers = $papers | append (dict
-      "id" (printf "%s#scholarlyarticle" .Permalink)
-      "slug" (partial "helpers/page-slug.html" .)
-      "url" .Permalink
-      "title" .Title
-      "description" .Description
+      "id" (partial "helpers/entity-id.html" (dict "kind" "research-paper" "page" .))
+      "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title "description" .Description
       "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
       "review_date" (.Params.review_date | default "")
       "authors" (partial "helpers/to-slice.html" .Params.author)
-      "doi" (.Params.doi | default "")
-      "publication_venue" (.Params.publication_venue | default "")
-      "resource_link" (.Params.resource_link | default "")
+      "author_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" .Params.author))
+      "doi" (.Params.doi | default "") "publication_venue" (.Params.publication_venue | default "") "resource_link" (.Params.resource_link | default "")
     ) -}}
   {{- end -}}
 {{- end -}}
@@ -187,45 +184,36 @@
 {{- $resources := slice -}}
 {{- range (where site.RegularPages "Type" "community-resources").ByTitle -}}
   {{- $resources = $resources | append (dict
-    "id" (printf "%s#resource" .Permalink)
-    "slug" (partial "helpers/page-slug.html" .)
-    "url" .Permalink
-    "title" .Title
-    "description" .Description
-    "resource_type" (.Params.resource_type | default "")
-    "website" (.Params.website | default "")
+    "id" (partial "helpers/entity-id.html" (dict "kind" "resource" "page" .))
+    "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title "description" .Description
+    "resource_type" (.Params.resource_type | default "") "website" (.Params.website | default "")
     "authors" (partial "helpers/to-slice.html" .Params.author)
+    "author_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" .Params.author))
+  ) -}}
+{{- end -}}
+
+{{- $volunteers := slice -}}
+{{- range (where site.RegularPages "Section" "volunteer-opportunities").ByTitle -}}
+  {{- $volunteers = $volunteers | append (dict
+    "id" (partial "helpers/entity-id.html" (dict "kind" "volunteer" "page" .))
+    "slug" (partial "helpers/page-slug.html" .) "url" .Permalink "title" .Title "description" .Description
+    "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
+    "role_type" (.Params.role_type | default "") "time_commitment" (.Params.time_commitment | default "") "contact" (.Params.contact | default "")
+    "initiative_tags" (partial "helpers/to-slice.html" .Params.initiative_tags)
+    "initiative_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "initiative" "values" .Params.initiative_tags))
   ) -}}
 {{- end -}}
 
 {{- dict
   "schema_version" 1
-  "site" (dict
-    "id" (printf "%s#organization" site.BaseURL)
-    "name" site.Title
-    "url" site.BaseURL
-    "description" site.Params.metadata.description
-    "links" (site.Params.links | default dict)
-  )
+  "site" (dict "id" (printf "%s#organization" site.BaseURL) "name" site.Title "url" site.BaseURL "description" site.Params.metadata.description "links" (site.Params.links | default dict))
   "counts" (dict
-    "organizations" (len $organizations)
-    "contributors" (len $contributors)
-    "software" (len $software)
-    "hardware" (len $hardware)
-    "events" (len $events)
-    "initiatives" (len $initiatives)
-    "blog" (len $blog)
-    "research_papers" (len $papers)
-    "community_resources" (len $resources)
+    "organizations" (len $organizations) "contributors" (len $contributors) "software" (len $software)
+    "hardware" (len $hardware) "events" (len $events) "initiatives" (len $initiatives)
+    "blog" (len $blog) "research_papers" (len $papers) "community_resources" (len $resources) "volunteer_opportunities" (len $volunteers)
   )
   "governance" (hugo.Data.governance | default dict)
-  "organizations" $organizations
-  "contributors" $contributors
-  "software" $software
-  "hardware" $hardware
-  "events" $events
-  "initiatives" $initiatives
-  "blog" $blog
-  "research_papers" $papers
-  "community_resources" $resources
+  "organizations" $organizations "contributors" $contributors "software" $software "hardware" $hardware
+  "events" $events "initiatives" $initiatives "blog" $blog "research_papers" $papers
+  "community_resources" $resources "volunteer_opportunities" $volunteers
 | jsonify -}}

@@ -29,7 +29,7 @@
     background-image: none;
     background-color: var(--color-primary-strong);
     border-color: var(--color-primary-strong);
-    color: #ffffff;
+    color: var(--color-on-primary);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--color-primary-strong) 22%, transparent);
   }
 
@@ -38,7 +38,7 @@
     background-image: none;
     background-color: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
-    color: #ffffff;
+    color: var(--color-on-primary);
     box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary-strong) 28%, transparent);
   }
 
@@ -47,13 +47,11 @@
   }
 
   .dark .btn.btn-primary {
-    color: #030712;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   }
 
   .dark .btn.btn-primary:hover,
   .dark .btn.btn-primary:focus-visible {
-    color: #030712;
     box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 25%, transparent);
   }
 
@@ -69,7 +67,7 @@
     background-image: none;
     background-color: var(--color-primary-soft);
     border-color: var(--color-primary-strong);
-    color: #3730a3;
+    color: var(--color-link);
   }
 
   .dark .btn.btn-outline-primary {

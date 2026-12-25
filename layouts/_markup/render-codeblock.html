@@ -1,4 +1,5 @@
-{{- .Page.Store.Set "has_codeblock" true -}}
+{{- .Page.Store.Set "has_chroma" true -}}
+{{- .Page.Store.Set "has_copy_code" true -}}
 <div class="code-block-wrapper group relative">
   {{- transform.HighlightCodeBlock . -}}
   <button type="button" class="copy-code-button" aria-label="Copy code to clipboard">

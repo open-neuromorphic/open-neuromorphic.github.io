@@ -27,7 +27,7 @@
               <div class="flex justify-between items-start gap-4">
                 <div>
                   <h4 class="text-xl font-semibold mb-1">
-                    <a href="{{ $item.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">{{ $item.Title }}</a>
+                    <a href="{{ $item.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ $item.Title }}</a>
                   </h4>
                   {{ if and $item.Date (not $item.Date.IsZero) }}
                     <p class="text-sm text-gray-500 dark:text-gray-400">
@@ -35,15 +35,10 @@
                     </p>
                   {{ end }}
                 </div>
-                <span class="timeline-item-badge flex-shrink-0">
-                  {{- if eq $item.Type "neuromorphic-hardware" -}}
-                    Hardware
-                  {{- else if eq $item.Type "neuromorphic-software" -}}
-                    Software
-                  {{- else -}}
-                    {{ $item.Type | default $item.Section | humanize | title }}
-                  {{- end -}}
-                </span>
+                {{- $relLabel := $item.Type | default $item.Section | humanize | title -}}
+                {{- $relTone := cond (eq $item.Type "neuromorphic-hardware") "primary" (cond (eq $item.Type "neuromorphic-software") "purple" (cond (eq $item.Section "blog") "amber" "indigo")) -}}
+                {{- if eq $item.Type "neuromorphic-hardware" -}}{{- $relLabel = "Hardware" -}}{{- else if eq $item.Type "neuromorphic-software" -}}{{- $relLabel = "Software" -}}{{- end -}}
+                {{ partial "components/badge-pill.html" (dict "label" $relLabel "tone" $relTone "class" "px-2.5 py-0.5 text-xs flex-shrink-0") }}
               </div>
               {{ if $item.Description }}
                 <p class="text-gray-600 dark:text-gray-400 mt-3 text-sm">{{ $item.Description | truncate 150 }}</p>

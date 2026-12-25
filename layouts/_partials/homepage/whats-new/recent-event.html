@@ -46,7 +46,7 @@
           Hosted by {{ partial "components/person-links.html" (dict "people" $hosts) }}
         </p>
       {{ end }}
-      <a href="{{ $ev.RelPermalink }}" class="font-semibold text-xs text-primary dark:text-darkmode-primary hover:underline block mt-2.5">
+      <a href="{{ $ev.RelPermalink }}" class="font-semibold text-xs text-primary-strong dark:text-darkmode-primary hover:underline block mt-2.5">
         View Details {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1") }}
       </a>
     </div>

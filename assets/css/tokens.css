@@ -4,6 +4,7 @@
     --color-primary-strong: {{ hugo.Data.theme.colors.default.theme_color.primary_strong }};
     --color-primary-hover: {{ hugo.Data.theme.colors.default.theme_color.primary_hover }};
     --color-primary-soft: {{ hugo.Data.theme.colors.default.theme_color.primary_soft }};
+    --color-on-primary: {{ hugo.Data.theme.colors.default.theme_color.on_primary }};
     --color-secondary: {{ hugo.Data.theme.colors.default.theme_color.secondary }};
     --color-accent: {{ hugo.Data.theme.colors.default.theme_color.accent }};
     --color-link: {{ hugo.Data.theme.colors.default.theme_color.link }};
@@ -15,6 +16,7 @@
     --color-primary-strong: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_strong }};
     --color-primary-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_hover }};
     --color-primary-soft: {{ hugo.Data.theme.colors.darkmode.theme_color.primary_soft }};
+    --color-on-primary: {{ hugo.Data.theme.colors.darkmode.theme_color.on_primary }};
     --color-secondary: {{ hugo.Data.theme.colors.darkmode.theme_color.secondary }};
     --color-accent: {{ hugo.Data.theme.colors.darkmode.theme_color.accent }};
     --color-link: {{ hugo.Data.theme.colors.darkmode.theme_color.link }};

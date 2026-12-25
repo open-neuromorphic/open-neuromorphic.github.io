@@ -108,8 +108,8 @@ async function auditIcons(root, layoutFiles) {
     }
   }
 
-  const iconCallRe = /partial\s+"icon\.html"\s+\(dict\b((?:[^()]|\([^()]*\))*)\)/g;
-  const dictRe = /\(dict\b([^()]*)\)/g;
+  const iconCallRe = /partial\s+"icon\.html"\s+\(dict\b/g;
+  const dictRe = /\(dict\b/g;
   const indirectPairs = [
     [/"style"\s+"(solid|regular|brands)"/, /"icon"\s+"([a-z0-9-]+)"/],
     [/"icon_style"\s+"(solid|regular|brands)"/, /"icon_name"\s+"([a-z0-9-]+)"/],
@@ -118,9 +118,8 @@ async function auditIcons(root, layoutFiles) {
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
     const raw = await fs.readFile(filePath, 'utf8');
-    let match;
-    while ((match = iconCallRe.exec(raw)) !== null) {
-      const args = match[1];
+    for (const match of findBalancedDictCalls(raw, iconCallRe)) {
+      const args = match.args;
       const nameMatch = args.match(/"name"\s+"([^"]+)"/);
       if (!nameMatch) continue;
       const styleMatch = args.match(/"style"\s+"([^"]+)"/);
@@ -131,8 +130,8 @@ async function auditIcons(root, layoutFiles) {
         errors.push([rel, `literal icon ${style}:${name} is not registered in data/used_icons.yml`]);
       }
     }
-    while ((match = dictRe.exec(raw)) !== null) {
-      const args = match[1];
+    for (const match of findBalancedDictCalls(raw, dictRe)) {
+      const args = match.args;
       for (const [styleRe, nameRe] of indirectPairs) {
         const sm = args.match(styleRe);
         const nm = args.match(nameRe);
@@ -190,6 +189,25 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
   return errors;
 }
 
+function findBalancedDictCalls(raw, startRe) {
+  const hits = [];
+  const re = new RegExp(startRe.source, startRe.flags.includes('g') ? startRe.flags : `${startRe.flags}g`);
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    let depth = 1, quote = null, i = re.lastIndex;
+    while (i < raw.length && depth > 0) {
+      const ch = raw[i];
+      if (quote) { if (ch === '\\' && i + 1 < raw.length) i += 1; else if (ch === quote) quote = null; }
+      else if (ch === '"' || ch === '`') quote = ch;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+      i += 1;
+    }
+    if (depth === 0) hits.push({ match: m, args: raw.slice(re.lastIndex, i - 1) });
+  }
+  return hits;
+}
+
 function parseDictCallKeys(args) {
   const tokens = [];
   let buf = '';
@@ -244,16 +262,15 @@ async function auditPartialContracts(root, partialsDir, layoutFiles) {
     if (!isDot && keys.size > 0) contracts.set(toPosixRel(partialsDir, filePath), keys);
   }
 
-  const callRe = /partial(?:Cached)?\s+"([^"]+)"\s+\(dict\b((?:[^()]|\([^()]*\))*)\)/g;
+  const callRe = /partial(?:Cached)?\s+"([^"]+)"\s+\(dict\b/g;
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
     const raw = await fs.readFile(filePath, 'utf8');
-    let m;
-    while ((m = callRe.exec(raw)) !== null) {
-      const target = m[1].endsWith('.html') ? m[1] : `${m[1]}.html`;
+    for (const hit of findBalancedDictCalls(raw, callRe)) {
+      const target = hit.match[1].endsWith('.html') ? hit.match[1] : `${hit.match[1]}.html`;
       const spec = contracts.get(target);
       if (!spec) continue;
-      const passed = new Set(parseDictCallKeys(m[2]));
+      const passed = new Set(parseDictCallKeys(hit.args));
       for (const k of passed) {
         if (!spec.has(k)) errors.push([rel, `partial "${target}" called with undocumented key ${JSON.stringify(k)}`]);
       }
@@ -291,8 +308,8 @@ async function auditDomBindings(root, layoutFiles, assetsJsDir) {
     const dataAttrs = new Set();
     const classes = new Set();
     for (const m of raw.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)) ids.add(m[1]);
-    for (const m of raw.matchAll(/(?:querySelector(?:All)?|closest)\(\s*['"]([^'"]+)['"]\s*\)/g)) {
-      const sel = m[1];
+    for (const m of raw.matchAll(/(?:querySelector(?:All)?|closest)\(\s*(['"])([^\n]*?)\1\s*\)/g)) {
+      const sel = m[2];
       for (const im of sel.matchAll(/#([a-zA-Z_][a-zA-Z0-9_-]*)/g)) ids.add(im[1]);
       for (const dm of sel.matchAll(/\[(data-[a-z0-9-]+)/g)) dataAttrs.add(dm[1]);
       for (const cm of sel.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)) classes.add(cm[1]);

@@ -8,14 +8,10 @@
   {{ partial "essentials/head.html" . }}
   {{ partial "structured-markup/jsonld.html" . }}
 
-  {{ if .HasShortcode "chart" }}
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly-basic.min.js" integrity="sha512-TiY/d3GpuSKgQYgnqegSfdqlXp6ebBvi6A47mFTMSpZM7BMbvfkkvU/SlDzZHs9lWqF+BteevHlqgauHhLLbIA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
-  {{ end }}
-
   {{ with (templates.Defer (dict "key" "global")) }}
   {{ partial "essentials/style.html" . }}
   {{ end }}
-  {{ if .Store.Get "has_codeblock" }}
+  {{ if .Store.Get "has_chroma" }}
   {{ partialCached "helpers/chroma-styles.html" . }}
   {{ end }}
 </head>
@@ -49,7 +45,7 @@
 {{ if .Store.Get "has_lightbox" }}
 {{ partialCached "helpers/page-script.html" "js/lightbox-init.js" "js/lightbox-init.js" }}
 {{ end }}
-{{ if .Store.Get "has_codeblock" }}
+{{ if .Store.Get "has_copy_code" }}
 {{ partialCached "helpers/page-script.html" "js/copy-code.js" "js/copy-code.js" }}
 {{ end }}
 {{ if .Store.Get "has_calendar" }}

@@ -8,7 +8,13 @@
   {{- else -}}
     {{- $u := .Value -}}
     {{- $href = $u.String -}}
-    {{- $isExternal = or (eq $u.Scheme "http") (eq $u.Scheme "https") -}}
+    {{- if eq $u.Scheme "site-link" -}}
+      {{- $resolvedSite := partial "helpers/resolve-link.html" (dict "url" $dest "ctx" $.PageInner) -}}
+      {{- $href = $resolvedSite.url -}}
+      {{- $isExternal = $resolvedSite.is_external -}}
+    {{- else -}}
+      {{- $isExternal = or (eq $u.Scheme "http") (eq $u.Scheme "https") -}}
+    {{- end -}}
     {{- if and (not $isExternal) (not $u.Scheme) $u.Path -}}
       {{- $p := "" -}}
       {{- if eq $u.Path "/" -}}

@@ -5,6 +5,8 @@ const { join, dirname, resolve, relative, sep } = require('path');
 const matter = require('gray-matter');
 const toml = require('@iarna/toml');
 
+const HOST_ROLE_RE = /\b(co-?)?host\b/i;
+
 const TZ_IANA_MAP = {
   UTC: 'UTC', GMT: 'Europe/London', BST: 'Europe/London',
   CET: 'Europe/Berlin', CEST: 'Europe/Berlin',
@@ -300,6 +302,7 @@ async function loadSoftwareRepos(contentRoot) {
 }
 
 module.exports = {
+  HOST_ROLE_RE,
   TZ_IANA_MAP,
   toPosixRel,
   pathExists,

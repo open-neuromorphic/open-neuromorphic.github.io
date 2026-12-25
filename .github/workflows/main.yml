@@ -39,6 +39,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Build Site Entity Graph (Pre-Validation)
+        run: npm run build-graph
+
       - name: Validate Content & Taxonomy
         run: npm run validate
 
@@ -174,7 +177,7 @@ jobs:
             exit 0
           fi
 
-          URL_PATH=$(echo "$CHANGED_FILE" | sed 's/^content\///' | sed 's/_*index\.md$//' | sed 's/\.md$/\//')
+          URL_PATH=$(node -e "const p=process.argv[1].replace(/^content\//,'').replace(/_*index\.md$/,'').replace(/\.md$/,'/'); console.log(p.startsWith('neuromorphic-computing/hacking-hours/') ? p.replace('neuromorphic-computing/hacking-hours/','neuromorphic-computing/software/hacking-hours/') : p);" "$CHANGED_FILE")
           FORK_REPO=$(echo "${{ github.repository }}" | cut -d '/' -f 2)
           if [[ "${FORK_REPO}" == "${{ github.repository_owner }}.github.io" ]]; then
             FULL_URL="https://${{ github.repository_owner }}.github.io/${URL_PATH}"

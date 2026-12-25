@@ -42,11 +42,11 @@ jobs:
       - name: Check front-matter normalization
         run: npm run normalize
 
+      - name: Build Site Entity Graph
+        run: npm run build-graph
+
       - name: Validate Content & Taxonomy
         run: npm run validate
-
-      - name: Check Site Entity Graph Freshness
-        run: npm run build-graph:check
 
       - name: Run Automation Unit Tests
         run: npm test

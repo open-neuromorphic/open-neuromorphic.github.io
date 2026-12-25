@@ -36,9 +36,9 @@ describe('assetsAndTemplates validators', () => {
     const dir = await makeTempTree({
       'layouts/_partials/good.html': '{{/* INPUT CONTRACT\ntitle (string) required\nopt (string) optional\n*/}}<p>{{ .title }}</p>',
       'layouts/_partials/bad.html': '{{ return 1 }}{{ return 2 }}{{ site.Data.foo }}{{ "x" | relLangURL }}',
-      'layouts/home.html': '{{ partial "good.html" (dict "wrong" "x") }}{{ partial "missing.html" . }}',
-      'assets/js/demo.js': 'const a = document.getElementById("ok-id"); const b = document.getElementById("ghost-id");',
-      'layouts/page.html': '<div id="ok-id"></div>',
+      'layouts/home.html': '{{ partial "good.html" (dict "wrong" (lower (default "x" ""))) }}{{ partial "missing.html" . }}',
+      'assets/js/demo.js': 'const a = document.getElementById("ok-id"); const t = document.querySelector(\'[data-target="ok-modal"]\'); const b = document.getElementById("ghost-id");',
+      'layouts/page.html': '<div id="ok-id" data-target="ok-modal"></div>',
       'assets/css/bad.css': '@mixin foo { color: red; }',
     });
     try {
@@ -92,7 +92,7 @@ describe('verifyBuild artifact checks', () => {
   });
 
   it('passes a valid minified build and catches broken links, JSON-LD, sprites, and template leaks', async () => {
-    const validCss = '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}.cookie-box-hide{}.is-active{}.contribution-bubble{}';
+    const validCss = '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}.cookie-box-hide{}.is-active{}.contribution-bubble{}.event-type-tag-link{}';
     const validIndex = '<!doctype html><html><head><title>Home</title><meta name=description content="Desc">'
       + '<link rel=canonical href=https://open-neuromorphic.org/><link rel=stylesheet href=/css/style.min.css>'
       + '<script type=application/ld+json>{"@context":"https://schema.org","@type":"Organization","name":"ONM"}</script>'
@@ -149,7 +149,7 @@ describe('verifyBuild artifact checks', () => {
   it('rejects taxonomy outputs and links when disableKinds disables them', async () => {
     const validCss =
       '.lb-open{}.contrib-filter-btn{}.is-dropdown-open{}'
-      + '.cookie-box-hide{}.is-active{}.contribution-bubble{}';
+      + '.cookie-box-hide{}.is-active{}.contribution-bubble{}.event-type-tag-link{}';
     const html = (title, canonical) =>
       `<!doctype html><html><head><title>${title}</title><meta name=description content="Desc">`
       + `<link rel=canonical href=${canonical}></head><body>OK</body></html>`;
@@ -181,6 +181,14 @@ describe('verifyBuild artifact checks', () => {
       await fs.rm(path.join(dir, 'public/tags'), { recursive: true, force: true });
       const okRes = await verifyBuild({ root: dir, publicDir: 'public' });
       assert.equal(okRes.ok, true, JSON.stringify(okRes.errors));
+
+      await fs.writeFile(
+        path.join(dir, 'public/graph.json'),
+        JSON.stringify({ schema_version: 1, organizations: [{ id: 'o1' }], contributors: [{ id: 'p1', org_id: 'missing-org' }], software: [{ id: 's1' }], hardware: [{ id: 'h1' }], events: [{ id: 'e1' }] }),
+        'utf8'
+      );
+      const kgBad = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.ok(kgBad.errors.some((e) => e.rule === 'dangling-graph-ref'));
 
       const broken = await auditConfigAndDataLinks(dir, new Set(['']));
       assert.ok(broken.some(

@@ -93,6 +93,7 @@ describe('graphHelpers pure utilities', () => {
     );
     assert.equal(paused.state, 'paused');
     assert.equal(paused.badge, 'Last Active · 2025');
+    assert.equal(paused.badge_tone, 'slate');
 
     const foundational = computeInitiativeStatus(
       { date: parseDate('2023-01-01'), fm: { status: 'foundational', contributors: [{ slug: 'f', role: 'Founder', active: false }] } },
@@ -101,6 +102,7 @@ describe('graphHelpers pure utilities', () => {
     assert.equal(foundational.state, 'foundational');
     assert.equal(foundational.is_ended, true);
     assert.equal(foundational.badge, 'Foundational · 2023');
+    assert.equal(foundational.badge_tone, 'amber');
   });
 
   it('classifies events and schema content types', () => {

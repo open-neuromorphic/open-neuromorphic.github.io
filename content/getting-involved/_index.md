@@ -36,11 +36,11 @@ cta_link="/supporters/"
 image="industry-path.jpeg"
 alt_text="Industry professionals in a meeting"
 layout_class=""
-explore_links="About ONM & Governance|/about/;Our Code of Conduct|/code-of-conduct/;Join our Discord|https://discord.gg/hUygPUdD8E"
+explore_links="About ONM & Governance|/about/;Our Code of Conduct|/code-of-conduct/;Join our Discord|site-link:discord_invite"
 >}}
 
 ## Any Contribution Helps
 
-Even small actions make a big difference. Sharing our [website](/) and [Discord](https://discord.gg/hUygPUdD8E) with your network helps us grow. Linking to our resources improves our visibility, making it easier for others to discover our community.
+Even small actions make a big difference. Sharing our [website](/) and [Discord](site-link:discord_invite) with your network helps us grow. Linking to our resources improves our visibility, making it easier for others to discover our community.
 
-If you're new, we recommend joining our [Discord](https://discord.gg/hUygPUdD8E) to connect with other members. Leave a message in the `#welcome` channel to introduce yourself!
+If you're new, we recommend joining our [Discord](site-link:discord_invite) to connect with other members. Leave a message in the `#welcome` channel to introduce yourself!
