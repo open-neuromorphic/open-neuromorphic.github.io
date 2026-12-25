@@ -231,6 +231,7 @@ function classifyDeliverable(page, eventMetaById, leafEventIds, contentTypes = [
   }
   const t = page.type.toLowerCase();
   for (const ct of contentTypes) {
+    if (ct.deliverable === false) continue;
     const matched = ct.match === 'section' ? page.section === ct.id : t === ct.id;
     if (matched) return { kind: ct.id, singular: ct.singular, plural: ct.plural, fallback: ct.singular };
   }

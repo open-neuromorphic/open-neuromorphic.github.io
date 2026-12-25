@@ -9,6 +9,11 @@
     --color-accent: {{ hugo.Data.theme.colors.default.theme_color.accent }};
     --color-link: {{ hugo.Data.theme.colors.default.theme_color.link }};
     --color-link-hover: {{ hugo.Data.theme.colors.default.theme_color.link_hover }};
+    --color-prose-body: {{ hugo.Data.theme.colors.default.theme_color.prose_body }};
+    --color-prose-muted: {{ hugo.Data.theme.colors.default.theme_color.prose_muted }};
+    --color-prose-counters: {{ hugo.Data.theme.colors.default.theme_color.prose_counters }};
+    --color-blockquote-bg: {{ hugo.Data.theme.colors.default.theme_color.blockquote_bg }};
+    --color-blockquote-text: {{ hugo.Data.theme.colors.default.theme_color.blockquote_text }};
   }
 
   .dark {
@@ -21,5 +26,10 @@
     --color-accent: {{ hugo.Data.theme.colors.darkmode.theme_color.accent }};
     --color-link: {{ hugo.Data.theme.colors.darkmode.theme_color.link }};
     --color-link-hover: {{ hugo.Data.theme.colors.darkmode.theme_color.link_hover }};
+    --color-prose-body: {{ hugo.Data.theme.colors.darkmode.theme_color.prose_body }};
+    --color-prose-muted: {{ hugo.Data.theme.colors.darkmode.theme_color.prose_muted }};
+    --color-prose-counters: {{ hugo.Data.theme.colors.darkmode.theme_color.prose_counters }};
+    --color-blockquote-bg: {{ hugo.Data.theme.colors.darkmode.theme_color.blockquote_bg }};
+    --color-blockquote-text: {{ hugo.Data.theme.colors.darkmode.theme_color.blockquote_text }};
   }
 }

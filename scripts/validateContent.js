@@ -37,6 +37,7 @@ const ASSETS_CSS = path.join(ROOT, 'assets', 'css');
 
 async function main() {
   const strict = process.argv.includes('--strict');
+  const strictMedia = process.argv.includes('--strict-media');
   const asJson = process.argv.includes('--json');
   const { slugs, titleToSlug } = await loadContributors(CONTENT);
   const orgIndex = await loadOrganizations(ROOT);
@@ -122,7 +123,8 @@ async function main() {
     themeErrors.length > 0 ||
     iconErrors.length > 0 ||
     templateErrors.length > 0 ||
-    assetErrors.length > 0;
+    assetErrors.length > 0 ||
+    (strictMedia && contentAudit.missingMediaRefs.length > 0);
 
   if (asJson) {
     console.log(JSON.stringify({

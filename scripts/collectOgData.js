@@ -39,6 +39,11 @@ const SIZES = [
   { width: 1080, height: 1080, suffix: '1x1' },
 ];
 const EVENT_SIZE = { width: 1280, height: 1600, suffix: 'portrait' };
+const MULTI_RATIO_TYPES = new Set([
+  'blog', 'workshops', 'student-talks', 'hacking-hours',
+  'neuromorphic-hardware', 'neuromorphic-software',
+  'research', 'research-papers', 'getting-involved',
+]);
 
 async function ensureDir(dirPath) {
   try {
@@ -149,7 +154,7 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
   const pageDirectory = dirname(mdFile);
   try {
     const fm = parseFrontMatter(await readFile(mdFile, 'utf8'));
-    if (fm['draft'] || (fm['sitemap'] && fm['sitemap']['disable']) || !fm['title'] || !fm['description']) return;
+    if (fm['draft'] || fm['noindex'] || (fm['sitemap'] && fm['sitemap']['disable']) || !fm['title'] || !fm['description']) return;
 
     const relFromContent = toPosixRel(CONTENT_ROOT_DIR, mdFile);
     const pathParts = relFromContent.split('/');
@@ -162,7 +167,8 @@ async function processMarkdownFile(mdFile, globalHash, outputData, indexCache, e
     }
 
     const isSingleEventPage = eventTypes.leafIds.has(contentType) && fileName === 'index.md';
-    let pageOutputs = SIZES.map(s => ({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' }));
+    const targetSizes = MULTI_RATIO_TYPES.has(contentType) ? SIZES : [SIZES[0]];
+    let pageOutputs = targetSizes.map(s => ({ path: join(pageDirectory, `${basename(pageDirectory)}-og-${s.suffix}.${OUTPUT_FORMAT}`), width: s.width, height: s.height, template: 'default' }));
     let pageData = { title: fm['title'], description: fm['description'], outputs: pageOutputs };
     let contentToHash = fm['title'] + fm['description'];
 
@@ -261,9 +267,6 @@ async function collectData() {
       const parsedParams = toml.parse(await readFile(paramsPath, 'utf8'));
       if (parsedParams && typeof parsedParams.homepageTitle === 'string' && parsedParams.homepageTitle.trim()) {
         homepageDescription = parsedParams.homepageTitle.trim();
-      }
-      if (parsedParams && typeof parsedParams.homepageHeading === 'string' && parsedParams.homepageHeading.trim()) {
-        homepageTitle = parsedParams.homepageHeading.trim();
       }
     } catch {}
   }

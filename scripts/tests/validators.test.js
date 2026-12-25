@@ -194,6 +194,20 @@ describe('verifyBuild artifact checks', () => {
       const kgBad = await verifyBuild({ root: dir, publicDir: 'public' });
       assert.ok(kgBad.errors.some((e) => e.rule === 'dangling-graph-ref'));
 
+      await fs.writeFile(
+        path.join(dir, 'public/index.html'),
+        '<!doctype html><html><head><title>Home</title><meta name=description content="Desc">'
+        + '<link rel=canonical href=https://open-neuromorphic.org/>'
+        + '<meta property=og:image content=https://open-neuromorphic.org/images/missing-og.jpg>'
+        + '<script type=application/ld+json>{"@context":"https://schema.org","@type":"Person",'
+        + '"@id":"https://open-neuromorphic.org/contributors/ghost/#person"}</script>'
+        + '</head><body>OK</body></html>',
+        'utf8'
+      );
+      const seoBad = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.ok(seoBad.errors.some((e) => e.rule === 'broken-og-image'));
+      assert.ok(seoBad.errors.some((e) => e.rule === 'dangling-jsonld-id'));
+
       const broken = await auditConfigAndDataLinks(dir, new Set(['']));
       assert.ok(broken.some(
         ([src, link]) => src === 'data/homepage.toml' && link === '/tags/onr/'

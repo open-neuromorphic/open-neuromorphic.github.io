@@ -32,7 +32,7 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
     {{ $statParts = $statParts | append (cond (eq $past_role_count 1) "1 Past Role" (printf "%d Past Roles" $past_role_count)) }}
   {{ end }}
 
-  <div class="author-card h-full rounded-xl bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-darkmode-border p-5 shadow-sm hover:shadow-md hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-all duration-200 flex flex-col text-left">
+  <div class="author-card card-surface-interactive h-full p-5 flex flex-col text-left">
     <div class="flex items-start gap-3.5">
       <a href="{{ $ctx.RelPermalink }}" class="flex-shrink-0" aria-label="{{ $ctx.Title }}">
         {{ partial "components/avatar.html" (dict
@@ -102,7 +102,7 @@ show_bio            (bool)  optional — display role/affiliation and 2-line bio
         {{ end }}
         {{ if $maintained_software }}
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="font-semibold text-indigo-700 dark:text-darkmode-primary mr-0.5">Maintains:</span>
+            <span class="font-semibold text-primary-strong dark:text-darkmode-primary mr-0.5">Maintains:</span>
             {{ range (first 2 $maintained_software) }}
               {{ with site.GetPage .path }}
               <a href="{{ .RelPermalink }}" title="{{ .Title }}" class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200/70 hover:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-200 dark:border-indigo-800/60 font-medium leading-tight max-w-full truncate hover:underline">

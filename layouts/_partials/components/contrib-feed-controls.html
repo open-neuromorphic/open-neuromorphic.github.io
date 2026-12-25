@@ -27,7 +27,7 @@ show_label (bool)   optional — render leading "Years:" label for mode="years",
     {{- range (.years | default slice) -}}
       <a href="#contrib-year-{{ . }}"
          data-jump-year="{{ . }}"
-         class="contrib-year-jump inline-flex items-center {{ $yearClass }} rounded-md text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-white/[0.08] dark:text-gray-200 dark:hover:bg-darkmode-primary/20 dark:hover:text-darkmode-primary transition-colors">
+         class="contrib-year-jump inline-flex items-center {{ $yearClass }} rounded-md text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-primary-soft hover:text-primary-strong dark:bg-white/[0.08] dark:text-gray-200 dark:hover:bg-darkmode-primary/20 dark:hover:text-darkmode-primary transition-colors">
         {{ . }}
       </a>
     {{- end -}}

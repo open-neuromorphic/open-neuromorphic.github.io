@@ -30,7 +30,7 @@ view_all_text    (string) required
   {{ end }}
 
   {{ if $featured_event }}
-    <div class="bg-theme-light dark:bg-darkmode-theme-light p-4 md:p-6 rounded-lg shadow-lg">
+    <div class="content-panel p-4 md:p-6 shadow-lg">
       <div class="flex flex-col lg:flex-row lg:space-x-6">
         <div class="lg:w-2/3 mb-6 lg:mb-0">
           <h4 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-300">Most Recent:</h4>
@@ -93,7 +93,7 @@ view_all_text    (string) required
       </div>
     </div>
   {{ else }}
-    <div class="bg-theme-light dark:bg-darkmode-theme-light p-6 rounded-lg shadow-md text-center">
+    <div class="content-panel p-6 shadow-md text-center">
       <p class="text-gray-600 dark:text-gray-400 mb-4">No recent events to display for this category.</p>
       <a href="{{ $resolved_view_all.url }}" class="btn btn-primary">{{ $view_all_text }}</a>
     </div>

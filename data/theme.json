@@ -14,7 +14,12 @@
         "body": "#f1f7f8",
         "border": "#eaeaea",
         "theme_light": "#ffffff",
-        "theme_dark": "#222222"
+        "theme_dark": "#222222",
+        "prose_body": "#23272f",
+        "prose_muted": "#4b5563",
+        "prose_counters": "#374151",
+        "blockquote_bg": "#e5edf0",
+        "blockquote_text": "#1f2937"
       },
       "text_color": {
         "default": "#444444",
@@ -36,7 +41,12 @@
         "body": "#333333",
         "border": "#b86dbc",
         "theme_light": "#222222",
-        "theme_dark": "#222222"
+        "theme_dark": "#222222",
+        "prose_body": "#ffffff",
+        "prose_muted": "#b4afb6",
+        "prose_counters": "#d1d5db",
+        "blockquote_bg": "#262626",
+        "blockquote_text": "#f3eef5"
       },
       "text_color": {
         "default": "#f9f4fa",

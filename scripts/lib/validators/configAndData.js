@@ -216,6 +216,16 @@ async function auditOrganizationsData(root) {
     if (org.kind && !validKinds.has(String(org.kind).trim())) {
       errors.push(['data/organizations.toml', `invalid kind ${JSON.stringify(org.kind)} on ${slug}`]);
     }
+    if (org.logo != null && String(org.logo).trim() !== '') {
+      const cleanLogo = String(org.logo).trim().replace(/^\/+/, '');
+      if (!/^https?:\/\//i.test(cleanLogo)) {
+        const inAssets = await pathExists(path.join(root, 'assets', cleanLogo));
+        const inStatic = await pathExists(path.join(root, 'static', cleanLogo));
+        if (!inAssets && !inStatic) {
+          errors.push(['data/organizations.toml', `missing logo ${JSON.stringify(org.logo)} on ${slug}`]);
+        }
+      }
+    }
   }
   return errors;
 }
@@ -261,6 +271,7 @@ async function auditThemeConfig(root) {
   const themeKeys = [
     'primary', 'primary_strong', 'primary_hover', 'primary_soft', 'on_primary',
     'secondary', 'accent', 'link', 'link_hover', 'body', 'border', 'theme_light', 'theme_dark',
+    'prose_body', 'prose_muted', 'prose_counters', 'blockquote_bg', 'blockquote_text',
   ];
   const textKeys = ['default', 'dark', 'light'];
 

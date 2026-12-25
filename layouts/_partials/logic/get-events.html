@@ -26,7 +26,7 @@ OUTPUT: dict — all (Pages), by_type (id -> Pages), by_permalink (RelPermalink 
   {{- end -}}
 {{- end -}}
 {{- range (hugo.Data.schema.content_types | default slice) -}}
-  {{- if and .plural .singular -}}
+  {{- if and (ne .deliverable false) .plural .singular -}}
     {{- $singularByLabel = merge $singularByLabel (dict .plural .singular) -}}
   {{- end -}}
 {{- end -}}

@@ -16,7 +16,7 @@ show_heading (bool) optional — default true
     <div id="endorsement-slideshow" class="grid mx-auto max-w-4xl">
       {{ range $index, $endorsement := $endorsements }}
         <div class="endorsement-slide col-start-1 row-start-1 transition-opacity duration-1000 ease-in-out {{ if ne $index 0 }}opacity-0 invisible{{ else }}opacity-100 visible{{ end }}">
-          <div class="endorsement-card bg-theme-light dark:bg-darkmode-theme-light p-6 rounded-lg shadow-lg flex flex-col md:flex-row items-start gap-6 h-full">
+          <div class="endorsement-card content-panel p-6 shadow-lg flex flex-col md:flex-row items-start gap-6 h-full">
             <div class="flex-shrink-0 w-full md:w-1/4">
               <div class="flex items-center md:flex-col md:items-start">
                 {{ $contrib := partial "helpers/resolve-contributor.html" ($endorsement.slug | default $endorsement.name) }}

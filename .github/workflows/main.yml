@@ -39,6 +39,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Check front-matter normalization
+        run: npm run normalize
+
       - name: Build Site Entity Graph (Pre-Validation)
         run: npm run build-graph
 
@@ -62,6 +65,12 @@ jobs:
           key: ${{ runner.os }}-og-images-${{ hashFiles('**/content/**/index.md', '**/content/**/_index.md', 'assets/og-template/**', 'scripts/**') }}
           restore-keys: |
             ${{ runner.os }}-og-images-
+
+      - name: Cache Puppeteer Chrome
+        uses: actions/cache@v4
+        with:
+          path: .cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json') }}
 
       - name: Generate OG Images
         run: npm run og-images
@@ -156,6 +165,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Cache Puppeteer Chrome
+        uses: actions/cache@v4
+        with:
+          path: .cache/puppeteer
+          key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json') }}
 
       - name: Ensure Puppeteer Chrome
         run: node scripts/ensureChrome.js

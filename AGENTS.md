@@ -35,7 +35,7 @@ TOML/JSON. Automation: Node.js 22+ + Python 3.
 | Schema & data | `data/` | `schema.toml` (SSOT enums/cascades/deprecated keys), `organizations.toml`, `governance.toml`, `event-types.toml`, `theme.json`, `used_icons.yml`, `supporters.toml`, `community_projects.toml`, `nav_sidebars.toml`, `redirects.toml`. |
 | Styles | `assets/css/` | `main.css`, `tokens.css` (templated from `data/theme.json`), `fonts.css`, `base.css`, `components.css`, `buttons.css`, `navigation.css`, `cards.css`, `features.css`, `typography.css`, `lightbox.css`. Concatenated in `layouts/_partials/essentials/style.html`. |
 | Browser JS | `assets/js/` | ES modules bundled via `js.Build`: `main.js` (global), `ui-core.js` (shared modal/focus helpers), plus page-scoped scripts via `helpers/page-script.html`. |
-| Templates | `layouts/` | `_partials/`, `_shortcodes/`, `_markup/`, `_build/search-meta.html`, `baseof.html`, `home.KnowledgeGraph.json`, `home.LLMsTxt.txt`. |
+| Templates | `layouts/` | `_partials/`, `_shortcodes/`, `_markup/`, `_build/search-meta.html`, `baseof.html`, `rss.xml`, `home.KnowledgeGraph.json`, `home.LLMsTxt.txt`. |
 | Automation | `scripts/` | Node.js CLIs (`validateContent.js`, `normalizeContent.js`, `buildSiteGraph.js`, `auditContributors.js`, OG/GitHub pipelines) sharing `scripts/lib/utils.js`. |
 | Context bundler | `generate_context.py` | Builds AI context bundles (`--preset site|ui|data|meta`, `--spec`). Ingests `AGENTS.md` stack and invariants directly. |
 

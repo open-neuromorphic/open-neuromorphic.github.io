@@ -74,7 +74,7 @@
 
         <aside class="lg:col-span-4 mt-8 lg:mt-0">
           <div class="sticky top-24">
-            <div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+            <div class="content-panel p-6 shadow-lg">
               {{ with .Params.image }}
                 {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $ "command" "Fit" "size" "200x200 webp") }}
                 {{ if $img.found }}

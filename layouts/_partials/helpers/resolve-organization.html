@@ -44,7 +44,7 @@ OUTPUT: dict — found, id, slug, name, website, kind, group_name, org_logo, pro
   "website" $website
   "kind" ($canon.kind | default "")
   "group_name" ($pageOrg.group_name | default "")
-  "org_logo" ($pageOrg.org_logo | default "")
+  "org_logo" ($canon.logo | default $pageOrg.org_logo | default "")
   "product_page_link" ($pageOrg.product_page_link | default "")
   "linkedin" $linkedin
   "twitter" $twitter

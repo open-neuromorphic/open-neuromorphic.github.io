@@ -122,13 +122,23 @@ facets = ["search_category"]
 
 [search.fields]
 title = 5.0
+product_name = 4.0
 description = 2.0
+bio_summary = 2.0
+role = 2.0
+affiliation = 2.0
+expertise = 2.0
+location = 1.0
 summary = 1.5
 keywords = 2.0
 software_tags = 2.5
 hardware_tags = 2.5
 expertise_tags = 2.0
+experience_tags = 1.5
 field_of_application_tags = 2.0
+initiative_tags = 1.5
+resource_type = 1.5
+role_type = 1.5
 author = 2.0
 maintainer = 2.0
 language = 1.5
@@ -202,7 +212,7 @@ path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
 [cascade.params]
 search_category = "Resources"
 [cascade.target]
-path = "{/neuromorphic-computing/community-resources,/neuromorphic-computing/community-resources/**}"
+path = "{/neuromorphic-computing,/neuromorphic-computing/community-resources,/neuromorphic-computing/community-resources/**}"
 
 [[cascade]]
 [cascade.params]

@@ -86,11 +86,11 @@
 
   .content {
     @apply prose max-w-none;
-    --tw-prose-body: #23272f;
-    --tw-prose-bullets: #4b5563;
-    --tw-prose-counters: #374151;
-    --tw-prose-quotes: #23272f;
-    --tw-prose-captions: #4b5563;
+    --tw-prose-body: var(--color-prose-body);
+    --tw-prose-bullets: var(--color-prose-muted);
+    --tw-prose-counters: var(--color-prose-counters);
+    --tw-prose-quotes: var(--color-prose-body);
+    --tw-prose-captions: var(--color-prose-muted);
     -webkit-font-smoothing: auto;
     -moz-osx-font-smoothing: auto;
 
@@ -210,11 +210,8 @@
   }
 
   .dark .content {
-    --tw-prose-body: #ffffff;
-    --tw-prose-bullets: #ffffff;
-    --tw-prose-counters: #d1d5db;
-    --tw-prose-quotes: #f9f4fa;
-    --tw-prose-captions: #b4afb6;
+    --tw-prose-bullets: var(--color-prose-body);
+    --tw-prose-quotes: var(--color-blockquote-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 
@@ -226,7 +223,7 @@
   .content blockquote,
   .prose blockquote {
     @apply not-italic font-primary font-normal;
-    background-color: #e5edf0;
+    background-color: var(--color-blockquote-bg);
     border: 0;
     border-left: 4px solid var(--color-primary-strong);
     border-radius: 0 0.75rem 0.75rem 0;
@@ -234,7 +231,7 @@
     margin: 1.75rem 0;
     font-size: 1.15em;
     line-height: 1.65;
-    color: #1f2937;
+    color: var(--color-blockquote-text);
 
     p {
       font-size: inherit;
@@ -254,10 +251,4 @@
     }
   }
 
-  .dark .content blockquote,
-  .dark .prose blockquote {
-    background-color: #262626;
-    border-left-color: var(--color-primary);
-    color: #f3eef5;
-  }
 }

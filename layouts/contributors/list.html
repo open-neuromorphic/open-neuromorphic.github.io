@@ -80,20 +80,20 @@
                     <a href="{{ $spProfile.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $spProfile.Title }}</a>
                   </h3>
                   {{- if and $topBadge (eq $topBadge.tone "primary") -}}
-                    <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
+                    <p class="text-[11px] text-primary-strong dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
                   {{- else -}}
                     {{- with ($spProfile.Params.affiliation | default $spProfile.Params.role) -}}
                       <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
                     {{- else -}}
                       {{- with $topBadge -}}
-                        <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-medium truncate">{{ .label }}</p>
+                        <p class="text-[11px] text-primary-strong dark:text-darkmode-primary font-medium truncate">{{ .label }}</p>
                       {{- end -}}
                     {{- end -}}
                   {{- end -}}
                 </div>
               </div>
               <div class="pt-2 border-t border-border/60 dark:border-white/10">
-                <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-darkmode-primary mb-0.5">
+                <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-0.5">
                   {{ $sp.badge }} · {{ $sp.date_label | default ($spPage.Date.Format "Jan 2, 2006") }}{{ if gt $coAuthorCount 0 }} · +{{ $coAuthorCount }} co-{{ cond (eq $coAuthorCount 1) "author" "authors" }}{{ end }}
                 </span>
                 <a href="{{ $spPage.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary hover:underline line-clamp-2 leading-snug">

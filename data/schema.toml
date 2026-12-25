@@ -51,18 +51,93 @@ id = "blog"
 match = "section"
 singular = "Blog Post"
 plural = "Blog Posts"
+deliverable = true
 
 [[content_types]]
 id = "community-resources"
 match = "type"
 singular = "Community Resource"
 plural = "Community Resources"
+deliverable = true
 
 [[content_types]]
 id = "research-papers"
 match = "type"
 singular = "Approved Research"
 plural = "Research Papers"
+deliverable = true
+
+[[content_types]]
+id = "neuromorphic-software"
+match = "type"
+singular = "Software"
+plural = "Software"
+section_label = "Software Guide"
+deliverable = false
+
+[[content_types]]
+id = "neuromorphic-hardware"
+match = "type"
+singular = "Hardware"
+plural = "Hardware"
+section_label = "Hardware Guide"
+deliverable = false
+
+[[content_types]]
+id = "contributors"
+match = "type"
+singular = "Contributor"
+plural = "Contributors"
+deliverable = false
+
+[[content_types]]
+id = "initiatives"
+match = "type"
+singular = "Initiative"
+plural = "Initiatives"
+deliverable = false
+
+[[content_types]]
+id = "volunteer-opportunities"
+match = "type"
+singular = "Volunteer Role"
+plural = "Volunteer"
+deliverable = false
+
+[[content_types]]
+id = "research"
+match = "type"
+singular = "ONR Research"
+plural = "ONR Research"
+deliverable = false
+
+[[content_types]]
+id = "about"
+match = "section"
+singular = "About"
+plural = "About"
+deliverable = false
+
+[[content_types]]
+id = "getting-involved"
+match = "section"
+singular = "Getting Involved"
+plural = "Getting Involved"
+deliverable = false
+
+[[content_types]]
+id = "supporters"
+match = "section"
+singular = "About"
+plural = "About"
+deliverable = false
+
+[[content_types]]
+id = "neuromorphic-computing"
+match = "section"
+singular = "Computing Hub"
+plural = "Computing Hub"
+deliverable = false
 
 [[deprecated_keys]]
 key = "active_contributors"

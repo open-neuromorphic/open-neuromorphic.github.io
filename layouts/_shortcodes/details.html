@@ -1,4 +1,4 @@
-<details class="details-shortcode my-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-md overflow-hidden" {{ if eq (.Get "open") "true" }}open{{ end }}>
+<details class="details-shortcode content-panel my-6 shadow-md overflow-hidden" {{ if eq (.Get "open") "true" }}open{{ end }}>
 <summary class="p-4 cursor-pointer font-semibold text-lg flex justify-between items-center list-none transition-colors hover:bg-gray-200/60 dark:hover:bg-darkmode-theme-dark/60">
   <span>{{ .Get "summary" | default "Details" }}</span>
   <span class="details-marker text-primary dark:text-darkmode-primary transition-transform duration-300">

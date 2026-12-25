@@ -18,7 +18,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     {{ range $ordered }}
       {{ $contrib := partial "helpers/resolve-contributor.html" .name }}
-      <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-theme-light dark:bg-darkmode-theme-light border border-border dark:border-white/10 shadow-sm">
+      <div class="content-panel flex items-center justify-between gap-3 p-3.5">
         <div class="flex items-center gap-3 min-w-0">
           <div class="flex-shrink-0">
             {{ partial "components/avatar.html" (dict "contrib" $contrib "name" $contrib.name "fill" "48x48 Lanczos" "class" "w-10 h-10" "icon_class" "text-sm text-gray-400" "initials_class" "text-xs font-bold") }}

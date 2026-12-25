@@ -9,7 +9,7 @@ org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml (sup
 
 organization:
   # group_name: "Optional Research Group Name"
-  org_logo: "manufacturer-logo.png"
+  org_logo: "manufacturer-logo.png" # Optional when logo is set in data/organizations.toml
   product_page_link: "https://manufacturer.com/product-page"
 
 product:

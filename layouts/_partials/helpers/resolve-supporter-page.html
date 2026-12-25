@@ -38,6 +38,8 @@ OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string
 {{- $resolvedLogo := $logo -}}
 {{- if and (not $resolvedLogo) $page -}}
   {{- $resolvedLogo = $page.Params.logo | default "" -}}
+{{- else if and (not $resolvedLogo) $org.org_logo -}}
+  {{- $resolvedLogo = $org.org_logo -}}
 {{- end -}}
 
 {{- if $page -}}

@@ -108,7 +108,10 @@ describe('graphHelpers pure utilities', () => {
   it('classifies events and schema content types', () => {
     const evMap = new Map([['workshops', { id: 'workshops', label: 'Workshops', singular_label: 'Workshop' }]]);
     const leafIds = new Set(['workshops']);
-    const ct = [{ id: 'blog', match: 'section', singular: 'Blog Post', plural: 'Blog Posts' }];
+    const ct = [
+      { id: 'blog', match: 'section', singular: 'Blog Post', plural: 'Blog Posts', deliverable: true },
+      { id: 'about', match: 'section', singular: 'About', plural: 'About', deliverable: false },
+    ];
     assert.equal(classifyDeliverable({ type: 'workshops', section: 'workshops' }, evMap, leafIds, ct).singular, 'Workshop');
     assert.equal(classifyDeliverable({ type: 'blog', section: 'blog' }, evMap, leafIds, ct).plural, 'Blog Posts');
     assert.equal(classifyDeliverable({ type: 'about', section: 'about' }, evMap, leafIds, ct), null);

@@ -1,15 +1,26 @@
+"use strict";
+
 const puppeteer = require('puppeteer');
 const { join, relative, isAbsolute, sep } = require('path');
 const { readFile, writeFile, unlink } = require('fs/promises');
-const { pathExists } = require('./lib/utils');
+const { pathExists, runWithConcurrency } = require('./lib/utils');
 
 const PROJECT_ROOT = process.cwd();
 const TMP_DIR = join(PROJECT_ROOT, 'tmp');
+const FONTS_DIR = join(PROJECT_ROOT, 'static', 'fonts');
+const CONCURRENCY = 4;
 const TEMPLATES = {
   default: join(PROJECT_ROOT, 'assets', 'og-template', 'template.html'),
   event: join(PROJECT_ROOT, 'assets', 'og-template', 'event-template.html'),
-  youtube: join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html')
+  youtube: join(PROJECT_ROOT, 'assets', 'og-template', 'youtube-thumbnail-template.html'),
 };
+const LOCAL_FONTS = [
+  { family: 'Inter', weight: 400, file: 'inter-v19-latin-regular.woff2' },
+  { family: 'Inter', weight: 500, file: 'inter-v19-latin-500.woff2' },
+  { family: 'Inter', weight: 700, file: 'inter-v19-latin-700.woff2' },
+  { family: 'Inter', weight: 800, file: 'inter-v19-latin-700.woff2' },
+  { family: 'Roboto Slab', weight: 700, file: 'roboto-slab-v35-latin-700.woff2' },
+];
 const INPUT_JSON_PATH = join(TMP_DIR, 'ogImageData.json');
 const CACHE_MANIFEST_PATH = join(TMP_DIR, 'og-cache-manifest.json');
 
@@ -18,7 +29,12 @@ function toRelKey(targetPath) {
 }
 
 function escapeHtml(str) {
-  return (str || "").toString().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  return (str || '').toString()
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 
 function getInitials(name) {
@@ -28,6 +44,23 @@ function getInitials(name) {
   const first = Array.from(words[0])[0] || '';
   const last = words.length > 1 ? (Array.from(words[words.length - 1])[0] || '') : '';
   return (first + last).toUpperCase();
+}
+
+async function buildFontStyleTag() {
+  const b64Cache = new Map();
+  const rules = [];
+  for (const font of LOCAL_FONTS) {
+    const filePath = join(FONTS_DIR, font.file);
+    if (!(await pathExists(filePath))) continue;
+    if (!b64Cache.has(font.file)) {
+      b64Cache.set(font.file, (await readFile(filePath)).toString('base64'));
+    }
+    rules.push(
+      `@font-face { font-family: "${font.family}"; font-style: normal; font-weight: ${font.weight}; `
+      + `font-display: block; src: url("data:font/woff2;base64,${b64Cache.get(font.file)}") format("woff2"); }`
+    );
+  }
+  return rules.length > 0 ? `<style>${rules.join('\n')}</style>` : '';
 }
 
 function buildSpeakerHtml(speakers, isYoutube) {
@@ -80,12 +113,12 @@ async function generateImages() {
   const contents = {
     default: await readFile(TEMPLATES.default, 'utf8'),
     event: await readFile(TEMPLATES.event, 'utf8'),
-    youtube: await readFile(TEMPLATES.youtube, 'utf8')
+    youtube: await readFile(TEMPLATES.youtube, 'utf8'),
   };
 
   const jsonData = JSON.parse(await readFile(INPUT_JSON_PATH, 'utf8'));
   let oldCache = {};
-  try { oldCache = JSON.parse(await readFile(CACHE_MANIFEST_PATH, 'utf8')); } catch (e) {}
+  try { oldCache = JSON.parse(await readFile(CACHE_MANIFEST_PATH, 'utf8')); } catch {}
   const newCache = {};
   const tasks = [];
   let skippedCount = 0;
@@ -105,33 +138,42 @@ async function generateImages() {
 
   let successCount = 0;
   if (tasks.length > 0) {
+    const fontStyleTag = await buildFontStyleTag();
     const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    const workerCount = Math.min(CONCURRENCY, tasks.length);
+    const pagePool = [];
     try {
-      const page = await browser.newPage();
-      for (const { pData, out, relKey } of tasks) {
-        await page.setViewport({ width: out.width, height: out.height });
-        let html = contents[out.template]
-          .replaceAll('LOGO_SRC', jsonData.logoDataUri)
-          .replaceAll('BACKGROUND_URL', jsonData.backgroundDataUri || '')
-          .replaceAll('PAGE_TITLE', escapeHtml(pData.title))
-          .replaceAll('PAGE_DESCRIPTION', escapeHtml(pData.description || ''));
-
-        if (out.template !== 'default') {
-          html = html.replaceAll('<!-- SPEAKERS_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], out.template === 'youtube'))
-            .replaceAll('<!-- SPEAKER_IMAGES_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], false))
-            .replaceAll('EVENT_DATE', pData.eventDate || '')
-            .replaceAll('EVENT_TIME', pData.eventTime || '');
-        }
-
-        await page.setContent(html, { waitUntil: 'domcontentloaded' });
-        await Promise.race([
-          page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve())),
-          new Promise((r) => setTimeout(r, 3000)),
-        ]);
-        await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
-        successCount++;
-        newCache[relKey] = pData.finalHash;
+      for (let i = 0; i < workerCount; i++) {
+        pagePool.push(await browser.newPage());
       }
+      await runWithConcurrency(tasks, workerCount, async ({ pData, out, relKey }) => {
+        const page = pagePool.pop();
+        try {
+          await page.setViewport({ width: out.width, height: out.height });
+          let html = contents[out.template]
+            .replaceAll('<!-- FONT_FACES_STYLE -->', fontStyleTag)
+            .replaceAll('LOGO_SRC', jsonData.logoDataUri)
+            .replaceAll('BACKGROUND_URL', jsonData.backgroundDataUri || '')
+            .replaceAll('PAGE_TITLE', escapeHtml(pData.title))
+            .replaceAll('PAGE_DESCRIPTION', escapeHtml(pData.description || ''));
+
+          if (out.template !== 'default') {
+            html = html
+              .replaceAll('<!-- SPEAKERS_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], out.template === 'youtube'))
+              .replaceAll('<!-- SPEAKER_IMAGES_HTML will be injected here -->', buildSpeakerHtml(pData.speakers || [], false))
+              .replaceAll('EVENT_DATE', pData.eventDate || '')
+              .replaceAll('EVENT_TIME', pData.eventTime || '');
+          }
+
+          await page.setContent(html, { waitUntil: 'domcontentloaded' });
+          await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
+          await page.screenshot({ path: out.path, type: 'jpeg', quality: 90 });
+          successCount++;
+          newCache[relKey] = pData.finalHash;
+        } finally {
+          pagePool.push(page);
+        }
+      });
     } finally {
       await browser.close();
     }
@@ -141,7 +183,7 @@ async function generateImages() {
     const normalizedKey = isAbsolute(staleKey) ? toRelKey(staleKey) : staleKey;
     const diskPath = isAbsolute(staleKey) ? staleKey : join(PROJECT_ROOT, staleKey);
     if (!(normalizedKey in newCache) && (await pathExists(diskPath))) {
-      try { await unlink(diskPath); } catch (e) {}
+      try { await unlink(diskPath); } catch {}
     }
   }
 
@@ -149,4 +191,4 @@ async function generateImages() {
   console.log(`Generated: ${successCount}, Skipped: ${skippedCount}.`);
 }
 
-generateImages().catch(err => { console.error("Error:", err); process.exit(1); });
+generateImages().catch(err => { console.error('Error:', err); process.exit(1); });

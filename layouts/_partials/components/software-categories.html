@@ -65,12 +65,12 @@ variant (string) optional — "sidebar" | "pills", default "sidebar"
     <ul class="list-none p-0 space-y-1">
       {{ range $rows }}
         {{ $rowClass := cond .is_active
-          "bg-indigo-50 text-indigo-700 font-semibold dark:bg-darkmode-primary/15 dark:text-darkmode-primary"
-          "text-gray-700 hover:bg-gray-100/80 hover:text-indigo-700 font-medium dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-darkmode-primary"
+          "bg-primary-soft text-primary-strong font-semibold dark:bg-darkmode-primary/15 dark:text-darkmode-primary"
+          "text-gray-700 hover:bg-gray-100/80 hover:text-primary-strong font-medium dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-darkmode-primary"
         }}
         {{ $iconClass := cond .is_active
-          "text-indigo-600 dark:text-darkmode-primary"
-          "text-gray-400 dark:text-gray-500 group-hover:text-indigo-600 dark:group-hover:text-darkmode-primary"
+          "text-primary-strong dark:text-darkmode-primary"
+          "text-gray-400 dark:text-gray-500 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary"
         }}
         {{ $countClass := cond .is_active
           "bg-primary-strong text-on-primary dark:bg-darkmode-primary-strong dark:text-darkmode-on-primary"

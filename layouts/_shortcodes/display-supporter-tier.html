@@ -12,7 +12,7 @@
       {{ end }}
     </div>
   {{ else }}
-    <div class="text-center p-8 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-inner border border-dashed border-gray-300 dark:border-gray-600">
+    <div class="content-panel text-center p-8 shadow-inner border-dashed border-gray-300 dark:border-gray-600">
       {{ if or (eq $tier "platinum") (eq $tier "gold") }}
         <p class="text-lg text-gray-600 dark:text-gray-400">
           Interested in becoming a supporter? <a href="mailto:{{ $contactEmail }}" class="styled-link">Contact us</a> to learn more.

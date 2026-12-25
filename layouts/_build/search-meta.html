@@ -1,27 +1,8 @@
 {{- $sw := partialCached "logic/get-software-index.html" . -}}
-{{- $label := "" -}}
-{{- $t := lower .Type -}}
-{{- if .IsHome -}}
-  {{- $label = "Home" -}}
-{{- else if eq $t "neuromorphic-software" -}}
-  {{- $label = cond .IsSection "Software Guide" "Software" -}}
-{{- else if eq $t "neuromorphic-hardware" -}}
-  {{- $label = cond .IsSection "Hardware Guide" "Hardware" -}}
-{{- else if eq $t "contributors" -}}
-  {{- $label = cond .IsSection "Contributors" "Contributor" -}}
-{{- else if eq $t "initiatives" -}}
-  {{- $label = cond .IsSection "Initiatives" "Initiative" -}}
-{{- else if eq $t "volunteer-opportunities" -}}
-  {{- $label = cond .IsSection "Volunteer" "Volunteer Role" -}}
-{{- else if eq $t "research" -}}
-  {{- $label = "ONR Research" -}}
-{{- else if eq .Section "about" -}}
-  {{- $label = "About" -}}
-{{- else if eq .Section "getting-involved" -}}
-  {{- $label = "Getting Involved" -}}
-{{- else -}}
+{{- $label := "Home" -}}
+{{- if not .IsHome -}}
   {{- $ctl := partial "helpers/content-type-label.html" . -}}
-  {{- $label = cond .IsSection ($ctl.plural | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
+  {{- $label = cond .IsSection ($ctl.section_label | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
 {{- end -}}
 
 {{- $desc := .Params.bio_summary | default .Description -}}

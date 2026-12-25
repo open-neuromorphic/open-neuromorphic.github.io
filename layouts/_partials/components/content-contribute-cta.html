@@ -14,7 +14,7 @@ link_text   (string) optional
 {{ $link_text := .link_text | default "Learn How to Contribute" }}
 {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $link "ctx" $ctx) }}
 
-<div class="p-8 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+<div class="content-panel p-8 shadow-lg">
   <div class="flex flex-col md:flex-row items-center text-center md:text-left gap-8">
     <div class="flex-shrink-0">
       {{ $icon_data := partial "helpers/parse-fa-class.html" $icon }}

@@ -5,6 +5,7 @@ ctx           (Page)     optional — Page context for bundle lookup
 alt           (string)   required — image alt text
 class         (string)   optional — CSS classes
 size          (string)   optional — Hugo imaging spec e.g. "1280x720"
+sizes         (string)   optional — HTML sizes attribute for responsive srcset
 command       (string)   optional — "resize" | "fit" | "fill" | "crop", default "resize"
 loading       (string)   optional — loading attribute, default "lazy"
 fetchpriority (string)   optional — fetchpriority attribute ("high" | "low" | "auto")
@@ -17,6 +18,7 @@ meta          (dict)     optional — EXIF/XMP metadata passed to images.Meta (c
 {{ $context := .ctx | default nil }}
 {{ $class := .class | default "" }}
 {{ $size := strings.TrimSpace (.size | default "") }}
+{{ $sizesAttr := .sizes | default "(max-width: 768px) 100vw, (max-width: 1200px) 75vw, 1110px" }}
 {{ $alt := .alt | default "" }}
 {{ $loading := .loading | default "lazy" }}
 {{ $fetchpriority := .fetchpriority | default "" }}
@@ -45,85 +47,104 @@ meta          (dict)     optional — EXIF/XMP metadata passed to images.Meta (c
   {{ $imageExt := "" }}
   {{ if $image }}{{ $imageExt = lower (path.Ext $image.Name) }}{{ end }}
   {{ $isUnprocessed := or (not $image) $resolved.is_svg (eq $imageExt `.gif`) }}
+  {{ $useWebp := and $webp (ne $imageExt `.webp`) }}
+  {{ $webpSuffix := cond $useWebp " webp" "" }}
 
-  {{ if and (not $isUnprocessed) (not $size) $resize (ge $image.Width 500) }}
-    {{ $imageFallback := $image }}
-    {{ if gt $image.Width 1110 }}{{ $imageFallback = $image.Resize "1110x" }}{{ end }}
-    {{ $useWebp := and $webp (ne $imageExt `.webp`) }}
-    {{ $srcType := cond (or $useWebp (eq $imageExt `.webp`)) "image/webp" "" }}
-    {{ $imageXL := $imageFallback }}
-    {{ if $useWebp }}
-      {{ if gt $image.Width 1110 }}
-        {{ $imageXL = $image.Resize "1110x webp" }}
-      {{ else }}
-        {{ $imageXL = $image.Process "webp" }}
-      {{ end }}
+  {{ $imgSrc := $resolved.url }}
+  {{ $imgW := $parsedW }}
+  {{ $imgH := $parsedH }}
+  {{ $srcsetParts := slice }}
+
+  {{ if $isUnprocessed }}
+    {{ if and (not $imgW) (gt $resolved.width 0) }}{{ $imgW = string $resolved.width }}{{ end }}
+    {{ if and (not $imgH) (gt $resolved.height 0) }}{{ $imgH = string $resolved.height }}{{ end }}
+  {{ else if and (not $size) $resize }}
+    {{ $maxW := cond (gt $image.Width 1110) 1110 $image.Width }}
+    {{ $widths := slice }}
+    {{ range (slice 480 768 1110) }}
+      {{ if lt . $maxW }}{{ $widths = $widths | append . }}{{ end }}
     {{ end }}
-    {{ $imageLG := $imageXL }}
-    {{ if gt $image.Width 700 }}{{ $imageLG = $image.Resize (cond $useWebp "700x webp" "700x") }}{{ end }}
-    {{ $imageMD := $imageLG }}
-    {{ if gt $image.Width 600 }}{{ $imageMD = $image.Resize (cond $useWebp "600x webp" "600x") }}{{ end }}
-    {{ $imageSM := $imageMD }}
-    {{ if gt $image.Width 545 }}{{ $imageSM = $image.Resize (cond $useWebp "545x webp" "545x") }}{{ end }}
-    <picture>
-      <source srcset="{{ $imageSM.RelPermalink }}" media="(max-width: 575px)"{{ with $srcType }} type="{{ . }}"{{ end }} />
-      <source srcset="{{ $imageMD.RelPermalink }}" media="(max-width: 767px)"{{ with $srcType }} type="{{ . }}"{{ end }} />
-      <source srcset="{{ $imageLG.RelPermalink }}" media="(max-width: 991px)"{{ with $srcType }} type="{{ . }}"{{ end }} />
-      <source srcset="{{ $imageXL.RelPermalink }}"{{ with $srcType }} type="{{ . }}"{{ end }} />
-      <img
-        loading="{{ $loading }}"
-        decoding="async"
-        {{ with $fetchpriority }}fetchpriority="{{ . }}"{{ end }}
-        src="{{ $imageFallback.RelPermalink }}"
-        class="{{ $class }} img"
-        alt="{{ $alt }}"
-        width="{{ $imageFallback.Width }}"
-        height="{{ $imageFallback.Height }}" />
-    </picture>
-  {{ else }}
-    {{ $imgSrc := $resolved.url }}
-    {{ $imgW := $parsedW }}
-    {{ $imgH := $parsedH }}
-    {{ if $isUnprocessed }}
-      {{ if and (not $imgW) (gt $resolved.width 0) }}{{ $imgW = string $resolved.width }}{{ end }}
-      {{ if and (not $imgH) (gt $resolved.height 0) }}{{ $imgH = string $resolved.height }}{{ end }}
-    {{ else if $size }}
-      {{ $spec := $size }}
-      {{ if and $webp (ne $imageExt `.webp`) (not (findRE `(?i)\bwebp\b` $size)) }}
-        {{ $spec = printf "%s webp" $size }}
+    {{ $widths = $widths | append $maxW }}
+    {{ $primary := $image }}
+    {{ range $w := $widths }}
+      {{ $v := $image }}
+      {{ if lt $w $image.Width }}
+        {{ $v = $image.Resize (printf "%dx%s" $w $webpSuffix) }}
+      {{ else if $useWebp }}
+        {{ $v = $image.Process "webp" }}
       {{ end }}
-      {{ $out := partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $spec) }}
-      {{ $finalRes := $out.processed }}
-      {{ if and $finalRes (gt (len $meta) 0) }}
-        {{ $finalRes = $finalRes | images.Filter (images.Meta $meta) }}
+      {{ if gt (len $meta) 0 }}
+        {{ $v = $v | images.Filter (images.Meta $meta) }}
       {{ end }}
-      {{ $imgSrc = cond (ne $finalRes "") $finalRes.RelPermalink $out.url }}
-      {{ if gt $out.width 0 }}{{ $imgW = string $out.width }}{{ $imgH = string $out.height }}{{ end }}
-    {{ else }}
-      {{ $out := $image }}
-      {{ if and $webp (ne $imageExt `.webp`) }}
-        {{ if eq $command "resize" }}
-          {{ $out = $image.Process "webp" }}
-        {{ else }}
-          {{ $naturalSpec := printf "%dx%d webp" $image.Width $image.Height }}
-          {{ $out = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $naturalSpec)).processed }}
+      {{ $srcsetParts = $srcsetParts | append (printf "%s %dw" $v.RelPermalink $v.Width) }}
+      {{ $primary = $v }}
+    {{ end }}
+    {{ $imgSrc = $primary.RelPermalink }}
+    {{ $imgW = string $primary.Width }}
+    {{ $imgH = string $primary.Height }}
+  {{ else if $size }}
+    {{ $spec := $size }}
+    {{ if and $useWebp (not (findRE `(?i)\bwebp\b` $size)) }}
+      {{ $spec = printf "%s webp" $size }}
+    {{ end }}
+    {{ $out := partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $spec) }}
+    {{ $primary := $out.processed }}
+    {{ if and $primary (gt (len $meta) 0) }}
+      {{ $primary = $primary | images.Filter (images.Meta $meta) }}
+    {{ end }}
+    {{ $imgSrc = cond (ne $primary "") $primary.RelPermalink $out.url }}
+    {{ if gt $out.width 0 }}{{ $imgW = string $out.width }}{{ $imgH = string $out.height }}{{ end }}
+
+    {{ $wInt := 0 }}{{ if gt (len (findRE `^[0-9]+$` $parsedW)) 0 }}{{ $wInt = int $parsedW }}{{ end }}
+    {{ $hInt := 0 }}{{ if gt (len (findRE `^[0-9]+$` $parsedH)) 0 }}{{ $hInt = int $parsedH }}{{ end }}
+    {{ if and $resize $primary (ge $wInt 640) (in (slice "fill" "crop" "resize") $command) }}
+      {{ $halfW := div $wInt 2 }}
+      {{ $smallSpec := "" }}
+      {{ if and (gt $hInt 0) (in (slice "fill" "crop") $command) }}
+        {{ $smallSpec = printf "%dx%d%s" $halfW (div $hInt 2) $webpSuffix }}
+      {{ else if eq $command "resize" }}
+        {{ $smallSpec = printf "%dx%s" $halfW $webpSuffix }}
+      {{ end }}
+      {{ if $smallSpec }}
+        {{ $smallOut := partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $smallSpec) }}
+        {{ with $smallOut.processed }}
+          {{ if lt .Width $primary.Width }}
+            {{ $smallRes := . }}
+            {{ if gt (len $meta) 0 }}{{ $smallRes = $smallRes | images.Filter (images.Meta $meta) }}{{ end }}
+            {{ $srcsetParts = slice (printf "%s %dw" $smallRes.RelPermalink $smallRes.Width) (printf "%s %dw" $primary.RelPermalink $primary.Width) }}
+          {{ end }}
         {{ end }}
       {{ end }}
-      {{ if and $out (gt (len $meta) 0) }}
-        {{ $out = $out | images.Filter (images.Meta $meta) }}
-      {{ end }}
-      {{ $imgSrc = $out.RelPermalink }}
-      {{ $imgW = string $out.Width }}
-      {{ $imgH = string $out.Height }}
     {{ end }}
-    <img
-      src="{{ $imgSrc }}"
-      loading="{{ $loading }}"
-      decoding="async"
-      {{ with $fetchpriority }}fetchpriority="{{ . }}"{{ end }}
-      alt="{{ $alt }}"
-      class="{{ $class }} img"
-      {{ with $imgW }}width="{{ . }}"{{ end }}
-      {{ with $imgH }}height="{{ . }}"{{ end }} />
+  {{ else }}
+    {{ $out := $image }}
+    {{ if $useWebp }}
+      {{ if eq $command "resize" }}
+        {{ $out = $image.Process "webp" }}
+      {{ else }}
+        {{ $naturalSpec := printf "%dx%d webp" $image.Width $image.Height }}
+        {{ $out = (partial "helpers/resolve-image.html" (dict "resource" $image "command" $command "size" $naturalSpec)).processed }}
+      {{ end }}
+    {{ end }}
+    {{ if and $out (gt (len $meta) 0) }}
+      {{ $out = $out | images.Filter (images.Meta $meta) }}
+    {{ end }}
+    {{ $imgSrc = $out.RelPermalink }}
+    {{ $imgW = string $out.Width }}
+    {{ $imgH = string $out.Height }}
   {{ end }}
+
+  <img
+    src="{{ $imgSrc }}"
+    {{- if gt (len $srcsetParts) 1 }}
+    srcset="{{ delimit $srcsetParts ", " }}"
+    sizes="{{ $sizesAttr }}"
+    {{- end }}
+    loading="{{ $loading }}"
+    decoding="async"
+    {{ with $fetchpriority }}fetchpriority="{{ . }}"{{ end }}
+    alt="{{ $alt }}"
+    class="{{ $class }} img"
+    {{ with $imgW }}width="{{ . }}"{{ end }}
+    {{ with $imgH }}height="{{ . }}"{{ end }} />
 {{ end }}

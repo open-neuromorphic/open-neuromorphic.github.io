@@ -15,7 +15,7 @@
             {{ if .url }}{{ $credit = printf "%s (%s)" $credit .url }}{{ end }}
             {{ $imgMeta = merge $imgMeta (dict "creator" $creator "copyright" $credit) }}
           {{ end }}
-          {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "command" "Fill" "loading" "eager" "fetchpriority" "high" "meta" $imgMeta) }}
+          {{ partial "image.html" (dict "src" $image "ctx" .Page "alt" .Title "class" "w-full rounded" "size" "1280x720" "sizes" "(max-width: 1023px) 100vw, 66vw" "command" "Fill" "loading" "eager" "fetchpriority" "high" "meta" $imgMeta) }}
           {{ with .Params.image_attribution }}
             <div class="image-attribution-caption">
               <span class="attribution-backdrop">

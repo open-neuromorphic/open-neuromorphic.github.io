@@ -5,7 +5,7 @@
 {{ $sw := partialCached "logic/get-software-index.html" $page }}
 {{ $swItem := index $sw.by_permalink $page.RelPermalink }}
 {{ with $page.Params }}
-<div class="p-6 rounded-lg bg-theme-light dark:bg-darkmode-theme-light shadow-lg">
+<div class="content-panel p-6 shadow-lg">
   {{ with .logo }}
     {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "200x200") }}
     {{ if $img.found }}
