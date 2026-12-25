@@ -20,21 +20,38 @@ const OUTPUT_PATH = path.join(ROOT, 'data', 'site_graph.json');
 const pushMap = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
 const addUniq = (m, seen, sk, mk, v) => { if (seen.has(sk)) return false; seen.add(sk); pushMap(m, mk, v); return true; };
 
-async function buildGraph() {
-  const now = new Date();
+function resolveBuildNow(argv = process.argv.slice(2), env = process.env) {
+  let raw = '';
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--date' && argv[i + 1]) raw = argv[++i];
+    else if (argv[i].startsWith('--date=')) raw = argv[i].slice('--date='.length);
+  }
+  if (!raw && env.SITE_GRAPH_DATE) raw = String(env.SITE_GRAPH_DATE).trim();
+  if (raw) {
+    const dt = new Date(raw.length === 10 ? `${raw}T00:00:00Z` : raw);
+    if (!Number.isNaN(dt.getTime())) return dt;
+  }
+  if (env.SOURCE_DATE_EPOCH && /^\d+$/.test(String(env.SOURCE_DATE_EPOCH).trim())) {
+    return new Date(Number(env.SOURCE_DATE_EPOCH) * 1000);
+  }
+  return new Date();
+}
+
+async function buildGraph({ root = ROOT, now = resolveBuildNow() } = {}) {
+  const contentRoot = path.join(root, 'content');
   const nowYear = now.getUTCFullYear();
   const nowMs = now.getTime();
-  const govPath = path.join(ROOT, 'data', 'governance.toml');
-  const starsPath = path.join(ROOT, 'data', 'github_stars.json');
+  const govPath = path.join(root, 'data', 'governance.toml');
+  const starsPath = path.join(root, 'data', 'github_stars.json');
   const governance = (await pathExists(govPath)) ? toml.parse(await fs.readFile(govPath, 'utf8')) : {};
   const starsRaw = (await pathExists(starsPath)) ? JSON.parse(await fs.readFile(starsPath, 'utf8')) : {};
   const starsByLower = new Map(Object.entries(starsRaw).map(([k, v]) => [k.toLowerCase(), v]));
-  const schema = await loadSchema(ROOT);
+  const schema = await loadSchema(root);
   const contentTypes = schema.content_types || [];
-  const eventTypes = await loadEventTypes(ROOT);
+  const eventTypes = await loadEventTypes(root);
   const eventMetaById = new Map(eventTypes.all.map((et) => [et.id, et]));
-  const orgIndex = await loadOrganizations(ROOT);
-  const { profiles: rawProfiles } = await loadContributors(CONTENT);
+  const orgIndex = await loadOrganizations(root);
+  const { profiles: rawProfiles } = await loadContributors(contentRoot);
 
   const activeProfiles = new Map();
   const titleToSlug = new Map();
@@ -54,7 +71,7 @@ async function buildGraph() {
       : { hasPage: false, slug: urlize(input), name: input };
   };
 
-  const mdFiles = (await findFilesWithExt(CONTENT, ['.md'])).sort();
+  const mdFiles = (await findFilesWithExt(contentRoot, ['.md'])).sort();
   const indexCache = new Map();
   const regularPages = [];
   const sectionPages = [];
@@ -65,15 +82,15 @@ async function buildGraph() {
     if (fm.draft === true) continue;
     const base = path.basename(mdPath);
     const isSection = base === '_index.md';
-    const rel = toPosixRel(CONTENT, mdPath);
+    const rel = toPosixRel(contentRoot, mdPath);
     const cPath = (rel === '_index.md' || rel === 'index.md')
       ? ''
       : rel.replace(/\/_?index\.md$/, '').replace(/\.md$/, '');
     const slug = (base === 'index.md' || base === '_index.md')
-      ? (path.dirname(mdPath) === CONTENT ? '' : path.basename(path.dirname(mdPath)))
+      ? (path.dirname(mdPath) === contentRoot ? '' : path.basename(path.dirname(mdPath)))
       : base.replace(/\.md$/, '');
     const section = cPath ? cPath.split('/')[0] : '';
-    const type = (fm.type ? String(fm.type).trim() : '') || (await getCascadedType(mdPath, CONTENT, indexCache)) || section;
+    const type = (fm.type ? String(fm.type).trim() : '') || (await getCascadedType(mdPath, contentRoot, indexCache)) || section;
     const title = String(fm.title || slug || '').trim();
     const page = {
       path: cPath, slug, section, type, isSection, title, titleLower: title.toLowerCase(),
@@ -501,4 +518,8 @@ async function main() {
   console.log(`Built data/site_graph.json (${c.contributors} contributors, ${c.initiatives} initiatives, ${c.stewardship_sections} stewardship sections).`);
 }
 
-main().catch((err) => { console.error('Error building site graph:', err); process.exit(1); });
+if (require.main === module) {
+  main().catch((err) => { console.error('Error building site graph:', err); process.exit(1); });
+}
+
+module.exports = { buildGraph, resolveBuildNow };

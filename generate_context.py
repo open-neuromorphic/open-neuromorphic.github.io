@@ -198,7 +198,7 @@ RULES:
    - Never overwrite an excerpted (`compact`/`sampled`/`parsed`) file wholesale without requesting the full file first.
 3. Hugo invariants:
 {hugo_invariants}
-4. Always include verification commands (`npm run normalize`, `npm run validate`, `npm run build-graph:check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`) and end with a commit message stating WHY and GOAL."""
+4. Always include verification commands (`npm run check`, `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`, `npm run verify:build`) and end with a commit message stating WHY and GOAL."""
 
 SPEC_DIRECTIVE = """# SYSTEM PROMPT & CONTEXT (AGENT HANDOFF / SPEC MODE)
 
@@ -1117,7 +1117,7 @@ def _find_unread_fm_keys(root_dir: str, all_fm_keys: Counter) -> dict[str, int]:
     if os.path.isfile(hcfg):
         chunks.append(Path(hcfg).read_text(encoding="utf-8", errors="replace"))
     skip = {"validateContent.js", "normalizeContent.js"}
-    chunks.extend(txt for rel, txt in _iter_text(os.path.join(root_dir, "scripts"), (".js",)) if rel not in skip and not rel.startswith("lib/validators/"))
+    chunks.extend(txt for rel, txt in _iter_text(os.path.join(root_dir, "scripts"), (".js",)) if rel not in skip and not rel.startswith(("lib/validators/", "tests/")))
     blob = "\n".join(chunks)
     unread: dict[str, int] = {}
     for k, cnt in all_fm_keys.most_common():

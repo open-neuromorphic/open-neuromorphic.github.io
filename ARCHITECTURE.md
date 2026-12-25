@@ -97,6 +97,7 @@
 * Run before committing:
   * `npm run normalize` (`node scripts/normalizeContent.js --check`; use `npm run normalize:apply` to write fixes)
   * `npm run validate` (`node scripts/validateContent.js --strict`)
-  * `npm run build-graph:check` (`node scripts/buildSiteGraph.js --check`; use `npm run build-graph` to rebuild `data/site_graph.json`)
+  * `npm run check` (runs `normalize`, `validate --strict`, `build-graph:check`, and `npm test` via `node --test`)
   * `hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
   * `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
+  * `npm run verify:build` (verifies `public/` links, assets, JSON-LD, SVG sprites, PurgeCSS classes, `/graph.json`, `/llms.txt`, and `/_search/`)

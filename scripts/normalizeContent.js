@@ -316,7 +316,17 @@ async function main() {
   if (check && modified.length > 0 && !apply) process.exit(1);
 }
 
-main().catch((err) => {
-  console.error('Error normalizing content:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('Error normalizing content:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  splitFrontMatter,
+  splitValueAndComment,
+  normalizeInlineList,
+  normalizeYaml,
+  normalizeToml,
+};

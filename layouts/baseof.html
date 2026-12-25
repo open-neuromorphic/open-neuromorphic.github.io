@@ -4,6 +4,7 @@
   lang="{{ site.Language.Locale | default `en-US` }}"
   itemtype="http://schema.org/WebPage">
 <head>
+  {{ block "pre_head" . }}{{ end }}
   {{ partial "essentials/head.html" . }}
   {{ partial "structured-markup/jsonld.html" . }}
 

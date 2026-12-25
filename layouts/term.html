@@ -1,10 +1,14 @@
+{{ define "pre_head" }}
+  {{- $p := .Paginate .Data.Pages -}}
+  {{- if gt $p.PageNumber 1 -}}{{- .Store.Set "canonical_url" ($p.URL | absURL) -}}{{- end -}}
+{{ end }}
 {{ define "main" }}
   {{ partial "page-header.html" . }}
 
   <section class="section pt-6">
     <div class="container">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mb-12">
-        {{ $paginator := .Paginate .Data.Pages }}
+        {{ $paginator := .Paginator }}
         {{ range $paginator.Pages }}
           {{ partial "components/blog-card.html" . }}
         {{ end }}

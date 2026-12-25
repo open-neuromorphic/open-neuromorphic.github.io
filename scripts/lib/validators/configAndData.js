@@ -30,7 +30,20 @@ async function auditConfigAndDataLinks(root, validPaths) {
     [path.join(root, 'config/_default/menus.en.toml'), ['url', 'pageRef']],
   ];
   const taxonomyPrefixes = ['tags/', 'categories/', 'authors/'];
+  const extendedPaths = new Set(validPaths);
   const broken = [];
+
+  const hugoCfgPath = path.join(root, 'config/_default/hugo.toml');
+  let hugoCfg = null;
+  if (await pathExists(hugoCfgPath)) {
+    hugoCfg = toml.parse(await fs.readFile(hugoCfgPath, 'utf8'));
+    for (const pm of hugoCfg.permalinks || []) {
+      if (pm && typeof pm.pattern === 'string') {
+        const base = pm.pattern.replace(/\/:[^/]+.*$/, '').replace(/^\/+|\/+$/g, '');
+        if (base) extendedPaths.add(base);
+      }
+    }
+  }
 
   for (const [filePath, keys] of targets) {
     if (!(await pathExists(filePath))) continue;
@@ -40,9 +53,39 @@ async function auditConfigAndDataLinks(root, validPaths) {
     for (const rawLink of links) {
       if (/^(https?:\/\/|mailto:|tel:|#)/.test(rawLink)) continue;
       const pathOnly = rawLink.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
-      if (validPaths.has(pathOnly)) continue;
+      if (extendedPaths.has(pathOnly)) continue;
       if (taxonomyPrefixes.some((prefix) => pathOnly.startsWith(prefix))) continue;
       broken.push([toPosixRel(root, filePath), rawLink]);
+    }
+  }
+
+  const redirPath = path.join(root, 'data/redirects.toml');
+  if (await pathExists(redirPath)) {
+    const parsed = toml.parse(await fs.readFile(redirPath, 'utf8'));
+    for (const rule of parsed.redirects || []) {
+      if (!rule || typeof rule.target !== 'string') continue;
+      const rawTarget = rule.target.trim();
+      if (/^https?:\/\//.test(rawTarget)) continue;
+      const base = rawTarget.replace(/:splat.*$/, '').split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
+      if (base && !extendedPaths.has(base)) broken.push(['data/redirects.toml', rawTarget]);
+    }
+  }
+
+  if (hugoCfg) {
+    const expandGlob = (raw) => {
+      const s = String(raw || '').trim();
+      const parts = s.startsWith('{') && s.endsWith('}') ? s.slice(1, -1).split(',') : [s];
+      return parts.map((p) => p.trim().replace(/\/\*\*$/, '').replace(/^\/+|\/+$/g, '')).filter(Boolean);
+    };
+    const cfgPaths = [
+      ...(hugoCfg.search && Array.isArray(hugoCfg.search.excludes) ? hugoCfg.search.excludes.map((x) => x && x.path) : []),
+      ...(Array.isArray(hugoCfg.cascade) ? hugoCfg.cascade.map((x) => x && x.target && x.target.path) : []),
+    ];
+    for (const rawPath of cfgPaths) {
+      if (!rawPath) continue;
+      for (const p of expandGlob(rawPath)) {
+        if (!extendedPaths.has(p)) broken.push(['config/_default/hugo.toml', p]);
+      }
     }
   }
   return broken;

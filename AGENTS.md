@@ -55,8 +55,7 @@ Do not conflate the two `schema_version: 1` JSON graphs:
 ## Verification Commands
 
 ```bash
-npm run normalize
-npm run validate
-npm run build-graph:check
+npm run check
 HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings
+npm run verify:build
 ```

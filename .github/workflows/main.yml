@@ -42,6 +42,9 @@ jobs:
       - name: Validate Content & Taxonomy
         run: npm run validate
 
+      - name: Run Automation Unit Tests
+        run: npm test
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -95,6 +98,9 @@ jobs:
 
       - name: Build Hugo Site
         run: npm run hugo-build -- --baseURL="${{ env.BASE_URL }}"
+
+      - name: Verify Built Site Artifacts
+        run: npm run verify:build -- --base-url="${{ env.BASE_URL }}"
 
       - name: Create .htaccess from template
         run: |

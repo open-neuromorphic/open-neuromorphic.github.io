@@ -190,6 +190,132 @@ async function auditLayouts(root, partialsDir, layoutFiles) {
   return errors;
 }
 
+function parseDictCallKeys(args) {
+  const tokens = [];
+  let buf = '';
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < args.length; i++) {
+    const ch = args[i];
+    if (quote) {
+      buf += ch;
+      if (ch === '\\' && i + 1 < args.length) buf += args[++i];
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === '`') {
+      quote = ch;
+      buf += ch;
+    } else if (ch === '(') {
+      depth += 1;
+      buf += ch;
+    } else if (ch === ')') {
+      depth -= 1;
+      buf += ch;
+    } else if (/\s/.test(ch) && depth === 0) {
+      if (buf) { tokens.push(buf); buf = ''; }
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf) tokens.push(buf);
+  const keys = [];
+  for (let i = 0; i < tokens.length; i += 2) {
+    if (tokens[i].startsWith('"') && tokens[i].endsWith('"')) keys.push(tokens[i].slice(1, -1));
+  }
+  return keys;
+}
+
+async function auditPartialContracts(root, partialsDir, layoutFiles) {
+  const errors = [];
+  const contracts = new Map();
+  for (const filePath of layoutFiles) {
+    const rel = toPosixRel(root, filePath);
+    if (!rel.startsWith('layouts/_partials/')) continue;
+    const raw = await fs.readFile(filePath, 'utf8');
+    const hdrMatch = raw.match(/\{\{-?\s*\/\*([\s\S]*?)\*\/\s*-?\}\}/);
+    if (!hdrMatch) continue;
+    const keys = new Map();
+    let isDot = false;
+    for (const ln of hdrMatch[1].split(/\r?\n/)) {
+      const m = ln.trim().match(/^(\.|[a-zA-Z0-9_]+)\s+\([^)]+\)\s*(required|optional)?/);
+      if (!m) continue;
+      if (m[1] === '.') isDot = true;
+      else keys.set(m[1], m[2] || 'optional');
+    }
+    if (!isDot && keys.size > 0) contracts.set(toPosixRel(partialsDir, filePath), keys);
+  }
+
+  const callRe = /partial(?:Cached)?\s+"([^"]+)"\s+\(dict\b((?:[^()]|\([^()]*\))*)\)/g;
+  for (const filePath of layoutFiles) {
+    const rel = toPosixRel(root, filePath);
+    const raw = await fs.readFile(filePath, 'utf8');
+    let m;
+    while ((m = callRe.exec(raw)) !== null) {
+      const target = m[1].endsWith('.html') ? m[1] : `${m[1]}.html`;
+      const spec = contracts.get(target);
+      if (!spec) continue;
+      const passed = new Set(parseDictCallKeys(m[2]));
+      for (const k of passed) {
+        if (!spec.has(k)) errors.push([rel, `partial "${target}" called with undocumented key ${JSON.stringify(k)}`]);
+      }
+      for (const [k, req] of spec.entries()) {
+        if (req === 'required' && !passed.has(k)) {
+          errors.push([rel, `partial "${target}" missing required key ${JSON.stringify(k)}`]);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+async function auditDomBindings(root, layoutFiles, assetsJsDir) {
+  const errors = [];
+  const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
+  if (jsFiles.length === 0 || layoutFiles.length === 0) return errors;
+  const layoutBlob = (await Promise.all(layoutFiles.map((f) => fs.readFile(f, 'utf8')))).join('\n');
+  const jsEntries = await Promise.all(jsFiles.map(async (f) => [toPosixRel(root, f), await fs.readFile(f, 'utf8')]));
+
+  const jsCreatedIds = new Set();
+  const jsCreatedClasses = new Set();
+  for (const [, raw] of jsEntries) {
+    for (const m of raw.matchAll(/\.id\s*=\s*['"]([^'"]+)['"]/g)) jsCreatedIds.add(m[1]);
+    for (const m of raw.matchAll(/className\s*=\s*['"]([^'"]+)['"]/g)) {
+      for (const c of m[1].split(/\s+/).filter(Boolean)) jsCreatedClasses.add(c);
+    }
+    for (const m of raw.matchAll(/classList\.(?:add|toggle)\(([^)]+)\)/g)) {
+      for (const cm of m[1].matchAll(/['"]([a-zA-Z0-9_-]+)['"]/g)) jsCreatedClasses.add(cm[1]);
+    }
+  }
+
+  for (const [rel, raw] of jsEntries) {
+    const ids = new Set();
+    const dataAttrs = new Set();
+    const classes = new Set();
+    for (const m of raw.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)) ids.add(m[1]);
+    for (const m of raw.matchAll(/(?:querySelector(?:All)?|closest)\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      const sel = m[1];
+      for (const im of sel.matchAll(/#([a-zA-Z_][a-zA-Z0-9_-]*)/g)) ids.add(im[1]);
+      for (const dm of sel.matchAll(/\[(data-[a-z0-9-]+)/g)) dataAttrs.add(dm[1]);
+      for (const cm of sel.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)) classes.add(cm[1]);
+    }
+    for (const id of ids) {
+      const ok = layoutBlob.includes(`id="${id}"`) || layoutBlob.includes(`id='${id}'`)
+        || (id === 'TableOfContents' && layoutBlob.includes('.TableOfContents'))
+        || jsCreatedIds.has(id);
+      if (!ok) errors.push([rel, `DOM selector #${id} not found in layouts/ or JS creation`]);
+    }
+    for (const da of dataAttrs) {
+      if (!layoutBlob.includes(da)) errors.push([rel, `DOM selector [${da}] not found in layouts/`]);
+    }
+    for (const cls of classes) {
+      const re = new RegExp(`(?<![a-zA-Z0-9_-])${cls.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(?![a-zA-Z0-9_-])`);
+      if (!re.test(layoutBlob) && !jsCreatedClasses.has(cls)) {
+        errors.push([rel, `DOM selector .${cls} not found in layouts/ or JS creation`]);
+      }
+    }
+  }
+  return errors;
+}
+
 async function auditAssets(root, assetsJsDir, assetsCssDir) {
   const errors = [];
   const jsFiles = await findFilesWithExt(assetsJsDir, ['.js']);
@@ -221,5 +347,7 @@ module.exports = {
   loadDeclaredIcons,
   auditIcons,
   auditLayouts,
+  auditPartialContracts,
+  auditDomBindings,
   auditAssets,
 };

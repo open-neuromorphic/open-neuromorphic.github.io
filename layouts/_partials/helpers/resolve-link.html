@@ -35,12 +35,20 @@ OUTPUT: dict — url (string), is_external (bool), page (Page|nil)
       {{- end -}}
     {{- end -}}
 
-    {{- $wasRelative := hasPrefix $pathPart "./" -}}
+    {{- $wasRelative := or (hasPrefix $pathPart "./") (hasPrefix $pathPart "../") -}}
     {{- $strippedRelative := strings.TrimPrefix "./" $pathPart -}}
 
     {{- if and $ctx $wasRelative -}}
       {{- with $ctx.GetPage $strippedRelative -}}
         {{- $page = . -}}
+      {{- else -}}
+        {{- $joined := path.Join $ctx.RelPermalink $pathPart -}}
+        {{- if and (ne $basePath "/") (hasPrefix $joined $basePath) -}}
+          {{- $joined = strings.TrimPrefix $basePath $joined -}}
+        {{- end -}}
+        {{- with site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
+          {{- $page = . -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
 

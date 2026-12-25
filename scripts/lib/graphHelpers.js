@@ -285,6 +285,6 @@ function buildHighlights(fm, timeline, activeCount, swCount, authoredDeliverable
 }
 
 module.exports = {
-  cmpStr, toSlice, urlize, formatTopic, parseDate, fmtMonDay, fmtFullShort,
+  cmpStr, toSlice, urlize, formatTopic, parseDate, fmtMonDay, fmtFullShort, formatTenure,
   normalizeRoleEntry, parseRepoInfo, computeInitiativeStatus, classifyDeliverable, buildHighlights,
 };

@@ -32,8 +32,9 @@
   <meta name="robots" content="noindex,nofollow" />
 {{ end }}
 
+{{ $canonical := .Params.canonical | default (.Store.Get "canonical_url") | default .Permalink }}
 {{ if ne .Kind "404" }}
-<link rel="canonical" href="{{ .Params.canonical | default .Permalink }}" itemprop="url" />
+<link rel="canonical" href="{{ $canonical }}" itemprop="url" />
 {{ end }}
 
 {{ if .IsTranslated }}
@@ -64,7 +65,7 @@
 <meta property="og:site_name" content="{{ site.Title }}" />
 <meta property="og:locale" content="{{ $ogLocale }}" />
 <meta property="og:type" content="{{ $ogType }}" />
-<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:url" content="{{ $canonical }}" />
 <meta property="og:title" content="{{ $ogTitle }}" />
 <meta property="og:description" content="{{ $description }}" />
 {{ if eq $ogType "article" }}
@@ -78,7 +79,7 @@
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:domain" content="{{ $siteHost }}" />
-<meta name="twitter:url" content="{{ .Permalink }}" />
+<meta name="twitter:url" content="{{ $canonical }}" />
 <meta name="twitter:title" content="{{ $ogTitle }}" />
 <meta name="twitter:description" content="{{ $description }}" />
 

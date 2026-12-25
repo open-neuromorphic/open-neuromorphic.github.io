@@ -1,6 +1,7 @@
 {{- $dest := .Destination -}}
 {{- $href := $dest -}}
 {{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
+{{- if not (strings.Contains $dest "HAHAHUGOSHORTCODE") -}}
 {{- with try (urls.Parse $dest) -}}
   {{- with .Err -}}
     {{- warnf "render-link: malformed URL %q in %s" $dest (cond (ne $.Page.File nil) $.Page.File.Path $.Page.Title) -}}
@@ -14,6 +15,14 @@
         {{- $p = site.Home -}}
       {{- else -}}
         {{- $p = $.PageInner.GetPage $u.Path -}}
+        {{- if and (not $p) (or (strings.HasPrefix $u.Path "../") (strings.HasPrefix $u.Path "./")) -}}
+          {{- $joined := path.Join $.PageInner.RelPermalink $u.Path -}}
+          {{- $homeRel := site.Home.RelPermalink -}}
+          {{- if and (ne $homeRel "/") (strings.HasPrefix $joined $homeRel) -}}
+            {{- $joined = strings.TrimPrefix $homeRel $joined -}}
+          {{- end -}}
+          {{- $p = site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $joined)) -}}
+        {{- end -}}
         {{- if not $p -}}
           {{- $p = site.GetPage (strings.TrimPrefix "/" (strings.TrimSuffix "/" $u.Path)) -}}
         {{- end -}}
@@ -32,6 +41,7 @@
       {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
     {{- end -}}
   {{- end -}}
+{{- end -}}
 {{- end -}}
 <a href="{{ $href | safeURL }}"
    {{- with .Title }} title="{{ . }}"{{ end -}}
