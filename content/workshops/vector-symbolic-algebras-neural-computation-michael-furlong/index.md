@@ -3,6 +3,7 @@ title: "Vector Symbolic Algebras and Neural Computation"
 author:
   - "michael-furlong"
 date: 2026-07-09
+math: true
 time_zone: "CEST"
 description: "Discover how Vector Symbolic Algebras enable Bayesian optimization that matches state-of-the-art robotics results without cubic scaling in sample count."
 image: "vsa-workshop-banner.png"
