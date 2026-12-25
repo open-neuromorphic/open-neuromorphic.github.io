@@ -1,5 +1,4 @@
 ---
-active_product: true
 title: CogniGr1 - University of Groningen
 product_name: CogniGr1
 description: >-
