@@ -38,5 +38,33 @@
 {{ partial "essentials/script.html" . }}
 {{ partial "essentials/modals.html" . }}
 {{ end }}
+{{ if .Store.Get "has_og_preview" }}
+{{ partialCached "essentials/og-modal.html" . }}
+{{ end }}
+{{ if .Store.Get "has_youtube" }}
+{{ partialCached "helpers/page-script.html" "plugins/youtube-lite.js" "plugins/youtube-lite.js" }}
+{{ end }}
+{{ if .Store.Get "has_lightbox" }}
+{{ partialCached "helpers/page-script.html" "js/lightbox-init.js" "js/lightbox-init.js" }}
+{{ end }}
+{{ if .Store.Get "has_codeblock" }}
+{{ partialCached "helpers/page-script.html" "js/copy-code.js" "js/copy-code.js" }}
+{{ end }}
+{{ if .Store.Get "has_calendar" }}
+{{ partialCached "helpers/page-script.html" "js/calendar-dropdown.js" "js/calendar-dropdown.js" }}
+{{ end }}
+{{ if .Store.Get "has_event_time" }}
+{{ partialCached "helpers/page-script.html" "js/local-time.js" "js/local-time.js" }}
+{{ end }}
+{{ if .Store.Get "has_toc" }}
+{{ partialCached "helpers/page-script.html" "js/toc-scrollspy.js" "js/toc-scrollspy.js" }}
+{{ end }}
+{{ if .HasShortcode "chart" }}
+{{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
+{{ end }}
+{{ if .Params.math }}
+{{ partialCached "helpers/page-script.html" "js/katex-init.js" "js/katex-init.js" }}
+{{ end }}
+{{ block "scripts" . }}{{ end }}
 </body>
 </html>

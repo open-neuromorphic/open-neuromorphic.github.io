@@ -1,8 +1,224 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
+{{ partial "page-header.html" . }}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $counts := $summaries.directory_counts -}}
+{{- $spotlights := $summaries.recent_spotlights | default slice -}}
+{{- $votingMemberRefs := slice -}}
+{{- range $summaries.voting_members -}}
+  {{- $votingMemberRefs = $votingMemberRefs | append .ref -}}
+{{- end -}}
+
 <section class="section pt-6 contributors-list-section">
   <div class="container">
-    <div class="mt-6 mb-12">
+    {{- with site.GetPage "about" -}}
+      <div class="mb-8 px-5 py-3.5 content-panel flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          {{ if gt (len $votingMemberRefs) 0 }}
+            {{ partial "components/avatar-stack.html" (dict
+              "people" $votingMemberRefs
+              "fill" "48x48 Lanczos"
+              "stack_class" "hidden sm:flex flex-shrink-0 -space-x-2"
+              "avatar_class" "w-8 h-8 border-2 border-white dark:border-darkmode-theme-light"
+              "icon_class" "text-xs text-gray-400"
+              "hide_empty" true
+              "max" 5
+            ) }}
+          {{ end }}
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-dark dark:text-darkmode-dark">
+              Community Governance &amp; Stewardship
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">
+              Meet the Core Leadership Team and {{ len $summaries.voting_members }} Voting Members steering Open Neuromorphic.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+          <a href="{{ .RelPermalink }}#our-governance-core-leadership-team" class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5">
+            <span>Core Leadership</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+          </a>
+          <a href="{{ .RelPermalink }}#voting-members" class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5">
+            <span>Voting Members</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+          </a>
+        </div>
+      </div>
+    {{- end -}}
+
+    {{- if gt (len $spotlights) 0 -}}
+      <div class="mb-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark">Recent Speakers &amp; Authors</h2>
+          <span class="text-xs text-gray-500 dark:text-gray-400">Contributors behind our newest workshops, talks, and articles</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {{- range $sp := $spotlights -}}
+            {{- $spProfile := site.GetPage $sp.profile_path -}}
+            {{- $spPage := site.GetPage $sp.page_path -}}
+            {{- if and $spProfile $spPage -}}
+            {{- $topBadge := "" -}}
+            {{- if gt (len ($sp.profile_badges | default slice)) 0 -}}
+              {{- $topBadge = index $sp.profile_badges 0 -}}
+            {{- end -}}
+            {{- $coAuthorCount := int ($sp.co_author_count | default 0) -}}
+            <div class="contrib-spotlight-card p-4 content-panel flex flex-col justify-between gap-3 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ $spProfile.RelPermalink }}" class="flex-shrink-0">
+                  {{ partial "components/avatar.html" (dict
+                    "contrib" (dict "page" $spProfile)
+                    "name" $spProfile.Title
+                    "fill" "96x96 Smart Lanczos"
+                    "class" "w-11 h-11"
+                    "icon_class" "text-sm text-gray-400"
+                    "initials_class" "text-xs font-bold"
+                    "title" ""
+                  ) }}
+                </a>
+                <div class="min-w-0">
+                  <h3 class="!text-sm !font-bold text-dark dark:text-darkmode-dark truncate">
+                    <a href="{{ $spProfile.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary hover:underline">{{ $spProfile.Title }}</a>
+                  </h3>
+                  {{- if and $topBadge (eq $topBadge.tone "primary") -}}
+                    <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-semibold truncate">{{ $topBadge.label }}</p>
+                  {{- else -}}
+                    {{- with ($spProfile.Params.affiliation | default $spProfile.Params.role) -}}
+                      <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ . }}</p>
+                    {{- else -}}
+                      {{- with $topBadge -}}
+                        <p class="text-[11px] text-indigo-700 dark:text-darkmode-primary font-medium truncate">{{ .label }}</p>
+                      {{- end -}}
+                    {{- end -}}
+                  {{- end -}}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-border/60 dark:border-white/10">
+                <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-darkmode-primary mb-0.5">
+                  {{ $sp.badge }} · {{ $sp.date_label | default ($spPage.Date.Format "Jan 2, 2006") }}{{ if gt $coAuthorCount 0 }} · +{{ $coAuthorCount }} co-{{ cond (eq $coAuthorCount 1) "author" "authors" }}{{ end }}
+                </span>
+                <a href="{{ $spPage.RelPermalink }}" class="block text-xs font-medium text-gray-700 dark:text-gray-200 hover:text-primary dark:hover:text-darkmode-primary hover:underline line-clamp-2 leading-snug">
+                  {{ $spPage.Title }}
+                </a>
+              </div>
+            </div>
+            {{- end -}}
+          {{- end -}}
+        </div>
+      </div>
+    {{- end -}}
+
+    <div id="contributor-directory">
+      <div class="content-panel p-4 md:p-5 mb-8 space-y-4">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter contributors by role">
+          <button type="button" class="contrib-filter-btn is-active" data-contrib-tab="all" aria-pressed="true">
+            All Contributors ({{ int $counts.all }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="active" aria-pressed="false">
+            Active Roles ({{ int $counts.active }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="governance" aria-pressed="false">
+            Governance ({{ int $counts.governance }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="maintainer" aria-pressed="false">
+            Software Maintainers ({{ int $counts.maintainer }})
+          </button>
+          <button type="button" class="contrib-filter-btn" data-contrib-tab="speaker" aria-pressed="false">
+            Speakers &amp; Authors ({{ int $counts.speaker }})
+          </button>
+          {{- if gt (int $counts.host) 0 -}}
+            <button type="button" class="contrib-filter-btn" data-contrib-tab="host" aria-pressed="false">
+              Event Hosts &amp; Crew ({{ int $counts.host }})
+            </button>
+          {{- end -}}
+          {{- if gt (int $counts.foundational) 0 -}}
+            <button type="button" class="contrib-filter-btn" data-contrib-tab="foundational" aria-pressed="false">
+              Founders &amp; Advisors ({{ int $counts.foundational }})
+            </button>
+          {{- end -}}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-6 relative">
+            <label for="contrib-search" class="sr-only">Search contributors</label>
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
+              {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
+            </span>
+            <input
+              type="search"
+              id="contrib-search"
+              placeholder="Search by name, affiliation, initiative, tool, or topic..."
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-dark dark:text-darkmode-dark placeholder:text-gray-500 focus:border-primary focus:ring-0"
+              autocomplete="off" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="contrib-year-select" class="sr-only">Filter by active year</label>
+            <select
+              id="contrib-year-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="all">All Years</option>
+              {{- range $yr := $summaries.years_desc -}}
+                <option value="{{ $yr }}">Active in {{ $yr }}</option>
+              {{- end -}}
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="contrib-sort-select" class="sr-only">Sort contributors</label>
+            <select
+              id="contrib-sort-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="featured">Sort: Active &amp; Impact</option>
+              <option value="recent">Sort: Most Recent</option>
+              <option value="alpha">Sort: Name (A–Z)</option>
+              <option value="count">Sort: Most Contributions</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
+          <span id="contrib-status-count" aria-live="polite">Showing {{ int $counts.all }} of {{ int $counts.all }} contributors</span>
+          <button type="button" id="contrib-clear-btn" class="hidden font-semibold text-primary dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
+            &times; Clear filters
+          </button>
+        </div>
+      </div>
+
+      <div id="contrib-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {{- range $idx, $item := $summaries.directory -}}
+          {{- with site.GetPage $item.path -}}
+          <div class="contrib-card-item flex flex-col"
+               data-contrib-card
+               data-name="{{ $item.title }}"
+               data-order="{{ $idx }}"
+               data-founder="{{ cond $item.is_founder "1" "0" }}"
+               data-latest-year="{{ $item.latest_year }}"
+               data-total="{{ int $item.total }}"
+               data-groups="{{ delimit $item.groups "," }}"
+               data-years="{{ delimit $item.years "," }}"
+               data-search="{{ $item.search_text }}">
+            {{- partial "components/author-card.html" (dict
+              "ctx" .
+              "profile_badges" $item.profile_badges
+              "initiatives_led" $item.active_initiatives
+              "maintained_software" $item.maintained_software
+              "contribution_badges" $item.badges
+              "credit_count" $item.credit_count
+              "past_role_count" $item.past_role_count
+              "show_bio" true
+            ) -}}
+          </div>
+          {{- end -}}
+        {{- end -}}
+      </div>
+
+      <div id="contrib-empty-state" class="hidden mt-6 p-10 text-center content-panel">
+        <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No contributors matched your current search or filter criteria.</p>
+        <button type="button" id="contrib-empty-reset" class="btn btn-sm btn-outline-primary">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="mt-16">
       {{ partial "components/content-contribute-cta.html" (dict
         "icon" "solid user-group"
         "title" "Ready to <span class=\"gradient-text\">Join Us?</span>"
@@ -11,34 +227,9 @@
         "link_text" "See How to Get Involved"
       ) }}
     </div>
-
-    {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
-
-    {{- range $year_str := $summaries.years_desc -}}
-      <div class="year-section mb-6">
-        <h2 class="text-3xl text-center font-bold mb-10 pb-2">{{ $year_str }} Contributors</h2>
-
-        {{- $sortedContributors := index $summaries.by_year $year_str | default slice -}}
-
-        {{- if $sortedContributors -}}
-          <div class="row">
-            {{- range $data := $sortedContributors -}}
-              <div class="md:col-6 lg:col-4 mb-8 flex flex-col">
-                {{- partial "components/author-card.html" (dict
-                  "ctx" $data.profile
-                  "variant" "compact"
-                  "contribution_badges" $data.badges
-                  "initiatives_led" $data.initiatives_led
-                  "total_contributions" $data.total
-                ) -}}
-              </div>
-            {{- end -}}
-          </div>
-        {{- else -}}
-          <p class="italic text-gray-600 dark:text-darkmode-light/80 text-center">No contributors found for {{ $year_str }}.</p>
-        {{- end -}}
-      </div>
-    {{- end -}}
   </div>
 </section>
+{{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/contributor-filters.js" "js/contributor-filters.js" }}
 {{ end }}

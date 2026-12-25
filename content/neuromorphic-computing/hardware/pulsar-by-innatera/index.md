@@ -1,20 +1,14 @@
 ---
 title: Pulsar - Innatera
-active_product: true
 description: >-
   Innatera's Pulsar is the first commercially available, brain-inspired
   microcontroller for sensing at the edge, offering real-time intelligence at
   microwatt power levels.
-type: neuromorphic-hardware
+org_slug: "innatera"
 image: pulsar.png
 organization:
-  group_name: null
   org_logo: innatera.png
-  org_name: Innatera
-  org_website: 'https://www.innatera.com/'
   product_page_link: 'https://innatera.com/pulsar'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/company/innatera/'
 product:
   announced_date: 2025-05-21T00:00:00.000Z
   applications: 'Wearables, Hearables, Smart Home, IoT, Industrial Monitoring'

@@ -10,8 +10,23 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {{ range hugo.Data.homepage.involvement_pathways }}
+        {{ $resolved := partial "helpers/resolve-link.html" (dict "url" .link) }}
         <div>
-          {{ partial "components/involvement-card.html" . }}
+          <div class="involvement-card group">
+            {{ with .icon }}
+              <div class="involvement-card__icon">
+                {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-white") }}
+              </div>
+            {{ end }}
+            <h3 class="involvement-card__title">{{ .title }}</h3>
+            <div class="involvement-card__description">{{ .description | markdownify }}</div>
+            <span class="involvement-card__cta">
+              {{ .cta_text | default "Learn More" }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "transform transition-transform duration-200 group-hover:translate-x-1") }}
+            </span>
+            <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="absolute inset-0 z-10" aria-label="Learn more about {{ .title }}">
+              <span class="sr-only">Learn more about {{ .title }}</span>
+            </a>
+          </div>
         </div>
       {{ end }}
     </div>

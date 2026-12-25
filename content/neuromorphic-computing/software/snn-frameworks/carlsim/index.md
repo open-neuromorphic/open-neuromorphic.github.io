@@ -1,6 +1,5 @@
 ---
 title: CARLsim
-type: neuromorphic-software
 description: >-
   GPU-accelerated library for simulating large-scale spiking neural network
   (SNN) models with high biologically realistic synaptic dynamics.

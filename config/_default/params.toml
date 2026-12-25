@@ -22,11 +22,13 @@ github_new_software = "https://github.com/open-neuromorphic/open-neuromorphic.gi
 discord_invite = "https://discord.gg/hUygPUdD8E"
 youtube_channel = "https://www.youtube.com/@openneuromorphic"
 contact_email = "openneuromorphic+contact@gmail.com"
+voting_member_nomination = "https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog"
+core_leadership_nomination = "https://docs.google.com/forms/d/e/1FAIpQLSeYbNLwq36lwDv7msuk3hAmlqWvmjylxRnFNiB1BY2di3bO8g/viewform?usp=dialog"
 
 [navigation_button]
 enable = true
 label = "Join Discord"
-label_sub = "(3300+ joined)"
+label_sub = "(3400+ joined)"
 link = "https://discord.gg/hUygPUdD8E"
 
 [search]
@@ -59,8 +61,3 @@ expire_days = 60
 content = "This site uses cookies & analytics. By continuing to use this website, you agree to their use."
 button = "I Accept"
 
-[[plugins.js]]
-link = "plugins/lazy-loader.js"
-
-[[plugins.js]]
-link = "plugins/youtube-lite.js"

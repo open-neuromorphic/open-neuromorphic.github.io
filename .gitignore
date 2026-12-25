@@ -31,11 +31,4 @@ tmp/og-cache-manifest.json
 __pycache__/
 *.pyc
 /data/fetched_issues.json
-/onm_website_hugo_code_bundle.md
-/onm_website_hugo_code_bundle.json
-/onm_website_hugo_code_bundle.txt
-/onm_website_hugo_code_bundle.json.txt
-/onm_website_hugo_spec_bundle.md
-/onm_website_hugo_spec_bundle.json
-/onm_website_hugo_spec_bundle.txt
-/onm_website_hugo_spec_bundle.json.txt
+/onm_website_hugo_*_bundle.*

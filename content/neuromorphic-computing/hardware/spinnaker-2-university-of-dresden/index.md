@@ -1,19 +1,11 @@
 ---
-active_product: true
 description: 'Learn about TU Dresden''s neuromorphic hardware: SpiNNaker2'
-type: neuromorphic-hardware
+org_slug: "technische-universitat-dresden"
 image: spinnaker.jpg
 organization:
-  group_name: null
   org_logo: tu-dresden.png
-  org_name: Technische Universität Dresden
-  org_website: 'https://tu-dresden.de/'
   product_page_link: >-
     https://tu-dresden.de/ing/elektrotechnik/die-fakultaet/aktuelles/news/spinnaker2-tu-dresden-university-of-manchester-und-globalfoundries-gelingt-durchbruch-bei-ki-cloud-systemen?set_language=en
-  social_media_links:
-    linkedin: null
-    twitter: null
-    wikipedia: 'https://en.wikipedia.org/wiki/SpiNNaker'
 product:
   announced_date: 2021-07-27T00:00:00.000Z
   applications: Real-time simulation of SNN; DNN; Symbolic; HPC

@@ -1,6 +1,5 @@
 ---
 title: "SNNtrainer3D"
-type: neuromorphic-software
 description: JavaScript application designed to train Spiking Neural Networks
 logo: snntrainer3d.png
 website: https://www.mdpi.com/2076-3417/14/13/5752

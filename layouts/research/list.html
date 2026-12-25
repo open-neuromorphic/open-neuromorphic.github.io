@@ -3,8 +3,8 @@
 
 <section class="section pt-12">
   <div class="container">
-    <div class="row lg:items-stretch">
-      <div class="lg:col-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+      <div class="lg:col-span-8 min-w-0">
         <div class="content">
           {{ .Content }}
         </div>
@@ -16,34 +16,16 @@
           <h2 class="text-3xl font-bold mb-8 text-center" id="recent-updates">Recent ONR Updates</h2>
           <div class="space-y-8">
             {{ range first 3 $updates }}
-            {{ if eq .Type "research-papers" }}
-            {{ .Render "card" }}
-            {{ else if eq .Section "blog" }}
-            <div class="p-6 bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
-              <div class="flex flex-col h-full">
-                <div class="flex justify-between items-start mb-2">
-                  <h3 class="text-xl font-bold text-dark dark:text-darkmode-dark pr-4"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-                  <span class="flex-shrink-0 text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 px-2.5 py-1 rounded-full">Blog Post</span>
-                </div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                  By {{ partial "components/author-links.html" . }} on {{ .Date.Format "Jan 2, 2006" }}
-                </div>
-                <p class="text-text dark:text-darkmode-text text-sm mb-4 flex-grow">{{ .Description }}</p>
-                <div class="mt-auto">
-                  <a href="{{ .RelPermalink }}" class="btn btn-sm btn-new-outline">Read Post</a>
-                </div>
-              </div>
-            </div>
-            {{ end }}
+              {{ partial "onr/update-card.html" . }}
             {{ end }}
           </div>
           <div class="text-center mt-12">
             <div class="flex flex-wrap justify-center gap-4">
               {{ with site.GetPage "neuromorphic-computing/research/papers" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-new-primary">View Full Research Registry</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-primary">View Full Research Registry</a>
               {{ end }}
               {{ with site.GetPage "tags/onr" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-new-outline">View all ONR Blog Posts</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-outline-primary">View all ONR Blog Posts</a>
               {{ end }}
             </div>
           </div>
@@ -73,7 +55,7 @@
           {{ partial "components/share-cta.html" . }}
         </div>
       </div>
-      <aside class="lg:col-4 hidden lg:block">
+      <aside class="lg:col-span-4 hidden lg:block">
         <div class="mb-6">
           {{ partial "components/og-preview.html" . }}
         </div>
@@ -84,4 +66,7 @@
     </div>
   </div>
 </section>
+{{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/endorsement-slideshow.js" "js/endorsement-slideshow.js" }}
 {{ end }}

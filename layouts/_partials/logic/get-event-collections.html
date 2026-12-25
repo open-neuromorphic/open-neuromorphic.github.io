@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached index of event pages partitioned into past and upcoming collections
-OUTPUT: dict — past_all (Pages, Date desc), past_by_type (id -> Pages, Date desc), upcoming_all (slice of (page, times), start asc), upcoming_by_type (id -> slice of (page, times), start asc)
+OUTPUT: dict — past_all, past_by_type, upcoming_all, upcoming_by_type, times_by_permalink
 */ -}}
 {{- $eventsIndex := partialCached "logic/get-events.html" . -}}
 {{- $pastAll := slice -}}
@@ -17,6 +17,7 @@ OUTPUT: dict — past_all (Pages, Date desc), past_by_type (id -> Pages, Date de
   {{- $upcomingList := slice -}}
   {{- range $pages -}}
     {{- $times := partialCached "logic/get-event-times.html" . (cond (ne .RelPermalink "") .RelPermalink .Title) -}}
+    {{- if .RelPermalink -}}{{- $s.SetInMap "timesByPermalink" .RelPermalink $times -}}{{- end -}}
     {{- if $times.is_upcoming -}}
       {{- $entry := dict "page" . "times" $times -}}
       {{- $upcomingList = $upcomingList | append $entry -}}
@@ -35,4 +36,5 @@ OUTPUT: dict — past_all (Pages, Date desc), past_by_type (id -> Pages, Date de
   "past_by_type" ($s.Get "pastByType" | default dict)
   "upcoming_all" (sort $upcomingAll "times.start" "asc")
   "upcoming_by_type" ($s.Get "upcomingByType" | default dict)
+  "times_by_permalink" ($s.Get "timesByPermalink" | default dict)
 ) -}}

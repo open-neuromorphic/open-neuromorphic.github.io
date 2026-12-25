@@ -27,7 +27,7 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      padding: 4vmin 6vmin; /* Reduced top/bottom padding */
+      padding: 4vmin 6vmin;
     }
     .background {
       position: absolute;
@@ -45,6 +45,8 @@
       justify-content: center;
       flex-shrink: 0;
       margin-bottom: 2vmin;
+      position: relative;
+      z-index: 2;
     }
     .logo {
       height: 9vmin;
@@ -82,13 +84,15 @@
       flex-grow: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-evenly; /* This helps evenly space the title, description, and speakers */
+      justify-content: space-evenly;
       text-align: center;
-      gap: 1.0vmin; /* Tightened gap */
+      gap: 1.0vmin;
+      position: relative;
+      z-index: 2;
     }
     .speakers {
-      display: flex; /* Make this a flex container */
-      justify-content: center; /* Center its children horizontally */
+      display: flex;
+      justify-content: center;
       align-items: center;
       min-height: 30vmin;
     }
@@ -96,7 +100,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      gap: 4vmin; /* Increased from 2vmin to 4vmin */
+      gap: 4vmin;
       flex-wrap: wrap;
       max-width: 95%;
     }
@@ -106,12 +110,47 @@
       align-items: center;
       gap: 1.5vmin;
     }
+    .speaker-avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .speaker-img {
       border-radius: 50%;
       object-fit: cover;
       border: 0.7vmin solid white;
       box-shadow: 0 0.5vmin 1.5vmin rgba(0,0,0,0.15);
       flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .speaker-avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+      color: #4338ca;
+      font-weight: 700;
+      font-size: 6vmin;
+    }
+    .speaker-role-pill {
+      position: absolute;
+      bottom: -0.6vmin;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #4f46e5;
+      color: #ffffff;
+      font-size: 2.1vmin;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0.5vmin 1.3vmin;
+      border-radius: 999px;
+      border: 0.35vmin solid #ffffff;
+      box-shadow: 0 0.3vmin 0.8vmin rgba(0,0,0,0.2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
     }
     .speaker-name {
       font-weight: 500;
@@ -141,6 +180,8 @@
       color: #667eea;
       text-align: center;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
     }
   </style>
 </head>
@@ -189,7 +230,7 @@
         titleEl.style.fontSize = 'clamp(44px, 7.2vmin, 78px)';
         if (descriptionEl) descriptionEl.style.fontSize = 'clamp(28px, 4.5vmin, 48px)';
         if (eventDetailsEl) eventDetailsEl.style.fontSize = 'clamp(38px, 6.0vmin, 60px)';
-        imgSize = '28vmin'; // Final reduced image size
+        imgSize = '28vmin';
         nameSize = 'clamp(24px, 4.0vmin, 38px)';
       } else {
         titleEl.style.fontSize = 'clamp(46px, 7.2vmin, 78px)';
@@ -214,7 +255,7 @@
           name.style.fontSize = nameSize;
         }
       });
-    } else { // 0 or 7+ speakers
+    } else {
       titleEl.style.fontSize = 'clamp(32px, 6.0vmin, 65px)';
       if (descriptionEl) descriptionEl.style.fontSize = 'clamp(28px, 4.8vmin, 50px)';
 
@@ -240,6 +281,5 @@
     }
   });
 </script>
-
 </body>
 </html>

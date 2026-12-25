@@ -1,6 +1,6 @@
 ---
 title: "ONM Governance"
-description: "The central hub for Open Neuromorphic's governance documents, organisational charter, and how to participate in governance actions via the communications repository."
+description: "The central hub for Open Neuromorphic's governance documents, organisational charter, nominations, and how to participate in governance actions via the communications repository."
 ---
 
 Welcome to the governance hub for Open Neuromorphic. As a community-driven organization, we are committed to transparency, collaboration, and clear processes that empower our members to shape the direction of the community.
@@ -24,6 +24,16 @@ Welcome to the governance hub for Open Neuromorphic. As a community-driven organ
   {{< /link-card >}}
 </div>
 
+<h2 class="h3 mt-12 mb-6">Membership &amp; Leadership Nominations</h2>
+<p class="mb-8">Membership in Open Neuromorphic is open to all individuals who support our mission and values, as defined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. Community activity and contributions are always encouraged, and neither requires leading a formal initiative to be nominated as a Voting Member.</p>
+
+<div class="space-y-4">
+  {{< link-card title="Voting Member Nomination Form" href="https://docs.google.com/forms/d/e/1FAIpQLSfxVVdX8ePx-NEh6oSKLiVk_DEOP3r4HXpfjZgtjeZIYM65MQ/viewform?usp=dialog" >}}
+  Nominate yourself or an existing community member to become an ONM Voting Member with a brief expression of interest.
+  {{< /link-card >}}
+
+</div>
+
 <h2 class="h3 mt-12 mb-6">Core Governance Documents</h2>
 <p class="mb-8">The foundational texts that guide our community's operations and values.</p>
 
@@ -41,8 +51,8 @@ Welcome to the governance hub for Open Neuromorphic. As a community-driven organ
   {{< /link-card >}}
 </div>
 
-<h2 class="h3 mt-12 mb-6">Proposing an Initiative &amp; Becoming a Voting Member</h2>
-<p class="mb-8">A key way to contribute and become one of our <a href="/about/#voting-members" class="styled-link">Voting Members</a> is by leading a community initiative, or through nomination or self-nomination as outlined in our <a href="/about/governance/organisational-charter/" class="styled-link">Organisational Charter</a>. All initiative proposals are reviewed and merged in the <a href="https://github.com/open-neuromorphic/communications" target="_blank" rel="noopener" class="styled-link">communications repository</a>—use these resources to get started.</p>
+<h2 class="h3 mt-12 mb-6">Proposing a Community Initiative</h2>
+<p class="mb-8">Community-driven initiatives organize collaborative projects, working groups, and event series across ONM. All initiative proposals are reviewed and merged in the <a href="https://github.com/open-neuromorphic/communications" target="_blank" rel="noopener" class="styled-link">communications repository</a>—use these resources to get started.</p>
 
 <div class="space-y-4">
   {{< link-card title="Submission Guide" href="./submission-instructions/" >}}

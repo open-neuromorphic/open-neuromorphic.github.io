@@ -1,0 +1,44 @@
+{{- /* INPUT CONTRACT
+src      (string)   optional — bundle filename, assets/ path, static/ path, or http(s) URL
+resource (Resource) optional — pre-resolved Hugo Resource (bypasses lookup when supplied)
+ctx      (Page)     optional — Page context for bundle lookup
+max_size (int)      optional — max width/height in px for raster lightbox images, default 1600
+OUTPUT: dict — found (bool), url (string), width (int), height (int)
+*/ -}}
+{{- $max := int (.max_size | default 1600) -}}
+{{- if le $max 0 -}}{{- $max = 1600 -}}{{- end -}}
+{{- $resolved := partial "helpers/resolve-image.html" (dict
+  "src" (.src | default "")
+  "resource" (.resource | default "")
+  "ctx" .ctx
+) -}}
+{{- $url := $resolved.url -}}
+{{- $w := $resolved.width -}}
+{{- $h := $resolved.height -}}
+
+{{- if and $resolved.found $resolved.resource (not $resolved.is_svg) -}}
+  {{- $res := $resolved.resource -}}
+  {{- $ext := lower (path.Ext $res.Name) -}}
+  {{- $subType := lower $res.MediaType.SubType -}}
+  {{- if and (ne $ext ".gif") (ne $subType "gif") -}}
+    {{- if or (gt $w $max) (gt $h $max) -}}
+      {{- $fitted := partial "helpers/resolve-image.html" (dict
+        "resource" $res
+        "command" "Fit"
+        "size" (printf "%dx%d webp Lanczos" $max $max)
+      ) -}}
+      {{- if $fitted.found -}}
+        {{- $url = $fitted.url -}}
+        {{- $w = $fitted.width -}}
+        {{- $h = $fitted.height -}}
+      {{- end -}}
+    {{- else if ne $ext ".webp" -}}
+      {{- $webp := $res.Process "webp" -}}
+      {{- $url = $webp.RelPermalink -}}
+      {{- $w = $webp.Width -}}
+      {{- $h = $webp.Height -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "found" $resolved.found "url" $url "width" $w "height" $h) -}}

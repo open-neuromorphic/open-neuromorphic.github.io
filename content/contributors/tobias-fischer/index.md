@@ -1,7 +1,7 @@
 ---
 title: "Tobias Fischer"
 description: "Associate Professor at QUT Centre for Robotics. Researches high-performing, bio-inspired computer vision algorithms for robotics and computational cognition."
-image: "tobias-fischer.jpeg" # To be replaced with "tobias-fischer.jpg" or similar
+image: "tobias-fischer.jpeg"
 social:
   - icon: "fa-brands fa-linkedin"
     link: "https://www.linkedin.com/in/tobiasrobotics/"

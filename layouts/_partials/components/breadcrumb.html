@@ -7,7 +7,7 @@ class (string) optional — extra CSS classes
 {{ $ancestors := partial "logic/get-breadcrumbs.html" $ctx }}
 
 <nav aria-label="Breadcrumb" class="{{ $class }} hidden md:inline-flex">
-  <ol class="flex flex-wrap items-center capitalize text-sm space-x-2">
+  <ol class="flex flex-wrap items-center text-sm space-x-2">
     <li>
       <a href="{{ site.Home.RelPermalink }}" aria-label="Home" title="Home" class="text-gray-600 dark:text-gray-300 flex items-center justify-center w-7 h-7 bg-gray-100 dark:bg-darkmode-theme-dark rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
         {{ partial "icon.html" (dict "style" "solid" "name" "house" "class" "h-4 w-4") }}
