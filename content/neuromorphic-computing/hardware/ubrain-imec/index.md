@@ -5,7 +5,6 @@ description: >-
   Explore imec's μBrain, a retired 40 nm clockless, event-driven digital
   spiking neural network IC achieving sub-100 μW always-on edge inference with
   co-localized memory and compute.
-type: neuromorphic-hardware
 organization:
   group_name: null
   org_logo: imec.png
