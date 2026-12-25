@@ -6,6 +6,13 @@ variant (string) optional — "desktop" | "mobile", default "desktop"
   {{ if .enable }}
     {{ $r := partial "helpers/resolve-link.html" (dict "url" .link) }}
     {{ $subClean := (.label_sub | default "") | strings.TrimPrefix "(" | strings.TrimSuffix ")" }}
+    {{ with hugo.Data.discord_stats }}
+      {{ if .label_sub }}
+        {{ $subClean = .label_sub }}
+      {{ else if .member_count }}
+        {{ $subClean = printf "%s joined" (lang.FormatNumber 0 .member_count) }}
+      {{ end }}
+    {{ end }}
     {{ $btnClass := cond $isMobile
       "btn btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg"
       "btn btn-primary btn-sm hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-lg"

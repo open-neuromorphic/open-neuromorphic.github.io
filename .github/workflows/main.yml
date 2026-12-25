@@ -107,6 +107,9 @@ jobs:
           PAT_FOR_ISSUES: ${{ secrets.PAT_FOR_ISSUES }}
         run: npm run update-mission-board
 
+      - name: Fetch Discord Member Count
+        run: npm run fetch-discord-stats
+
       - name: Build Site Entity Graph
         run: npm run build-graph
 
