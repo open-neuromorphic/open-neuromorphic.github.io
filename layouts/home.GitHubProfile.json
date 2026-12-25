@@ -1,0 +1,217 @@
+{{- $orgIdx := partialCached "logic/get-organization-index.html" . -}}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
+{{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
+{{- $eventsIdx := partialCached "logic/get-events.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
+{{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
+{{- $missionBoard := partialCached "logic/get-mission-board.html" . -}}
+{{- $discordStats := hugo.Data.discord_stats | default dict -}}
+{{- $gov := hugo.Data.governance | default dict -}}
+
+{{- $totalStars := 0 -}}
+{{- range $swIdx.all -}}
+  {{- $totalStars = add $totalStars (int .stars) -}}
+{{- end -}}
+
+{{- $foundational := (hugo.Data.supporters | default dict).foundational | default slice -}}
+{{- $collaborators := slice -}}
+{{- $collabProjects := 0 -}}
+{{- $collabOrgs := 0 -}}
+{{- range $supporter := $foundational -}}
+  {{- $primary := partial "helpers/resolve-supporter-page.html" (dict
+    "slug" ($supporter.slug | default "")
+    "org_slug" ($supporter.org_slug | default "")
+    "website" ($supporter.website | default "")
+    "name" ($supporter.name | default "")
+    "logo" ($supporter.logo | default "")
+  ) -}}
+  {{- $isOrg := ne ($supporter.org_slug | default "") "" -}}
+  {{- $kind := cond $isOrg "organization" "project" -}}
+  {{- if $isOrg -}}
+    {{- $collabOrgs = add $collabOrgs 1 -}}
+  {{- else -}}
+    {{- $collabProjects = add $collabProjects 1 -}}
+  {{- end -}}
+  {{- $targetUrl := $primary.url -}}
+  {{- with $primary.page -}}
+    {{- $targetUrl = .Permalink -}}
+  {{- end -}}
+  {{- $collaborators = $collaborators | append (dict
+    "name" $primary.name
+    "slug" ($supporter.slug | default "")
+    "org_slug" ($supporter.org_slug | default "")
+    "kind" $kind
+    "url" $targetUrl
+  ) -}}
+{{- end -}}
+
+{{- $initiativePages := where site.RegularPages "Type" "initiatives" -}}
+{{- $activeInitiatives := 0 -}}
+{{- range $initiativePages -}}
+  {{- $st := partialCached "logic/get-initiative-status.html" . .RelPermalink -}}
+  {{- if $st.is_active -}}
+    {{- $activeInitiatives = add $activeInitiatives 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $missionIssuesTotal := 0 -}}
+{{- $featuredIssues := slice -}}
+{{- range $missionBoard.with_issues -}}
+  {{- $missionIssuesTotal = add $missionIssuesTotal (len .all_issues) -}}
+  {{- if and (lt (len $featuredIssues) 6) (gt (len .all_issues) 0) -}}
+    {{- $first := index .all_issues 0 -}}
+    {{- $featuredIssues = $featuredIssues | append (dict
+      "repo" .repo
+      "project_name" .name
+      "title" ($first.title | default "")
+      "url" ($first.url | default "")
+      "tags" ($first.tags | default slice)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $recentArticles := slice -}}
+{{- range $blogPosts -}}
+  {{- if and (not .Params.noindex) (lt (len $recentArticles) 4) -}}
+    {{- $recentArticles = $recentArticles | append (dict
+      "title" .Title
+      "url" .Permalink
+      "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
+      "description" .Description
+      "authors" (partial "helpers/to-slice.html" .Params.author)
+      "tags" (partial "helpers/to-slice.html" .Params.tags)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $upcomingEvents := slice -}}
+{{- range $eventCols.upcoming_all -}}
+  {{- $p := .page -}}
+  {{- if and $p (not $p.Params.noindex) (lt (len $upcomingEvents) 3) -}}
+    {{- $typeMeta := index $eventsIdx.by_permalink $p.RelPermalink | default dict -}}
+    {{- $upcomingEvents = $upcomingEvents | append (dict
+      "title" $p.Title
+      "url" $p.Permalink
+      "event_type" ($typeMeta.id | default $p.Type)
+      "start_datetime" ($p.Params.start_datetime | default "")
+      "description" $p.Description
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $recentEvents := slice -}}
+{{- range $eventCols.past_all -}}
+  {{- if and (not .Params.noindex) (lt (len $recentEvents) 4) -}}
+    {{- $typeMeta := index $eventsIdx.by_permalink .RelPermalink | default dict -}}
+    {{- $recentEvents = $recentEvents | append (dict
+      "title" .Title
+      "url" .Permalink
+      "event_type" ($typeMeta.id | default .Type)
+      "date" (cond (and .Date (not .Date.IsZero)) (.Date.Format "2006-01-02") "")
+      "video" (.Params.video | default "")
+      "description" .Description
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $researchShorts := slice -}}
+{{- range ((hugo.Data.research_shorts | default dict).items | default slice) -}}
+  {{- $researchShorts = $researchShorts | append (dict
+    "title" (.title | default "")
+    "youtube_url" (.youtube_url | default "")
+    "thumbnail_url" (.thumbnail_url | default "")
+    "date" (.date | default "")
+    "tag" (.tag | default "")
+  ) -}}
+{{- end -}}
+
+{{- $missionBoardUrl := "" -}}
+{{- with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" -}}
+  {{- $missionBoardUrl = .Permalink -}}
+{{- end -}}
+{{- $supportersUrl := "" -}}
+{{- with site.GetPage "supporters" -}}
+  {{- $supportersUrl = .Permalink -}}
+{{- end -}}
+{{- $charterUrl := "" -}}
+{{- with site.GetPage "about/governance/organisational-charter" -}}
+  {{- $charterUrl = .Permalink -}}
+{{- end -}}
+{{- $governanceUrl := "" -}}
+{{- with site.GetPage "about/governance" -}}
+  {{- $governanceUrl = .Permalink -}}
+{{- end -}}
+{{- $volunteerCount := len (where site.RegularPages "Section" "volunteer-opportunities") -}}
+{{- $coreLeadership := $gov.core_leadership_team | default slice -}}
+{{- $votingMembers := $gov.voting_members | default slice -}}
+{{- $totalEvents := len $eventsIdx.all -}}
+{{- $contributorsCount := len $summaries.directory -}}
+
+{{- dict
+  "schema_version" 1
+  "site" (dict
+    "name" site.Title
+    "url" site.BaseURL
+    "description" site.Params.metadata.description
+    "links" (dict
+      "discord_invite" (partial "helpers/site-link.html" "discord_invite")
+      "github_repo" (partial "helpers/site-link.html" "github_repo")
+      "youtube_channel" (partial "helpers/site-link.html" "youtube_channel")
+      "getting_involved" (cond (ne (site.GetPage "getting-involved") nil) ((site.GetPage "getting-involved").Permalink) "")
+      "mission_board" $missionBoardUrl
+      "supporters" $supportersUrl
+      "software" (cond (ne (site.GetPage "neuromorphic-computing/software") nil) ((site.GetPage "neuromorphic-computing/software").Permalink) "")
+      "hardware" (cond (ne (site.GetPage "neuromorphic-computing/hardware") nil) ((site.GetPage "neuromorphic-computing/hardware").Permalink) "")
+      "workshops" (cond (ne (site.GetPage "workshops") nil) ((site.GetPage "workshops").Permalink) "")
+      "blog" (cond (ne (site.GetPage "blog") nil) ((site.GetPage "blog").Permalink) "")
+      "contributors" (cond (ne (site.GetPage "contributors") nil) ((site.GetPage "contributors").Permalink) "")
+      "volunteer_opportunities" (cond (ne (site.GetPage "volunteer-opportunities") nil) ((site.GetPage "volunteer-opportunities").Permalink) "")
+      "about" (cond (ne (site.GetPage "about") nil) ((site.GetPage "about").Permalink) "")
+    )
+  )
+  "metrics" (dict
+    "discord_members" (int ($discordStats.member_count | default 0))
+    "discord_online" (int ($discordStats.online_count | default 0))
+    "software_count" (len $swIdx.all)
+    "software_stars_total" $totalStars
+    "hardware_count" (len $hwIdx.flat)
+    "collaborators_count" (len $collaborators)
+    "organizations_count" (len $orgIdx.all)
+    "contributors_count" $contributorsCount
+    "initiatives_total" (len $initiativePages)
+    "initiatives_active" $activeInitiatives
+    "events_total" $totalEvents
+    "blog_count" (len $blogPosts)
+    "volunteer_opportunities_count" $volunteerCount
+    "mission_board_projects_count" (len $missionBoard.with_issues)
+    "mission_board_issues_count" $missionIssuesTotal
+    "core_leadership_count" (len $coreLeadership)
+    "voting_members_count" (len $votingMembers)
+  )
+  "collaboration_network" (dict
+    "count" (len $collaborators)
+    "projects_count" $collabProjects
+    "organizations_count" $collabOrgs
+    "contributors_count" $contributorsCount
+    "supporters_url" $supportersUrl
+    "collaborators" $collaborators
+  )
+  "research_shorts" $researchShorts
+  "recent_articles" $recentArticles
+  "upcoming_events" $upcomingEvents
+  "recent_events" $recentEvents
+  "mission_board" (dict
+    "url" $missionBoardUrl
+    "projects_count" (len $missionBoard.with_issues)
+    "issues_count" $missionIssuesTotal
+    "featured_issues" $featuredIssues
+  )
+  "governance" (dict
+    "charter_url" $charterUrl
+    "governance_url" $governanceUrl
+    "communications_repo" "https://github.com/open-neuromorphic/communications"
+    "core_leadership_count" (len $coreLeadership)
+    "voting_members_count" (len $votingMembers)
+  )
+| jsonify -}}
