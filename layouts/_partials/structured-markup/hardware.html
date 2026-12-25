@@ -10,8 +10,8 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardwar
   "description" ($page_context.Params.summary | default $page_context.Description)
   "url" $page_context.Permalink
 -}}
-{{- with $page_context.Params.organization -}}
-  {{- with .product_page_link -}}
+{{- if and $page_context.Params.organization (reflect.IsMap $page_context.Params.organization) -}}
+  {{- with $page_context.Params.organization.product_page_link -}}
     {{- $about = merge $about (dict "sameAs" .) -}}
   {{- end -}}
 {{- end -}}

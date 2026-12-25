@@ -5,7 +5,7 @@ page_org (dict)   optional — hardware page Params.organization map for local c
 OUTPUT: dict — found, id, slug, name, website, kind, group_name, org_logo, product_page_link, linkedin, twitter, wikipedia, same_as
 */ -}}
 {{- $idx := partialCached "logic/get-organization-index.html" . -}}
-{{- $pageOrg := .page_org | default dict -}}
+{{- $pageOrg := cond (and .page_org (reflect.IsMap .page_org)) .page_org dict -}}
 {{- $slug := strings.TrimSpace (string (.slug | default "")) -}}
 {{- $name := strings.TrimSpace (string (.name | default ($pageOrg.org_name | default ""))) -}}
 {{- $canon := dict -}}
@@ -21,7 +21,8 @@ OUTPUT: dict — found, id, slug, name, website, kind, group_name, org_logo, pro
   {{- end -}}
 {{- end -}}
 
-{{- $social := $pageOrg.social_media_links | default dict -}}
+{{- $rawSocial := index $pageOrg "social_media_links" -}}
+{{- $social := cond (and $rawSocial (reflect.IsMap $rawSocial)) $rawSocial dict -}}
 {{- $canonSlug := $canon.slug | default "" -}}
 {{- $found := ne $canonSlug "" -}}
 {{- $finalName := ($canon.name | default $pageOrg.org_name | default $name) -}}

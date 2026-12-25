@@ -292,6 +292,15 @@ async function auditContentFiles({
       }
     } else if (rel.startsWith('content/neuromorphic-computing/hardware/') && fileName !== '_index.md') {
       if ('category' in fm) deprecatedParams.push([rel, 'obsolete category on hardware entry']);
+      if ('organization' in fm && fm.organization != null) {
+        if (typeof fm.organization !== 'object' || Array.isArray(fm.organization)) {
+          taxonomyErrors.push([rel, 'organization must be a mapping']);
+        } else if ('social_media_links' in fm.organization && fm.organization.social_media_links != null) {
+          if (typeof fm.organization.social_media_links !== 'object' || Array.isArray(fm.organization.social_media_links)) {
+            taxonomyErrors.push([rel, 'organization.social_media_links must be a mapping']);
+          }
+        }
+      }
     }
 
     for (const [field, person] of extractPersonRefsFromFrontMatter(fm, { includeContributors: false })) {

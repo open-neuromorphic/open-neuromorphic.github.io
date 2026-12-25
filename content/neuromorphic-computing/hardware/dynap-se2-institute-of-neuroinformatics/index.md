@@ -6,8 +6,6 @@ organization:
   group_name: Neuromorphic Cognitive Systems
   org_logo: UZH.jpg
   product_page_link: 'https://www.synsense.ai/products/neuromorphic-chip-dynap-se2/'
-  social_media_links:
-      https://www.linkedin.com/company/institute-of-neuroinformatics-uni-eth-zurich/
 product:
   announced_date: 2023-08-01T00:00:00.000Z
   applications: Research
