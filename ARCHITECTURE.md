@@ -93,7 +93,8 @@
 * Register all Font Awesome SVG icons in `data/used_icons.yml` (`scripts/validateContent.js --strict` verifies icon registration, partial `INPUT CONTRACT` headers, SCSS collision safety, theme tokens, decorative comments, and partial references).
 * All CI/automation tooling runs on Node.js (`scripts/buildSiteGraph.js`, `scripts/validateContent.js`, `scripts/normalizeContent.js`, `scripts/auditContributors.js`, OG/GitHub pipelines; `normalize_content.py` and `audit_contributors.py` are thin shims). Shared utilities (`parseFrontMatter`, `getCascadedType`, `loadContributors`, `loadEventTypes`, `extractPersonRefsFromFrontMatter`, `TZ_IANA_MAP`, `findFilesWithExt`, `toPosixRel`) live in `scripts/lib/utils.js`, with event types driven centrally from `data/event-types.toml`.
 * Run before committing:
-  * `python3 scripts/normalize_content.py --check` (add `--apply` to write front-matter fixes)
-  * `node scripts/validateContent.js --strict`
-  * `hugo --gc --minify --cleanDestinationDir --printPathWarnings`
-  * `HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir --printPathWarnings`
+  * `npm run normalize` (`node scripts/normalizeContent.js --check`; use `npm run normalize:apply` to write fixes)
+  * `npm run validate` (`node scripts/validateContent.js --strict`)
+  * `npm run build-graph:check` (`node scripts/buildSiteGraph.js --check`; use `npm run build-graph` to rebuild `data/site_graph.json`)
+  * `hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
+  * `HUGO_ENVIRONMENT=production hugo --noBuildLock --gc --minify --cleanDestinationDir --printPathWarnings`
