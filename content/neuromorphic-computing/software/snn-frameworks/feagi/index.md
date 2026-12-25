@@ -1,6 +1,5 @@
 ---
 title: FEAGI
-type: neuromorphic-software
 secondary_categories:
   - simulators
 description: >-
