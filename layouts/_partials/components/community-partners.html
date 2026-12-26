@@ -40,24 +40,23 @@
         {{- end -}}
       {{- end -}}
       {{- $logoSrc := $supporter.logo | default $target.logo | default $primary.logo -}}
+      {{- $img := dict "found" false -}}
       {{- if $logoSrc -}}
-        {{- $img := partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
+        {{- $img = partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
         {{- if and (not $img.found) $primary.page -}}
           {{- $img = partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $primary.page "command" "Fit" "size" "150x50 webp Lanczos") -}}
         {{- end -}}
-        {{- if $img.found -}}
-          {{- $items = $items | append (dict
-            "href" $page.RelPermalink
-            "name" $target.name
-            "description" $page.Description
-            "contributions" (delimit $contribution_strings "<br>")
-            "img_url" $img.url
-            "w" $img.width
-            "h" $img.height
-            "invert" ($supporter.dark_logo_invert | default false)
-          ) -}}
-        {{- end -}}
       {{- end -}}
+      {{- $items = $items | append (dict
+        "href" $page.RelPermalink
+        "name" $target.name
+        "description" $page.Description
+        "contributions" (delimit $contribution_strings "<br>")
+        "img_url" (cond $img.found $img.url "")
+        "w" (cond $img.found $img.width 0)
+        "h" (cond $img.found $img.height 0)
+        "invert" ($supporter.dark_logo_invert | default false)
+      ) -}}
     {{- end -}}
   {{- end -}}
 
@@ -72,17 +71,23 @@
                 {{- range $it := $items -}}
                   <a href="{{ $it.href }}"
                      title="{{ $it.name }}"
-                     class="partner-logo-link px-6 py-2 flex-shrink-0"
+                     class="partner-logo-link px-6 py-2 flex-shrink-0 inline-flex items-center"
                      data-project-name="{{ $it.name }}"
                      data-project-description="{{ $it.description }}"
                      data-contributions="{{ $it.contributions }}"
                      {{- if $isClone }} aria-hidden="true" tabindex="-1"{{ end }}>
-                    <img src="{{ $it.img_url }}"
-                         alt="{{ if not $isClone }}{{ $it.name }} logo{{ end }}"
-                         loading="lazy"
-                         decoding="async"
-                         {{- if gt $it.w 0 }} width="{{ $it.w }}" height="{{ $it.h }}"{{ end }}
-                         class="partner-logo h-10 w-auto max-w-[150px] object-contain {{ if $it.invert }}dark:invert dark:hue-rotate-180{{ end }}">
+                    {{- if $it.img_url -}}
+                      <img src="{{ $it.img_url }}"
+                           alt="{{ if not $isClone }}{{ $it.name }} logo{{ end }}"
+                           loading="lazy"
+                           decoding="async"
+                           {{- if gt $it.w 0 }} width="{{ $it.w }}" height="{{ $it.h }}"{{ end }}
+                           class="partner-logo h-10 w-auto max-w-[150px] object-contain {{ if $it.invert }}dark:invert dark:hue-rotate-180{{ end }}">
+                    {{- else -}}
+                      <span class="partner-logo inline-flex items-center h-10 font-secondary font-bold text-xl tracking-tight text-gray-900 dark:text-white leading-none whitespace-nowrap">
+                        {{ $it.name }}
+                      </span>
+                    {{- end -}}
                   </a>
                 {{- end -}}
               {{- end -}}

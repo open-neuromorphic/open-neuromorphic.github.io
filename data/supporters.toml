@@ -25,7 +25,6 @@ hero_display = { slug = "nirtorch", name = "NIRTorch" }
 
 [[foundational]]
 slug = "snn-mlir"
-dark_logo_invert = true
 
 [[foundational]]
 slug = "snntorch"
