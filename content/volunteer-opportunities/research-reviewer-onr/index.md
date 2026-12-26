@@ -6,6 +6,7 @@ draft: false
 role_type: "Community Peer Review"
 time_commitment: "Flexible / Per-submission"
 contact: "openneuromorphic+contact@gmail.com"
+initiative_tags: ["open-neuromorphic-research"]
 ---
 
 ## Role Overview
