@@ -13,11 +13,10 @@ contributors:
     role: "Communications & Outreach"
     since: "2026-10-01"
     active: true
-  - slug: "danny-rosen"
-    role: "ONR Program Lead"
+  - slug: "justin-riddiough"
+    role: "Infrastructure & Program Operations"
     since: "2025-10-01"
-    until: "2026-02-28"
-    active: false
+    active: true
 ---
 
 Welcome to the Open Neuromorphic Research (ONR) hub. This initiative is designed to foster open, reproducible, and high-quality research within the neuromorphic community through a transparent peer-review process.
