@@ -1,0 +1,133 @@
+{{/* INPUT CONTRACT
+. (Page) required — current Hugo Page for active menu highlighting and full-screen mobile navigation dialog
+*/}}
+{{ $page := . }}
+{{ $homeRel := site.Home.RelPermalink }}
+
+<dialog id="mobile-nav-panel" class="mobile-nav-dialog lg:hidden" aria-label="Site navigation">
+  <div class="mobile-nav-shell">
+    <div class="mobile-nav-header">
+      <a class="text-lg sm:text-xl font-bold gradient-text whitespace-nowrap" href="{{ $homeRel }}">
+        {{ site.Params.logo_text | default site.Title }}
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        {{ partial "components/theme-switcher.html" (dict "id" "mobile-theme-switcher-btn" "class" "") }}
+        <button type="button" id="mobile-nav-close" class="mobile-nav-close-btn" aria-label="Close navigation menu" autofocus>
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-body">
+      <div class="max-w-3xl mx-auto space-y-6">
+        {{ if site.SearchClient }}
+          <button type="button" class="mobile-nav-search-btn" data-target="search-modal" aria-label="Search site">
+            {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-4 w-4 text-light dark:text-darkmode-light shrink-0") }}
+            <span class="truncate">Search hardware, software, workshops...</span>
+          </button>
+        {{ end }}
+
+        <nav aria-label="Mobile navigation">
+          <div class="space-y-6">
+            {{ range site.Menus.main.ByWeight }}
+              {{ if .HasChildren }}
+                {{ $isMega := eq .Identifier "explore-resources" }}
+                {{ $children := .Children.ByWeight }}
+                {{ if $isMega }}
+                  <section aria-labelledby="mobile-nav-heading-{{ .Identifier }}">
+                    <h2 id="mobile-nav-heading-{{ .Identifier }}" class="mobile-nav-section-heading">{{ .Name }}</h2>
+                    {{ range $index, $child := $children }}
+                      {{ $isCurrent := $page.IsMenuCurrent "main" $child }}
+                      {{ $isExternal := or (hasPrefix $child.URL "http://") (hasPrefix $child.URL "https://") }}
+                      {{ if eq $index 0 }}
+                        <a href="{{ $child.URL }}" class="mobile-nav-card mobile-nav-card-featured"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                          {{ with $child.Params.icon }}
+                            <span class="mobile-nav-icon-badge" aria-hidden="true">
+                              {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-lg") }}
+                            </span>
+                          {{ end }}
+                          <span class="min-w-0 flex-1">
+                            <span class="block font-semibold text-base text-dark dark:text-darkmode-dark leading-snug">{{ $child.Name }}</span>
+                            {{ with $child.Params.description }}
+                              <span class="block text-sm text-gray-600 dark:text-gray-300 mt-0.5 leading-snug">{{ . }}</span>
+                            {{ end }}
+                          </span>
+                          {{ partial "icon.html" (dict "style" "solid" "name" "chevron-right" "class" "h-3.5 w-3.5 text-primary-strong dark:text-darkmode-primary shrink-0") }}
+                        </a>
+                        {{ if gt (len $children) 1 }}
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+                        {{ end }}
+                      {{ else }}
+                        <a href="{{ $child.URL }}" class="mobile-nav-card"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                          {{ with $child.Params.icon }}
+                            <span class="mobile-nav-icon-badge" aria-hidden="true">
+                              {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-base") }}
+                            </span>
+                          {{ end }}
+                          <span class="min-w-0 flex-1">
+                            <span class="block font-semibold text-sm text-dark dark:text-darkmode-dark leading-snug">{{ $child.Name }}</span>
+                            {{ with $child.Params.description }}
+                              <span class="block text-xs text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">{{ . }}</span>
+                            {{ end }}
+                          </span>
+                          {{ partial "icon.html" (dict "style" "solid" "name" "chevron-right" "class" "h-3 w-3 text-gray-400 dark:text-gray-500 shrink-0 mt-1") }}
+                        </a>
+                      {{ end }}
+                    {{ end }}
+                    {{ if gt (len $children) 1 }}
+                      </div>
+                    {{ end }}
+                  </section>
+                {{ else }}
+                  <section class="pt-5 border-t border-border/80 dark:border-darkmode-border/50" aria-labelledby="mobile-nav-heading-{{ .Identifier }}">
+                    <h2 id="mobile-nav-heading-{{ .Identifier }}" class="mobile-nav-section-heading">{{ .Name }}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                      {{ range $children }}
+                        {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+                        {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+                        <a href="{{ .URL }}" class="mobile-nav-link-tile"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                          <span class="truncate">{{ .Name }}</span>
+                          {{ partial "icon.html" (dict "style" "solid" "name" "chevron-right" "class" "h-3 w-3 text-gray-400 dark:text-gray-500 shrink-0") }}
+                        </a>
+                      {{ end }}
+                    </div>
+                  </section>
+                {{ end }}
+              {{ else }}
+                {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+                {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+                <div class="pt-2">
+                  <a href="{{ .URL }}" class="mobile-nav-card"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                    {{ with .Params.icon }}
+                      <span class="mobile-nav-icon-badge" aria-hidden="true">
+                        {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-base") }}
+                      </span>
+                    {{ end }}
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-semibold text-base text-dark dark:text-darkmode-dark leading-snug">{{ .Name }}</span>
+                      {{ with .Params.description }}
+                        <span class="block text-sm text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">{{ . }}</span>
+                      {{ end }}
+                    </span>
+                    {{ partial "icon.html" (dict "style" "solid" "name" "chevron-right" "class" "h-3.5 w-3.5 text-gray-400 dark:text-gray-500 shrink-0") }}
+                  </a>
+                </div>
+              {{ end }}
+            {{ end }}
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    {{ with site.Params.navigation_button }}{{ if .enable }}
+      <div class="mobile-nav-footer">
+        <div class="max-w-3xl mx-auto">
+          {{ partial "components/nav-cta.html" (dict "variant" "mobile") }}
+        </div>
+      </div>
+    {{ end }}{{ end }}
+  </div>
+</dialog>

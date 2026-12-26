@@ -88,6 +88,9 @@ description = "Meet the people building the Open Neuromorphic community."
 name = "Blog"
 pageRef = "/blog"
 weight = 2
+[main.params]
+icon = "fas fa-pen-to-square"
+description = "Community news, tutorials, and deep dives."
 
 [[main]]
 name = "About"
