@@ -2,6 +2,10 @@
 slug = "aestream"
 
 [[foundational]]
+slug = "augur-rs"
+dark_logo_invert = true
+
+[[foundational]]
 slug = "bindsnet"
 
 [[foundational]]
@@ -18,6 +22,9 @@ dark_logo_invert = true
 slug = "neuromorphic-intermediate-representation"
 logo = "nir-logo.png"
 hero_display = { slug = "nirtorch", name = "NIRTorch" }
+
+[[foundational]]
+slug = "snn-mlir"
 
 [[foundational]]
 slug = "snntorch"
