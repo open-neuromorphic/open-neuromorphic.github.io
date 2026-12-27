@@ -403,72 +403,75 @@
       </section>
     {{ end }}
 
-    {{/* Core Glossary & Frequently Asked Questions (Native Non-Exclusive Accordions) */}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16 pt-8 border-t border-border dark:border-darkmode-border items-start">
-      {{ with .Params.glossary }}
-        <section aria-labelledby="glossary">
-          <div class="mb-5">
-            <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
-              Canonical Terminology
-            </p>
-            <h2 id="glossary" class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2">
-              {{ partial "icon.html" (dict "style" "solid" "name" "layer-group" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary") }}
-              <span>Neuromorphic Computing Glossary</span>
-            </h2>
-            <p class="text-sm text-text dark:text-darkmode-text mb-0">
-              Core concepts across hardware architecture, event-based sensing, synaptic plasticity, and spiking neural networks.
-            </p>
-          </div>
-          <div class="space-y-2.5">
-            {{ range $idx, $item := . }}
-              <details class="hub-accordion content-panel"{{ if lt $idx 3 }} open{{ end }}>
-                <summary class="hub-accordion-summary">
-                  <span class="hub-accordion-title">{{ $item.term }}</span>
-                  <span class="hub-accordion-chevron" aria-hidden="true">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "w-3.5 h-3.5") }}
-                  </span>
-                </summary>
-                <div class="hub-accordion-body">
-                  <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0">{{ $item.definition }}</p>
-                </div>
-              </details>
-            {{ end }}
-          </div>
-        </section>
-      {{ end }}
+    {{/* Core Glossary (Scannable Zero-Click Definition Grid with Per-Term Anchors) */}}
+    {{ with .Params.glossary }}
+      <section aria-labelledby="glossary" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Canonical Terminology
+          </p>
+          <h2 id="glossary" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2.5">
+            {{ partial "icon.html" (dict "style" "solid" "name" "layer-group" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary shrink-0") }}
+            <span>Core Neuromorphic Glossary</span>
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+            Alphabetical quick-reference across silicon architecture, event-based sensing, spiking and hyperdimensional models, local plasticity, and emerging memory substrates.
+          </p>
+        </div>
 
-      {{ with .Params.faqs }}
-        <section aria-labelledby="faq">
-          <div class="mb-5">
-            <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
-              Common Questions
-            </p>
-            <h2 id="faq" class="text-2xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2">
-              {{ partial "icon.html" (dict "style" "solid" "name" "circle-question" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary") }}
-              <span>Frequently Asked Questions</span>
-            </h2>
-            <p class="text-sm text-text dark:text-darkmode-text mb-0">
-              Direct answers to the most common questions about neuromorphic systems, software stacks, and real-world deployment.
-            </p>
-          </div>
-          <div class="space-y-2.5">
-            {{ range $idx, $item := . }}
-              <details class="hub-accordion content-panel"{{ if lt $idx 2 }} open{{ end }}>
-                <summary class="hub-accordion-summary">
-                  <span class="hub-accordion-title">{{ $item.question }}</span>
-                  <span class="hub-accordion-chevron" aria-hidden="true">
-                    {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "w-3.5 h-3.5") }}
+        <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-0">
+          {{ range . }}
+            {{ $termSlug := .id | default (.term | anchorize) }}
+            <div id="term-{{ $termSlug }}" class="content-panel p-4 flex flex-col">
+              <dt class="flex items-start justify-between gap-2 mb-2">
+                <a href="#term-{{ $termSlug }}" class="text-sm md:text-base font-bold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline leading-snug">
+                  {{ .term }}
+                </a>
+                {{ with .category }}
+                  <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                    {{ . }}
                   </span>
-                </summary>
-                <div class="hub-accordion-body">
-                  <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0">{{ $item.answer }}</p>
-                </div>
-              </details>
-            {{ end }}
-          </div>
-        </section>
-      {{ end }}
-    </div>
+                {{ end }}
+              </dt>
+              <dd class="m-0 text-xs md:text-sm leading-relaxed text-text dark:text-darkmode-text">
+                {{ .definition }}
+              </dd>
+            </div>
+          {{ end }}
+        </dl>
+      </section>
+    {{ end }}
+
+    {{/* Common Questions & Misconceptions (2x2 Visible Card Grid — Non-Redundant Queries Only) */}}
+    {{ with .Params.faqs }}
+      <section aria-labelledby="faq" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Scope &amp; Misconceptions
+          </p>
+          <h2 id="faq" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2.5">
+            {{ partial "icon.html" (dict "style" "solid" "name" "circle-question" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary shrink-0") }}
+            <span>Common Questions</span>
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+            How neuromorphic computing relates to foundation-model GPUs, quantum computing, non-spiking paradigms, and hands-on hardware access today.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {{ range . }}
+            <div class="content-panel p-5 md:p-6">
+              <h3 class="text-base md:text-lg font-bold text-dark dark:text-darkmode-dark leading-snug mb-2.5">
+                {{ .question }}
+              </h3>
+              <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0">
+                {{ .answer }}
+              </p>
+            </div>
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
 
     {{/* Open Neuromorphic Research (ONR) Promo */}}
     <div class="mb-16">

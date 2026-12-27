@@ -482,48 +482,6 @@
       }
     }
   }
-
-  .hub-accordion {
-    @apply overflow-hidden;
-  }
-
-  .hub-accordion-summary {
-    @apply list-none flex items-center justify-between gap-4 px-5 py-3.5 cursor-pointer font-semibold text-sm md:text-base text-dark dark:text-darkmode-dark select-none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &:hover .hub-accordion-title {
-      @apply text-primary-strong dark:text-darkmode-primary;
-    }
-
-    &:focus-visible {
-      @apply outline-none ring-2 ring-inset ring-primary-strong dark:ring-darkmode-primary;
-    }
-  }
-
-  .hub-accordion-title {
-    @apply transition-colors;
-  }
-
-  .hub-accordion-chevron {
-    @apply shrink-0 inline-flex items-center justify-center text-gray-500 dark:text-gray-400;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hub-accordion-chevron {
-      transition: transform 0.2s ease;
-    }
-  }
-
-  .hub-accordion[open] > .hub-accordion-summary .hub-accordion-chevron {
-    transform: rotate(180deg);
-  }
-
-  .hub-accordion-body {
-    @apply px-5 pb-4 pt-3 border-t border-border/80 dark:border-darkmode-border/80;
-  }
 }
 
 @keyframes scroll {

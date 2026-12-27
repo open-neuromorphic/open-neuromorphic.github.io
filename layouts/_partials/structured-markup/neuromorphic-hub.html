@@ -119,11 +119,14 @@ OUTPUT: slice of Schema.org JSON-LD node dicts for @graph
   {{- $terms := slice -}}
   {{- range . -}}
     {{- if and .term .definition -}}
+      {{- $termSlug := .id | default (.term | anchorize) -}}
+      {{- $termUrl := printf "%s#term-%s" $ctx.Permalink $termSlug -}}
       {{- $terms = $terms | append (dict
         "@type" "DefinedTerm"
+        "@id" $termUrl
         "name" .term
         "description" .definition
-        "url" $glossaryId
+        "url" $termUrl
         "inDefinedTermSet" (dict "@id" $glossaryId)
       ) -}}
     {{- end -}}
