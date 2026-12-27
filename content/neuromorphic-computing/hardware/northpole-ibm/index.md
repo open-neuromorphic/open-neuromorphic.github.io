@@ -12,7 +12,7 @@ organization:
 product:
   announced_date: '2023-10-20'
   applications: 'Neural inference, Image classification, Object detection'
-  chip_type: Digital
+  chip_type: 'Digital (near-memory)'
   neurons: 256 cores
   synapses: 224 MB on-chip SRAM
   weight_bits: '8, 4, 2'

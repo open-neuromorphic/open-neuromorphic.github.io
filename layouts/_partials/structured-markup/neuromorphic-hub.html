@@ -47,10 +47,25 @@ OUTPUT: slice of Schema.org JSON-LD node dicts for @graph
 {{- if and $ctx.Lastmod (not $ctx.Lastmod.IsZero) -}}
   {{- $guide = merge $guide (dict "dateModified" ($ctx.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
 {{- end -}}
+{{- $authorSlugs := partial "helpers/to-slice.html" ($ctx.Params.author | default $ctx.Params.maintainers) -}}
+{{- if gt (len $authorSlugs) 0 -}}
+  {{- $authors := partial "structured-markup/person-list.html" $authorSlugs -}}
+  {{- if gt (len $authors) 0 -}}
+    {{- $guide = merge $guide (dict "author" $authors) -}}
+  {{- end -}}
+{{- end -}}
 {{- with $ctx.Params.maintainers -}}
-  {{- $contribs := partial "structured-markup/person-list.html" . -}}
-  {{- if gt (len $contribs) 0 -}}
-    {{- $guide = merge $guide (dict "contributor" $contribs) -}}
+  {{- $extraMaintainers := slice -}}
+  {{- range (partial "helpers/to-slice.html" .) -}}
+    {{- if not (in $authorSlugs .) -}}
+      {{- $extraMaintainers = $extraMaintainers | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $extraMaintainers) 0 -}}
+    {{- $contribs := partial "structured-markup/person-list.html" $extraMaintainers -}}
+    {{- if gt (len $contribs) 0 -}}
+      {{- $guide = merge $guide (dict "contributor" $contribs) -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $nodes = $nodes | append $guide -}}

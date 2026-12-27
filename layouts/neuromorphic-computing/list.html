@@ -33,7 +33,7 @@
           <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">
             At a Glance
           </p>
-          <p class="text-base md:text-lg leading-relaxed text-dark dark:text-darkmode-dark mb-5">
+          <p data-glossary-scope class="text-base md:text-lg leading-relaxed text-dark dark:text-darkmode-dark mb-5">
             {{ . }}
           </p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 border-t border-border dark:border-darkmode-border text-sm">
@@ -71,7 +71,7 @@
       {{ end }}
 
       {{/* Fast-Routing Spoke Doorways */}}
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <nav aria-label="Explore core guides" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{ if $hwPage }}
           <a href="{{ $hwPage.RelPermalink }}" class="card-surface-interactive p-4 flex flex-col justify-between !no-underline group">
             <div>
@@ -83,9 +83,9 @@
                   {{ len $hwIdx.flat }} systems
                 </span>
               </div>
-              <h2 class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
                 Hardware Guide
-              </h2>
+              </p>
               <p class="text-xs text-text dark:text-darkmode-text mb-3">
                 Analog, mixed-signal, and digital chips with specs, power, and papers.
               </p>
@@ -108,9 +108,9 @@
                   {{ len $swIdx.all }} tools
                 </span>
               </div>
-              <h2 class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
                 Software Guide
-              </h2>
+              </p>
               <p class="text-xs text-text dark:text-darkmode-text mb-3">
                 SNN frameworks, simulators, compilers, event data tools, and benchmarks.
               </p>
@@ -133,9 +133,9 @@
                   Field map
                 </span>
               </div>
-              <h2 class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
                 Research Landscape
-              </h2>
+              </p>
               <p class="text-xs text-text dark:text-darkmode-text mb-3">
                 Seven foundational disciplines, substrates, and cross-community bridges.
               </p>
@@ -158,9 +158,9 @@
                   {{ $activeInitiativesCount }} active
                 </span>
               </div>
-              <h2 class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
                 ONM Initiatives
-              </h2>
+              </p>
               <p class="text-xs text-text dark:text-darkmode-text mb-3">
                 Working groups, open benchmarks, peer review, and educational programs.
               </p>
@@ -171,17 +171,17 @@
             </span>
           </a>
         {{ end }}
-      </div>
+      </nav>
 
       {{/* On-Page Quick Jump Strip */}}
       <nav aria-label="Jump to section on this page" class="flex flex-wrap items-center gap-2 text-xs">
         <span class="font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Jump to:</span>
         <a href="#what-is-neuromorphic-computing" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Overview</a>
-        <a href="#architecture-comparison" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">CPU, GPU &amp; NPU Comparison</a>
+        <a href="#architecture-comparison" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">vs. CPUs, GPUs &amp; NPUs</a>
         <a href="#full-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Full Stack</a>
         <a href="#applications-and-challenges" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Applications &amp; Challenges</a>
         <a href="#hardware-snapshot" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Hardware Table</a>
-        <a href="#software-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Software Categories</a>
+        <a href="#software-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Software</a>
         <a href="#learning-paths" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Learning Paths</a>
         <a href="#glossary" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Glossary</a>
         <a href="#faq" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">FAQ</a>
@@ -191,7 +191,7 @@
     {{/* Primary Editorial Reference Guide + Site-Standard Sticky ScrollSpy TOC */}}
     {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-16">
-      <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0 content">
+      <article data-glossary-scope class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0 content">
         {{ .Content }}
       </article>
 
@@ -204,6 +204,15 @@
             </div>
             <div id="tableOfContentContainer" class="max-h-[calc(100vh-22rem)] overflow-y-auto pr-1">
               {{ .TableOfContents }}
+              <nav aria-label="Additional page sections" class="sidebar-nav mt-2 pt-2 border-t border-border dark:border-darkmode-border">
+                <ul>
+                  {{ if .Params.featured_hardware }}<li><a href="#hardware-snapshot">Representative Hardware</a></li>{{ end }}
+                  {{ if gt (len $swIdx.categories) 0 }}<li><a href="#software-stack">Software &amp; Interoperability</a></li>{{ end }}
+                  {{ if .Params.learning_paths }}<li><a href="#learning-paths">Start Here by Role</a></li>{{ end }}
+                  {{ if .Params.glossary }}<li><a href="#glossary">Core Glossary</a></li>{{ end }}
+                  {{ if .Params.faqs }}<li><a href="#faq">Common Questions</a></li>{{ end }}
+                </ul>
+              </nav>
             </div>
           </div>
         {{ end }}
@@ -266,13 +275,18 @@
                     <td>
                       {{- $n := index $prod "neurons" -}}
                       {{- if and $n (ne (string $n) "N/A") -}}
-                        {{ $n }}
+                        {{- $nStr := string $n -}}
+                        {{- if gt (len (findRE `(?i)(neuron|core|configurable)` $nStr)) 0 -}}
+                          {{ $nStr }}
+                        {{- else -}}
+                          {{ $nStr }} neurons
+                        {{- end -}}
                       {{- else -}}
                         {{ index $prod "applications" | default "Edge SNN" }}
                       {{- end -}}
                     </td>
                     <td>{{ index $prod "power" | default "Low power" }}</td>
-                    <td>{{ index $prod "software" | default "Native SDK" }}</td>
+                    <td>{{ index $prod "software" | default "Research / Custom" }}</td>
                   </tr>
                 {{ end }}
               {{ end }}
@@ -405,6 +419,7 @@
 
     {{/* Core Glossary (Scannable Zero-Click Definition Grid with Per-Term Anchors) */}}
     {{ with .Params.glossary }}
+      {{ $.Store.Set "has_glossary_tooltips" true }}
       <section aria-labelledby="glossary" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
         <div class="mb-6">
           <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
@@ -419,10 +434,10 @@
           </p>
         </div>
 
-        <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-0">
+        <dl class="glossary-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-0">
           {{ range . }}
             {{ $termSlug := .id | default (.term | anchorize) }}
-            <div id="term-{{ $termSlug }}" class="content-panel p-4 flex flex-col">
+            <div id="term-{{ $termSlug }}" class="glossary-card content-panel p-4 flex flex-col">
               <dt class="flex items-start justify-between gap-2 mb-2">
                 <a href="#term-{{ $termSlug }}" class="text-sm md:text-base font-bold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline leading-snug">
                   {{ .term }}
@@ -439,10 +454,29 @@
             </div>
           {{ end }}
         </dl>
+
+        {{ range . }}
+          {{ $termSlug := .id | default (.term | anchorize) }}
+          <div
+            id="glossary-tip-{{ $termSlug }}"
+            popover="hint"
+            role="tooltip"
+            class="glossary-tooltip"
+            data-glossary-tip="{{ $termSlug }}"
+            data-glossary-term="{{ .term }}"
+            {{- with .aliases }} data-glossary-aliases="{{ delimit . "|" }}"{{ end }}>
+            <div class="glossary-tooltip-header">
+              <span class="glossary-tooltip-title">{{ .term }}</span>
+              {{ with .category }}<span class="glossary-tooltip-cat">{{ . }}</span>{{ end }}
+            </div>
+            <p class="glossary-tooltip-body">{{ .definition }}</p>
+            <p class="glossary-tooltip-hint">Click term to jump to glossary</p>
+          </div>
+        {{ end }}
       </section>
     {{ end }}
 
-    {{/* Common Questions & Misconceptions (2x2 Visible Card Grid — Non-Redundant Queries Only) */}}
+    {{/* Common Questions & Misconceptions */}}
     {{ with .Params.faqs }}
       <section aria-labelledby="faq" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
         <div class="mb-6">
@@ -454,18 +488,20 @@
             <span>Common Questions</span>
           </h2>
           <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
-            How neuromorphic computing relates to foundation-model GPUs, quantum computing, non-spiking paradigms, and hands-on hardware access today.
+            How neuromorphic computing relates to foundation-model GPUs, quantum computing, non-spiking paradigms, and in-memory or near-memory architectures, plus practical energy savings, getting started, and accessing hardware today.
           </p>
         </div>
 
+        {{ $faqCount := len . }}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {{ range . }}
-            <div class="content-panel p-5 md:p-6">
-              <h3 class="text-base md:text-lg font-bold text-dark dark:text-darkmode-dark leading-snug mb-2.5">
-                {{ .question }}
+          {{ range $i, $faq := . }}
+            {{ $isOddLast := and (eq (mod $faqCount 2) 1) (eq (add $i 1) $faqCount) }}
+            <div data-glossary-scope class="content-panel p-5 md:p-6{{ if $isOddLast }} md:col-span-2 md:grid md:grid-cols-12 md:gap-6 md:items-start{{ end }}">
+              <h3 class="text-base md:text-lg font-bold text-dark dark:text-darkmode-dark leading-snug mb-2.5{{ if $isOddLast }} md:col-span-4 md:mb-0{{ end }}">
+                {{ $faq.question }}
               </h3>
-              <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0">
-                {{ .answer }}
+              <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0{{ if $isOddLast }} md:col-span-8{{ end }}">
+                {{ $faq.answer }}
               </p>
             </div>
           {{ end }}

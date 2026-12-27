@@ -15,7 +15,7 @@ product:
   weight_bits: null
   activation_bits: null
   on_chip_learning: true
-  power: ~2-5W
+  power: '~2–5 W'
   release_year: 2021
   release_date: 2021-07-27T00:00:00.000Z
   software: 'PyNN, NEST'
