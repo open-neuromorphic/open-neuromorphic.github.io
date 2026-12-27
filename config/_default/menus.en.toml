@@ -41,12 +41,12 @@ description = "Tackle key problems in neuromorphic computing with community-driv
 
 [[main]]
 parent = "explore-resources"
-name = "Community Peer Review (ONR)"
+name = "Research (ONR)"
 pageRef = "/neuromorphic-computing/research"
 weight = 5
 [main.params]
 icon = "fas fa-award"
-description = "A community-driven peer review program for open and reproducible research."
+description = "Community thought lab developing open, reproducible neuromorphic research programs."
 
 [[main]]
 parent = "explore-resources"
@@ -88,6 +88,9 @@ description = "Meet the people building the Open Neuromorphic community."
 name = "Blog"
 pageRef = "/blog"
 weight = 2
+[main.params]
+icon = "fas fa-pen-to-square"
+description = "Community news, tutorials, and deep dives."
 
 [[main]]
 name = "About"
@@ -153,7 +156,7 @@ name = "ONM Blog"
 pageRef = "/blog"
 weight = 4
 [[footer_explore]]
-name = "Community Peer Review (ONR)"
+name = "Research (ONR)"
 pageRef = "/neuromorphic-computing/research"
 weight = 5
 [[footer_explore]]
@@ -182,7 +185,7 @@ name = "Contributors"
 pageRef = "/contributors"
 weight = 5
 [[footer_community]]
-name = "Community Peer Review (ONR)"
+name = "Research (ONR)"
 pageRef = "/neuromorphic-computing/research"
 weight = 6
 [[footer_community]]

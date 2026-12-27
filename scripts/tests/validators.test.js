@@ -135,6 +135,14 @@ describe('verifyBuild artifact checks', () => {
       'public/index.xml': '<rss><channel><item><title>Post</title></item></channel></rss>',
       'public/graph.json': JSON.stringify({ schema_version: 1, organizations: [1], contributors: [1], software: [1], hardware: [1], events: [1] }),
       'public/llms.txt': '# Open Neuromorphic\n- https://open-neuromorphic.org/graph.json\n',
+      'public/github-profile.json': JSON.stringify({
+        schema_version: 1,
+        metrics: { software_count: 1, hardware_count: 1, collaborators_count: 1, organizations_count: 1, contributors_count: 1 },
+        collaboration_network: { count: 1, collaborators: [{ name: 'Demo', kind: 'project', url: 'https://open-neuromorphic.org/' }] },
+        research_shorts: [],
+        recent_articles: [],
+        mission_board: { featured_issues: [] },
+      }),
     });
 
     try {
@@ -186,6 +194,14 @@ describe('verifyBuild artifact checks', () => {
         software: [1], hardware: [1], events: [1],
       }),
       'public/llms.txt': '# Open Neuromorphic\n- https://open-neuromorphic.org/graph.json\n',
+      'public/github-profile.json': JSON.stringify({
+        schema_version: 1,
+        metrics: { software_count: 1, hardware_count: 1, collaborators_count: 1, organizations_count: 1, contributors_count: 1 },
+        collaboration_network: { count: 1, collaborators: [{ name: 'Demo', kind: 'project', url: 'https://open-neuromorphic.org/' }] },
+        research_shorts: [],
+        recent_articles: [],
+        mission_board: { featured_issues: [] },
+      }),
     });
     try {
       const badRes = await verifyBuild({ root: dir, publicDir: 'public' });
@@ -218,6 +234,14 @@ describe('verifyBuild artifact checks', () => {
       );
       const seoBad = await verifyBuild({ root: dir, publicDir: 'public' });
       assert.ok(seoBad.errors.some((e) => e.rule === 'broken-og-image'));
+
+      await fs.writeFile(
+        path.join(dir, 'public/github-profile.json'),
+        JSON.stringify({ schema_version: 99, metrics: {}, research_shorts: [], recent_articles: [], mission_board: { featured_issues: [] } }),
+        'utf8'
+      );
+      const gpBad = await verifyBuild({ root: dir, publicDir: 'public' });
+      assert.ok(gpBad.errors.some((e) => e.rule === 'invalid-github-profile'));
       assert.ok(seoBad.errors.some((e) => e.rule === 'dangling-jsonld-id'));
 
       const broken = await auditConfigAndDataLinks(dir, new Set(['']));

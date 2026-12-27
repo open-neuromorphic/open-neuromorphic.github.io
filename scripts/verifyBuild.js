@@ -273,7 +273,7 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
   }
   htmlFiles.sort((a, b) => a.rel.localeCompare(b.rel));
 
-  for (const reqFile of ['index.html', '404.html', 'sitemap.xml', 'video-sitemap.xml', 'index.xml', 'graph.json', 'llms.txt']) {
+  for (const reqFile of ['index.html', '404.html', 'sitemap.xml', 'video-sitemap.xml', 'index.xml', 'graph.json', 'llms.txt', 'github-profile.json']) {
     if (!(await pathExists(path.join(pubRoot, reqFile)))) {
       addErr(reqFile, 'missing-artifact', `Required build artifact ${reqFile} is missing`);
     }
@@ -343,6 +343,39 @@ async function verifyBuild({ root = process.cwd(), publicDir = 'public', baseUrl
     if (!llms.trimStart().startsWith('# ')) addErr('llms.txt', 'invalid-llms-txt', 'llms.txt must start with an H1 heading');
     if (!llms.includes('graph.json')) addErr('llms.txt', 'missing-graph-link', 'llms.txt does not link to graph.json');
     if (/searchindex\.json/i.test(llms)) addErr('llms.txt', 'stale-search-ref', 'llms.txt references removed searchindex.json');
+  }
+
+  const ghProfilePath = path.join(pubRoot, 'github-profile.json');
+  if (await pathExists(ghProfilePath)) {
+    try {
+      const gp = JSON.parse(await fs.readFile(ghProfilePath, 'utf8'));
+      if (gp.schema_version !== 1) {
+        addErr('github-profile.json', 'invalid-github-profile', `Unexpected schema_version: ${gp.schema_version}`);
+      }
+      if (!gp.metrics || typeof gp.metrics !== 'object') {
+        addErr('github-profile.json', 'invalid-github-profile', 'Missing metrics object');
+      } else {
+        for (const k of ['software_count', 'hardware_count', 'collaborators_count', 'organizations_count', 'contributors_count']) {
+          if (typeof gp.metrics[k] !== 'number' || gp.metrics[k] <= 0) {
+            addErr('github-profile.json', 'invalid-github-profile', `metrics.${k} must be a positive number`);
+          }
+        }
+      }
+      if (!gp.collaboration_network || !Array.isArray(gp.collaboration_network.collaborators) || gp.collaboration_network.collaborators.length === 0) {
+        addErr('github-profile.json', 'invalid-github-profile', 'collaboration_network.collaborators must be a non-empty array');
+      }
+      if (!Array.isArray(gp.research_shorts)) {
+        addErr('github-profile.json', 'invalid-github-profile', 'research_shorts must be an array');
+      }
+      if (!Array.isArray(gp.recent_articles)) {
+        addErr('github-profile.json', 'invalid-github-profile', 'recent_articles must be an array');
+      }
+      if (!gp.mission_board || !Array.isArray(gp.mission_board.featured_issues)) {
+        addErr('github-profile.json', 'invalid-github-profile', 'mission_board.featured_issues must be an array');
+      }
+    } catch (e) {
+      addErr('github-profile.json', 'invalid-json', `Failed to parse github-profile.json: ${e.message}`);
+    }
   }
 
   for (const r of redirects) {

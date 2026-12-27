@@ -1,4 +1,12 @@
 [[projects]]
+name = "AEStream"
+slug = "aestream"
+
+[[projects]]
+name = "AugurRS"
+slug = "augur-rs"
+
+[[projects]]
 name = "BindsNET"
 slug = "bindsnet"
 
@@ -38,6 +46,10 @@ slug = "norse"
 name = "ONM Website"
 repo = "open-neuromorphic/open-neuromorphic.github.io"
 description = "The ONM community website."
+
+[[projects]]
+name = "SNN-MLIR"
+slug = "snn-mlir"
 
 [[projects]]
 name = "snnTorch"
