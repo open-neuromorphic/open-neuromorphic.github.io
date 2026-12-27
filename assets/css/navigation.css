@@ -1,10 +1,10 @@
 @layer components {
   .navbar {
-    @apply relative flex flex-wrap items-center justify-between;
+    @apply flex flex-nowrap items-center justify-between gap-2 lg:gap-4;
   }
 
   .navbar-brand {
-    @apply text-dark dark:text-darkmode-dark text-xl font-semibold;
+    @apply text-dark dark:text-darkmode-dark font-semibold;
   }
 
   .navbar-nav {
@@ -19,137 +19,247 @@
   }
 
   .nav-link {
-    @apply text-dark hover:text-primary-strong dark:text-darkmode-dark dark:hover:text-darkmode-primary block p-3 font-semibold transition lg:px-2 lg:py-3;
+    @apply text-dark hover:text-primary-strong dark:text-darkmode-dark dark:hover:text-darkmode-primary block p-3 font-semibold transition lg:px-2.5 lg:py-2;
   }
 
   .nav-dropdown {
     @apply mr-0;
-    & > svg {
+    & > button > svg {
       @apply pointer-events-none;
     }
   }
 
   .nav-dropdown-list {
-    @apply z-10 min-w-[300px] rounded-[10px] p-4 shadow bg-white dark:bg-darkmode-theme-dark hidden lg:invisible lg:absolute lg:block lg:opacity-0 lg:pointer-events-none;
-  }
+    @apply z-20 min-w-[260px] rounded-[10px] p-3 shadow-xl bg-white dark:bg-darkmode-theme-dark border border-border dark:border-darkmode-border hidden lg:absolute lg:left-0 lg:block lg:invisible lg:opacity-0 lg:pointer-events-none;
+    top: calc(100% + 0.5rem);
+    overflow: visible;
+    transform: translateY(6px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
 
-  @media (min-width: 1024px) {
-    .nav-dropdown.is-dropdown-open > .nav-dropdown-list {
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: 0.75rem;
     }
   }
 
-  .nav-dropdown.is-dropdown-dismissed > .nav-dropdown-list,
-  .nav-dropdown.is-dropdown-dismissed > .mega-menu {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+  @media (min-width: 1024px) {
+    .nav-dropdown.is-dropdown-open > .nav-dropdown-list,
+    body:not(.nav-js-ready) .nav-dropdown:hover > .nav-dropdown-list,
+    body:not(.nav-js-ready) .nav-dropdown:focus-within > .nav-dropdown-list {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown.is-dropdown-open > button .nav-dropdown-chevron,
+    body:not(.nav-js-ready) .nav-dropdown:hover > button .nav-dropdown-chevron,
+    body:not(.nav-js-ready) .nav-dropdown:focus-within > button .nav-dropdown-chevron {
+      transform: rotate(180deg);
+    }
   }
 
   .nav-dropdown-item:not(:last-child) {
-    @apply mb-2;
+    @apply mb-1;
   }
 
   .nav-dropdown-link {
-    @apply text-dark hover:text-primary-strong dark:text-darkmode-text dark:hover:text-darkmode-primary block py-1 font-semibold transition;
+    @apply text-dark hover:text-primary-strong hover:bg-gray-100 dark:text-darkmode-text dark:hover:text-darkmode-primary dark:hover:bg-darkmode-theme-light block px-3 py-2 rounded-md font-medium transition;
   }
 
   .navbar .theme-switcher,
-  .navbar .search-btn {
-    @apply flex items-center justify-center h-10 w-10 rounded-full transition-colors duration-300 bg-gray-100 text-gray-600;
+  .navbar .search-btn,
+  .mobile-nav-header .theme-switcher,
+  .mobile-nav-close-btn {
+    @apply flex items-center justify-center;
+  }
+
+  .navbar .theme-switcher,
+  .navbar .search-btn,
+  .navbar .nav-icon-btn,
+  .mobile-nav-header .theme-switcher,
+  .mobile-nav-close-btn {
+    @apply h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-colors duration-200 bg-gray-100 text-gray-700 shrink-0 cursor-pointer border-0;
     &:hover {
-      @apply bg-gray-100 text-gray-700;
+      @apply bg-gray-200 text-gray-900;
+    }
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong ring-offset-2;
     }
   }
 
   .dark .navbar .theme-switcher,
-  .dark .navbar .search-btn {
+  .dark .navbar .search-btn,
+  .dark .navbar .nav-icon-btn,
+  .dark .mobile-nav-header .theme-switcher,
+  .dark .mobile-nav-close-btn {
     @apply bg-darkmode-theme-dark text-darkmode-light;
     &:hover {
-      @apply bg-gray-700;
+      @apply bg-gray-700 text-white;
+    }
+    &:focus-visible {
+      @apply ring-darkmode-primary ring-offset-darkmode-theme-light;
     }
   }
 
   .mega-menu {
-    @apply absolute left-0 top-full w-full bg-white dark:bg-darkmode-theme-dark shadow-lg rounded-b-lg border-t border-border dark:border-darkmode-border;
-    @apply invisible opacity-0 pointer-events-none;
-    transition: opacity 300ms ease-in-out, transform 300ms ease-in-out, visibility 300ms ease-in-out;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 100%;
+    overflow: visible;
     z-index: 20;
-    padding: 2.5rem 2rem;
-    transform: translateY(10px);
+    @apply bg-white dark:bg-darkmode-theme-dark shadow-xl border-t border-b border-border dark:border-darkmode-border;
+    @apply invisible opacity-0 pointer-events-none;
+    transform: translateY(6px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: 1.5rem;
+    }
   }
 
-  .group:hover .mega-menu,
-  .group:focus-within .mega-menu,
-  .nav-dropdown.is-dropdown-open > .mega-menu {
-    @apply visible opacity-100 pointer-events-auto;
-    transform: translateY(0);
+  .mega-menu-inner {
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    @apply py-6 lg:py-8;
+  }
+
+  @media (min-width: 1024px) {
+    .nav-dropdown.is-dropdown-open > .mega-menu,
+    body:not(.nav-js-ready) .nav-dropdown:hover > .mega-menu,
+    body:not(.nav-js-ready) .nav-dropdown:focus-within > .mega-menu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
   }
 
   .mega-menu-item {
-    @apply block p-4 rounded-lg transition-colors duration-200;
+    @apply block p-3.5 rounded-xl transition-colors duration-200 border border-transparent;
     text-decoration: none !important;
     &:hover {
-      @apply bg-gray-100 dark:bg-darkmode-theme-light;
+      @apply bg-gray-100/90 dark:bg-darkmode-theme-light border-border/80 dark:border-darkmode-border/40;
+    }
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
     }
   }
 
-  .mobile-nav-panel {
-    @apply fixed top-0 right-0 h-full w-80 max-w-[90vw] bg-white dark:bg-darkmode-theme-dark shadow-xl p-6 z-50;
-    @apply invisible transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col;
+  dialog.mobile-nav-dialog {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity 200ms ease, translate 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
 
-    .nav-header {
-      @apply flex justify-between items-center pb-4 border-b border-border dark:border-darkmode-border;
+  dialog.mobile-nav-dialog[open] {
+    display: block;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  dialog.mobile-nav-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.mobile-nav-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+
+  dialog.mobile-nav-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  .mobile-nav-shell {
+    @apply flex flex-col w-full h-full bg-body dark:bg-darkmode-body text-text dark:text-darkmode-text;
+  }
+
+  .mobile-nav-header {
+    @apply flex-shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-white dark:bg-darkmode-theme-dark border-b border-border dark:border-darkmode-border;
+  }
+
+  .mobile-nav-body {
+    @apply flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5;
+  }
+
+  .mobile-nav-footer {
+    @apply flex-shrink-0 px-4 sm:px-6 py-3.5 bg-white dark:bg-darkmode-theme-dark border-t border-border dark:border-darkmode-border;
+  }
+
+  .mobile-nav-section-heading {
+    @apply text-xs font-bold uppercase tracking-wider text-light dark:text-darkmode-light mb-3;
+  }
+
+  .mobile-nav-search-btn {
+    @apply w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white dark:bg-darkmode-theme-dark border border-border dark:border-darkmode-border/60 text-left text-sm text-light dark:text-darkmode-light shadow-sm transition-colors duration-200 cursor-pointer;
+    &:hover {
+      @apply border-primary/60 dark:border-darkmode-primary/60 text-dark dark:text-darkmode-dark;
     }
-
-    .nav-body {
-      @apply flex-grow overflow-y-auto;
-    }
-
-    .nav-brand-mobile {
-      @apply text-xl font-bold gradient-text;
-    }
-
-    .close-btn {
-      @apply p-2 text-2xl text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary;
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
     }
   }
 
-  .mobile-nav-list {
-    @apply list-none p-0 m-0 mt-6;
+  .mobile-nav-card {
+    @apply flex items-start gap-3 p-3.5 rounded-xl bg-white dark:bg-darkmode-theme-dark border border-border/90 dark:border-darkmode-border/40 transition-colors duration-200;
+    text-decoration: none !important;
+    min-height: 44px;
 
-    .mobile-nav-parent-item > span {
-      @apply block text-sm font-bold uppercase text-gray-500 dark:text-gray-400 mb-2 px-4;
+    &:hover {
+      @apply border-primary/50 dark:border-darkmode-primary/50 bg-primary-soft/60 dark:bg-darkmode-theme-light;
     }
-
-    .mobile-nav-child-list {
-      @apply list-none p-0 m-0 mb-4;
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
     }
-
-    a {
-      @apply block py-2 px-4 rounded-md text-text dark:text-darkmode-text;
-      @apply hover:bg-theme-light hover:text-primary-strong dark:hover:bg-darkmode-theme-light dark:hover:text-darkmode-primary;
-      @apply transition-colors duration-200;
-
-      &.active {
-        @apply bg-primary/10 text-primary-strong dark:bg-darkmode-primary/20 dark:text-darkmode-primary-hover font-semibold;
-      }
+    &[aria-current="page"] {
+      @apply border-l-4 border-primary-strong dark:border-darkmode-primary bg-primary-soft dark:bg-darkmode-primary/15;
     }
   }
 
-  .mobile-nav-overlay {
-    @apply fixed inset-0 bg-black bg-opacity-0 z-40 invisible transition-opacity duration-300 ease-in-out;
+  .mobile-nav-card-featured {
+    @apply items-center border-primary/35 dark:border-darkmode-primary/40 bg-primary-soft/70 dark:bg-darkmode-primary/10;
   }
 
-  body.is-mobile-nav-open {
-    @apply overflow-hidden lg:overflow-auto;
-    .mobile-nav-panel {
-      @apply visible translate-x-0;
+  .mobile-nav-icon-badge {
+    @apply w-10 h-10 rounded-lg bg-primary/10 dark:bg-darkmode-primary/15 text-primary-strong dark:text-darkmode-primary flex items-center justify-center shrink-0;
+  }
+
+  .mobile-nav-link-tile {
+    @apply flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-white dark:bg-darkmode-theme-dark border border-border/80 dark:border-darkmode-border/40 text-sm font-medium text-dark dark:text-darkmode-text transition-colors duration-200;
+    text-decoration: none !important;
+    min-height: 44px;
+
+    &:hover {
+      @apply border-primary/50 dark:border-darkmode-primary/50 text-primary-strong dark:text-darkmode-primary bg-primary-soft/50 dark:bg-darkmode-theme-light;
     }
-    .mobile-nav-overlay {
-      @apply visible bg-opacity-50;
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
+    }
+    &[aria-current="page"] {
+      @apply border-l-4 border-primary-strong dark:border-darkmode-primary bg-primary-soft dark:bg-darkmode-primary/15 font-semibold text-primary-strong dark:text-darkmode-primary;
     }
   }
 
@@ -178,5 +288,34 @@
     a {
       @apply text-gray-400 hover:text-white hover:underline;
     }
+  }
+}
+
+@starting-style {
+  dialog.mobile-nav-dialog[open] {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  dialog.mobile-nav-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-menu,
+  .nav-dropdown-list,
+  .nav-dropdown-chevron,
+  dialog.mobile-nav-dialog,
+  dialog.mobile-nav-dialog::backdrop {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mobile-nav-card[aria-current="page"],
+  .mobile-nav-link-tile[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

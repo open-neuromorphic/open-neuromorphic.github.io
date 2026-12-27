@@ -15,7 +15,7 @@ variant (string) optional — "desktop" | "mobile", default "desktop"
     {{ end }}
     {{ $btnClass := cond $isMobile
       "btn btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg"
-      "btn btn-primary btn-sm hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-lg"
+      "btn btn-primary btn-sm hidden lg:inline-flex shrink-0 items-center gap-2 py-1.5 px-3.5 rounded-lg"
     }}
     <a href="{{ $r.url }}" class="{{ $btnClass }}"{{ if $r.is_external }} target="_blank" rel="noopener"{{ end }}>
       {{- if $r.is_external -}}
@@ -23,7 +23,7 @@ variant (string) optional — "desktop" | "mobile", default "desktop"
       {{- end -}}
       <span class="text-sm font-semibold whitespace-nowrap">{{ .label }}</span>
       {{ with $subClean }}
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
+        <span class="{{ cond $isMobile "inline-block" "hidden xl:inline-block" }} text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-white dark:bg-gray-950/15 dark:text-gray-950 whitespace-nowrap leading-none">{{ . }}</span>
       {{ end }}
     </a>
   {{ end }}

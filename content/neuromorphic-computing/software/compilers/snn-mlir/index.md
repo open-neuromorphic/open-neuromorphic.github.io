@@ -3,7 +3,6 @@ title: SNN-MLIR
 description: >-
   MLIR dialect for spiking neural networks, with a Python package that converts
   NIR graphs to dialect IR and C sources for a reference CPU runtime.
-logo: snn-mlir.png
 website: 'https://snn-mlir.readthedocs.io/en/latest/'
 dependencies: 'NIR, NumPy, LLVM/MLIR'
 field_of_application: Neuromorphic Computing

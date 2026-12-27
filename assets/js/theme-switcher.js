@@ -1,21 +1,24 @@
 import { onReady } from './ui-core.js';
 
 const initThemeSwitcher = () => {
-  const btn = document.getElementById('theme-switcher-btn');
-  if (!btn) return;
+  const buttons = Array.from(document.querySelectorAll('[data-theme-toggle]'));
+  if (!buttons.length) return;
 
   const syncAria = () => {
     const isDark = document.documentElement.classList.contains('dark');
-    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    const value = isDark ? 'true' : 'false';
+    buttons.forEach((btn) => btn.setAttribute('aria-pressed', value));
   };
 
   syncAria();
-  btn.addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    syncAria();
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    } catch (e) {}
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      syncAria();
+      try {
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    });
   });
 
   const mq = window.matchMedia('(prefers-color-scheme: dark)');

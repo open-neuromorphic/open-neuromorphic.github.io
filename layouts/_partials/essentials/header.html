@@ -4,35 +4,26 @@
 {{ $page := . }}
 {{ $homeRel := site.Home.RelPermalink }}
 
-<header class="py-4 bg-white dark:bg-darkmode-theme-light shadow-sm sticky top-0 z-30">
-  <nav class="navbar container">
-    <div class="order-0">
-      <a class="navbar-brand block text-2xl font-bold gradient-text" href="{{ $homeRel }}">
-        {{ site.Params.logo_text | default site.Title }}
-      </a>
-    </div>
+<header class="sticky top-0 z-30 bg-white dark:bg-darkmode-theme-light shadow-sm border-b border-border/70 dark:border-darkmode-border/40 py-3 lg:py-4">
+  <nav class="navbar container px-4 sm:px-8" aria-label="Primary">
+    <a class="navbar-brand block text-lg sm:text-xl xl:text-2xl font-bold gradient-text whitespace-nowrap shrink-0" href="{{ $homeRel }}">
+      {{ site.Params.logo_text | default site.Title }}
+    </a>
 
-    <button type="button" id="nav-toggler" aria-controls="mobile-nav-panel" class="lg:hidden order-3 cursor-pointer flex items-center text-dark dark:text-white" aria-label="Open Mobile Menu">
-      <svg class="h-6 fill-current" viewBox="0 0 20 20">
-        <title>Menu Open</title>
-        <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z"></path>
-      </svg>
-    </button>
-
-    <ul id="nav-menu" class="navbar-nav hidden lg:flex order-1 w-auto lg:space-x-2 xl:space-x-8">
+    <ul id="nav-menu" class="navbar-nav hidden lg:flex items-center lg:gap-1 xl:gap-6 shrink-0">
       {{ range site.Menus.main.ByWeight }}
         {{ if .HasChildren }}
           {{ $isMega := eq .Identifier "explore-resources" }}
           {{ $hasActiveChild := $page.HasMenuCurrent "main" . }}
           <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
-            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary">
+            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center whitespace-nowrap bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary">
               {{ .Name }}
-              <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+              <svg class="nav-dropdown-chevron h-4 w-4 ml-1 fill-current transition-transform duration-200" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </button>
             {{ if $isMega }}
               {{ partialCached "components/mega-menu.html" . .Identifier }}
             {{ else }}
-              <ul class="nav-dropdown-list lg:group-hover:visible lg:group-hover:opacity-100 lg:group-hover:pointer-events-auto lg:group-focus-within:visible lg:group-focus-within:opacity-100 lg:group-focus-within:pointer-events-auto">
+              <ul class="nav-dropdown-list">
                 {{ range .Children.ByWeight }}
                   {{ $isCurrent := $page.IsMenuCurrent "main" . }}
                   {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
@@ -53,7 +44,7 @@
           {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
           {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
           <li class="nav-item">
-            <a class="nav-link {{ if $isActive }}active{{ end }} text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary"
+            <a class="nav-link {{ if $isActive }}active{{ end }} whitespace-nowrap text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary"
                {{- if $isCurrent }} aria-current="page"{{ end }}
                {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
                href="{{ .URL }}">
@@ -64,67 +55,23 @@
       {{ end }}
     </ul>
 
-    <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       {{ if site.SearchClient }}
-      <button type="button" aria-label="Search site" aria-haspopup="dialog" class="search-btn mr-5" data-target="search-modal">
+      <button type="button" aria-label="Search site" aria-haspopup="dialog" class="search-btn" data-target="search-modal">
         {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "h-5 w-5") }}
       </button>
       {{ end }}
-      {{ partial "components/theme-switcher.html" (dict "class" "mr-5") }}
+      {{ partial "components/theme-switcher.html" (dict "class" "") }}
       {{ partial "components/nav-cta.html" (dict "variant" "desktop") }}
+      <button type="button" id="nav-toggler" aria-controls="mobile-nav-panel" aria-expanded="false" class="inline-flex items-center justify-center lg:hidden nav-icon-btn" aria-label="Open navigation menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
     </div>
   </nav>
 </header>
 
-<div id="mobile-nav-overlay" class="mobile-nav-overlay lg:hidden"></div>
-<div id="mobile-nav-panel" class="mobile-nav-panel lg:hidden" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Mobile navigation">
-  <div class="nav-header">
-    <a class="nav-brand-mobile" href="{{ $homeRel }}">
-      {{ site.Params.logo_text | default site.Title }}
-    </a>
-    <button type="button" id="mobile-nav-close" class="close-btn" aria-label="Close Mobile Menu">
-      ×
-    </button>
-  </div>
-  <div class="nav-body">
-    <ul class="mobile-nav-list">
-      {{ range site.Menus.main.ByWeight }}
-        {{ if .HasChildren }}
-          {{ $isMega := eq .Identifier "explore-resources" }}
-          {{ $children := .Children.ByWeight }}
-          <li class="mobile-nav-parent-item">
-            <span>{{ .Name }}</span>
-            <ul class="mobile-nav-child-list">
-              {{ range $index, $child := $children }}
-                {{ $isCurrent := $page.IsMenuCurrent "main" $child }}
-                {{ $isExternal := or (hasPrefix $child.URL "http://") (hasPrefix $child.URL "https://") }}
-                <li>
-                  <a href="{{ $child.URL }}" class="{{ if $isCurrent }}active{{ end }}"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
-                    {{ $child.Name }}
-                  </a>
-                </li>
-                {{ if and $isMega (eq $index 0) (gt (len $children) 1) }}
-                <li class="px-4"><div class="h-px bg-border dark:bg-darkmode-border my-1"></div></li>
-                {{ end }}
-              {{ end }}
-            </ul>
-          </li>
-        {{ else }}
-          {{ $isCurrent := $page.IsMenuCurrent "main" . }}
-          {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
-          {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
-          <li>
-            <a href="{{ .URL }}" class="{{ if $isActive }}active{{ end }}"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
-              {{ .Name }}
-            </a>
-          </li>
-        {{ end }}
-      {{ end }}
-    </ul>
-    {{ with site.Params.navigation_button }}{{ if .enable }}
-    <div class="p-4 mt-4 border-t border-border dark:border-darkmode-border">
-      {{ partial "components/nav-cta.html" (dict "variant" "mobile") }}
-    </div>
-    {{ end }}{{ end }}
-  </div>
-</div>
+{{ partial "components/mobile-nav.html" . }}
