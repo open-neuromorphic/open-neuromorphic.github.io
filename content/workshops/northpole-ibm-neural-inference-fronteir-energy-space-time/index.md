@@ -2,23 +2,21 @@
 title: "IBM NorthPole - Neural inference at the frontier of energy, space, and time"
 author:
   - "carlos-ortega-otero"
-  - "fabrizio-ottati"
-  - "jason-eshraghian"
 date: 2024-01-25
 description: "IBM's NorthPole chip intertwines memory and compute, achieving 25x higher energy and 5x higher space efficiency than conventional architectures."
 video: 7s1M09z_ql8
 image: ibm-northpole-workshop.png
-type: workshops
 hardware_tags: ["northpole-ibm"]
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics", "defense", "iot", "automotive"]
-content_source: "talk-summary"
-summary_points:
-  - "NorthPole is a 22-billion transistor, 12nm digital inference chip that eliminates the von Neumann bottleneck."
-  - "The architecture distributes memory directly within the compute cores, entirely eliminating reliance on off-chip RAM."
-  - "It utilizes a fully deterministic, stall-free control model lacking speculative branching or caches."
-  - "Compared to traditional CPUs, GPUs, and accelerators, NorthPole achieves 25x higher energy efficiency and 5x higher space efficiency."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
+  - name: "jason-eshraghian"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Computing systems have traditionally been constrained by the von Neumann bottleneck, where significant energy and time are wasted shuttling data between centralized memory and distinct processing cores. IBM's NorthPole chip represents a dramatic architectural departure, drawing inspiration from organic brains while optimizing for inorganic silicon. By entirely eliminating off-chip memory and deeply intertwining SRAM directly within its modular compute cores, NorthPole acts externally as an active memory chip while achieving record-breaking energy efficiency and space efficiency.

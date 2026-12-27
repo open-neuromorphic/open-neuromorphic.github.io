@@ -1,0 +1,24 @@
+{{- $sw := partialCached "logic/get-software-index.html" . -}}
+{{- $label := "Home" -}}
+{{- if not .IsHome -}}
+  {{- $ctl := partial "helpers/content-type-label.html" . -}}
+  {{- $label = cond .IsSection ($ctl.section_label | default .LinkTitle) ($ctl.singular | default $ctl.fallback) -}}
+{{- end -}}
+
+{{- $desc := .Params.bio_summary | default .Description -}}
+{{- if or .Params.role .Params.affiliation -}}
+  {{- $metaParts := slice -}}
+  {{- with .Params.role -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
+  {{- $prefix := delimit $metaParts " · " -}}
+  {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $prefix $desc) $prefix -}}
+{{- end -}}
+
+{{- $meta := dict "title" .Title "label" $label -}}
+{{- with $desc -}}{{- $meta = merge $meta (dict "description" .) -}}{{- end -}}
+{{- with (index $sw.by_permalink .RelPermalink) -}}
+  {{- if or .has_stars (gt .stars 0) -}}
+    {{- $meta = merge $meta (dict "stars" (int .stars)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $meta -}}

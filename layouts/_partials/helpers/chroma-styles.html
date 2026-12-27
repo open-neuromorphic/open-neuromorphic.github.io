@@ -1,0 +1,15 @@
+{{/* INPUT CONTRACT
+. (any) — site-wide cached dual light/dark syntax highlighting stylesheet generated via css.ChromaStyles
+*/}}
+{{ $light := css.ChromaStyles (dict "mode" "light" "targetPath" "css/chroma-light.css") }}
+{{ $dark := css.ChromaStyles (dict "mode" "dark" "modeSelector" true "targetPath" "css/chroma-dark.css") }}
+{{ $chroma := slice $light $dark | resources.Concat "css/chroma.css" }}
+{{ if hugo.IsProduction }}
+  {{ $chroma = $chroma | minify | fingerprint }}
+{{ else }}
+  {{ $chroma = $chroma | fingerprint }}
+{{ end }}
+<link
+  href="{{ $chroma.RelPermalink }}"
+  {{ with $chroma.Data.Integrity }}integrity="{{ . }}"{{ end }}
+  rel="stylesheet" />

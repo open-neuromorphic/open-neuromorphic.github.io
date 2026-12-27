@@ -1,6 +1,5 @@
 ---
 title: AEDAT
-type: neuromorphic-software
 description: >-
   A Python package to decode AEDAT 4 files from event cameras with a Rust
   implementation for speed.

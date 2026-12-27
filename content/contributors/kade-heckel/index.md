@@ -1,7 +1,7 @@
 ---
 title: "Kade Heckel"
 description: "Researcher focusing on high-performance computing for neural networks (JAX, Pallas). Creator of Spyx, a JAX-based spiking neural network library."
-image: "" # To be replaced with "kade-heckel.jpg" or similar
+image: ""
 social:
   - icon: "fa-brands fa-github"
     link: "https://github.com/kmheckel"

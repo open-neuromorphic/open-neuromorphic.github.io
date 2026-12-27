@@ -1,13 +1,30 @@
 {{ $tier := .Get "tier" }}
 {{ $supporters := index hugo.Data.supporters $tier }}
+{{ $contactEmail := partial "helpers/site-link.html" "contact_email" }}
 
-{{ if $supporters }}
-  <div class="supporter-tier-section my-10">
-    <h2 class="text-2xl md:text-3xl font-bold mb-6 text-center">{{ $tier | humanize | title }} Supporters</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+<div class="supporter-tier-section my-12">
+  <h2 class="text-3xl font-bold mb-8 text-center">{{ $tier | humanize | title }} Supporters</h2>
+
+  {{ if $supporters }}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
       {{ range $supporters }}
         {{ partial "components/supporter-card.html" . }}
       {{ end }}
     </div>
-  </div>
-{{ end }}
+  {{ else }}
+    <div class="content-panel text-center p-8 shadow-inner border-dashed border-gray-300 dark:border-gray-600">
+      {{ if or (eq $tier "platinum") (eq $tier "gold") }}
+        <p class="text-lg text-gray-600 dark:text-gray-400">
+          Interested in becoming a supporter? <a href="mailto:{{ $contactEmail }}" class="styled-link">Contact us</a> to learn more.
+        </p>
+      {{ else }}
+        <p class="text-lg text-gray-600 dark:text-gray-400">
+          This tier is currently open. Be the first to support our mission!
+        </p>
+        <p class="mt-2 text-sm">
+          Interested in becoming a supporter? <a href="mailto:{{ $contactEmail }}" class="styled-link">Contact us</a> to learn more.
+        </p>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

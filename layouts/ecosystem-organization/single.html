@@ -1,7 +1,7 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $slug := partial "helpers/page-slug.html" . }}
-  {{ $resolved := partial "helpers/resolve-organization.html" $slug }}
+  {{ $resolved := partial "helpers/resolve-ecosystem-org.html" $slug }}
   {{ $entry := $resolved.entry }}
   {{ $dirPage := site.GetPage "/ecosystem/directory" }}
   {{ $supportersPage := site.GetPage "/supporters" }}
@@ -77,13 +77,13 @@
 
               <div class="flex flex-wrap items-center gap-3">
                 {{ with $entry.website }}
-                  <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-new-primary btn-sm has-inline-icon inline-flex items-center gap-1.5 !no-underline">
+                  <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm has-inline-icon inline-flex items-center gap-1.5 !no-underline">
                     <span>Visit Organization Website</span>
                     {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-3 h-3") }}
                   </a>
                 {{ end }}
                 {{ if $dirPage }}
-                  <a href="{{ $dirPage.RelPermalink }}" class="btn btn-new-outline btn-sm !no-underline">
+                  <a href="{{ $dirPage.RelPermalink }}" class="btn btn-outline-primary btn-sm !no-underline">
                     ← All Ecosystem Organizations
                   </a>
                 {{ end }}
@@ -166,7 +166,7 @@
                     <p class="text-xs font-medium text-primary dark:text-darkmode-primary mb-2">{{ . }}</p>
                   {{ end }}
                   <p class="text-sm text-text dark:text-darkmode-text mb-0 line-clamp-3">
-                    {{ $hw.Params.summary | default $hw.Params.description }}
+                    {{ $hw.RawSummary | default $hw.Description }}
                   </p>
                 </a>
               {{ end }}
@@ -195,7 +195,7 @@
                     <p class="text-xs font-medium text-primary dark:text-darkmode-primary mb-2">{{ . }}</p>
                   {{ end }}
                   <p class="text-sm text-text dark:text-darkmode-text mb-0 line-clamp-3">
-                    {{ $sw.Params.description }}
+                    {{ $sw.Description }}
                   </p>
                 </a>
               {{ end }}

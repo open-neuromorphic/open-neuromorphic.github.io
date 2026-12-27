@@ -79,33 +79,43 @@ We establish lightweight, fee-free reciprocal connections with national, regiona
 
 ## Reciprocal Badges & Link Snippets {#badges}
 
-### For Open-Source Projects (`README.md` or Documentation)
+To strengthen shared search visibility for the entire open neuromorphic community, we ask partners to point primary reciprocal links to our central [Neuromorphic Computing hub](https://open-neuromorphic.org/neuromorphic-computing/), optionally paired with a secondary link to your project or organization profile. Where possible, please place a standard HTML or Markdown link on your **documentation homepage, project website, or university lab page** in addition to your GitHub `README.md`.
 
-**Shields.io Badge (Markdown):**
-```markdown
-[![Collaboration Network](https://img.shields.io/badge/Collaboration_Network-Open_Neuromorphic-blue)](https://open-neuromorphic.org/neuromorphic-computing/)
-```
+### For Open-Source Projects (Documentation Site & `README.md`)
 
-**Shields.io Badge (HTML):**
+**Documentation Site / Project Homepage (HTML — Recommended):**
 ```html
-<a href="https://open-neuromorphic.org/neuromorphic-computing/" target="_blank" rel="noopener">
-  <img src="https://img.shields.io/badge/Collaboration_Network-Open_Neuromorphic-blue" alt="Open Neuromorphic Collaboration Network">
-</a>
+<p>Part of the <a href="https://open-neuromorphic.org/neuromorphic-computing/">Open Neuromorphic computing guide</a> and open-source Collaboration Network.</p>
 ```
 
-**Simple Text Link (Markdown):**
+**Documentation Site (Sphinx / ReadTheDocs reStructuredText):**
+```rst
+Part of the `Open Neuromorphic computing hub <https://open-neuromorphic.org/neuromorphic-computing/>`_ and open-source Collaboration Network.
+```
+
+**Shields.io Badge (`README.md` Markdown):**
 ```markdown
-Part of the [Open Neuromorphic](https://open-neuromorphic.org/neuromorphic-computing/) Collaboration Network.
+[![Open Neuromorphic Collaboration Network](https://img.shields.io/badge/Collaboration_Network-Open_Neuromorphic-blue)](https://open-neuromorphic.org/neuromorphic-computing/)
+```
+
+**Simple Text Link (`README.md` / MkDocs Markdown):**
+```markdown
+Part of the [Open Neuromorphic computing guide](https://open-neuromorphic.org/neuromorphic-computing/) and Collaboration Network.
 ```
 
 ### For Academic Labs & Consortia (Lab Website or GitHub Org)
 
-**HTML (Lab Partner or Links Page):**
+**HTML (Lab Partners, Collaborations, or Resources Page — Recommended):**
 ```html
-Research partner in the <a href="https://open-neuromorphic.org/ecosystem/directory/" target="_blank" rel="noopener">Open Neuromorphic Research Collaboration Network</a>.
+<p>Research partner in the <a href="https://open-neuromorphic.org/neuromorphic-computing/">Open Neuromorphic computing commons</a> (<a href="https://open-neuromorphic.org/ecosystem/directory/">Ecosystem Directory</a>).</p>
+```
+
+**HTML (Consortium Associated Networks Page):**
+```html
+<p>Associated open-science community: <a href="https://open-neuromorphic.org/neuromorphic-computing/">Open Neuromorphic (neuromorphic computing hardware, software, and research hub)</a>.</p>
 ```
 
 **Markdown (Lab GitHub Organization README):**
 ```markdown
-Partner lab in the [Open Neuromorphic Research Collaboration Network](https://open-neuromorphic.org/ecosystem/directory/).
+Research partner in the [Open Neuromorphic computing commons](https://open-neuromorphic.org/neuromorphic-computing/) ([Ecosystem Directory](https://open-neuromorphic.org/ecosystem/directory/)).
 ```

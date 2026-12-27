@@ -1,7 +1,6 @@
 ---
 title: Terms and Conditions of Use
 description: Terms and Conditions of Use for Open-Neuromorphic.org
-exclude_sitemap: true
 sitemap:
   disable: true
 ---

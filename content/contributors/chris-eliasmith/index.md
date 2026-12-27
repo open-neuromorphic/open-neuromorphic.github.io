@@ -14,4 +14,4 @@ social:
     title: "scholar"
 draft: false
 ---
-Chris Eliasmith is a Professor and Canada Research Chair in Theoretical Neuroscience at the University of Waterloo and CTO at Applied Brain Research. His research focuses on on large-scale brain modelling, cognitive architectures, and neuromorphic engineering.
+Chris Eliasmith is a Professor and Canada Research Chair in Theoretical Neuroscience at the University of Waterloo and CTO at Applied Brain Research. His research focuses on large-scale brain modelling, cognitive architectures, and neuromorphic engineering.

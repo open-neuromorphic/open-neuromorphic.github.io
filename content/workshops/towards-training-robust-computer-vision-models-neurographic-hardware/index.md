@@ -2,21 +2,17 @@
 title: Towards Training Robust Computer Vision Models for Neuromorphic Hardware
 author:
   - "gregor-lenz"
-  - "fabrizio-ottati"
 date: 2023-03-10
 video: TPChp-O6qXM
 image: thumbnail.png
-type: "workshops"
 software_tags: ["tonic"]
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics"]
-summary_points:
-  - "Training spiking neural networks (SNNs) in synchronous GPU simulations creates significant deployment discrepancies on asynchronous digital hardware."
-  - "SynSense's Speck chip relies on purely event-driven, non-leaky integrate-and-fire neurons to maintain ultra-low power consumption."
-  - "The Exodus algorithm vastly accelerates backpropagation through time (BPTT) for SNNs, overcoming major GPU training bottlenecks."
-  - "Detailed monitoring of intermediate layer firing rates is essential to prevent individual neurons from monopolizing activity and failing on-chip."
 description: "Learn how to overcome the discrepancies between synchronous GPU training and asynchronous deployment when building SNNs for SynSense's Speck chip."
+production_credits:
+  - name: "fabrizio-ottati"
+    role: "Host"
 ---
 
 Training spiking neural networks (SNNs) on conventional, synchronous GPUs introduces severe deployment discrepancies when those models are run on asynchronous digital neuromorphic hardware. Reconciling this hardware-software gap requires specialized training algorithms and rigorous monitoring of intermediate network activity to ensure models remain robust and power-efficient once deployed to event-driven Edge chips.

@@ -4,7 +4,6 @@ date: 2026-11-08
 description: "A bi-weekly newsletter discussing neuromorphic AI, spiking neural networks, bio-inspired machine intelligence, tools, experiments, and open science."
 draft: false
 image: img.png
-type: "community-resources"
 resource_type: "Newsletter"
 website: "https://spikenets.substack.com/"
 author:

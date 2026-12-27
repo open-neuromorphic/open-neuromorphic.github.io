@@ -1,6 +1,5 @@
 ---
 title: Rust SNNs
-type: neuromorphic-software
 description: >-
   Rust implementation of three spiking neuron models with functions for building
   different types of SNNs

@@ -1,6 +1,6 @@
 ---
 title: PyNN.brainscales2
-type: neuromorphic-software
+org_slug: "electronic-visions-group"
 description: >-
   Spiking neural networks with complex plasticity on BrainScaleS-2 neuromorphic
   hardware.
@@ -10,7 +10,6 @@ field_of_application: >-
   Neuromorphic Hardware, Computational Neuroscience, Spiking Neural Networks,
   Local Plasticity
 source_code: 'https://github.com/electronicvisions/pynn-brainscales'
-version_badge_url_override: 'https://img.shields.io/github/v/tag/electronicvisions/releases-ebrains'
 license: LGPL-2.0-or-later
 supports_hardware: true
 supports_NIR: false

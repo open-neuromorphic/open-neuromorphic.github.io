@@ -8,6 +8,9 @@ image: banner.png
 draft: false
 tags: ["research", "hardware", "digital", "neuromorphic", "snn", "AI"]
 hardware_tags: ["truenorth-ibm", "loihi-intel", "loihi-2-intel", "odin-frenkel"]
+aliases:
+  - "/p/digital-neuromorphic-hardware-read-list/"
+  - "/p/digital-neuromophic-hardware-read-list/"
 ---
 
 Here's a list of articles and theses related to digital hardware designs for neuomorphic applications. I plan to update it regularly. To be redirected directly to the sources, click on the titles! 

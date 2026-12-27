@@ -21,7 +21,7 @@ This is your chance to get involved in the conversation and help shape the futur
 The Town Hall is held every week at the following time:
 
 -   **When:** Mondays at 14:00 CEST (8:00 AM EST)
--   **Where:** Live on the "Town Hall" voice channel on our [Discord Server](https://discord.gg/hUygPUdD8E).
+-   **Where:** Live on the "Town Hall" voice channel on our [Discord Server](site-link:discord_invite).
 
 Everyone is welcome to join, listen in, and participate. We look forward to seeing you there!
 

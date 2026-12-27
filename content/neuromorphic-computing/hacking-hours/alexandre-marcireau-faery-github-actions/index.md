@@ -2,12 +2,10 @@
 title: 'Alexandre Marcireau: GitHub Actions for the Event Processing Library Faery'
 author:
   - "alexandre-marcireau"
-  - "jens-e-pedersen"
 date: 2024-09-30T00:00:00.000Z
 description: "Explore how to use GitHub Actions and cibuildwheel to automate cross-platform compilation and deployment of the Rust-backed Faery event processing library."
 video: BGclcb7u4PQ
 image: alexandre-marcireau-faery-github-actions.jpg
-type: hacking-hours
 software_tags:
   - faery
 experience_tags:
@@ -15,15 +13,11 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
-summary_points:
-  - "Python libraries utilizing low-level Rust extensions face massive deployment hurdles if users are forced to compile code locally upon installation."
-  - "Leveraging GitHub Actions with cibuildwheel automates the generation of pre-compiled binary 'wheels' across Windows, macOS, and Linux targets."
-  - "Automated CI pipelines safeguard PyPI supply chains by securely injecting API tokens and validating that newly pushed code imports successfully."
-  - "Compiling projects with Rust submodules requires specific Git checkout configurations to ensure all necessary dependencies are pulled into the build matrix."
-  - "Building the Source Distribution (sdist) correctly is critical for edge-case hardware like Raspberry Pi, which must compile the source code natively."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-marcireau-faery-github-actions/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Delivering high-performance computational speeds in Python often requires writing core components in lower-level languages like C++ or Rust. However, this creates a massive deployment headache, as end-users are frequently forced to navigate compilers and dependency chains just to install the library. In this Hacking Hour, Alexandre Marcireau demonstrates how to establish robust Continuous Integration and Deployment (CI/CD) pipelines using GitHub Actions to automate cross-platform wheel compilation for the Faery library.

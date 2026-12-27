@@ -1,16 +1,21 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached contributor directory index
-OUTPUT: dict — by_slug (slug -> Page), by_title (lowercase title -> Page)
+OUTPUT: dict — by_slug (slug -> entry dict), by_title (lowercase title -> entry dict)
 */ -}}
 {{- $s := newScratch -}}
 
 {{- range where site.RegularPages "Type" "contributors" -}}
   {{- $slug := partial "helpers/page-slug.html" . -}}
+  {{- $image := "" -}}
+  {{- if .Params.image -}}
+    {{- with .Resources.GetMatch .Params.image -}}{{- $image = . -}}{{- end -}}
+  {{- end -}}
+  {{- $entry := dict "page" . "name" .Title "slug" $slug "image_resource" $image -}}
   {{- if $slug -}}
-    {{- $s.SetInMap "bySlug" $slug . -}}
+    {{- $s.SetInMap "bySlug" $slug $entry -}}
   {{- end -}}
   {{- if .Title -}}
-    {{- $s.SetInMap "byTitle" (lower .Title) . -}}
+    {{- $s.SetInMap "byTitle" (lower .Title) $entry -}}
   {{- end -}}
 {{- end -}}
 

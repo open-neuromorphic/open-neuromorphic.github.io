@@ -1,7 +1,7 @@
 ---
 title: "Bernhard Vogginger"
 description: "Research associate at TU Dresden, leading SpiNNaker2 software development and co-author of NIR. Interested in radar processing and AI sustainability."
-image: "" # To be replaced with "bernhard-vogginger.jpg" or similar
+image: ""
 social:
   - icon: "fa-brands fa-linkedin"
     link: "https://www.linkedin.com/in/bernhard-vogginger-967876241/"

@@ -2,12 +2,10 @@
 title: 'Alexandre Marcireau: Contributing to Faery'
 author:
   - "alexandre-marcireau"
-  - "jens-e-pedersen"
 date: 2025-10-14T00:00:00.000Z
 description: "Implementing ROSBag format support in Faery demonstrates how compiling Rust modules into a Python API ensures high-performance event data decoding."
 video: Wt8JPTs-fA8
 image: logo.png
-type: hacking-hours
 software_tags:
   - faery
   - tonic
@@ -16,14 +14,11 @@ experience_tags:
   - intermediate
 expertise_tags:
   - software
-content_source: "talk-summary"
-summary_points:
-  - "Step-by-step walkthrough of contributing to the open-source Faery library."
-  - "Demonstration of building a ROSBag format decoder from scratch using Rust."
-  - "Integration of high-performance compiled Rust code into a user-friendly Python API."
-  - "Deep dive into mitigating Python dependency issues by leveraging Rust's package management."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/alexandre-macireau-contributing-to-faery/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 The open-source Faery library centralizes the parsing and conversion of diverse neuromorphic file formats, shielding end-users from dependency conflicts by compiling heavy computational loads in Rust. In this session, Alexandre Marcireau walks through the practical steps of contributing to the codebase by building a ROSBag format decoder from scratch. By encapsulating high-performance Rust binaries within a Python API, Faery bypasses common Python dependency issues, offering a robust tool for processing fragmented event-based datasets.

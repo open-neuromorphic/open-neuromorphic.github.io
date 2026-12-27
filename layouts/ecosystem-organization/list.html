@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $dir := partialCached "logic/get-ecosystem-directory.html" . }}
   {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
   {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
@@ -367,7 +367,7 @@
       <div id="ecosystem-empty" class="hidden content-panel p-10 text-center mt-6">
         <p class="text-lg font-semibold mb-2">No organizations match your current filters.</p>
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Try clearing your search query or switching region/type filters.</p>
-        <button type="button" id="ecosystem-empty-reset" class="btn btn-new-primary btn-sm cursor-pointer">
+        <button type="button" id="ecosystem-empty-reset" class="btn btn-primary btn-sm cursor-pointer">
           Clear All Filters
         </button>
       </div>
@@ -375,7 +375,6 @@
       {{/* Community Contribution CTA */}}
       <div class="max-w-4xl mx-auto mt-14">
         {{ partial "components/content-contribute-cta.html" (dict
-          "ctx" .
           "icon" "solid share-nodes"
           "title" "Want Your Organization or Lab <span class=\"gradient-text\">Featured Here</span>?"
           "description" "Link your organization by publishing a citable Hardware or Software Guide entry, or partner with the ONR Research Collaboration Network to co-develop the open neuromorphic commons."
@@ -385,12 +384,8 @@
       </div>
     </div>
   </section>
+{{ end }}
 
-  {{ $dirJS := resources.Get "js/ecosystem-directory.js" }}
-  {{ if $dirJS }}
-    {{ if hugo.IsProduction }}
-      {{ $dirJS = $dirJS | minify | fingerprint }}
-    {{ end }}
-    <script src="{{ $dirJS.RelPermalink }}" {{ with $dirJS.Data.Integrity }}integrity="{{ . }}" {{ end }}defer></script>
-  {{ end }}
+{{ define "scripts" }}
+  {{ partialCached "helpers/page-script.html" "js/ecosystem-directory.js" "js/ecosystem-directory.js" }}
 {{ end }}

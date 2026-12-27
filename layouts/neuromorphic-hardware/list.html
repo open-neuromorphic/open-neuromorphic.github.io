@@ -1,11 +1,11 @@
 {{ define "main" }}
-{{ partial "page-header" . }}
+{{ partial "page-header.html" . }}
 {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
 
 <section class="section pt-8">
   <div class="container">
-    <div class="row gx-5 lg:items-stretch">
-      <div class="lg:col-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+      <div class="lg:col-span-8 min-w-0">
         <div class="prose dark:prose-invert max-w-none mb-12 text-center mx-auto">
           {{ if .Content }}
             {{ .Content }}
@@ -17,7 +17,19 @@
           {{ end }}
         </div>
 
-        {{ partial "components/hardware-list.html" . }}
+        {{ $hw := partialCached "logic/get-sorted-hardware.html" . }}
+        <ul class="list-none p-0">
+          {{ range $year := $hw.years }}
+          <li class="year-section mb-12">
+            <h2 class="text-3xl font-bold mb-6 pb-2 border-b border-border dark:border-darkmode-border text-center lg:text-left">{{ $year }}</h2>
+            <ul class="space-y-6 list-none p-0">
+              {{ range (index $hw.groups $year) }}
+              <li>{{ partial "components/hardware-card-wide.html" . }}</li>
+              {{ end }}
+            </ul>
+          </li>
+          {{ end }}
+        </ul>
 
         <div class="mt-12 mb-16">
           {{ partial "components/content-contribute-cta.html" (dict
@@ -30,7 +42,7 @@
         </div>
       </div>
 
-      <aside class="lg:col-4 mt-10 lg:mt-0">
+      <aside class="lg:col-span-4 mt-10 lg:mt-0">
         <div class="mb-6">
           {{ partial "components/og-preview.html" . }}
         </div>
@@ -42,7 +54,7 @@
 
     <div id="glossary" class="pt-12 max-w-4xl mx-auto">
       <h2 class="text-3xl font-bold text-center mb-8">Glossary of Terms</h2>
-      <details class="bg-theme-light dark:bg-darkmode-theme-light rounded-lg shadow-md p-6 group">
+      <details class="content-panel p-6 shadow-md group">
         <summary class="font-semibold text-xl text-dark dark:text-darkmode-dark list-none flex justify-between items-center cursor-pointer">
           <span>Click to expand/collapse glossary</span>
           <span aria-hidden="true" class="float-right transition-transform duration-300 text-2xl group-open:rotate-45">+</span>

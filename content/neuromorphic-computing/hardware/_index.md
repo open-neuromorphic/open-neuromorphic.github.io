@@ -4,7 +4,6 @@ description: Explore cutting-edge neuromorphic chips and architectures, featurin
 type: "neuromorphic-hardware"
 maintainers:
   - "justin-riddiough"
-  - "shashank-sharma"
 glossary:
 - term: Spiking Neural Network (SNN)
   definition: A type of artificial neural network that closely models the spiking behavior of biological neurons, utilizing discrete spikes or pulses of activity for information processing.

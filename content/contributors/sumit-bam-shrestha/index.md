@@ -1,7 +1,7 @@
 ---
 title: "Sumit Bam Shrestha"
 description: "Research scientist at Intel Labs, focusing on deep spiking neural networks. Contributor to the Lava software framework and Loihi hardware applications."
-image: "" # Photo needed: sumit-bam-shrestha.jpg or similar
+image: ""
 social:
   - icon: "fa fa-house"
     link: "https://www.intel.com/content/www/us/en/research/featured-researchers/sumit-bam-shrestha.html"

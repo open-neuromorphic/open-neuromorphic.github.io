@@ -1,6 +1,5 @@
 ---
 title: SNN-MLIR
-type: neuromorphic-software
 description: >-
   MLIR dialect for spiking neural networks, with a Python package that converts
   NIR graphs to dialect IR and C sources for a reference CPU runtime.

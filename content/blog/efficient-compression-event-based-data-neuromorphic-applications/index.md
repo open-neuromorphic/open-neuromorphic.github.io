@@ -11,6 +11,8 @@ author:
 image: file_read_benchmark.png
 tags: ["file encoding", "events", "event camera", "compression"]
 software_tags: ["expelliarmus", "tonic"]
+aliases:
+  - "/p/efficient-compression-for-event-based-data/"
 ---
 
 ## Datasets grow larger in size

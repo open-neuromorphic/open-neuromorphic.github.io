@@ -1,5 +1,6 @@
 {{ $past_events := hugo.Data.town_halls.past_events | default slice }}
 {{ if $past_events }}
+  {{- .Page.Store.Set "has_youtube" true -}}
   <div class="past-town-halls-section mt-12">
     <h2 class="text-3xl font-bold mb-8">Past Town Hall Recordings</h2>
     <div class="space-y-8">

@@ -1,0 +1,13 @@
+{{- if and (eq .Type "inline") (not .Page.Params.math) -}}
+  ${{ .Inner }}$
+{{- else -}}
+  {{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
+  {{- with try (transform.ToMath .Inner $opts) -}}
+    {{- with .Err -}}
+      {{- errorf "Unable to render math via transform.ToMath: %s (see %s)" . $.Position -}}
+    {{- else -}}
+      {{- $.Page.Store.Set "has_math" true -}}
+      {{- .Value -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -7,7 +7,6 @@ description: "Combining State Space Models with Spiking Neural Networks via a Ga
 upcoming_url: "https://teams.microsoft.com/l/meetup-join/19%3Ameeting_OTBkNTY5MjgtMjE3Ni00OTFmLWEwNzktN2QwZTU1NWIxNDc2%40thread.v2/0?context=%7B%22Tid%22%3A%22c152cb07-614e-4abb-818a-f035cfa91a77%22%2C%22Oid%22%3A%223f444780-d657-4917-993e-0f42adeff90e%22%7D"
 video: "RB11UYu7bFY"
 image: "banner.png"
-type: "student-talks"
 speaker_paper: "https://arxiv.org/abs/2401.00955"
 paper_license: "CC-BY-NC-SA"
 experience_tags:
@@ -17,12 +16,9 @@ expertise_tags:
   - machine-learning
   - snn
   - algorithms-learning
-content_source: "talk-summary"
-summary_points:
-  - "State Space Models (SSMs) treat recurrence as a convolution, allowing for parallel training while deploying iteratively like an SNN."
-  - "Standard spiking activations suffer from gradient saturation, but a Gated Spiking Unit (GSU) bypasses this issue using non-saturating identity functions."
-  - "Combining SSMs and SNNs enables the model to outperform Transformers on long-sequence benchmarks like the Long-Range Arena."
-  - "The model replaces dense vector-matrix multiplications with ternary operations to maintain energy efficiency without sacrificing accuracy."
+production_credits:
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Traditional Spiking Neural Networks (SNNs) and Recurrent Neural Networks (RNNs) suffer from iterative simulation bottlenecks, preventing them from leveraging GPU parallelism for long-sequence tasks. In this session, PhD student Matei Stan outlines a novel approach combining SNNs with structured State Space Models (SSMs). By substituting continuous nonlinearities in SSMs with spiking activations and utilizing a custom "Gated Spiking Unit" (GSU), the resulting architecture successfully trains in parallel while maintaining sparse, energy-efficient inference, outperforming standard Transformers on long-range dependency benchmarks.

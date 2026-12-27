@@ -1,6 +1,5 @@
 ---
 title: NeuroCUDA
-type: neuromorphic-software
 description: >-
   Python compiler that converts trained PyTorch ANNs into spiking neural
   networks, with NIR export, GPU/CPU backends and a Loihi 2 simulator.

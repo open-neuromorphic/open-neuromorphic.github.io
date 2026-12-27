@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $contactEmail := partial "helpers/site-link.html" "contact_email" }}
   {{ $discordInvite := partial "helpers/site-link.html" "discord_invite" }}
   {{ $supportersPage := site.GetPage "/supporters" }}
@@ -42,11 +42,11 @@
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <a href="mailto:{{ $contactEmail }}?subject=Open%20Neuromorphic%20Collaboration%20Network" class="btn btn-new-primary btn-sm !no-underline inline-flex items-center gap-1.5">
+          <a href="mailto:{{ $contactEmail }}?subject=Open%20Neuromorphic%20Collaboration%20Network" class="btn btn-primary btn-sm !no-underline inline-flex items-center gap-1.5">
             {{ partial "icon.html" (dict "style" "solid" "name" "envelope" "class" "w-3.5 h-3.5") }}
             <span>Start a Partnership</span>
           </a>
-          <a href="{{ $discordInvite }}" target="_blank" rel="noopener" class="btn btn-new-outline btn-sm !no-underline">
+          <a href="{{ $discordInvite }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm !no-underline">
             Join Discord
           </a>
         </div>

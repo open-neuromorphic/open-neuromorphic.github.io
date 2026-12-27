@@ -1,6 +1,5 @@
 ---
 title: Expelliarmus
-type: neuromorphic-software
 description: >-
   Expelliarmus decodes event camera data into NumPy arrays, supporting various
   formats and offering ease of use for researchers and developers.​

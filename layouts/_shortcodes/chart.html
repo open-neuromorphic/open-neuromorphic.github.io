@@ -1,3 +1,4 @@
+{{- .Page.Store.Set "has_chart" true -}}
 {{- $id := printf "%d" .Ordinal -}}
 {{- $rawData := .Get "data" | default "" -}}
 {{- $dataName := printf "%s.json" (strings.TrimSuffix ".json" $rawData) -}}
@@ -26,7 +27,8 @@
     {{ $lb := partial "helpers/resolve-lightbox-image.html" (dict "src" $mobileImage "ctx" $page) }}
     {{ $rendered := partial "image.html" (dict "src" $mobileImage "ctx" $page "alt" $alt) }}
     {{ if $lb.found }}
-      <a href="{{ $lb.url }}" class="glightbox lb-trigger no-style no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
+      {{ $page.Store.Set "has_lightbox" true }}
+      <a href="{{ $lb.url }}" class="glightbox lb-trigger no-underline not-prose block" data-gallery="page-gallery" data-type="image"{{ with $alt }} data-title="{{ . }}"{{ end }}>
         {{- $rendered -}}
       </a>
     {{ else }}

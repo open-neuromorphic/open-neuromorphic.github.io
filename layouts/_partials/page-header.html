@@ -5,10 +5,10 @@
   <div class="container">
     <div>
       <div class="flex flex-wrap items-center justify-between gap-y-2 mb-4">
-        {{ partial "components/breadcrumb" (dict "ctx" .) }}
+        {{ partial "components/breadcrumb.html" (dict "ctx" .) }}
         {{ partial "components/edit-page-link.html" . }}
       </div>
-      <h1 class="mb-3">{{ .Title | title }}</h1>
+      <h1 class="mb-3">{{ .Title }}</h1>
       <p class="mb-3">{{ .Description }}</p>
     </div>
   </div>

@@ -1,5 +1,5 @@
 {{- /* INPUT CONTRACT
-. (any) — gathers upcoming dated events and active recurring events
+. (any) — gathers upcoming dated events sorted ascending by start time
 OUTPUT: slice of event dicts sorted ascending by date
 */ -}}
 {{- $allUpcomingEvents := slice -}}
@@ -10,7 +10,6 @@ OUTPUT: slice of event dicts sorted ascending by date
   {{- $page := $entry.page -}}
   {{- $times := $entry.times -}}
   {{- $location := partial "helpers/resolve-event-url.html" $page -}}
-
   {{- $meta := index $eventsIndex.by_permalink $page.RelPermalink -}}
   {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
     "title" $page.Title
@@ -23,57 +22,13 @@ OUTPUT: slice of event dicts sorted ascending by date
     "time_zone" $times.zone_string
     "permalink" $page.RelPermalink
     "abs_permalink" $page.Permalink
-    "is_recurring" false
     "authors" (partial "helpers/to-slice.html" $page.Params.author)
     "image" $page.Params.image
     "event_type" $meta.label
     "event_type_section" $meta.section
     "location_url" $location
     "official_gcal" $page.Params.official_gcal
-    ) -}}
+  ) -}}
 {{- end -}}
 
-{{- $recurringEventData := hugo.Data.recurring_events.events -}}
-{{- range $recurringEventData -}}
-  {{- if .active -}}
-    {{- $next := partial "logic/get-next-occurrence-date.html" . -}}
-    {{- $detailsLink := partial "helpers/resolve-link.html" (dict "url" (.details_page_link | default "")) -}}
-    {{- $relLink := $detailsLink.url -}}
-    {{- $absLink := $detailsLink.url -}}
-    {{- if $detailsLink.page -}}
-      {{- $relLink = $detailsLink.page.RelPermalink -}}
-      {{- $absLink = $detailsLink.page.Permalink -}}
-    {{- else if eq $relLink "#" -}}
-      {{- $relLink = .location_url | default site.Home.RelPermalink -}}
-      {{- $absLink = .location_url | default site.Home.Permalink -}}
-    {{- else if not $detailsLink.is_external -}}
-      {{- $absLink = (strings.TrimPrefix "/" .details_page_link) | absURL -}}
-    {{- end -}}
-
-    {{- $meta := index $eventsIndex.types_by_id .id | default (dict "id" .id "label" (.id | humanize | title) "section" (.details_page_link | default "")) -}}
-
-    {{- $allUpcomingEvents = $allUpcomingEvents | append (dict
-      "title" .title
-      "description" .description
-      "date" $next.start
-      "raw_start" $next.start
-      "raw_end" $next.end
-      "start_time" ($next.start.Format "3:04 PM")
-      "end_time" ($next.end.Format "3:04 PM")
-      "time_zone" $next.zone_string
-      "permalink" $relLink
-      "abs_permalink" $absLink
-      "is_recurring" true
-      "host" .host
-      "location_name" .location_name
-      "location_url" .location_url
-      "image" .image
-      "event_type" $meta.label
-      "event_type_section" $meta.section
-      "official_gcal" ""
-      ) -}}
-  {{- end -}}
-{{- end -}}
-
-{{- $sortedAllUpcomingEvents := sort $allUpcomingEvents "date" "asc" -}}
-{{- return $sortedAllUpcomingEvents -}}
+{{- return (sort $allUpcomingEvents "date" "asc") -}}

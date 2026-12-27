@@ -1,0 +1,26 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of canonical organizations from data/organizations.toml
+OUTPUT: dict — all (slice), by_slug (slug -> org dict), by_name (lowercase name/alias -> org dict)
+*/ -}}
+{{- $all := slice -}}
+{{- $s := newScratch -}}
+
+{{- range $org := (hugo.Data.organizations.organizations | default slice) -}}
+  {{- if and $org.slug $org.name -}}
+    {{- $all = $all | append $org -}}
+    {{- $s.SetInMap "bySlug" $org.slug $org -}}
+    {{- $s.SetInMap "byName" (lower $org.name) $org -}}
+    {{- range ($org.aliases | default slice) -}}
+      {{- $a := strings.TrimSpace (string .) -}}
+      {{- if ne $a "" -}}
+        {{- $s.SetInMap "byName" (lower $a) $org -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "all" $all
+  "by_slug" ($s.Get "bySlug" | default dict)
+  "by_name" ($s.Get "byName" | default dict)
+) -}}

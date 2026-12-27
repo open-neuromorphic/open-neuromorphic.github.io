@@ -6,7 +6,7 @@ draft: false
 role_type: "Content Curation & Domain Expertise"
 time_commitment: "3-5 hours/month"
 contact: "openneuromorphic+contact@gmail.com"
-initiative_tags: ["hardware-directory", "website-development"]
+initiative_tags: ["hardware-directory", "software-directory", "website-development"]
 ---
 
 ## Role Overview

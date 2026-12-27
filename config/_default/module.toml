@@ -1,4 +1,2 @@
 [hugoVersion]
-extended = true
-min = "0.163.3"
-
+min = "0.173.1"

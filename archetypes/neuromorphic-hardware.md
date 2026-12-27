@@ -4,19 +4,13 @@ product_name: "{{ replace .Name "-" " " | title }}"
 description: "Explore [Hardware Name] by [Manufacturer], a neuromorphic chip designed for [key application like 'real-time AI processing' or 'low-power edge computing'] featuring [unique characteristic like 'on-chip learning']."
 image: "hardware-image.png"
 draft: true
-active_product: true
-type: "neuromorphic-hardware"
+# type: "neuromorphic-hardware" is inherited via section cascade
+org_slug: "manufacturer-slug" # Canonical slug from data/organizations.toml (supplies org name, website, social links)
 
 organization:
-  group_name: "Optional Research Group Name"
-  org_logo: "manufacturer-logo.png"
-  org_name: "Manufacturer/Organization Name"
-  org_website: "https://manufacturer.com"
+  # group_name: "Optional Research Group Name"
+  org_logo: "manufacturer-logo.png" # Optional when logo is set in data/organizations.toml
   product_page_link: "https://manufacturer.com/product-page"
-  social_media_links:
-    linkedin: "https://linkedin.com/company/manufacturer"
-    twitter: "https://twitter.com/manufacturer_handle"
-    wikipedia: "https://en.wikipedia.org/wiki/HardwareName"
 
 product:
   announced_date: "YYYY-MM-DD"
@@ -36,6 +30,7 @@ product:
     announced: true
     released: true
     retired: false
+# software_tags: [] # Optional related software folder slugs
 summary: "A slightly more detailed summary than the meta description (2-3 sentences). This appears on the hardware list page. What makes this hardware notable at a glance?"
 ---
 

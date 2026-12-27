@@ -2,13 +2,11 @@
 title: "The ELM Neuron: An Expressive and Efficient Cortical Neuron Model Can Solve Long-Horizon Tasks"
 author:
   - "aaron-spieler"
-  - "gregor-lenz"
 date: 2024-02-27
 draft: false
 video: q0shX-zCk4c
 image: elm-neuron-expressive-leaky-memory.png
 description: "The Expressive Leaky Memory (ELM) neuron leverages few memory states and nonlinear dendritic processing to solve long-horizon tasks efficiently."
-type: workshops
 experience_tags:
   - researcher
   - advanced
@@ -16,12 +14,11 @@ expertise_tags:
   - neuroscience
   - snn
   - algorithms-learning
-content_source: "talk-summary"
-summary_points:
-  - "The ELM neuron is a phenomenological model mimicking the sophisticated, nonlinear dendritic integration of biological cortical pyramidal neurons."
-  - "It uses a vector of slowly decaying leaky memory states combined with a Multi-Layer Perceptron (MLP) for integration."
-  - "The model fits complex biophysical input-output relationships using three orders of magnitude fewer parameters than standard TCNs."
-  - "ELM outperforms LSTMs and Transformers on demanding temporal benchmarks like Pathfinder-X and a concatenated Spiking Heidelberg Digits task."
+production_credits:
+  - name: "gregor-lenz"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Biological cortical neurons are remarkably sophisticated computational devices, temporally integrating their vast synaptic input over an intricate dendritic tree, subject to complex, nonlinearly interacting internal biological processes. With the aim to explore the computational implications of leaky memory units and nonlinear dendritic processing, the Expressive Leaky Memory (ELM) neuron model was introduced as a biologically inspired phenomenological model of a cortical neuron. Remarkably, by exploiting a few slowly decaying memory-like hidden states and two-layered nonlinear integration of synaptic input, the ELM neuron can accurately match biophysical input-output relationships with under ten thousand trainable parameters.

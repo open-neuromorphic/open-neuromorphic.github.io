@@ -1,6 +1,6 @@
 ---
 title: Axon SDK
-type: neuromorphic-software
+org_slug: "neucom"
 description: >-
   Python Toolkit for Spiking Neural Networks and general purpose Neuromorphic
   Computing

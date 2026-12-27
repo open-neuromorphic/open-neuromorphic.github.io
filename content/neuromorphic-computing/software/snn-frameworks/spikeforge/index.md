@@ -1,6 +1,6 @@
 ---
 title: spikeforge
-type: neuromorphic-software
+org_slug: "capsize-llc"
 description: >-
   Python toolkit built on snnTorch and PyTorch for training spiking neural
   networks, with NIR export and drift validation, deployment reporting, and a

@@ -1,29 +1,49 @@
 {{/* INPUT CONTRACT
-people       (slice)  required — list of dicts with name, optional role and contributor_slug
+people       (slice)  required — list of dicts with name, optional role and slug
 role_default (string) optional — fallback role label
 */}}
 {{ $people := .people }}
 {{ $role_default := .role_default | default "" }}
 
 {{ if $people }}
-<div class="my-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+{{ $count := len $people }}
+{{ $gridClass := "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" }}
+{{ if eq $count 1 }}
+  {{ $gridClass = "grid-cols-1 max-w-sm mx-auto" }}
+{{ else if eq $count 2 }}
+  {{ $gridClass = "grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto" }}
+{{ else if eq $count 3 }}
+  {{ $gridClass = "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto" }}
+{{ end }}
+<div class="my-8 grid {{ $gridClass }} gap-6">
   {{ range $people }}
-  {{ $contrib := partial "helpers/resolve-contributor.html" (.contributor_slug | default .name) }}
-  {{ if $contrib.page }}
-  {{ partial "components/author-card.html" (dict "ctx" $contrib.page "variant" "compact" "role_override" (.role | default $role_default) "hide_contributions_info" true) }}
-  {{ else }}
-  <div class="author-card-compact">
-    <div class="mx-auto author-card__image author-card__image--compact author-card__image-placeholder">
-      {{ partial "icon.html" (dict "style" "solid" "name" "user" "class" "text-3xl text-gray-400 dark:text-gray-500") }}
+    {{ $contrib := partial "helpers/resolve-contributor.html" (.slug | default .name) }}
+    {{ $displayName := cond (not $contrib.page) (.name | default $contrib.name) $contrib.name }}
+    {{ $displayRole := .role | default $role_default }}
+    <div class="author-card author-card-compact flex-grow">
+      <div class="author-card__image-wrapper">
+        {{ partial "components/avatar.html" (dict
+          "contrib" $contrib
+          "name" $displayName
+          "fill" "100x100"
+          "class" "mx-auto author-card__image author-card__image--compact"
+          "placeholder_class" "author-card__image-placeholder"
+          "icon_class" "text-3xl text-gray-400 dark:text-gray-500"
+          "initials_class" "text-2xl font-bold"
+          "title" ""
+        ) }}
+      </div>
+      <h4 class="author-card__title !text-xl !font-bold author-card__title--compact">
+        {{ if $contrib.page }}
+          <a href="{{ $contrib.page.RelPermalink }}" class="hover:underline">{{ $displayName }}</a>
+        {{ else }}
+          {{ $displayName }}
+        {{ end }}
+      </h4>
+      {{ with $displayRole }}
+        <p class="author-card__role author-card__role--compact">{{ . }}</p>
+      {{ end }}
     </div>
-    <h4 class="mb-1 text-lg font-semibold">{{ .name }}</h4>
-    {{ $display_role := .role | default $role_default }}
-    {{ if $display_role }}
-    <p class="author-card__role author-card__role--compact">{{ $display_role }}</p>
-    {{ end }}
-    <p class="text-xs text-red-500 mt-1 italic">(Contributor profile not found)</p>
-  </div>
-  {{ end }}
   {{ end }}
 </div>
 {{ else }}

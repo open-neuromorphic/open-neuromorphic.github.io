@@ -1,6 +1,5 @@
 ---
 title: Dendrify
-type: neuromorphic-software
 description: >-
   Enables users to generate reduced compartmental neuron models with
   biologically relevant dendritic and synaptic properties.

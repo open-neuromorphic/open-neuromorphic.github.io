@@ -1,6 +1,5 @@
 ---
 title: Faery
-type: neuromorphic-software
 description: >-
   A modern, fast, and friendly Python library for processing event-based camera
   data, with a focus on streaming and interoperability.

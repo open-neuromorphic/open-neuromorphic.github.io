@@ -4,34 +4,14 @@ OUTPUT: dict — page (Page|nil), name (string), slug (string), image_resource (
 */ -}}
 {{- $input := . | default "" -}}
 {{- $idx := partialCached "logic/get-contributor-index.html" . -}}
-{{- $page := "" -}}
-
-{{- with index $idx.by_slug $input -}}
-  {{- $page = . -}}
+{{- $entry := index $idx.by_slug $input -}}
+{{- if not $entry -}}
+  {{- $entry = index $idx.by_title (lower $input) -}}
 {{- end -}}
-{{- if not $page -}}
-  {{- with index $idx.by_title (lower $input) -}}
-    {{- $page = . -}}
-  {{- end -}}
+{{- if not $entry -}}
+  {{- $entry = index $idx.by_slug ($input | urlize) -}}
 {{- end -}}
-{{- if not $page -}}
-  {{- with index $idx.by_slug ($input | urlize) -}}
-    {{- $page = . -}}
-  {{- end -}}
+{{- if not $entry -}}
+  {{- $entry = dict "page" "" "name" $input "slug" ($input | urlize) "image_resource" "" -}}
 {{- end -}}
-
-{{- $slug := "" -}}
-{{- $name := $input -}}
-{{- if $page -}}
-  {{- $slug = partial "helpers/page-slug.html" $page -}}
-  {{- $name = $page.Title -}}
-{{- else -}}
-  {{- $slug = $input | urlize -}}
-{{- end -}}
-
-{{- $image := "" -}}
-{{- if and $page $page.Params.image -}}
-  {{- with $page.Resources.GetMatch $page.Params.image -}}{{- $image = . -}}{{- end -}}
-{{- end -}}
-
-{{- return (dict "page" $page "name" $name "slug" $slug "image_resource" $image) -}}
+{{- return $entry -}}

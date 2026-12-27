@@ -1,6 +1,5 @@
 ---
 title: NeuroTorch
-type: neuromorphic-software
 description: >-
   PyTorch based library combining machine learning and neuroscience through
   spiking and biologically inspired neural dynamics.

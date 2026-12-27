@@ -6,7 +6,7 @@ date: {{ .Date }}
 description: "A description of this valuable community resource."
 image: "resource-logo.png" # Main logo or banner for the resource (place in this folder)
 draft: true
-type: "community-resources" # Do not change
+# type: "community-resources" is inherited via section cascade
 video: "" # Optional: YouTube video ID for an introductory video.
 
 # Resource Details:

@@ -1,18 +1,10 @@
 ---
-active_product: true
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ODIN'
-type: neuromorphic-hardware
+org_slug: "charlotte-frenkel"
 image: odin.png
 organization:
-  group_name: null
   org_logo: null
-  org_name: Charlotte Frenkel
-  org_website: null
   product_page_link: 'https://github.com/ChFrenkel/ODIN/'
-  social_media_links:
-    linkedin: 'https://www.linkedin.com/in/cfrenkel/'
-    twitter: 'https://twitter.com/C_Frenkel/'
-    wikipedia: null
 product:
   announced_date: 2019-01-01T00:00:00.000Z
   applications: General-purpose experimentation platform for bio-inspired edge computing.

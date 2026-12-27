@@ -18,5 +18,3 @@ draft: false
 image: alexandre-marcireau.png
 ---
 Alexandre Marcireau is a lecturer in neuromorphic systems at the University of Manchester and the Technical Chair on Open Neuromorphic's Core Leadership Team (2026). He specialises in event-based vision algorithms and embedded neuromorphic systems. He contributes to multiple open-source software projects, in particular neuromorphic-drivers and faery.
-
-https://scholar.google.com/citations?user=43KBWgoAAAAJ

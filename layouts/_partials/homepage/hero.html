@@ -11,13 +11,13 @@
     </p>
     <div class="flex flex-wrap items-center justify-center gap-4">
       {{ with site.GetPage "neuromorphic-computing" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-primary !px-6 !py-3 !text-base !rounded-lg inline-flex items-center justify-center gap-2 !no-underline">
+        <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg inline-flex items-center justify-center gap-2">
           <span>Explore Resources</span>
           {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.875rem" "height" "0.875rem") }}
         </a>
       {{ end }}
       {{ with site.GetPage "getting-involved" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary !px-6 !py-3 !text-base !rounded-lg inline-flex items-center justify-center !no-underline">
+        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg inline-flex items-center justify-center">
           Get Involved
         </a>
       {{ end }}

@@ -1,7 +1,6 @@
 ---
 title: TENNLab FPGA
-type: neuromorphic-software
-organization: university-of-tennessee
+org_slug: "university-of-tennessee"
 description: >-
   FPGA implementation of UTK TENNLab RISP spiking neural networks, with a
   Python package to generate HDL, load networks, and run them on FPGA boards.

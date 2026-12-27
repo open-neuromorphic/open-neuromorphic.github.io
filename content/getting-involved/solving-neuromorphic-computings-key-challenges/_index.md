@@ -26,8 +26,8 @@ While not required for selection, we still recommend using tags like `good first
 #### Step 2: Connect Your Repository
 To list your project on this board, reach out to us so we can add your GitHub repository to `data/community_projects.toml`:
 
--   **Contact Us:** Message a **Core Leadership Team member** on our [Discord server](https://discord.gg/aPFsSRA7Nf) or email us at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com).
+-   **Contact Us:** Message a **Core Leadership Team member** on our [Discord server](site-link:discord_invite) or email us at [openneuromorphic+contact@gmail.com](site-link:contact_email).
 -   **Share Your Repository:** Provide your GitHub repository (`owner/repo`) and a brief project description.
 {{< /details >}}
 
-For real-time discussion and collaboration, join us on the [Open Neuromorphic Discord server](https://discord.gg/aPFsSRA7Nf).
+For real-time discussion and collaboration, join us on the [Open Neuromorphic Discord server](site-link:discord_invite).

@@ -2,24 +2,20 @@
 title: "Hands-on with Xylo and Rockpool"
 author:
   - "dylan-muir"
-  - "jason-eshraghian"
 date: 2023-04-26
 description: "The SynSense Xylo hardware and Rockpool toolchain enable the efficient training and direct deployment of spiking neural networks for audio classification."
 video: WsAqVuQ3B-I
 image: hands-on-xylo-rockpool.png
 speaker_slides: https://github.com/synsense/OpenNeuromorphic_26042023/raw/main/slides.pdf
 speaker_code: https://github.com/synsense/OpenNeuromorphic_26042023
-type: workshops
 software_tags: ["rockpool", "tonic"]
 hardware_tags: ["xylo-synsense", "speck-synsense"]
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["snn", "machine-learning", "digital-hardware", "software"]
 field_of_application_tags: ["consumer-electronics", "iot"]
-summary_points:
-  - Rockpool provides a high-level, PyTorch- and JAX-compatible API for training and deploying SNNs.
-  - Xylo is a synchronous digital neuromorphic chip optimized for 1D signal processing, operating on under a milliwatt of power.
-  - Tonic is utilized to streamline the loading and spatial down-sampling of neuromorphic event datasets.
-  - The session demonstrates the full workflow, from floating-point training to 8-bit quantization and real-time hardware inference.
+production_credits:
+  - name: "jason-eshraghian"
+    role: "Host"
 ---
 
 Neuromorphic hardware promises extreme energy efficiency, but utilizing that hardware effectively requires an accessible, high-level software bridge. This session introduces the Rockpool Python toolchain and demonstrates how it simplifies the process of training and mapping Spiking Neural Networks (SNNs) to SynSense's Xylo architecture. Unlike vision-focused chips, Xylo is specifically tailored for natural, one-dimensional temporal signals like audio and bio-signals, processing inference in real-time on mere microwatts of power.

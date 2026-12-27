@@ -1,7 +1,7 @@
 ---
 title: "Petruț Bogdan"
 description: "Software developer at Innatera, active in the neuromorphic community. Contributes to Faery, explores hardware-software co-design (Innatera, NIR)."
-image: "petrut-bogdan.jpeg" # To be replaced with "petrut-bogdan.jpg" or similar
+image: "petrut-bogdan.jpeg"
 social:
   - icon: "fa-brands fa-linkedin"
     link: "https://www.linkedin.com/in/petrutbogdan"

@@ -1,6 +1,5 @@
 ---
 title: AEStream
-type: neuromorphic-software
 description: >-
   AEStream is a tool for transmitting event data efficiently, supporting diverse
   inputs/outputs and integrating with Python and C++ libraries.

@@ -17,7 +17,7 @@ yarn.lock
 .idea
 /tmp/ogImageData.json
 /tmp/output_full.txt
-/tmp/
+tmp/
 .env
 
 # Ignore generated OG images and cache files
@@ -25,10 +25,21 @@ content/**/*-og-*.jpg
 static/images/og-image-*.jpg
 tmp/og-cache-manifest.json
 /data/github_stars.json
+/data/discord_stats.json
 /ai_context.md
 /.cache/
 
 __pycache__/
 *.pyc
 /data/fetched_issues.json
-/onm_website_hugo_*_bundle.*
+
+# AI context bundles and local virtualenvs
+onm_website_hugo_*_bundle.*
+onm_*_bundle.*
+*_bundle.txt
+*_bundle.json
+*_bundle.md
+.venv/
+venv/
+
+data/site_graph.json

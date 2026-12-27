@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{ partial "page-header" . }}
+  {{ partial "page-header.html" . }}
   {{ $dir := partialCached "logic/get-ecosystem-directory.html" . }}
   {{ $platinum := hugo.Data.supporters.platinum }}
   {{ $gold := hugo.Data.supporters.gold }}
@@ -18,12 +18,12 @@
         </div>
         <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
           {{ if $collabPage }}
-            <a href="{{ $collabPage.RelPermalink }}" class="btn btn-new-primary btn-sm !no-underline inline-flex items-center gap-1.5">
+            <a href="{{ $collabPage.RelPermalink }}" class="btn btn-primary btn-sm !no-underline inline-flex items-center gap-1.5">
               <span>Join the Collaboration Network</span>
               {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3.5 h-3.5") }}
             </a>
           {{ end }}
-          <a href="#sponsorship" class="btn btn-new-outline btn-sm !no-underline">
+          <a href="#sponsorship" class="btn btn-outline-primary btn-sm !no-underline">
             Financial &amp; Program Sponsorship
           </a>
         </div>
@@ -217,7 +217,7 @@
               </div>
             </div>
             {{ if $collabPage }}
-              <a href="{{ $collabPage.RelPermalink }}#open-source-projects" class="btn btn-new-outline btn-sm w-full text-center !no-underline">
+              <a href="{{ $collabPage.RelPermalink }}#open-source-projects" class="btn btn-outline-primary btn-sm w-full text-center !no-underline">
                 Project Track &amp; Badge Snippets →
               </a>
             {{ end }}
@@ -252,7 +252,7 @@
               </div>
             </div>
             {{ if $collabPage }}
-              <a href="{{ $collabPage.RelPermalink }}#academic-labs" class="btn btn-new-primary btn-sm w-full text-center !no-underline">
+              <a href="{{ $collabPage.RelPermalink }}#academic-labs" class="btn btn-primary btn-sm w-full text-center !no-underline">
                 Lab &amp; Consortium Offer Details →
               </a>
             {{ end }}
@@ -286,7 +286,7 @@
                 </div>
               </div>
             </div>
-            <a href="#sponsorship" class="btn btn-new-outline btn-sm w-full text-center !no-underline">
+            <a href="#sponsorship" class="btn btn-outline-primary btn-sm w-full text-center !no-underline">
               See Sponsorship Details ↓
             </a>
           </div>
@@ -306,7 +306,7 @@
               Financial and in-kind sponsorships sustain our open infrastructure and educational events while preserving full community editorial independence.
             </p>
           </div>
-          <a href="mailto:{{ $contactEmail }}" class="btn btn-new-primary btn-sm shrink-0 !no-underline inline-flex items-center gap-1.5 self-start md:self-auto">
+          <a href="mailto:{{ $contactEmail }}" class="btn btn-primary btn-sm shrink-0 !no-underline inline-flex items-center gap-1.5 self-start md:self-auto">
             {{ partial "icon.html" (dict "style" "solid" "name" "envelope" "class" "w-3.5 h-3.5") }}
             <span>Contact the Team</span>
           </a>

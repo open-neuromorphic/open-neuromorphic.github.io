@@ -1,6 +1,5 @@
 ---
 title: Slax
-type: neuromorphic-software
 description: >-
   JAX and Flax library of learning rules and gradient approximations for
   training spiking neural networks. NIR import and export exist in the

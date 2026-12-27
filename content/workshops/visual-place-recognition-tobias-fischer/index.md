@@ -2,21 +2,18 @@
 title: "Advances in Neuromorphic Visual Place Recognition"
 author:
   - "tobias-fischer"
-  - "jason-eshraghian"
 date: 2024-04-18
 description: "Sampling a tiny subset of high-variance event pixels allows robotic visual place recognition systems to successfully operate with low latency and minimal storage."
 draft: false
 video: dTE6eDzwSJU
 image: advances-in-neuromorphic-visual-place-rec.png
-type: "workshops"
 experience_tags: ["researcher", "practitioner"]
 expertise_tags: ["robotics", "computer-vision", "sensory"]
-content_source: "talk-summary"
-summary_points:
-  - "Visual place recognition matches query event streams to reference maps to localize robots in changing environments."
-  - "Sampling a tiny, intelligently selected subset of high-variance pixels drastically reduces computational and storage costs."
-  - "Instead of reconstructing full conventional frames, a sliding window of events calculates the sum of absolute differences in real-time."
-  - "Ensembling spiking neural networks significantly boosts place recognition performance compared to conventional approaches."
+production_credits:
+  - name: "jason-eshraghian"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 For autonomous robots to navigate complex environments, they must be able to recognize previously visited locations despite drastic changes in lighting, weather, or viewpoint. Conventional visual place recognition relies on processing full, high-resolution camera frames through deep neural networks, which is computationally expensive and slow. In this session, Tobias Fischer demonstrates how utilizing event-based vision and extreme spatial subsampling allows robotic systems to localize themselves with near-instant latency and minimal storage overhead.

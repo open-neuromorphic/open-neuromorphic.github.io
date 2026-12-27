@@ -1,0 +1,88 @@
+[[core_leadership_team]]
+slug = "justin-riddiough"
+role = "Governance Chair"
+since = "2026-02-08"
+
+[[core_leadership_team]]
+slug = "alexandre-marcireau"
+role = "Technical Chair"
+since = "2026-02-08"
+
+[[core_leadership_team]]
+slug = "effiong-blessing"
+role = "Operations Chair"
+since = "2026-02-08"
+
+[[past_leadership_terms]]
+term = "2025–2026 Term (Inaugural Executive Committee)"
+since = "2025-05-18"
+until = "2026-02-08"
+
+[[past_leadership_terms.officers]]
+slug = "jens-e-pedersen"
+role = "Chair"
+
+[[past_leadership_terms.officers]]
+slug = "justin-riddiough"
+role = "Vice-Chair"
+
+[[past_leadership_terms.officers]]
+slug = "danny-rosen"
+role = "Secretary"
+
+[[voting_members]]
+slug = "gregor-lenz"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "fabrizio-ottati"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "jason-eshraghian"
+role = "Founder & Voting Member"
+
+[[voting_members]]
+slug = "justin-riddiough"
+
+[[voting_members]]
+slug = "alexandre-marcireau"
+
+[[voting_members]]
+slug = "effiong-blessing"
+
+[[voting_members]]
+slug = "jens-e-pedersen"
+
+[[voting_members]]
+slug = "danny-rosen"
+
+[[voting_members]]
+slug = "giulia-dangelo"
+
+[[voting_members]]
+name = "Ramashish Gaurav"
+
+[[voting_members]]
+slug = "dylan-muir"
+
+[[voting_members]]
+slug = "michael-furlong"
+
+[[voting_members]]
+slug = "james-knight"
+
+[[voting_members]]
+slug = "alexander-hadjiivanov"
+
+[[founders]]
+slug = "fabrizio-ottati"
+member_id = 1
+
+[[founders]]
+slug = "gregor-lenz"
+member_id = 2
+
+[[founders]]
+slug = "jason-eshraghian"
+member_id = 3

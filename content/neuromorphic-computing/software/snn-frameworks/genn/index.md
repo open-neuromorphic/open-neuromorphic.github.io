@@ -1,6 +1,5 @@
 ---
 title: GeNN
-type: neuromorphic-software
 description: >-
   Simulator for SNN models focusing on networks, not on individual neuron
   morphology. Optimised for accelerated simulations on computational backends

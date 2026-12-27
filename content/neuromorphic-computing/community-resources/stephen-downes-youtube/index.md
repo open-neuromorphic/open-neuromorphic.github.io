@@ -4,7 +4,6 @@ date: 2025-08-24
 description: "Explore the work of Stephen Downes, a key figure in online learning and connectivism, whose insights on networked learning influenced the design philosophy of the Open Neuromorphic website."
 image: "connectivism.png"
 draft: false
-type: "community-resources"
 video: "xVB7kn4_atU"
 resource_type: "YouTube Channel / Educational Resource"
 website: "https://www.youtube.com/@StephenDownes"

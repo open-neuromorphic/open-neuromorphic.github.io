@@ -1,7 +1,7 @@
 ---
 title: "Mathis Richter"
 description: "Research Scientist at Intel Neuromorphic Computing Lab, leading Application Software team for neuromorphic tech. PhD in neural process models of cognition."
-image: "" # To be replaced with "mathis-richter.jpg" or similar
+image: ""
 social:
   - icon: "fa-brands fa-linkedin"
     link: "https://www.linkedin.com/in/mathis-richter/"

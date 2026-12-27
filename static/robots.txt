@@ -1,4 +1,5 @@
 User-agent: *
-Disallow: /*.json
+Allow: /
 
-Sitemap: http://open-neuromorphic.org/sitemap.xml
+Sitemap: https://open-neuromorphic.org/sitemap.xml
+Sitemap: https://open-neuromorphic.org/video-sitemap.xml

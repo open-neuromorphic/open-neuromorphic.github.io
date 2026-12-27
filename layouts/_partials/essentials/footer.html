@@ -22,7 +22,7 @@
         <ul class="social-icons flex justify-center md:justify-start space-x-3">
           {{ range hugo.Data.social.main }}
             <li>
-              <a target="_blank" aria-label="{{ .name }}" rel="nofollow noopener" href="{{ .link | safeURL }}" class="bg-gray-700 hover:bg-primary dark:hover:bg-darkmode-primary text-white">
+              <a target="_blank" aria-label="{{ .name }}" rel="nofollow noopener" href="{{ .link | safeURL }}" class="transition-colors duration-200">
                 {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
                 {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name) }}
               </a>
@@ -42,11 +42,11 @@
           <nav aria-label="{{ .aria_label }}">
             <ul class="footer-link-list">
               {{ range .menu.ByWeight }}
-                {{ $r := partial "helpers/resolve-link.html" (dict "url" .URL) }}
+                {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
                 <li>
-                  <a href="{{ $r.url }}" class="footer-link" {{ if $r.is_external }}target="_blank" rel="noopener"{{ end }}>
+                  <a href="{{ .URL }}" class="footer-link" {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}>
                     {{- .Name -}}
-                    {{- if $r.is_external -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
+                    {{- if $isExternal -}}{{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block align-baseline ml-1 h-[0.8em] w-[0.8em]") -}}{{- end -}}
                   </a>
                 </li>
               {{ end }}
@@ -58,7 +58,7 @@
 
     <div class="footer-bottom-bar">
       <p>
-        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic | Site Built By: <a href="https://visioninit.dev">VisionInit</a>
+        &copy; {{ if gt now.Year 2026 }}2026 - {{ now.Year }}{{ else }}2026{{ end }} Open Neuromorphic
       </p>
       <p class="mt-2">
         Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="hover:underline">CC BY-SA 4.0</a> unless otherwise noted.

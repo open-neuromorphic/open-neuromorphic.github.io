@@ -1,0 +1,33 @@
+{{- /* INPUT CONTRACT
+kind (string) required — "person" | "software" | "hardware" | "initiative" | "blog" | "research-paper" | "resource" | "volunteer" | "event" | "organization"
+page (Page)   optional — target Hugo Page (required for all page-backed kinds)
+slug (string) optional — canonical organization slug when kind is "organization"
+OUTPUT: string — canonical Schema.org / KnowledgeGraph @id IRI
+*/ -}}
+{{- $kind := lower (string (.kind | default "")) -}}
+{{- $page := .page -}}
+{{- $id := "" -}}
+{{- if eq $kind "organization" -}}
+  {{- $slug := strings.TrimSpace (string (.slug | default "")) -}}
+  {{- if $slug -}}
+    {{- $id = printf "%sorganizations/#%s" site.BaseURL $slug -}}
+  {{- end -}}
+{{- else if $page -}}
+  {{- if eq $kind "event" -}}
+    {{- $eventCols := partialCached "logic/get-event-collections.html" $page -}}
+    {{- $times := index $eventCols.times_by_permalink $page.RelPermalink -}}
+    {{- if not $times -}}
+      {{- $times = partialCached "logic/get-event-times.html" $page (cond (ne $page.RelPermalink "") $page.RelPermalink $page.Title) -}}
+    {{- end -}}
+    {{- $frag := cond $times.is_upcoming "event" (cond (ne ($page.Params.video | default "") "") "video" "article") -}}
+    {{- $id = printf "%s#%s" $page.Permalink $frag -}}
+  {{- else -}}
+    {{- $fragMap := dict
+      "person" "person" "software" "software" "hardware" "hardware" "initiative" "initiative"
+      "blog" "blogposting" "research-paper" "scholarlyarticle" "resource" "resource" "volunteer" "volunteer"
+    -}}
+    {{- $frag := index $fragMap $kind | default $kind -}}
+    {{- $id = printf "%s#%s" $page.Permalink $frag -}}
+  {{- end -}}
+{{- end -}}
+{{- return $id -}}

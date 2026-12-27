@@ -1,0 +1,5 @@
+{{- /* INPUT CONTRACT
+. (string) required — production_credits[].role string
+OUTPUT: bool — true when role denotes a host or co-host
+*/ -}}
+{{- return (and . (findRE `(?i)\b(co-?)?host\b` (string .))) -}}

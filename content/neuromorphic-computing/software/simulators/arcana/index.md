@@ -1,6 +1,5 @@
 ---
 title: ARCANA
-type: neuromorphic-software
 description: >-
   PyTorch simulator of the DPI neuron and synapse circuits of the DYNAP-SE
   chip, including device mismatch, for training networks to deploy on it.

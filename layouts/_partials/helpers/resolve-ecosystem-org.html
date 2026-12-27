@@ -1,0 +1,13 @@
+{{- /* INPUT CONTRACT
+. (string) required — organization slug (Ecosystem Directory slug or canonical data/organizations.toml org_slug)
+OUTPUT: dict — found, slug, permalink, entry
+*/ -}}
+{{- $slug := strings.TrimSpace (string (. | default "")) -}}
+{{- $result := dict "found" false "slug" "" "permalink" "" "entry" nil -}}
+{{- if $slug -}}
+  {{- $dir := partialCached "logic/get-ecosystem-directory.html" . -}}
+  {{- with index $dir.by_slug $slug -}}
+    {{- $result = dict "found" true "slug" .slug "permalink" .permalink "entry" . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,22 +1,27 @@
+{{ define "pre_head" }}
+  {{- $p := .Paginate .RegularPages -}}
+  {{- .Store.Set "page_number" $p.PageNumber -}}
+  {{- if gt $p.PageNumber 1 -}}{{- .Store.Set "canonical_url" ($p.URL | absURL) -}}{{- end -}}
+{{ end }}
 {{ define "main" }}
-{{ partial "page-header" . }}
+{{ partial "page-header.html" . }}
 
 <section class="section pt-8">
   <div class="container">
-    <div class="row lg:items-stretch">
-      <div class="lg:col-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+      <div class="lg:col-span-8 min-w-0">
         <div class="content mb-8">
           {{ .Content }}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {{ $paginator := .Paginate .RegularPages }}
+          {{ $paginator := .Paginator }}
           {{ range $paginator.Pages }}
-            {{ .Render "card" }}
+            {{ partial "onr/update-card.html" . }}
           {{ end }}
         </div>
         {{ partial "components/pagination.html" . }}
       </div>
-      <aside class="lg:col-4 hidden lg:block">
+      <aside class="lg:col-span-4 hidden lg:block">
         <div class="sticky top-24">
           {{ partial "onr/sidebar-guide.html" . }}
         </div>

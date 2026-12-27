@@ -2,12 +2,10 @@
 title: 'Luuk van Keeken: NIR Introduction and Graph Tracing with torch.fx'
 author:
   - "luuk-van-keeken"
-  - "jens-e-pedersen"
 date: 2024-12-02T00:00:00.000Z
 description: "Learn how extracting computational graphs with torch.fx allows the Neuromorphic Intermediate Representation (NIR) to bridge PyTorch models and SNN hardware."
 video: FIqxexNQX4k
 image: luuk-van-keeken-nir-intro-torch-fx.jpg
-type: hacking-hours
 software_tags:
   - snntorch
   - norse
@@ -18,15 +16,11 @@ experience_tags:
 expertise_tags:
   - software
   - snn
-content_source: "talk-summary"
-summary_points:
-  - "The Neuromorphic Intermediate Representation (NIR) standardizes spiking neural network primitives, letting researchers translate models across fragmented hardware platforms."
-  - "Manual graph tracing in PyTorch previously required overwriting forward functions, causing failures when encountering non-module primitives like basic addition."
-  - "The torch.fx toolkit reliably captures both module and functional operation dependencies, generating clean, structured execution graphs automatically."
-  - "The nir.torch package leverages torch.fx to extract these execution graphs, acting as a universal translator base for SNN libraries like Norse and snnTorch."
-  - "Converting a model requires framework-specific mapping logic to align differing parametrization formats to NIR's strict mathematical primitives."
-url: >-
-  /neuromorphic-computing/software/hacking-hours/luuk-van-keeken-nir-intro-torch-fx/
+production_credits:
+  - name: "jens-e-pedersen"
+    role: "Host"
+  - name: "justin-riddiough"
+    role: "Media Operations"
 ---
 
 Because the neuromorphic ecosystem relies on fragmented, highly specific software libraries (like Norse, snnTorch, and Rockpool) and heavily restricted hardware (like Intel Loihi and SpiNNaker), moving a trained model from one environment to another is notoriously difficult. In this session, Luuk van Keeken and Jens E. Pedersen explore how the Neuromorphic Intermediate Representation (NIR) resolves this "all-to-all" translation problem, and demonstrate how utilizing `torch.fx` makes extracting graphs from PyTorch-based spiking models significantly more robust.

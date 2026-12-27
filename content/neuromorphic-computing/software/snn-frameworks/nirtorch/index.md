@@ -1,6 +1,5 @@
 ---
 title: NIRTorch
-type: neuromorphic-software
 description: >-
   A PyTorch extension for the Neuromorphic Intermediate Representation (NIR),
   enabling seamless conversion of PyTorch-based SNN models to and from NIR.

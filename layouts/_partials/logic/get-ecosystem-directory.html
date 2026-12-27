@@ -20,26 +20,41 @@ OUTPUT: dict — by_slug, organizations, partners, org_types, regions, stats
   {{- $typeLabelMap = merge $typeLabelMap (dict .id .label) -}}
 {{- end -}}
 
+{{- $orgAliasToDir := dict
+  "stanford" "stanford-university"
+  "technische-universitat-dresden" "tu-dresden"
+  "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences" "casia"
+  "neural-adaptive-computing-laboratory-nac-lab" "nac-lab"
+  "electronic-visions-group" "heidelberg-university"
+-}}
+{{- $dirToAliases := dict
+  "stanford-university" (slice "stanford")
+  "tu-dresden" (slice "technische-universitat-dresden")
+  "casia" (slice "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences")
+  "nac-lab" (slice "neural-adaptive-computing-laboratory-nac-lab")
+  "heidelberg-university" (slice "electronic-visions-group")
+-}}
+
 {{- $s := newScratch -}}
 
-{{- /* Pass 1: group Hardware & Software pages by their declared org slug */ -}}
+{{- /* Pass 1: group Hardware & Software pages by their declared canonical org_slug */ -}}
 {{- range $page := site.RegularPages -}}
   {{- if eq $page.Type "neuromorphic-hardware" -}}
-    {{- $orgSlug := "" -}}
-    {{- with $page.Params.organization -}}
-      {{- with .org_slug -}}{{- $orgSlug = string . -}}{{- end -}}
+    {{- $rawSlug := strings.TrimSpace (string ($page.Params.org_slug | default "")) -}}
+    {{- if and (not $rawSlug) $page.Params.organization (reflect.IsMap $page.Params.organization) -}}
+      {{- with $page.Params.organization.org_slug -}}{{- $rawSlug = strings.TrimSpace (string .) -}}{{- end -}}
     {{- end -}}
-    {{- if $orgSlug -}}
-      {{- $cur := index ($s.Get "hwByOrg" | default dict) $orgSlug | default slice -}}
-      {{- $s.SetInMap "hwByOrg" $orgSlug ($cur | append $page) -}}
+    {{- if $rawSlug -}}
+      {{- $dirSlug := index $orgAliasToDir $rawSlug | default $rawSlug -}}
+      {{- $cur := index ($s.Get "hwByOrg" | default dict) $dirSlug | default slice -}}
+      {{- $s.SetInMap "hwByOrg" $dirSlug ($cur | append $page) -}}
     {{- end -}}
   {{- else if eq $page.Type "neuromorphic-software" -}}
-    {{- range (partial "helpers/to-slice.html" $page.Params.organization) -}}
-      {{- $orgSlug := string . -}}
-      {{- if $orgSlug -}}
-        {{- $cur := index ($s.Get "swByOrg" | default dict) $orgSlug | default slice -}}
-        {{- $s.SetInMap "swByOrg" $orgSlug ($cur | append $page) -}}
-      {{- end -}}
+    {{- $rawSlug := strings.TrimSpace (string ($page.Params.org_slug | default "")) -}}
+    {{- if $rawSlug -}}
+      {{- $dirSlug := index $orgAliasToDir $rawSlug | default $rawSlug -}}
+      {{- $cur := index ($s.Get "swByOrg" | default dict) $dirSlug | default slice -}}
+      {{- $s.SetInMap "swByOrg" $dirSlug ($cur | append $page) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -96,7 +111,7 @@ OUTPUT: dict — by_slug, organizations, partners, org_types, regions, stats
   {{- $group := $orgPage.Params.group | default "" -}}
   {{- $website := $orgPage.Params.website | default "" -}}
   {{- $focus := $orgPage.Params.focus | default slice -}}
-  {{- $summary := $orgPage.Params.description | default $orgPage.Summary -}}
+  {{- $summary := $orgPage.Description | default $orgPage.Summary -}}
 
   {{- $logoRes := "" -}}
   {{- if $orgPage.Params.logo -}}
@@ -176,6 +191,9 @@ OUTPUT: dict — by_slug, organizations, partners, org_types, regions, stats
   -}}
 
   {{- $bySlug = merge $bySlug (dict $slug $entry) -}}
+  {{- range (index $dirToAliases $slug | default slice) -}}
+    {{- $bySlug = merge $bySlug (dict . $entry) -}}
+  {{- end -}}
 
   {{- /* Directory listing gate: explicit hardware/software attribution OR active ONR Research Collaboration Network partner */ -}}
   {{- if or (gt $totalLinked 0) $isPartner -}}

@@ -3,7 +3,7 @@ title: "{{ replace .Name "-" " " | title }}" # Title of the research resource
 date: {{ .Date }}
 description: "A brief, compelling summary of this research paper and its key findings."
 draft: true
-type: "research-papers"
+# type: "research-papers" is inherited via section cascade
 
 # Resource Details:
 # The primary link to the resource (e.g., arXiv, journal, GitHub repo)

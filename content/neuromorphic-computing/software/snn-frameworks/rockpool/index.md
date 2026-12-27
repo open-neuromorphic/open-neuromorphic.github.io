@@ -1,6 +1,6 @@
 ---
 title: Rockpool
-type: neuromorphic-software
+org_slug: "synsense"
 description: >-
   Machine learning library for SNN applications, supports GPU, TPU, CPU
   acceleration, and neuromorphic compute hardware deployment.
