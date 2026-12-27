@@ -1,5 +1,7 @@
 ---
-description: 'Learn about IBM''s neuromorphic hardware: TrueNorth'
+description: >-
+  IBM TrueNorth (retired) neurosynaptic chip specs: 4,096 cores, 1M neurons,
+  256M synapses, 28nm CMOS, ultra-low-power asynchronous spike routing.
 org_slug: "ibm"
 image: truenorth.jpg
 organization:
@@ -31,7 +33,7 @@ summary: >-
 title: TrueNorth - IBM
 ---
 
-TrueNorth is a neurosynaptic chip developed by IBM as part of the DARPA SyNAPSE program. It implements a non-von Neumann, parallel, scalable, and low-power brain-inspired chip architecture. The 5.4 billion transistor TrueNorth chip contains 4096 neurosynaptic cores with 1 million spiking neurons and 256 million synapses. It was fabricated in 28nm CMOS technology.
+TrueNorth is a neurosynaptic chip developed by IBM as part of the DARPA SyNAPSE program. It implements a non-von Neumann, parallel, scalable, and low-power brain-inspired chip architecture. The 5.4 billion transistor TrueNorth chip contains 4096 neurosynaptic cores with 1 million spiking neurons and 256 million synapses. It was fabricated in 28nm CMOS technology. For a detailed architectural analysis, read our [TrueNorth deep dive](/blog/truenorth-deep-dive-ibm-neuromorphic-chip-design/).
 
 ## Architecture
 The TrueNorth architecture consists of an array of 4096 configurable neurosynaptic cores tiled in a 2D grid. Each core integrates 256 fully programmable, non-linear, leaky integrate-and-fire neurons, representing key components like soma, axon, dendrite and synapses. With 64K plastic synapses per core, neurons within a core achieve dense connectivity through an all-to-all crossbar structure. The architecture eschews traditional busses or global signals. Instead cores communicate spikes using an asynchronous network of hierarchical routers for modular composition across chips. Custom merge-split interface blocks along the periphery enable seamless tiling of TrueNorth chips using direct core-to-core signaling.

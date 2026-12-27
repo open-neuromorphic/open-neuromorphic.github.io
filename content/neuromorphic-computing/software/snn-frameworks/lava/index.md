@@ -2,8 +2,8 @@
 title: Lava
 org_slug: "intel"
 description: >-
-  Framework for developing neuro-inspired applications, mapping them to
-  neuromorphic hardware.
+  Lava open-source software framework by Intel for neuro-inspired applications,
+  prototyping on CPU, and mapping spiking neural networks to Loihi 2.
 logo: lava.png
 website: 'https://lava-nc.org/'
 dependencies: null

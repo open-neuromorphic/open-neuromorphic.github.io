@@ -1,5 +1,7 @@
 ---
-description: 'Learn about BrainChip''s neuromorphic hardware: Akida'
+description: >-
+  BrainChip Akida neuromorphic processor specs: event-based edge AI (~30 mW),
+  on-chip learning, CNN/RNN/TENN support, MetaTF SDK, and AKD1000 availability.
 org_slug: "brainchip"
 image: akida.png
 organization:
