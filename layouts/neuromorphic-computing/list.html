@@ -177,8 +177,9 @@
       <nav aria-label="Jump to section on this page" class="flex flex-wrap items-center gap-2 text-xs">
         <span class="font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Jump to:</span>
         <a href="#what-is-neuromorphic-computing" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Overview</a>
-        <a href="#architecture-comparison" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">CPU vs. GPU vs. Neuromorphic</a>
+        <a href="#architecture-comparison" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">CPU, GPU &amp; NPU Comparison</a>
         <a href="#full-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Full Stack</a>
+        <a href="#applications-and-challenges" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Applications &amp; Challenges</a>
         <a href="#hardware-snapshot" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Hardware Table</a>
         <a href="#software-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Software Categories</a>
         <a href="#learning-paths" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Learning Paths</a>
@@ -187,33 +188,25 @@
       </nav>
     </div>
 
-    {{/* Primary Editorial Reference Guide + Sticky Sidebar */}}
+    {{/* Primary Editorial Reference Guide + Site-Standard Sticky ScrollSpy TOC */}}
+    {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-16">
-      <article class="lg:col-span-8 min-w-0 content">
+      <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0 content">
         {{ .Content }}
       </article>
 
       <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-        <div class="content-panel p-5">
-          <h2 class="text-base font-bold text-dark dark:text-darkmode-dark mb-3 flex items-center gap-2">
-            {{ partial "icon.html" (dict "style" "solid" "name" "book-open" "class" "w-4 h-4 text-primary-strong dark:text-darkmode-primary") }}
-            <span>Reference Guide Outline</span>
-          </h2>
-          <nav aria-label="Reference Guide sections" class="sidebar-nav">
-            <ul>
-              <li><a href="#what-is-neuromorphic-computing">What Is Neuromorphic Computing?</a></li>
-              <li><a href="#architecture-comparison">Neuromorphic vs. CPU &amp; GPU</a></li>
-              <li><a href="#full-stack">How It Works: The Full Stack</a></li>
-              <li><a href="#applications-and-challenges">Applications &amp; Open Challenges</a></li>
-              <li><a href="#hardware-snapshot">Hardware Snapshot Table</a></li>
-              <li><a href="#software-stack">Software &amp; Toolchains</a></li>
-              <li><a href="#learning-paths">Learning Paths by Role</a></li>
-              <li><a href="#glossary">Core Glossary</a></li>
-              <li><a href="#faq">Frequently Asked Questions</a></li>
-              <li><a href="#references">Selected References</a></li>
-            </ul>
-          </nav>
-        </div>
+        {{ if $showToc }}
+          {{ .Store.Set "has_toc" true }}
+          <div class="hidden lg:block content-panel p-5">
+            <div class="pb-3">
+              <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3 mb-0">Table of Contents</h2>
+            </div>
+            <div id="tableOfContentContainer" class="max-h-[calc(100vh-22rem)] overflow-y-auto pr-1">
+              {{ .TableOfContents }}
+            </div>
+          </div>
+        {{ end }}
 
         {{ partial "components/page-maintainers.html" . }}
       </aside>

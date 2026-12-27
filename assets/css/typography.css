@@ -189,6 +189,26 @@
       border-bottom: 0;
       text-decoration-line: none;
     }
+
+    .footnotes {
+      @apply mt-6 text-sm leading-relaxed;
+
+      > hr {
+        @apply hidden;
+      }
+
+      > ol {
+        @apply my-0 pl-5 space-y-2.5;
+      }
+
+      li {
+        @apply my-0 pl-1;
+
+        > p {
+          @apply my-0 text-sm leading-relaxed;
+        }
+      }
+    }
   }
 
   .dark {
