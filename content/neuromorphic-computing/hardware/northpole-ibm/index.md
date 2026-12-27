@@ -1,8 +1,7 @@
 ---
 description: >-
-  Explore IBM's NorthPole, a neural inference architecture that eliminates
-  off-chip memory by intertwining compute with memory on-chip for
-  state-of-the-art energy efficiency.
+  IBM NorthPole specs: 256 cores, 224 MB on-chip SRAM, ~74 W, 8/4/2-bit
+  near-memory neural inference architecture eliminating off-chip memory.
 org_slug: "ibm"
 image: northpole.png
 organization:

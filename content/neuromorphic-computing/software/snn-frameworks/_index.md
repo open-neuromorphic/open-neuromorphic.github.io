@@ -1,7 +1,7 @@
 ---
 title: Spiking Neural Network (SNN) Frameworks
 linkTitle: "SNN Frameworks"
-description: Discover essential SNN frameworks for neuromorphic software development.
+description: "Compare open-source spiking neural network (SNN) frameworks in Python, C++, and Rust for research, training, and neuromorphic hardware deployment."
 image: image.jpeg
 weight: 1
 icon: "fas fa-brain"

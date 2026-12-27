@@ -1,5 +1,7 @@
 ---
-description: 'Learn about Intel''s neuromorphic hardware: Loihi 1'
+description: >-
+  Intel Loihi 1 (retired) neuromorphic research chip specs: 128k neurons,
+  128M synapses, 14nm, <1.5 W, on-chip STDP learning, and key publications.
 org_slug: "intel"
 image: loihi-nahuku-board.jpg
 organization:
@@ -29,7 +31,7 @@ summary: >-
 title: Loihi - Intel
 ---
 
-Loihi is an experimental neuromorphic computer chip developed by Intel Labs as a research platform for spike-based neural networks and computational neuroscience. Formally announced in 2017, it represents a significant advancement in neuromorphic hardware capabilities compared to prior academic and industry prototypes. 
+Loihi is an experimental neuromorphic computer chip developed by Intel Labs as a research platform for spike-based neural networks and computational neuroscience. Formally announced in 2017, it represents a significant advancement in neuromorphic hardware capabilities compared to prior academic and industry prototypes. This first-generation platform is now retired; see [Loihi 2](/neuromorphic-computing/hardware/loihi-2-intel/) for its successor.
 
 ## Architecture
 

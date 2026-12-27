@@ -1,5 +1,7 @@
 ---
-description: 'Learn about Intel''s neuromorphic hardware: Loihi 2'
+description: >-
+  Intel Loihi 2 neuromorphic chip specs: 1M neurons, 120M synapses, ~1 W on
+  Intel 4, programmable microcode, graded spikes, and INRC research access.
 org_slug: "intel"
 image: loihi2.png
 organization:

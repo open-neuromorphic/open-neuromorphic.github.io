@@ -1,6 +1,6 @@
 ---
 title: "Neuromorphic Software Guide"
-description: "Explore our curated collection of open source neuromorphic software resources."
+description: "Curated guide to open-source neuromorphic software: SNN frameworks, event-based vision libraries, simulators, and hardware toolchains."
 type: "neuromorphic-software"
 maintainers:
   - "justin-riddiough"
