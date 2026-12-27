@@ -443,6 +443,87 @@
   youtube-lite > noscript {
     display: none;
   }
+
+  .hub-table-wrapper {
+    @apply w-full max-w-full overflow-x-auto rounded-xl border border-gray-200/80 dark:border-white/10 shadow-sm bg-white dark:bg-darkmode-theme-light;
+
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary ring-offset-2 ring-offset-body dark:ring-offset-darkmode-body;
+    }
+  }
+
+  .hub-comparison-table {
+    @apply w-full min-w-[680px] table-auto text-left;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead {
+      @apply bg-gray-100 dark:bg-darkmode-theme-dark;
+
+      th {
+        @apply px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-white/10;
+      }
+    }
+
+    tbody {
+      @apply divide-y divide-gray-200 dark:divide-white/10;
+
+      tr:nth-of-type(even) {
+        @apply bg-gray-50/80 dark:bg-darkmode-theme-dark/40;
+      }
+
+      th[scope="row"],
+      td {
+        @apply px-4 py-3.5 text-sm align-middle text-text dark:text-darkmode-text;
+      }
+
+      th[scope="row"] {
+        @apply text-left font-semibold whitespace-nowrap text-dark dark:text-darkmode-dark;
+      }
+    }
+  }
+
+  .hub-accordion {
+    @apply overflow-hidden;
+  }
+
+  .hub-accordion-summary {
+    @apply list-none flex items-center justify-between gap-4 px-5 py-3.5 cursor-pointer font-semibold text-sm md:text-base text-dark dark:text-darkmode-dark select-none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover .hub-accordion-title {
+      @apply text-primary-strong dark:text-darkmode-primary;
+    }
+
+    &:focus-visible {
+      @apply outline-none ring-2 ring-inset ring-primary-strong dark:ring-darkmode-primary;
+    }
+  }
+
+  .hub-accordion-title {
+    @apply transition-colors;
+  }
+
+  .hub-accordion-chevron {
+    @apply shrink-0 inline-flex items-center justify-center text-gray-500 dark:text-gray-400;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hub-accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+  }
+
+  .hub-accordion[open] > .hub-accordion-summary .hub-accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .hub-accordion-body {
+    @apply px-5 pb-4 pt-3 border-t border-border/80 dark:border-darkmode-border/80;
+  }
 }
 
 @keyframes scroll {

@@ -131,11 +131,13 @@
     }
 
     :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+      color: var(--color-prose-body);
       border-radius: 12px;
       border: 1px solid theme('colors.border');
 
       code {
         background-color: transparent;
+        color: inherit;
         padding: 0;
       }
     }

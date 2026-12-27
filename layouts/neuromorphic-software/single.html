@@ -18,6 +18,8 @@
 
         {{ partial "shared/related-content.html" . }}
 
+        {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "software") }}
+
         {{ partial "components/content-contribute-cta.html" (dict
         "ctx" .
         "icon" "solid code"

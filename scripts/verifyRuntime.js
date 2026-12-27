@@ -162,6 +162,7 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
 
   const checks = [
     { name: 'homepage', route: basePath, action: 'home' },
+    { name: 'neuromorphic-hub', route: `${basePath}neuromorphic-computing/` },
     { name: 'hardware', route: `${basePath}neuromorphic-computing/hardware/` },
     { name: 'hardware-detail', route: `${basePath}neuromorphic-computing/hardware/loihi-2-intel/` },
     { name: 'software', route: `${basePath}neuromorphic-computing/software/` },
