@@ -22,6 +22,8 @@
 
           {{ partial "shared/related-content.html" . }}
 
+          {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "hardware") }}
+
           <div class="max-w-4xl mx-auto mt-12 mb-16">
             {{ partial "components/content-contribute-cta.html" (dict
             "ctx" .

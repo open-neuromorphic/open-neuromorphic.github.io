@@ -26,6 +26,11 @@ fontawesome_svgs:
   - { style: solid, name: server }
   - { style: solid, name: database }
   - { style: solid, name: star }
+  - { style: solid, name: book-open }
+  - { style: solid, name: compass }
+  - { style: solid, name: layer-group }
+  - { style: solid, name: circle-question }
+  - { style: solid, name: globe }
   - { style: brands, name: discord }
   - { style: brands, name: github }
   - { style: brands, name: gitlab }

@@ -5,12 +5,12 @@ identifier = "explore-resources"
 
 [[main]]
 parent = "explore-resources"
-name = "Computing Hub"
+name = "Neuromorphic Computing"
 pageRef = "/neuromorphic-computing"
 weight = 1
 [main.params]
 icon = "fas fa-brain"
-description = "Your central guide to the world of neuromorphic computing."
+description = "Reference guide to neuromorphic architectures, chips, software, and research."
 
 [[main]]
 parent = "explore-resources"
@@ -140,7 +140,7 @@ pageRef = "/about/governance"
 weight = 7
 
 [[footer_explore]]
-name = "Neuromorphic Computing Hub"
+name = "Neuromorphic Computing"
 pageRef = "/neuromorphic-computing"
 weight = 1
 [[footer_explore]]

@@ -96,9 +96,9 @@
     font-weight: inherit;
   }
 
-  :is(.content, .prose) :is(p, blockquote, td, th, figcaption) a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-  :is(.content, .prose) > :is(ul, ol) li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-  a.styled-link:not(.footnote-ref):not(.footnote-backref) {
+  :is(.content, .prose) :is(p, blockquote, td, th, figcaption) a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):not(.glossary-term),
+  :is(.content, .prose) > :is(ul, ol) li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):not(.glossary-term),
+  a.styled-link:not(.footnote-ref):not(.footnote-backref):not(.glossary-term) {
     color: var(--color-link);
     border-bottom: 0;
     background-image: none;
@@ -123,9 +123,9 @@
   }
 
   .dark {
-    :is(.content, .prose) :is(p, blockquote, td, th, figcaption) a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-    :is(.content, .prose) > :is(ul, ol) li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref),
-    a.styled-link:not(.footnote-ref):not(.footnote-backref) {
+    :is(.content, .prose) :is(p, blockquote, td, th, figcaption) a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):not(.glossary-term),
+    :is(.content, .prose) > :is(ul, ol) li a:not(.btn):not([class*="no-underline"]):not(.footnote-ref):not(.footnote-backref):not(.glossary-term),
+    a.styled-link:not(.footnote-ref):not(.footnote-backref):not(.glossary-term) {
       color: var(--color-link);
       text-decoration-color: var(--color-primary-hover);
       text-decoration-thickness: 2px;
@@ -188,6 +188,30 @@
       color: var(--color-primary-hover);
       border-bottom: 0;
       text-decoration-line: none;
+
+      & ~ a.footnote-backref {
+        display: none;
+      }
+    }
+
+    .footnotes {
+      @apply mt-6 text-sm leading-relaxed;
+
+      > hr {
+        @apply hidden;
+      }
+
+      > ol {
+        @apply my-0 pl-5 space-y-2.5;
+      }
+
+      li {
+        @apply my-0 pl-1;
+
+        > p {
+          @apply my-0 text-sm leading-relaxed;
+        }
+      }
     }
   }
 

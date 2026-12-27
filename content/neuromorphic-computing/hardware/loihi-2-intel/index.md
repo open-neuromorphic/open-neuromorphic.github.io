@@ -17,7 +17,7 @@ product:
   power: ~1 W
   release_year: 2021
   release_date: 2021-10-01T00:00:00.000Z
-  software: Lava
+  software: 'Lava (archived)'
   status:
     announced: true
     released: true
