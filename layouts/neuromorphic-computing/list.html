@@ -4,7 +4,11 @@
 {{ $hwIdx := partialCached "logic/get-sorted-hardware.html" . }}
 {{ $swIdx := partialCached "logic/get-software-index.html" . }}
 {{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
-{{ $initiatives := where site.RegularPages "Type" "initiatives" }}
+{{ $activeInitiativesCount := 0 }}
+{{ range (where site.RegularPages "Type" "initiatives") }}
+  {{ $st := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+  {{ if $st.is_active }}{{ $activeInitiativesCount = add $activeInitiativesCount 1 }}{{ end }}
+{{ end }}
 {{ $pastByType := (partialCached "logic/get-event-collections.html" .).past_by_type }}
 {{ $blogPosts := partialCached "logic/get-blog-posts.html" . }}
 {{ $discordStats := hugo.Data.discord_stats | default dict }}
@@ -151,7 +155,7 @@
                   {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "class" "w-4 h-4") }}
                 </span>
                 <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
-                  {{ len $initiatives }} initiatives
+                  {{ $activeInitiativesCount }} active
                 </span>
               </div>
               <h2 class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
