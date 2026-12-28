@@ -1,6 +1,6 @@
 ---
 title: "Open Neuromorphic Research"
-description: "A community-driven peer review program to validate and highlight reproducible, high-impact research in neuromorphic computing. Discover community-approved papers and learn how to submit your work."
+description: "Permissive-license paper discovery, weekly briefings, researcher matchmaking, open hardware and FPGA collaboration, and convergence infrastructure for neuromorphic science."
 type: "research"
 layout: "list"
 status: "active"
@@ -19,9 +19,6 @@ contributors:
     active: true
 ---
 
-Welcome to the Open Neuromorphic Research (ONR) hub. This initiative is designed to foster open, reproducible, and high-quality research within the neuromorphic community through a transparent peer-review process.
+**Open Neuromorphic Research (ONR)** is Open Neuromorphic's open-science hub connecting researchers, students, engineers, and hardware maintainers across the global neuromorphic community.
 
-Our goal is to create a trusted registry of community-vetted projects, papers, and tools that exemplify the best practices of open science. By establishing a clear set of standards and a transparent review process, we aim to:
-- **Increase Trust:** Provide a clear signal of quality for community-vetted projects.
-- **Promote Reproducibility:** Encourage best practices in documenting and sharing research.
-- **Accelerate Innovation:** Make it easier for researchers to build upon each other's work.
+ONR has evolved beyond its October 2025 OpenReview pilot into a broader, practical ecosystem program. Today it focuses on **active discovery and amplification**, **collaborative matchmaking across open hardware and software**, **shared convergence infrastructure**, and a **progressive pathway toward future community-reviewed publication tracks**.

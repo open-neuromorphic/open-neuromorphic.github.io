@@ -8,24 +8,20 @@ aliases:
 
 Sharing your knowledge with the community is one of the most impactful ways to contribute. We are always looking for passionate individuals to present their work, lead a tutorial, or spark a discussion. You don't need to be a seasoned presenter—our team is here to handle the hosting logistics and support you every step of the way.
 
-## Submit to the Open Neuromorphic Research Program
+## Pitch a Research Collaboration or Artifact (ONR 2.0)
 
-Looking to get your research recognized and reviewed by the community? Consider submitting your work to our **Open Neuromorphic Research (ONR) Program**—a community-driven peer review initiative that validates and highlights reproducible, high-impact research.
+Looking to share an idea, find collaborators, showcase open hardware or FPGA work, or get your research amplified? Start with **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/)**.
 
-### What is the ONR Program?
+### How ONR Supports Your Work Today
 
-The ONR Program provides a transparent peer-review process for open-source neuromorphic projects. Approved submissions receive the "ONM Community Approved" badge and are featured in our approved research registry.
+-   **Open-License Discovery & Weekly Briefings:** Daily `CC BY`, `CC BY-SA`, and `CC0` preprint discovery in `#❄️・research-feed` and weekly 60-second briefings on YouTube Shorts, LinkedIn, and Bluesky ([Discovery & Briefings](/neuromorphic-computing/research/dissemination/)).
+-   **Two-Tier Collaboration Intake:** Pitch early ideas on Discord or submit a ~500-word public proposal on GitHub, routed cleanly across Research, Education, Media, Events, and Directories.
+-   **Open Hardware & FPGA Showcase:** Share 15 to 45 minute `CC BY` lab walkthroughs or live workshops ([Open Infrastructure](/neuromorphic-computing/research/infrastructure/)).
+-   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([Recognition & Future Tracks](/neuromorphic-computing/research/recognition/)).
 
-### Why Submit?
+### Ready to Pitch?
 
--   **Gain Visibility:** Get your work recognized by the community
--   **Build Trust:** Earn the community-approved badge
--   **Get Expert Feedback:** Receive constructive review from volunteer experts
--   **Permanent Recognition:** Featured in our approved research registry with a certificate page
-
-### Ready to Submit?
-
-Visit our [Call for Papers page](/blog/announcing-the-onr-program/) to learn about submission requirements, the review process, and how to get started.
+Visit **[Collaborate & Pitch an Idea](/neuromorphic-computing/research/collaborate/)** for the inclusive 6-part prompt and routing table, or explore our [Blog](/blog/), [Workshops](/workshops/), [Student Talks](/neuromorphic-computing/student-talks/), [Hardware Guide](/neuromorphic-computing/hardware/), and [Software Guide](/neuromorphic-computing/software/).
 
 ## Event Formats
 
@@ -49,7 +45,7 @@ Getting started is easy. If you have a topic you're passionate about, we want to
 2.  **Reach Out to Us:** The best way to propose a session is on our [Discord server](site-link:discord_invite), but email is also a great option:
     -   **Discord:**
         -   For **Student Talks**, please post a message in the `#student-talks` channel.
-        -   For all other events like **Workshops** or **Hacking Hours**, use the `#proposals-contributions` channel.
+        -   For all other events like **Workshops** or **Hacking Hours**, use `#💫・contribution-ideas`, `#📅・event-coordination`, or the [Collaborate & Pitch](/neuromorphic-computing/research/collaborate/) flow.
         -   Alternatively, you can send a direct message to a Core Leadership Team member.
     -   **Email:** Send your proposal directly to [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com).
 

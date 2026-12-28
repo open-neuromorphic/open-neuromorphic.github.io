@@ -9,6 +9,113 @@
           {{ .Content }}
         </div>
 
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Permissive-license paper discovery, weekly Research Shorts briefings, and public collaboration intake.
+            </p>
+          </div>
+          <div class="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Open Hardware and FPGA Showcase calls, hardware validation checklists, and shared ontology mapping.
+            </p>
+          </div>
+          <div class="rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Formal short paper, tutorial, and replication tracks, progressive rubrics, and Process as Provenance DOIs.
+            </p>
+          </div>
+        </div>
+
+        <div id="research-pillars" class="mt-12">
+          <h2 class="text-3xl font-bold mb-6">Four Pillars of ONR 2.0</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {{ $pillars := slice
+              (dict "path" "neuromorphic-computing/research/dissemination" "icon" "rocket" "badge" "Live Today" "tone" "emerald" "title" "Dissemination Engine" "desc" "Daily open-license preprint discovery (CC BY, CC BY-SA, CC0), community voting, 24-hour Discord threads, and weekly multi-channel video briefings.")
+              (dict "path" "neuromorphic-computing/research/collaborate" "icon" "user-group" "badge" "Live Today" "tone" "emerald" "title" "Collaborations & Open Hardware" "desc" "Two-tier intake via Discord and GitHub with multi-track routing across research, education, media, events, and Open Hardware/FPGA demo calls.")
+              (dict "path" "neuromorphic-computing/research/infrastructure" "icon" "layer-group" "badge" "Active Pilot" "tone" "amber" "title" "Convergence Infrastructure" "desc" "Cross-disciplinary ontology, vendor-neutral benchmarking and validation checklists, IR pluralism, Process as Provenance, and OSPO continuity.")
+              (dict "path" "neuromorphic-computing/research/reviewing" "icon" "magnifying-glass" "badge" "In Design" "tone" "indigo" "title" "Reviewing, Criteria & Recognition" "desc" "Inclusive triage and domain review pathways, progressive 1-5 rubrics, and upcoming track-specific attribution without premature badges.")
+            }}
+            {{ range $p := $pillars }}
+              {{ with site.GetPage $p.path }}
+              <a href="{{ .RelPermalink }}" class="card-surface-interactive p-5 flex flex-col h-full no-underline group">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                    {{ partial "icon.html" (dict "style" "solid" "name" $p.icon "class" "text-lg") }}
+                  </span>
+                  {{ partial "components/badge-pill.html" (dict "label" $p.badge "tone" $p.tone) }}
+                </div>
+                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-2">{{ $p.title }}</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed flex-grow">{{ $p.desc }}</p>
+                <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong dark:text-darkmode-primary">
+                  <span>Explore pillar</span>
+                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.8rem" "height" "0.8rem") }}
+                </div>
+              </a>
+              {{ end }}
+            {{ end }}
+          </div>
+        </div>
+
+        {{ $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 4 }}
+        <div id="research-briefings" class="mt-12">
+          {{ partial "homepage/whats-new/research-shorts.html" (dict "shorts" $shorts) }}
+        </div>
+
+        <div class="mt-12 rounded-xl border border-border dark:border-darkmode-border bg-theme-light/60 dark:bg-darkmode-theme-light/60 p-6">
+          <h2 class="text-2xl font-bold mb-2">Open Hardware, Consortia &amp; Ecosystem Guides</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-5">
+            While commercial neuromorphic ASICs often remain NDA-gated or scarce, most researchers build with open-source FPGAs, emulators, and software simulators. Explore our living reference guides or connect as an academic lab or consortium.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {{ with site.GetPage "neuromorphic-computing/hardware" }}
+              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>Hardware Guide</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/software" }}
+              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>Software Guide</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/software/fpga-implementations" }}
+              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "server" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>FPGA Implementations</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "/supporters/collaboration-network" }}
+              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "globe" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>Collaboration Network</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "/ecosystem/directory" }}
+              <a href="{{ .RelPermalink }}?scope=partners" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "compass" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>Ecosystem Directory</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "blog/research-landscape-neuromorphic-science" }}
+              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "brain" "class" "text-primary-strong dark:text-darkmode-primary") }}
+                <span>Research Landscape Map</span>
+              </a>
+            {{ end }}
+          </div>
+        </div>
+
         {{ $onr := partialCached "logic/get-onr-updates.html" . }}
         {{ $updates := $onr.updates }}
 
@@ -22,7 +129,7 @@
           <div class="text-center mt-12">
             <div class="flex flex-wrap justify-center gap-4">
               {{ with site.GetPage "neuromorphic-computing/research/papers" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-primary">View Full Research Registry</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-primary">Research Outputs &amp; Pilots</a>
               {{ end }}
               {{ with site.GetPage "blog" }}
               <a href="{{ .RelPermalink }}" class="btn btn-outline-primary">Explore ONM Blog</a>
@@ -35,9 +142,10 @@
           <h2 class="text-3xl font-bold mb-8 text-center">How to Participate</h2>
           <div class="space-y-4 my-8">
             {{ $guides := slice
-              (dict "path" "neuromorphic-computing/research/guide/submitter-guide" "fallback" "Learn how to prepare and submit your work for community review.")
-              (dict "path" "neuromorphic-computing/research/guide/reviewer-guide" "fallback" "Understand the workflow and principles for providing constructive feedback.")
-              (dict "path" "neuromorphic-computing/research/guide/review-criteria" "fallback" "The evaluation rubric used to assess all ONR submissions.")
+              (dict "path" "neuromorphic-computing/research/collaborate" "fallback" "Pitch a research collaboration, tutorial, Open Hardware demo, or idea via Discord or GitHub.")
+              (dict "path" "neuromorphic-computing/research/reviewing" "fallback" "Help triage cross-track proposals, moderate paper discussions, or join domain review pools.")
+              (dict "path" "neuromorphic-computing/research/criteria" "fallback" "Inclusive rigor, checklist-first transparency, and progressive 1-5 evaluation dimensions.")
+              (dict "path" "neuromorphic-computing/research/recognition" "fallback" "How contributions are attributed today and how future ONR publication tracks will work.")
             }}
             {{ range $g := $guides }}
               {{ with site.GetPage $g.path }}

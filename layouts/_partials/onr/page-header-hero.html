@@ -19,13 +19,16 @@
         {{ $page.Description }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4">
-        {{ with site.GetPage "neuromorphic-computing/research/guide/submitter-guide" }}
-          <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg">Submit Your Work</a>
+        {{ with site.GetPage "neuromorphic-computing/research/collaborate" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg">Pitch an Idea or Collaboration</a>
         {{ end }}
-        {{ with site.GetPage "neuromorphic-computing/research/guide/reviewer-guide" }}
-          <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Become a Reviewer</a>
-        {{ end }}
+        <a href="#research-pillars" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Explore Discovery &amp; Infrastructure</a>
       </div>
+      {{ with site.GetPage "neuromorphic-computing/research/reviewing" }}
+        <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          Interested in helping triage ideas or review open artifacts? <a href="{{ .RelPermalink }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">Join as a reviewer or triage steward</a>.
+        </p>
+      {{ end }}
     </div>
 
     {{ partial "components/endorsements.html" (dict "show_heading" false) }}

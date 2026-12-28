@@ -5,3 +5,19 @@ target = "/neuromorphic-computing/software/hacking-hours/:splat"
 [[redirects]]
 path = "/blog/fields-of-neuromorphic-study/"
 target = "/blog/research-landscape-neuromorphic-science/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/submitter-guide/"
+target = "/neuromorphic-computing/research/collaborate/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/reviewer-guide/"
+target = "/neuromorphic-computing/research/reviewing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/review-criteria/"
+target = "/neuromorphic-computing/research/criteria/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/badge-system/"
+target = "/neuromorphic-computing/research/recognition/"

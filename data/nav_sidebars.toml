@@ -1,13 +1,19 @@
 [[onr]]
 path = "/neuromorphic-computing/research/"
 [[onr]]
-path = "/neuromorphic-computing/research/guide/submitter-guide/"
+path = "/neuromorphic-computing/research/dissemination/"
 [[onr]]
-path = "/neuromorphic-computing/research/guide/reviewer-guide/"
+path = "/neuromorphic-computing/research/collaborate/"
 [[onr]]
-path = "/neuromorphic-computing/research/guide/review-criteria/"
+path = "/neuromorphic-computing/research/infrastructure/"
 [[onr]]
-path = "/neuromorphic-computing/research/guide/badge-system/"
+path = "/neuromorphic-computing/research/reviewing/"
+[[onr]]
+path = "/neuromorphic-computing/research/criteria/"
+[[onr]]
+path = "/neuromorphic-computing/research/recognition/"
+[[onr]]
+path = "/neuromorphic-computing/research/papers/"
 
 [[governance]]
 path = "/about/governance/"

@@ -10,19 +10,19 @@ initiative_tags: ["open-neuromorphic-research"]
 ---
 
 ## Role Overview
-The Open Neuromorphic Research (ONR) program is our community-driven peer-review initiative designed to validate and showcase high-impact, reproducible work in neuromorphic computing. As a Research Reviewer, you will play a crucial role in upholding the standards of open science and providing valuable feedback to authors. This is a high-impact opportunity to contribute your expertise, work alongside leaders in the field, and help elevate the quality of research in our community.
+Open Neuromorphic Research (ONR) connects researchers, students, and hardware builders through open-license paper discovery, collaboration matchmaking, open hardware and FPGA showcases, and convergence infrastructure. As a Research Reviewer or Triage Steward, you help keep cross-track proposals moving, moderate technical discussions, and review open validation checklists as ONR scales toward formal publication tracks.
 
 ## Responsibilities
-- Evaluate submissions (papers, code, datasets) against the official [ONR Review Criteria](/neuromorphic-computing/research/guide/review-criteria/), focusing on clarity, reproducibility, technical rigor, and community value.
-- Provide constructive, signed, and actionable feedback to help authors improve their work.
-- Adhere to the principles of transparency and integrity outlined in the [ONR Reviewer's Guide](/neuromorphic-computing/research/guide/reviewer-guide/).
-- Complete reviews in a timely manner to ensure a smooth process for authors.
+- Triage incoming ideas in `#⭐・research-collaborations` and GitHub collaboration proposals, helping clarify scope and route non-ONR ideas to Education, Media, Events, or Directories.
+- Moderate 24-hour paper discussion threads in `#🧊・research` with constructive, evidence-based commentary.
+- Provide checklist-first feedback on benchmark/hardware validation disclosures and open artifacts using our evolving [Review Criteria & Progressive Rubrics](/neuromorphic-computing/research/criteria/).
+- Follow the lightweight triage and review guidelines outlined in [Reviewing & Triage Stewards](/neuromorphic-computing/research/reviewing/).
 
 ## Who We're Looking For
-- Researchers, developers, and practitioners with expertise in any area of neuromorphic computing (e.g., hardware, SNN frameworks, computational neuroscience, event-based vision).
-- Individuals with a strong commitment to the principles of open and reproducible science.
-- Excellent analytical and written communication skills.
-- Prior experience with academic or code peer-review is a plus, but not a requirement.
+- Researchers, developers, students, educators, and practitioners with expertise in any area of neuromorphic computing (hardware/FPGAs, SNN frameworks, computational neuroscience, event-based sensing, physics/materials, or pedagogy).
+- Individuals committed to open, inclusive, and reproducible science.
+- Clear written communication and a constructive mentoring mindset.
+- Prior experience with academic or code peer review is helpful, not required.
 
 ## How to Apply
-To become a reviewer, please follow the steps outlined in our **[ONR Reviewer's Guide](/neuromorphic-computing/research/guide/reviewer-guide/)**. The primary step is to ensure your OpenReview profile is up-to-date. To express your interest or ask questions, please visit the `#onr-program` channel on our [Discord server](https://discord.gg/hUygPUdD8E) or email us at the contact address above.
+Review the workflow on our **[Reviewing & Triage Stewards](/neuromorphic-computing/research/reviewing/)** page. No OpenReview profile is required. To join, introduce your background in `#🧊・research` on our [Discord server](site-link:discord_invite) (and ask to be added to `#onm-research-reviewers`), or email us at the contact address above.

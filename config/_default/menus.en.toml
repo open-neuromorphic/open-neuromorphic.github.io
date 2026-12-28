@@ -117,7 +117,7 @@ identifier = "research"
 weight = 3
 [main.params]
 layout = "mega"
-subtitle = "Open Neuromorphic Research (ONR) peer review, artifact badges, and author/reviewer guides."
+subtitle = "Open-license paper discovery, collaborations, open hardware infrastructure, and progressive peer review."
 
 [[main]]
 parent = "research"
@@ -126,58 +126,68 @@ pageRef = "/neuromorphic-computing/research"
 weight = 1
 [main.params]
 slot = "featured"
-icon = "fas fa-award"
-description = "Open, transparent peer review supporting reproducible neuromorphic benchmarks, datasets, and tooling."
+icon = "fas fa-compass"
+description = "Open-license research discovery, matchmaking, FPGA and convergence infrastructure, and future publication tracks."
 
 [[main]]
 parent = "research"
-name = "Submitter Guide"
-pageRef = "/neuromorphic-computing/research/guide/submitter-guide"
+name = "Discover & Briefings"
+pageRef = "/neuromorphic-computing/research/dissemination"
 weight = 2
 [main.params]
 slot = "primary"
-icon = "fas fa-pen-to-square"
-description = "How to prepare artifacts, repositories, and rolling ONR submissions."
+icon = "fas fa-rocket"
+description = "Daily CC-licensed preprint feeds, community voting, and weekly video briefings."
 
 [[main]]
 parent = "research"
-name = "Reviewer Guide"
-pageRef = "/neuromorphic-computing/research/guide/reviewer-guide"
+name = "Collaborate & Pitch"
+pageRef = "/neuromorphic-computing/research/collaborate"
 weight = 3
 [main.params]
 slot = "primary"
-icon = "fas fa-magnifying-glass"
-description = "Join the ONR reviewer pool and assess community artifacts on OpenReview."
+icon = "fas fa-user-group"
+description = "Pitch research ideas, tutorials, talks, or Open Hardware demos across ONM tracks."
 
 [[main]]
 parent = "research"
-name = "Review Criteria"
-pageRef = "/neuromorphic-computing/research/guide/review-criteria"
+name = "Open Infrastructure"
+pageRef = "/neuromorphic-computing/research/infrastructure"
 weight = 4
 [main.params]
 slot = "primary"
-icon = "fas fa-star"
-description = "Evaluation standards covering openness, reproducibility, and impact."
+icon = "fas fa-layer-group"
+description = "Shared ontology, open FPGA access, validation checklists, IR pluralism, and Process as Provenance."
 
 [[main]]
 parent = "research"
-name = "Badge System"
-pageRef = "/neuromorphic-computing/research/guide/badge-system"
+name = "Reviewing & Rubrics"
+pageRef = "/neuromorphic-computing/research/reviewing"
 weight = 5
 [main.params]
 slot = "secondary"
-icon = "fas fa-award"
-description = "Recognition tiers for verified open research artifacts."
+icon = "fas fa-magnifying-glass"
+description = "Join cross-track triage stewards and future domain-anchored peer review."
 
 [[main]]
 parent = "research"
-name = "Open Definition"
-pageRef = "/about/governance/open-definition"
+name = "Recognition & Tracks"
+pageRef = "/neuromorphic-computing/research/recognition"
 weight = 6
 [main.params]
 slot = "secondary"
+icon = "fas fa-award"
+description = "Attribution today and planned badges for short papers, tutorials, and replications."
+
+[[main]]
+parent = "research"
+name = "Outputs & Pilots"
+pageRef = "/neuromorphic-computing/research/papers"
+weight = 7
+[main.params]
+slot = "secondary"
 icon = "fas fa-book-open"
-description = "Licensing and openness guidelines across ONM."
+description = "Research briefings, pilot outputs, and upcoming reviewed track publications."
 
 [[main]]
 name = "Blog"

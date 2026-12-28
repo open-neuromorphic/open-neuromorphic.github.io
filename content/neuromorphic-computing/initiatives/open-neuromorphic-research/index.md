@@ -25,16 +25,16 @@ contributors:
     active: false
 ---
 
-**Open Neuromorphic Research (ONR)** is Open Neuromorphic's open-science and community peer-review initiative, hosted at the **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)**. Launched in October 2025 and now advancing under the ONR 2.0 vision, the program validates, highlights, and supports reproducible, permissively licensed neuromorphic research across papers, codebases, datasets, and hardware tools.
+**Open Neuromorphic Research (ONR)** is Open Neuromorphic's open-science initiative, hosted at the **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)**. Launched in October 2025 and now operating under ONR 2.0, the program connects researchers, students, and hardware builders through permissive-license paper discovery, weekly briefings, open hardware and FPGA collaboration, convergence infrastructure, and a progressive pathway toward community-reviewed publication tracks.
 
 ## Key Activities
 
-- **Community Peer Review & Registry:** Running transparent, constructive community reviews and showcasing vetted work in the [Approved Research Registry](/neuromorphic-computing/research/papers/).
-- **Research Program Leadership & Standards:** Developing review rubrics, reproducibility guidelines, and open-collaboration models ("Process as Provenance") led by [Michael Furlong](/contributors/michael-furlong/).
-- **Communications & Outreach:** Coordinating speaker outreach, community engagement, and research community visibility led by [Raúl Parada](/contributors/raul-parada/).
-- **Research Infrastructure & Automation:** Maintaining the ONR web hub and open-license arXiv discovery and discussion workflows (`onm-research`) in [ONM Ops Bots](https://github.com/open-neuromorphic/ops-bots), supported by [Justin Riddiough](/contributors/justin-riddiough/).
+- **Open-License Discovery & Weekly Briefings:** Daily permissive-license (`CC BY`, `CC BY-SA`, `CC0`) preprint discovery in `#❄️・research-feed`, 24-hour discussions in `#🧊・research`, and automated weekly video briefings across YouTube Shorts, LinkedIn, and Bluesky ([Discovery & Briefings](/neuromorphic-computing/research/dissemination/)).
+- **Collaborations & Open Hardware Access:** Two-tier intake via `#⭐・research-collaborations` and GitHub with multi-track routing across research, education, media, events, and the Open Hardware and FPGA Showcase ([Collaborate & Pitch](/neuromorphic-computing/research/collaborate/)).
+- **Convergence Infrastructure & Standards:** Shared neuromorphic ontology, vendor-neutral benchmarking and validation checklists, IR pluralism (`NIR`, `PyNN`, `NeuroML`, `SNN-MLIR`, native SDKs), Process as Provenance (`PaP`), and OSPO-style continuity ([Open Infrastructure](/neuromorphic-computing/research/infrastructure/)).
+- **Leadership & Operations:** Research standards and rubrics led by [Michael Furlong](/contributors/michael-furlong/), outreach and communications led by [Raúl Parada](/contributors/raul-parada/), and web/automation infrastructure (`onm-research` in [ONM Ops Bots](https://github.com/open-neuromorphic/ops-bots)) supported by [Justin Riddiough](/contributors/justin-riddiough/).
 
 ## Get Involved
 
-- Visit the [Open Neuromorphic Research Hub](/neuromorphic-computing/research/) to read the [Submitter's Guide](/neuromorphic-computing/research/guide/submitter-guide/), [Reviewer's Guide](/neuromorphic-computing/research/guide/reviewer-guide/), and [Review Criteria](/neuromorphic-computing/research/guide/review-criteria/).
+- Visit the [Open Neuromorphic Research Hub](/neuromorphic-computing/research/) to explore [Discovery & Briefings](/neuromorphic-computing/research/dissemination/), [Collaborate & Pitch](/neuromorphic-computing/research/collaborate/), [Open Infrastructure](/neuromorphic-computing/research/infrastructure/), and [Reviewing & Triage](/neuromorphic-computing/research/reviewing/).
 - Explore the [Research Reviewer (ONR Program)](/volunteer-opportunities/research-reviewer-onr/) volunteer role or join the research channels on our [Discord server](site-link:discord_invite).
