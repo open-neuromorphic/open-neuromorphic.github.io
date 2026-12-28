@@ -130,7 +130,7 @@ OUTPUT: dict — metrics counts, formatted badges, filtered mission issues, rese
 {{- end -}}
 {{- $dispatches := (sort $rawDispatches "date_unix" "desc") | first 4 -}}
 
-{{- $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 4 -}}
+{{- $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 3 -}}
 
 {{- $s.Set "result" (dict
   "software_count" (len $swIdx.all)

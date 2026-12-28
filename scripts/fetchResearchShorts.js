@@ -64,7 +64,7 @@ function parseShortsFeedXml(xmlText, limit = MAX_SHORTS) {
     const youtubeUrl = altLink || `https://www.youtube.com/shorts/${videoId}`;
     const thumbnailUrl = extractAttrValue(entry, 'media:thumbnail', 'url')
       || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-    const portraitThumbnailUrl = `https://i.ytimg.com/vi/${videoId}/oar2.jpg`;
+    const portraitThumbnailUrl = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
     const published = extractTagValue(entry, 'published');
     const date = published ? published.slice(0, 10) : '';
 
@@ -84,16 +84,24 @@ function parseShortsFeedXml(xmlText, limit = MAX_SHORTS) {
 }
 
 async function resolvePortraitThumbnail(item) {
-  const candidate = `https://i.ytimg.com/vi/${item.video_id}/oar2.jpg`;
-  try {
-    const res = await fetch(candidate, {
-      method: 'HEAD',
-      signal: AbortSignal.timeout(4000),
-      headers: { 'User-Agent': 'open-neuromorphic-site-build' },
-    });
-    if (res.ok) return { ...item, portrait_thumbnail_url: candidate };
-  } catch {
-    // Fall back to the RSS thumbnail when oar2 is unavailable.
+  // maxresdefault.jpg reflects the selected YouTube thumbnail (centered 9:16 frame
+  // in 1280x720, cropped cleanly by object-cover in the 9:16 card); frame0.jpg is
+  // the portrait first-frame fallback; oar* URLs are auto-picked mid-video frames.
+  const candidates = [
+    `https://i.ytimg.com/vi/${item.video_id}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${item.video_id}/frame0.jpg`,
+  ];
+  for (const candidate of candidates) {
+    try {
+      const res = await fetch(candidate, {
+        method: 'HEAD',
+        signal: AbortSignal.timeout(4000),
+        headers: { 'User-Agent': 'open-neuromorphic-site-build' },
+      });
+      if (res.ok) return { ...item, portrait_thumbnail_url: candidate };
+    } catch {
+      // Try next candidate before falling back to RSS thumbnail.
+    }
   }
   return { ...item, portrait_thumbnail_url: item.thumbnail_url };
 }
