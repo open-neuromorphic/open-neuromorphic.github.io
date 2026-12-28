@@ -73,7 +73,7 @@ image_size (string) optional — default "640x360"
       <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
         {{ range $lid := $layerIds }}
           {{ with index $stackIdx.by_id (string $lid) }}
-            {{ partial "components/badge-pill.html" (dict "label" (printf "L%s · %s" .step .short_label) "tone" .tone "class" "px-2 py-0.5 text-[11px]") }}
+            {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2 py-0.5 text-[11px]") }}
           {{ end }}
         {{ end }}
         {{ with $levelBadge }}

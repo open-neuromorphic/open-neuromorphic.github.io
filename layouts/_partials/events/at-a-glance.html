@@ -55,18 +55,18 @@
 
   {{ if gt (len $layerIds) 0 }}
     <div class="py-4 border-b border-border dark:border-darkmode-border">
-      <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">4-Layer Neuromorphic Stack</div>
+      <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Topics</div>
       <div class="space-y-2">
         {{ range $lid := $layerIds }}
           {{ with index $stackIdx.by_id (string $lid) }}
             {{ $guidePage := site.GetPage .path }}
             <div class="flex items-center justify-between gap-2">
               {{ if $seriesPage }}
-                <a href="{{ $seriesPage.RelPermalink }}?layer={{ .id }}" class="no-underline hover:opacity-90 transition-opacity" title="Filter {{ $meta.label | default "sessions" }} in Layer {{ .step }}">
-                  {{ partial "components/badge-pill.html" (dict "label" (printf "Layer %s · %s" .step .short_label) "tone" .tone "class" "px-2.5 py-1 text-xs") }}
+                <a href="{{ $seriesPage.RelPermalink }}?layer={{ .id }}" class="no-underline hover:opacity-90 transition-opacity" title="Filter {{ $meta.label | default "sessions" }} in {{ .short_label }}">
+                  {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2.5 py-1 text-xs") }}
                 </a>
               {{ else }}
-                {{ partial "components/badge-pill.html" (dict "label" (printf "Layer %s · %s" .step .short_label) "tone" .tone "class" "px-2.5 py-1 text-xs") }}
+                {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2.5 py-1 text-xs") }}
               {{ end }}
               {{ if $guidePage }}
                 <a href="{{ $guidePage.RelPermalink }}" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap" aria-label="Browse {{ .cta }}" title="Browse {{ .cta }}">

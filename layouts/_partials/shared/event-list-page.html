@@ -101,14 +101,14 @@
       {{ end }}
 
       <div class="content-panel p-4 md:p-5 mb-8 space-y-4">
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter sessions by stack layer">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter sessions by topic">
           <button type="button" class="contrib-filter-btn is-active" data-event-layer-btn="all" aria-pressed="true">
             All Sessions ({{ len $pastEvents }})
           </button>
           {{ range $layer := $stackIdx.layers }}
             {{ $cnt := int (index $layerCounts $layer.id | default 0) }}
             <button type="button" class="contrib-filter-btn" data-event-layer-btn="{{ $layer.id }}" aria-pressed="false"{{ if eq $cnt 0 }} disabled{{ end }}>
-              Layer {{ $layer.step }}: {{ $layer.short_label }} ({{ $cnt }})
+              {{ $layer.short_label }} ({{ $cnt }})
             </button>
           {{ end }}
         </div>
