@@ -28,6 +28,9 @@ expertise_tags:
   - snn
   - computer-vision
   - neuroscience
+stack_layers:
+  - "layer-01"
+  - "layer-02"
 ---
 
 Processing event-based camera data through traditional deep learning networks often involves flattening precise time-sparse signals into dense artificial frames, wiping out the temporal advantages of the hardware. To build networks that actually capitalize on this data, researchers require computational models that process signals continuously while remaining mathematically invariant to geometric transformations like speed and scale. In this talk, Jens E. Pedersen breaks down the mathematics connecting scale-space theory to neuromorphic spiking dynamics, proving that standard leaky integrate-and-fire models possess inherent scale-covariance when structured correctly.

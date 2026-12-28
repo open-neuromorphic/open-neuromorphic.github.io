@@ -1,6 +1,7 @@
 ---
 title: Neuromorphic Workshops
-description: Dive into the world of Neuromorphic Computing and Robotics at Open Neuromorphic's Workshops. Explore visual attention mechanisms, innovative hardware design, and more with expert speakers.
+meta_title: "Neuromorphic Computing Workshops & Courses — Open Neuromorphic"
+description: "Free recorded workshops and hands-on courses across the 4-layer neuromorphic stack: event data, SNN frameworks, compilers, and neuromorphic silicon."
 cascade:
   type: "workshops"
 aliases:

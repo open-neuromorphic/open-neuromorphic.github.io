@@ -14,6 +14,9 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-04"
 ---
 
 In this session, Maxence Ernoult, Research Scientist at Rain AI, breaks down the technological roadmap for building hardware optimized for inference and training at the edge. The presentation explores the hardware and algorithmic tradeoffs required to achieve extreme energy efficiency, highlighting why pragmatic engineering often supersedes strict biological mimicking in commercial deployments.

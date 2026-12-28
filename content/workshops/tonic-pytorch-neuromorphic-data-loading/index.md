@@ -7,7 +7,8 @@ start_datetime: "2025-09-29T20:00:00+02:00"
 end_datetime: "2025-09-29T21:30:00+02:00"
 time_zone: "CEST"
 video: kh2KE8aprAQ
-software_tags: ["tonic"]
+software_tags:
+  - "tonic"
 experience_tags: ["practitioner", "beginner", "intermediate"]
 expertise_tags: ["software", "machine-learning", "computer-vision"]
 field_of_application_tags: ["education"]
@@ -17,6 +18,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 Unlike standard computer vision datasets with static image frames, neuromorphic systems generate dynamic, event-based streams that require specialized handling. Tonic bridges this tooling gap by providing a PyTorch-compatible interface designed specifically for event-based data, allowing researchers to load, transform, and batch neuromorphic datasets without building custom, slow data-loading pipelines from scratch.

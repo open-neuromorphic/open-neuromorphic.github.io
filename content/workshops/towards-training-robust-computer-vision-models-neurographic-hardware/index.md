@@ -5,7 +5,9 @@ author:
 date: 2023-03-10
 video: TPChp-O6qXM
 image: thumbnail.png
-software_tags: ["tonic"]
+software_tags:
+  - "tonic"
+  - "sinabs"
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["computer-vision", "snn", "digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics"]
@@ -13,6 +15,12 @@ description: "Learn how to overcome the discrepancies between synchronous GPU tr
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"
+stack_layers:
+  - "layer-01"
+  - "layer-02"
+  - "layer-04"
+hardware_tags:
+  - "speck-synsense"
 ---
 
 Training spiking neural networks (SNNs) on conventional, synchronous GPUs introduces severe deployment discrepancies when those models are run on asynchronous digital neuromorphic hardware. Reconciling this hardware-software gap requires specialized training algorithms and rigorous monitoring of intermediate network activity to ensure models remain robust and power-efficient once deployed to event-driven Edge chips.

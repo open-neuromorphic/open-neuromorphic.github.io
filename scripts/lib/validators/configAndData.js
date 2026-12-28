@@ -24,6 +24,7 @@ function extractTomlLinksFromObject(node, keySet, found) {
 async function auditConfigAndDataLinks(root, validPaths) {
   const targets = [
     [path.join(root, 'data/event-types.toml'), ['section']],
+    [path.join(root, 'data/stack_layers.toml'), ['path']],
     [path.join(root, 'data/nav_sidebars.toml'), ['path']],
     [path.join(root, 'data/homepage.toml'), ['cta_link', 'url', 'link']],
     [path.join(root, 'config/_default/menus.en.toml'), ['url', 'pageRef']],
@@ -295,6 +296,52 @@ async function auditThemeConfig(root) {
   return errors;
 }
 
+async function auditStackLayersData(root) {
+  const errors = [];
+  const layersFile = path.join(root, 'data/stack_layers.toml');
+  if (!(await pathExists(layersFile))) {
+    return [['data/stack_layers.toml', 'missing canonical 4-layer stack registry']];
+  }
+  const schema = await loadSchema(root);
+  const expectedIds = (schema.enums && Array.isArray(schema.enums.stack_layers) && schema.enums.stack_layers.length > 0)
+    ? schema.enums.stack_layers
+    : ['layer-01', 'layer-02', 'layer-03', 'layer-04'];
+  const expectedSet = new Set(expectedIds);
+  try {
+    const parsed = toml.parse(await fs.readFile(layersFile, 'utf8'));
+    const layers = Array.isArray(parsed.layers) ? parsed.layers : [];
+    if (layers.length !== expectedIds.length) {
+      errors.push(['data/stack_layers.toml', `expected ${expectedIds.length} layers, found ${layers.length}`]);
+    }
+    const seen = new Set();
+    for (const [idx, layer] of layers.entries()) {
+      if (!layer || typeof layer !== 'object') {
+        errors.push(['data/stack_layers.toml', `layers[${idx}] must be an object`]);
+        continue;
+      }
+      const id = String(layer.id || '').trim();
+      if (!id || !expectedSet.has(id)) {
+        errors.push(['data/stack_layers.toml', `layers[${idx}] invalid id ${JSON.stringify(layer.id)}`]);
+      } else if (seen.has(id)) {
+        errors.push(['data/stack_layers.toml', `duplicate layer id ${JSON.stringify(id)}`]);
+      } else {
+        seen.add(id);
+      }
+      for (const reqField of ['step', 'title', 'short_label', 'summary', 'path', 'cta', 'icon', 'tone']) {
+        if (!String(layer[reqField] || '').trim()) {
+          errors.push(['data/stack_layers.toml', `layers[${idx}] missing ${JSON.stringify(reqField)}`]);
+        }
+      }
+    }
+    for (const reqId of expectedIds) {
+      if (!seen.has(reqId)) errors.push(['data/stack_layers.toml', `missing layer ${JSON.stringify(reqId)}`]);
+    }
+  } catch (err) {
+    errors.push(['data/stack_layers.toml', `invalid TOML: ${err.message}`]);
+  }
+  return errors;
+}
+
 async function auditSchemaAndSiteGraph(root) {
   const errors = [];
   const schemaFile = path.join(root, 'data/schema.toml');
@@ -306,10 +353,14 @@ async function auditSchemaAndSiteGraph(root) {
       for (const sec of ['enums', 'contributor_fields', 'links', 'section_cascades', 'content_types', 'deprecated_keys']) {
         if (!parsed[sec]) errors.push(['data/schema.toml', `missing required section ${JSON.stringify(sec)}`]);
       }
+      if (!parsed.enums || !Array.isArray(parsed.enums.stack_layers) || parsed.enums.stack_layers.length === 0) {
+        errors.push(['data/schema.toml', 'missing required enums.stack_layers list']);
+      }
     } catch (err) {
       errors.push(['data/schema.toml', `invalid TOML: ${err.message}`]);
     }
   }
+  errors.push(...(await auditStackLayersData(root)));
   const graphFile = path.join(root, 'data/site_graph.json');
   if (await pathExists(graphFile)) {
     try {
@@ -334,6 +385,7 @@ module.exports = {
   auditOrganizationsData,
   auditSupportersAndProjectsData,
   auditParamsLinks,
+  auditStackLayersData,
   auditSchemaAndSiteGraph,
   auditThemeConfig,
 };

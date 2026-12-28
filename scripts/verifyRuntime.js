@@ -167,6 +167,7 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
     { name: 'hardware-detail', route: `${basePath}neuromorphic-computing/hardware/loihi-2-intel/` },
     { name: 'software', route: `${basePath}neuromorphic-computing/software/` },
     { name: 'contributors', route: `${basePath}contributors/`, action: 'contributors' },
+    { name: 'workshops-list', route: `${basePath}workshops/`, action: 'workshops' },
   ];
   if (lightboxRel) checks.push({ name: 'lightbox', route: `${basePath}${lightboxRel}`, action: 'lightbox' });
   if (workshopRel) checks.push({ name: 'workshop', route: `${basePath}${workshopRel}` });
@@ -287,6 +288,26 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
         } else {
           detail.filterClicked = false;
         }
+      } else if (check.action === 'workshops') {
+        await page.waitForSelector('#event-directory', { timeout: 5000 });
+        const initialCards = await page.evaluate(
+          () => document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length
+        );
+        await page.click('#event-directory [data-event-layer-btn="layer-01"]');
+        const afterFilter = await page.evaluate(() => ({
+          visible: document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length,
+          featuredHidden: Boolean(document.getElementById('event-featured-strip')?.classList.contains('hidden')),
+          search: window.location.search,
+        }));
+        await page.click('#event-clear-btn');
+        const afterReset = await page.evaluate(
+          () => document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length
+        );
+        const workshopsFilterOk = initialCards > 0 && afterFilter.visible > 0
+          && afterFilter.visible < initialCards && afterFilter.featuredHidden
+          && afterFilter.search.includes('layer=layer-01') && afterReset === initialCards;
+        detail.workshopsFilter = { ok: workshopsFilterOk, initialCards, afterFilter, afterReset };
+        if (!workshopsFilterOk) record('workshops-filter', JSON.stringify(detail.workshopsFilter));
       } else if (check.action === 'lightbox') {
         await page.waitForSelector('.glightbox', { timeout: 5000 });
         await page.evaluate(async () => {

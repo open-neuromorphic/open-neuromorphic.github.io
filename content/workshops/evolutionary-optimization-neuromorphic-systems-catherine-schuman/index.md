@@ -7,7 +7,7 @@ description: "The EONS framework applies evolutionary algorithms to co-design sp
 video: -g5XZDJPoO8
 image: evolutionary-optimization-for-neuromorphic-systems.png
 software_tags:
-  - snntorch
+  - "snntorch"
 experience_tags:
   - researcher
   - advanced
@@ -26,6 +26,9 @@ production_credits:
     role: "Host"
   - name: "jason-eshraghian"
     role: "Host"
+stack_layers:
+  - "layer-02"
+  - "layer-03"
 ---
 
 Designing highly efficient Spiking Neural Networks (SNNs) for diverse, constraint-heavy neuromorphic hardware is a complex search problem. Unlike traditional deep learning, which relies on dense, layered, feed-forward topologies optimized via backpropagation, SNNs offer the potential for highly recurrent, sparse, and temporally complex structures. The Evolutionary Optimization for Neuromorphic Systems (EONS) framework approaches this problem by applying evolutionary algorithms to discover both the optimal topology and the parameters for a given task, treating the hardware's specific constraints as the environmental pressure shaping the network's evolution.

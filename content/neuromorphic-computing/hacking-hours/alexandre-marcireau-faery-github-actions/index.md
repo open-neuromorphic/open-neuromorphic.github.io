@@ -7,7 +7,7 @@ description: "Explore how to use GitHub Actions and cibuildwheel to automate cro
 video: BGclcb7u4PQ
 image: alexandre-marcireau-faery-github-actions.jpg
 software_tags:
-  - faery
+  - "faery"
 experience_tags:
   - practitioner
   - intermediate
@@ -18,6 +18,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 Delivering high-performance computational speeds in Python often requires writing core components in lower-level languages like C++ or Rust. However, this creates a massive deployment headache, as end-users are frequently forced to navigate compilers and dependency chains just to install the library. In this Hacking Hour, Alexandre Marcireau demonstrates how to establish robust Continuous Integration and Deployment (CI/CD) pipelines using GitHub Actions to automate cross-platform wheel compilation for the Faery library.

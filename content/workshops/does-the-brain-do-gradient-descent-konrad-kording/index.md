@@ -13,6 +13,10 @@ production_credits:
     role: "Host"
   - name: "fabrizio-ottati"
     role: "Host"
+stack_layers:
+  - "layer-02"
+field_of_application_tags:
+  - "education"
 ---
 
 Gradient descent via backpropagation is the engine powering modern artificial intelligence, but its mechanics—requiring frozen network states and perfectly symmetric backward weight transport—are fundamentally incompatible with biological brains. In this session, Dr. Konrad Kording explores the theoretical and evolutionary arguments surrounding learning in the brain. He argues that because gradient descent is so exceptionally useful for optimizing complex systems, it is highly probable that biology evolved alternative, localized mechanisms to approximate it.

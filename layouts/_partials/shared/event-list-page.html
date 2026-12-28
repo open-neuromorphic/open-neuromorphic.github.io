@@ -2,67 +2,255 @@
 . (Page) required — event section list Page (workshops, student-talks, or hacking-hours)
 */}}
 {{ $ctx := . }}
+{{ $ctx.Store.Set "has_event_filters" true }}
+
 {{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $ctx) }}
 {{ $typeKey := $eventType.id }}
-
+{{ $meta := $eventType.meta }}
 {{ $eventCols := partialCached "logic/get-event-collections.html" $ctx }}
-{{ $all_past_events_sorted := index $eventCols.past_by_type $typeKey | default slice }}
+{{ $pastEvents := index $eventCols.past_by_type $typeKey | default slice }}
+{{ $upcomingEvents := index $eventCols.upcoming_by_type $typeKey | default slice }}
 
-{{ $featured_event := "" }}
-{{ if gt (len $all_past_events_sorted) 0 }}
-  {{ $featured_event = index $all_past_events_sorted 0 }}
+{{ $stackIdx := partialCached "logic/get-stack-layers.html" $ctx }}
+{{ $tagIdx := partialCached "logic/get-tag-index.html" $ctx }}
+
+{{ $s := newScratch }}
+{{ range $stackIdx.layers }}
+  {{ $s.SetInMap "layerCounts" .id 0 }}
 {{ end }}
-
-{{ $events_after_featured := slice }}
-{{ if gt (len $all_past_events_sorted) 1 }}
-  {{ $events_after_featured = after 1 $all_past_events_sorted }}
+{{ range $ev := $pastEvents }}
+  {{ $evSlug := partial "helpers/page-slug.html" $ev }}
+  {{ $s.SetInMap "bySlug" $evSlug $ev }}
+  {{ range ((partial "helpers/to-slice.html" $ev.Params.stack_layers) | uniq) }}
+    {{ $lid := string . }}
+    {{ $cur := int (index ($s.Get "layerCounts") $lid | default 0) }}
+    {{ $s.SetInMap "layerCounts" $lid (add $cur 1) }}
+  {{ end }}
 {{ end }}
+{{ $layerCounts := $s.Get "layerCounts" | default dict }}
+{{ $bySlug := $s.Get "bySlug" | default dict }}
 
-{{ $wide_card_events := first 4 $events_after_featured }}
-{{ $grid_card_events := after 4 $events_after_featured }}
+{{ $featuredEvents := slice }}
+{{ $featIdx := 0 }}
+{{ range ($meta.featured_slugs | default slice) }}
+  {{ $slug := string . }}
+  {{ with index $bySlug $slug }}
+    {{ $featIdx = add $featIdx 1 }}
+    {{ $s.SetInMap "featuredRank" $slug $featIdx }}
+    {{ $featuredEvents = $featuredEvents | append . }}
+  {{ end }}
+{{ end }}
+{{ $featuredRank := $s.Get "featuredRank" | default dict }}
 
 {{ partial "page-header.html" $ctx }}
 
 <section class="section pt-6">
   <div class="container">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14">
-      {{ with $featured_event }}
-        {{ if .Params.video }}{{ $ctx.Store.Set "has_youtube" true }}{{ end }}
-        <div class="lg:col-span-8 min-w-0">
-          {{ partial "components/event-card.html" (dict "ctx" . "variant" "featured") }}
-        </div>
-      {{ else }}
-        <div class="lg:col-span-8 min-w-0">
-          <p class="p-4 bg-gray-100 dark:bg-gray-700 rounded">No past events to display.</p>
-        </div>
-      {{ end }}
-      <div class="lg:col-span-4">
-        {{ partial "components/event-sidebar.html" (dict "ctx" $ctx "type" $typeKey) }}
-      </div>
-    </div>
-    {{ if $wide_card_events }}
-      <div class="space-y-12 mb-14">
-        {{ range $wide_card_events }}
-          {{ partial "components/event-card.html" (dict "ctx" . "variant" "wide") }}
-        {{ end }}
-      </div>
-    {{ end }}
-    {{ if $grid_card_events }}
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-14">
-        {{ range $grid_card_events }}
-          {{ partial "components/event-card.html" (dict "ctx" . "variant" "grid") }}
-        {{ end }}
+    {{ partial "events/series-bar.html" (dict "ctx" $ctx "active_type" $typeKey) }}
+
+    {{ with $ctx.Content }}
+      <div class="content-panel p-5 mb-8">
+        <div class="content text-sm sm:text-base [&>p:last-child]:mb-0">{{ . }}</div>
       </div>
     {{ end }}
 
-    <div class="mt-8">
+    {{ if gt (len $upcomingEvents) 0 }}
+      {{ $ctx.Store.Set "has_calendar" true }}
+      {{ $ctx.Store.Set "has_event_time" true }}
+      <div class="mb-10">
+        <h2 class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark mb-4">Upcoming {{ $meta.label | default "Sessions" }}</h2>
+        <div class="space-y-6">
+          {{ range $up := $upcomingEvents }}
+            {{ $p := $up.page }}
+            {{ $evDict := dict
+              "title" $p.Title
+              "description" $p.Description
+              "permalink" $p.RelPermalink
+              "abs_permalink" $p.Permalink
+              "date" ($up.times.start | default $p.Date)
+              "raw_start" $up.times.start
+              "raw_end" $up.times.end
+              "time_zone" $up.times.zone_string
+              "authors" $p.Params.author
+              "event_type" ($meta.singular_label | default $meta.label)
+              "event_type_section" ($meta.section | default "")
+              "location_url" (partial "helpers/resolve-event-url.html" $p)
+              "official_gcal" ($p.Params.official_gcal | default "")
+            }}
+            {{ partial "components/upcoming-event-card.html" (dict "event" $evDict "variant" "wide") }}
+          {{ end }}
+        </div>
+      </div>
+    {{ end }}
+
+    <div id="event-directory">
+      {{ partial "events/stack-filter-strip.html" (dict "ctx" $ctx "layer_counts" $layerCounts) }}
+
+      {{ if gt (len $featuredEvents) 0 }}
+        <div id="event-featured-strip" class="mb-10">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+            <h2 class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark mb-0">Start Here: Most-Watched Sessions</h2>
+            <span class="text-xs text-gray-600 dark:text-gray-400">Foundational talks selected by community watch time and retention</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {{ range $featuredEvents }}
+              {{ partial "components/event-card.html" (dict "ctx" . "variant" "grid") }}
+            {{ end }}
+          </div>
+        </div>
+      {{ end }}
+
+      <div class="content-panel p-4 md:p-5 mb-8 space-y-4">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter sessions by stack layer">
+          <button type="button" class="contrib-filter-btn is-active" data-event-layer-btn="all" aria-pressed="true">
+            All Sessions ({{ len $pastEvents }})
+          </button>
+          {{ range $layer := $stackIdx.layers }}
+            {{ $cnt := int (index $layerCounts $layer.id | default 0) }}
+            <button type="button" class="contrib-filter-btn" data-event-layer-btn="{{ $layer.id }}" aria-pressed="false"{{ if eq $cnt 0 }} disabled{{ end }}>
+              Layer {{ $layer.step }}: {{ $layer.short_label }} ({{ $cnt }})
+            </button>
+          {{ end }}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 relative">
+            <label for="event-search" class="sr-only">Search sessions</label>
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
+              {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
+            </span>
+            <input
+              type="search"
+              id="event-search"
+              placeholder="Search title, speaker, tool, chip, or topic..."
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-dark dark:text-darkmode-dark placeholder:text-gray-600 dark:placeholder:text-gray-400 focus:border-primary focus:ring-0"
+              autocomplete="off" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="event-level-select" class="sr-only">Filter by level or audience</label>
+            <select
+              id="event-level-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="all">All Levels &amp; Roles</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+              <option value="student">Student</option>
+              <option value="researcher">Researcher</option>
+              <option value="practitioner">Practitioner</option>
+              <option value="industry">Industry</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="event-resource-select" class="sr-only">Filter by session materials</label>
+            <select
+              id="event-resource-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="all">All Materials</option>
+              <option value="code">With Code / Notebook</option>
+              <option value="slides">With Slides</option>
+              <option value="paper">With Paper</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="event-sort-select" class="sr-only">Sort sessions</label>
+            <select
+              id="event-sort-select"
+              class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+              <option value="recent">Sort: Newest First</option>
+              <option value="featured">Sort: Most Watched</option>
+              <option value="alpha">Sort: Title (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
+          <span id="event-status-count" aria-live="polite">Showing {{ len $pastEvents }} of {{ len $pastEvents }} sessions</span>
+          <button type="button" id="event-clear-btn" class="hidden font-semibold text-primary-strong dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
+            &times; Clear filters
+          </button>
+        </div>
+      </div>
+
+      {{ if gt (len $pastEvents) 0 }}
+        <div id="event-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {{ range $idx, $ev := $pastEvents }}
+            {{ $evSlug := partial "helpers/page-slug.html" $ev }}
+            {{ $layers := partial "helpers/to-slice.html" $ev.Params.stack_layers }}
+            {{ $levels := partial "helpers/to-slice.html" $ev.Params.experience_tags }}
+            {{ $resFlags := slice }}
+            {{ if or $ev.Params.speaker_code $ev.Params.speaker_notebook }}{{ $resFlags = $resFlags | append "code" }}{{ end }}
+            {{ if $ev.Params.speaker_slides }}{{ $resFlags = $resFlags | append "slides" }}{{ end }}
+            {{ if $ev.Params.speaker_paper }}{{ $resFlags = $resFlags | append "paper" }}{{ end }}
+            {{ $featScore := index $featuredRank $evSlug | default 999 }}
+
+            {{ $searchParts := slice $ev.Title $ev.Description }}
+            {{ range (partial "helpers/to-slice.html" $ev.Params.author) }}
+              {{ $c := partial "helpers/resolve-contributor.html" . }}
+              {{ $searchParts = $searchParts | append $c.name (string .) }}
+            {{ end }}
+            {{ range $layers }}
+              {{ $searchParts = $searchParts | append (string .) }}
+              {{ with index $stackIdx.by_id (string .) }}
+                {{ $searchParts = $searchParts | append .title .short_label }}
+              {{ end }}
+            {{ end }}
+            {{ range (partial "helpers/to-slice.html" $ev.Params.software_tags) }}
+              {{ $searchParts = $searchParts | append (string .) }}
+              {{ with index $tagIdx.software_by_slug (string .) }}
+                {{ $searchParts = $searchParts | append .Title }}
+              {{ end }}
+            {{ end }}
+            {{ range (partial "helpers/to-slice.html" $ev.Params.hardware_tags) }}
+              {{ $searchParts = $searchParts | append (string .) }}
+              {{ with index $tagIdx.hardware_by_slug (string .) }}
+                {{ $searchParts = $searchParts | append (.Params.product_name | default .Title) }}
+              {{ end }}
+            {{ end }}
+            {{ range (partial "helpers/to-slice.html" $ev.Params.expertise_tags) }}{{ $searchParts = $searchParts | append (string .) }}{{ end }}
+            {{ range $levels }}{{ $searchParts = $searchParts | append (string .) }}{{ end }}
+            {{ range (partial "helpers/to-slice.html" $ev.Params.field_of_application_tags) }}{{ $searchParts = $searchParts | append (string .) }}{{ end }}
+
+            <div class="event-card-item flex flex-col"
+                 data-event-card
+                 data-order="{{ $idx }}"
+                 data-featured="{{ $featScore }}"
+                 data-date="{{ cond (and $ev.Date (not $ev.Date.IsZero)) ($ev.Date.Format "2006-01-02") "" }}"
+                 data-title="{{ lower $ev.Title }}"
+                 data-layers="{{ delimit $layers "," }}"
+                 data-levels="{{ lower (delimit $levels ",") }}"
+                 data-resources="{{ delimit $resFlags "," }}"
+                 data-search="{{ lower (delimit $searchParts " ") }}">
+              {{ partial "components/event-card.html" (dict "ctx" $ev "variant" "grid") }}
+            </div>
+          {{ end }}
+        </div>
+      {{ else }}
+        <div id="event-grid" class="p-8 text-center content-panel">
+          <p class="text-base text-gray-600 dark:text-gray-400 mb-0">No recorded sessions to display yet.</p>
+        </div>
+      {{ end }}
+
+      <div id="event-empty-state" class="hidden mt-6 p-10 text-center content-panel">
+        <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No sessions matched your current search or filter criteria.</p>
+        <button type="button" id="event-empty-reset" class="btn btn-sm btn-outline-primary">Reset Filters</button>
+      </div>
+    </div>
+
+    {{ partial "components/hub-context-banner.html" (dict "ctx" $ctx "section" "events") }}
+
+    <div class="mt-10">
       {{ partial "components/content-contribute-cta.html" (dict
+        "ctx" $ctx
         "icon" "solid chalkboard-user"
         "title" "Inspired? <span class=\"gradient-text\">Host an event.</span>"
-        "description" "Share your expertise with the community by hosting a workshop, student talk, or hacking hour. It's a great way to get feedback and help others learn."
+        "description" "Share your expertise with the community by hosting a workshop, student talk, or technical session. It's a great way to get feedback and help others learn."
         "link" "/getting-involved/share-your-work/"
         "link_text" "Learn How to Host"
-        ) }}
+      ) }}
     </div>
   </div>
 </section>

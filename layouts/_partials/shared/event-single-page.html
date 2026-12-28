@@ -4,26 +4,97 @@
 {{ $page_context := . }}
 {{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $page_context) }}
 {{ $typeKey := $eventType.id }}
+{{ $eventCols := partialCached "logic/get-event-collections.html" $page_context }}
+{{ $upcomingForType := slice }}
+{{ range (index $eventCols.upcoming_by_type $typeKey | default slice) }}
+  {{ if ne .page.RelPermalink $page_context.RelPermalink }}
+    {{ $upcomingForType = $upcomingForType | append . }}
+  {{ end }}
+{{ end }}
+
+{{ $stackIdx := partialCached "logic/get-stack-layers.html" $page_context }}
+{{ $layerIds := partial "helpers/to-slice.html" $page_context.Params.stack_layers }}
+{{ $seriesPage := "" }}
+{{ with $eventType.meta.section }}{{ $seriesPage = site.GetPage . }}{{ end }}
 
 {{ partial "page-header.html" $page_context }}
 <section class="section pt-6">
   <div class="container">
-    <article class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <div class="lg:col-span-8 min-w-0 mb-7">
-        <div class="mb-4">
+    <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-start">
+      <div class="lg:col-span-8 min-w-0">
+        {{ if gt (len $layerIds) 0 }}
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            {{ range $lid := $layerIds }}
+              {{ with index $stackIdx.by_id (string $lid) }}
+                {{ if $seriesPage }}
+                  <a href="{{ $seriesPage.RelPermalink }}?layer={{ .id }}" class="no-underline hover:opacity-90 transition-opacity">
+                    {{ partial "components/badge-pill.html" (dict "label" (printf "Layer %s · %s" .step .short_label) "tone" .tone "class" "px-2.5 py-0.5 text-xs") }}
+                  </a>
+                {{ else }}
+                  {{ partial "components/badge-pill.html" (dict "label" (printf "Layer %s · %s" .step .short_label) "tone" .tone "class" "px-2.5 py-0.5 text-xs") }}
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          </div>
+        {{ end }}
+
+        <div class="mb-5">
           {{ $thumb := partial "helpers/resolve-thumbnail.html" $page_context }}
 
           {{ if $page_context.Params.video }}
             {{ $page_context.Store.Set "has_youtube" true }}
-            {{ partial "youtube-lite.html" (dict "id" $page_context.Params.video) }}
+            {{ $posterUrl := $thumb.url }}
+            {{ if $thumb.resource }}
+              {{ $posterImg := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Fill" "size" "1280x720 webp Lanczos") }}
+              {{ if $posterImg.found }}{{ $posterUrl = $posterImg.url }}{{ end }}
+            {{ end }}
+            <div class="rounded-xl overflow-hidden shadow-md border border-border/70 dark:border-darkmode-border/70">
+              {{ partial "youtube-lite.html" (dict
+                "id" $page_context.Params.video
+                "poster" $posterUrl
+                "poster_alt" $thumb.alt
+                "title" $page_context.Title
+                "attr" "id=\"event-video-player\""
+              ) }}
+            </div>
           {{ else }}
-            {{ partial "image.html" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded" "loading" "eager" "fetchpriority" "high") }}
+            {{ partial "image.html" (dict "resource" $thumb.resource "src" $thumb.url "ctx" $page_context "alt" $thumb.alt "class" "w-full rounded-xl shadow-md" "loading" "eager" "fetchpriority" "high") }}
           {{ end }}
         </div>
 
         {{ partial "components/metadata-bar.html" (dict "ctx" $page_context "type" "event") }}
 
-        <div class="content">
+        {{ with $page_context.Params.chapters }}
+          {{ if and $page_context.Params.video (gt (len .) 0) }}
+            <div class="content-panel p-4 mb-6">
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Key Moments</div>
+              <div class="flex flex-wrap gap-2">
+                {{ range . }}
+                  {{ $secs := 0 }}
+                  {{ $rawTime := strings.TrimSpace (printf "%v" .time) }}
+                  {{ if in $rawTime ":" }}
+                    {{ range (split $rawTime ":") }}
+                      {{ $secs = add (mul $secs 60) (int (strings.TrimLeft "0" . | default "0")) }}
+                    {{ end }}
+                  {{ else }}
+                    {{ $secs = int (strings.TrimLeft "0" $rawTime | default "0") }}
+                  {{ end }}
+                  <button type="button" data-yt-seek="{{ $secs }}" data-yt-target="event-video-player" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-body dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-dark border border-border dark:border-white/15 hover:border-primary-strong dark:hover:border-darkmode-primary hover:text-primary-strong dark:hover:text-darkmode-primary cursor-pointer transition-colors">
+                    <span class="font-mono text-[11px] font-semibold text-primary-strong dark:text-darkmode-primary">{{ $rawTime }}</span>
+                    <span>{{ .title }}</span>
+                  </button>
+                {{ end }}
+              </div>
+            </div>
+          {{ end }}
+        {{ end }}
+
+        <div class="lg:hidden mb-8">
+          {{ partial "events/at-a-glance.html" $page_context }}
+        </div>
+
+        {{ $page_context.Store.Set "has_glossary_tooltips" true }}
+        <div class="content" data-glossary-scope>
           {{ $page_context.Content }}
         </div>
 
@@ -33,33 +104,88 @@
         {{ partial "components/production-credits.html" $page_context }}
       </div>
 
-      <div class="lg:col-span-4 mb-14">
-        {{ partial "components/event-sidebar.html" (dict "ctx" $page_context "type" $typeKey) }}
-      </div>
+      <aside class="lg:col-span-4 space-y-6">
+        <div class="hidden lg:block">
+          {{ partial "events/at-a-glance.html" $page_context }}
+        </div>
 
-      <div class="lg:col-span-12 mt-8">
-        {{ partial "components/content-contribute-cta.html" (dict
-          "ctx" $page_context
-          "icon" "solid chalkboard-user"
-          "title" "Inspired? <span class=\"gradient-text\">Share your work.</span>"
-          "description" "Share your expertise with the community by speaking at a workshop, student talk, or hacking hour. It's a great way to get feedback and help others learn."
-          "link" "/getting-involved/share-your-work/"
-          "link_text" "Learn How to Host"
-        ) }}
-      </div>
+        <div class="lg:sticky lg:top-24 space-y-6">
+          {{ if partial "helpers/has-toc.html" $page_context }}
+            {{ $page_context.Store.Set "has_toc" true }}
+            <div class="hidden lg:block p-5 content-panel">
+              <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3">On This Page</h3>
+              <div id="tableOfContentContainer" class="mt-3 max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
+                {{ $page_context.TableOfContents }}
+              </div>
+            </div>
+          {{ end }}
+
+          {{ if gt (len $upcomingForType) 0 }}
+            {{ $page_context.Store.Set "has_event_time" true }}
+            <div class="p-5 content-panel">
+              <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-4">{{ $eventType.meta.sidebar_title | default "Upcoming Sessions" }}</h3>
+              <div class="space-y-4">
+                {{ range first 2 $upcomingForType }}
+                  {{ $displayDate := .times.start | default .page.Date }}
+                  <div>
+                    <a href="{{ .page.RelPermalink }}" class="block font-semibold text-sm text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .page.Title }}</a>
+                    <div class="text-xs text-gray-600 dark:text-gray-400 mt-1 space-y-1">
+                      {{ if and $displayDate (not $displayDate.IsZero) }}
+                        <div class="flex items-center">
+                          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-1.5 w-3.5 h-3.5") }}
+                          <span>{{ $displayDate.Format "January 2, 2006" }}</span>
+                        </div>
+                      {{ end }}
+                      <div class="flex items-center">
+                        {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-1.5 w-3.5 h-3.5") }}
+                        {{ partial "components/event-time.html" (dict "start" .times.start "end" .times.end "time_zone" .times.zone_string) }}
+                      </div>
+                    </div>
+                  </div>
+                {{ end }}
+              </div>
+            </div>
+          {{ end }}
+        </div>
+      </aside>
     </article>
+
+    {{ partial "components/hub-context-banner.html" (dict "ctx" $page_context "section" "events") }}
+
+    {{ partial "shared/related-content.html" $page_context }}
 
     {{ $filteredRelated := partial "logic/get-related-events.html" (dict "ctx" $page_context "type" $typeKey "limit" 3) }}
     {{ with $filteredRelated }}
       {{ $relatedLabel := $eventType.meta.label | default ($typeKey | humanize | title) }}
-      <div class="section pb-0">
-        <h2 class="h3 mb-4">Related {{ $relatedLabel }}</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="mt-12 pt-8 border-t border-border dark:border-white/10">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+          <h2 class="text-2xl md:text-3xl font-bold mb-0">Related {{ $relatedLabel }}</h2>
+          {{ if $seriesPage }}
+            <a href="{{ $seriesPage.RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">
+              <span>Browse all {{ $relatedLabel }}</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </a>
+          {{ end }}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {{ range . }}
             {{ partial "components/event-card.html" (dict "ctx" . "variant" "grid") }}
           {{ end }}
         </div>
       </div>
     {{ end }}
+
+    {{ partial "components/share-cta.html" $page_context }}
+
+    <div class="mt-12">
+      {{ partial "components/content-contribute-cta.html" (dict
+        "ctx" $page_context
+        "icon" "solid chalkboard-user"
+        "title" "Inspired? <span class=\"gradient-text\">Share your work.</span>"
+        "description" "Share your expertise with the community by speaking at a workshop, student talk, or hacking hour. It's a great way to get feedback and help others learn."
+        "link" "/getting-involved/share-your-work/"
+        "link_text" "Learn How to Host"
+      ) }}
+    </div>
   </div>
 </section>

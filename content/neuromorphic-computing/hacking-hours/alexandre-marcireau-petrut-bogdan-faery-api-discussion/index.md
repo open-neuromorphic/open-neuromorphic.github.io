@@ -8,8 +8,8 @@ description: "The Faery library's CLI design uses UNIX-style piping to simplify 
 video: GVJb6oFJhpA
 image: faery-api-discussion-marcireau-bogdan.jpg
 software_tags:
-  - faery
-  - aestream
+  - "faery"
+  - "aestream"
 experience_tags:
   - practitioner
 expertise_tags:
@@ -19,6 +19,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 Developing intuitive tools for event-based data requires balancing simple file conversions with the demands of complex filtering pipelines. This session explores the command-line interface (CLI) design for the Faery library, analyzing how established media tools like FFmpeg and GStreamer inform the creation of a seamless, UNIX-style pipeline for processing asynchronous neuromorphic data.

@@ -7,7 +7,7 @@ description: "Discover the architectural decisions behind Faery v0.3.0, includin
 video: Wz1s0dFp1II
 image: alexandre-marcireau-faery-release-v0-3-0.jpg
 software_tags:
-  - faery
+  - "faery"
 experience_tags:
   - practitioner
   - intermediate
@@ -18,6 +18,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 Deploying high-performance neuromorphic software requires bridging the gap between low-level compiled languages and accessible Python APIs. In this Hacking Hour, Alexandre Marcireau reviews the v0.3.0 release of the Faery event processing library, detailing the process of pushing complex Rust-Python bindings to production and establishing a robust Continuous Integration and Deployment (CI/CD) workflow.

@@ -12,7 +12,7 @@ aliases:
   - /workshops/tsp1-neural-chip-chris-eliasmith/
 image: "ABR-TSP1-Chip.jpg"
 hardware_tags:
-  - tsp1-time-series-processor-applied-brain-research
+  - "tsp1-time-series-processor-applied-brain-research"
 experience_tags:
   - industry
   - practitioner
@@ -28,6 +28,11 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-04"
+software_tags:
+  - "nengo"
 ---
 
 The current trajectory of artificial intelligence is bound by a severe compute and memory bottleneck: running massive Transformer models requires data center-scale energy. Pushing complex inference to the edge—enabling low-latency, privacy-preserving, and always-available AI in smart glasses, robotics, and wearables—requires fundamentally rethinking how temporal data is processed. The Time Series Processor 1 (TSP1) from Applied Brain Research addresses this by completely departing from standard hardware architectures, instead executing highly efficient, brain-inspired State Space Models natively on silicon.

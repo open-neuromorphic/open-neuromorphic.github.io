@@ -6,6 +6,16 @@
 {{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
 {{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
 {{- $onr := partialCached "logic/get-onr-updates.html" . -}}
+{{- $stackIdx := partialCached "logic/get-stack-layers.html" . -}}
+{{- $stackLayers := slice -}}
+{{- range $stackIdx.layers -}}
+  {{- $layerUrl := "" -}}
+  {{- with site.GetPage .path -}}{{- $layerUrl = .Permalink -}}{{- end -}}
+  {{- $stackLayers = $stackLayers | append (dict
+    "id" .id "step" .step "title" .title "short_label" .short_label
+    "summary" .summary "examples" .examples "url" $layerUrl
+  ) -}}
+{{- end -}}
 
 {{- $organizations := slice -}}
 {{- range $orgIdx.all -}}
@@ -124,6 +134,7 @@
       "speakers" (partial "helpers/to-slice.html" .Params.author)
       "speaker_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" .Params.author))
       "hosts" $hosts "host_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "people" "values" $hosts))
+      "stack_layers" (partial "helpers/to-slice.html" .Params.stack_layers)
       "software_tags" (partial "helpers/to-slice.html" .Params.software_tags)
       "software_ids" (partial "helpers/resolve-entity-ids.html" (dict "kind" "software" "values" .Params.software_tags))
       "hardware_tags" (partial "helpers/to-slice.html" .Params.hardware_tags)
@@ -213,6 +224,7 @@
     "blog" (len $blog) "research_papers" (len $papers) "community_resources" (len $resources) "volunteer_opportunities" (len $volunteers)
   )
   "governance" (hugo.Data.governance | default dict)
+  "stack_layers" $stackLayers
   "organizations" $organizations "contributors" $contributors "software" $software "hardware" $hardware
   "events" $events "initiatives" $initiatives "blog" $blog "research_papers" $papers
   "community_resources" $resources "volunteer_opportunities" $volunteers

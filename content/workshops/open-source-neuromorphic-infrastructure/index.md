@@ -13,7 +13,19 @@ date: 2025-07-30
 description: "Nine neuromorphic tool maintainers navigate open-source funding, standardize edge deployments, and successfully balance commercial scale with biological realism."
 video: "kZqVe3547r8"
 image: "tools.png"
-software_tags: ["neuromorphic-intermediate-representation", "bindsnet", "snntorch", "brian", "genn", "jaxsnn", "nengo", "norse", "rockpool", "tonic", "nest"]
+software_tags:
+  - "neuromorphic-intermediate-representation"
+  - "bindsnet"
+  - "snntorch"
+  - "brian"
+  - "faery"
+  - "genn"
+  - "jaxsnn"
+  - "nengo"
+  - "norse"
+  - "rockpool"
+  - "tonic"
+  - "nest"
 experience_tags: ["student", "researcher", "industry", "practitioner"]
 expertise_tags: ["software", "snn", "machine-learning", "neuroscience"]
 field_of_application_tags: ["education"]
@@ -22,6 +34,10 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
+  - "layer-02"
+  - "layer-03"
 ---
 
 The neuromorphic computing field stands at a critical juncture. While there have been incredible theoretical advances and promising hardware developments, software infrastructure has historically remained fragmented compared to the mature ecosystem that propelled conventional machine learning forward. This panel brought together the maintainers and contributors behind the most important open-source neuromorphic software libraries to discuss the current state and future trajectory of the field's infrastructure.

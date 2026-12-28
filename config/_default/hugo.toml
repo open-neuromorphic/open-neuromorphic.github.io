@@ -139,6 +139,7 @@ summary = 1.5
 keywords = 2.0
 software_tags = 2.5
 hardware_tags = 2.5
+stack_layers = 2.5
 expertise_tags = 2.0
 experience_tags = 1.5
 field_of_application_tags = 2.0
@@ -253,6 +254,10 @@ weight = 100
 [[related.indices]]
 name = "hardware_tags"
 weight = 100
+
+[[related.indices]]
+name = "stack_layers"
+weight = 90
 
 [[related.indices]]
 name = "expertise_tags"
