@@ -27,14 +27,27 @@ Best for **actionable proposals** that need reviewer feedback, cross-track routi
 
 ## The Inclusive 6-Part Prompt (~500 Words)
 
-You can copy and paste this lightweight outline into either Discord or GitHub. It works for empirical SNN studies, descriptive biology, taxonomy/ontology work, replication studies, null/negative results, open hardware demos, and educational tutorials alike:
+Copy and paste this lightweight outline into either Discord (`#⭐・research-collaborations`) or GitHub. It works for empirical SNN studies, descriptive biology, taxonomy/ontology work, replication studies, null/negative results, open hardware demos, and educational tutorials alike:
 
-1. **Goal / Core Question (~100 words):** What are you trying to explore, build, test, or teach in plain language?
-2. **Context & Existing Landscape:** What already exists, and what open question, gap, or blind spot motivates this?
-3. **Proposed Approach / Format (~150 words):** How will you tackle it (experiment plan, tutorial outline, demo workflow, or discussion format)?
-4. **Who Benefits:** Which communities stand to gain (researchers, students, beginners, FPGA builders, neuroscientists, or industry/medical practitioners)?
-5. **Specific Ask:** What help do you need (collaborators, hardware access, review feedback, event hosting, video spotlight, or directory listing)?
-6. **Links & Artifacts:** Links to public repos, `CC BY` preprints, notebooks, schematics, reading lists, or up to 1 optional diagram or screenshot.
+```markdown
+1. Goal / Core Question (~100 words):
+   What are you trying to explore, build, test, or teach in plain language?
+
+2. Context & Existing Landscape:
+   What already exists, and what open question, gap, or blind spot motivates this?
+
+3. Proposed Approach / Format (~150 words):
+   How will you tackle it (experiment plan, tutorial outline, demo workflow, or discussion format)?
+
+4. Who Benefits:
+   Which communities stand to gain (researchers, students, beginners, FPGA builders, neuroscientists, or industry/medical practitioners)?
+
+5. Specific Ask:
+   What help do you need (collaborators, hardware access, review feedback, event hosting, video spotlight, or directory listing)?
+
+6. Links & Artifacts:
+   Links to public repos, CC BY preprints, notebooks, schematics, reading lists, or up to 1 optional diagram or screenshot.
+```
 
 ## Where Ideas Go (Multi-Track Routing)
 

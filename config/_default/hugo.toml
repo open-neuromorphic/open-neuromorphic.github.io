@@ -216,6 +216,13 @@ path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
 
 [[cascade]]
 [cascade.params]
+showTableOfContents = true
+[cascade.target]
+kind = "page"
+path = "/neuromorphic-computing/research/**"
+
+[[cascade]]
+[cascade.params]
 search_category = "Resources"
 [cascade.target]
 path = "{/neuromorphic-computing,/neuromorphic-computing/community-resources,/neuromorphic-computing/community-resources/**}"

@@ -139,13 +139,13 @@
         </div>
 
         <div class="mt-16">
-          <h2 class="text-3xl font-bold mb-8 text-center">How to Participate</h2>
+          <h2 class="text-3xl font-bold mb-8 text-center">Standards, Recognition &amp; Outputs</h2>
           <div class="space-y-4 my-8">
             {{ $guides := slice
-              (dict "path" "neuromorphic-computing/research/collaborate" "fallback" "Pitch a research collaboration, tutorial, Open Hardware demo, or idea via Discord or GitHub.")
-              (dict "path" "neuromorphic-computing/research/reviewing" "fallback" "Help triage cross-track proposals, moderate paper discussions, or join domain review pools.")
               (dict "path" "neuromorphic-computing/research/criteria" "fallback" "Inclusive rigor, checklist-first transparency, and progressive 1-5 evaluation dimensions.")
               (dict "path" "neuromorphic-computing/research/recognition" "fallback" "How contributions are attributed today and how future ONR publication tracks will work.")
+              (dict "path" "neuromorphic-computing/research/papers" "fallback" "ONR research briefings, pilot artifacts, and future community-reviewed outputs.")
+              (dict "path" "volunteer-opportunities/research-reviewer-onr" "fallback" "Help triage cross-track proposals, moderate discussions, and review open checklists.")
             }}
             {{ range $g := $guides }}
               {{ with site.GetPage $g.path }}
@@ -174,7 +174,4 @@
     </div>
   </div>
 </section>
-{{ end }}
-{{ define "scripts" }}
-{{ partialCached "helpers/page-script.html" "js/endorsement-slideshow.js" "js/endorsement-slideshow.js" }}
 {{ end }}

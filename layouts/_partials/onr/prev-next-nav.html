@@ -1,0 +1,52 @@
+{{/* INPUT CONTRACT
+ctx   (Page)  required — current ONR Page
+items (slice) required — ordered navigation entries from data/nav_sidebars.toml
+*/}}
+{{ $ctx := .ctx }}
+{{ $items := .items | default slice }}
+{{ $s := newScratch }}
+{{ $s.Set "currentIndex" -1 }}
+{{ $currentTrim := strings.TrimRight "/" $ctx.RelPermalink }}
+
+{{ range $idx, $item := $items }}
+  {{ with site.GetPage $item.path }}
+    {{ if eq $currentTrim (strings.TrimRight "/" .RelPermalink) }}
+      {{ $s.Set "currentIndex" $idx }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $cur := $s.Get "currentIndex" }}
+{{ if ge $cur 0 }}
+  {{ $prevPage := false }}
+  {{ $nextPage := false }}
+  {{ if gt $cur 0 }}
+    {{ $prevItem := index $items (sub $cur 1) }}
+    {{ with site.GetPage $prevItem.path }}{{ $prevPage = . }}{{ end }}
+  {{ end }}
+  {{ if lt (add $cur 1) (len $items) }}
+    {{ $nextItem := index $items (add $cur 1) }}
+    {{ with site.GetPage $nextItem.path }}{{ $nextPage = . }}{{ end }}
+  {{ end }}
+
+  {{ if or $prevPage $nextPage }}
+    <nav aria-label="ONR guide pagination" class="mt-12 pt-6 border-t border-border dark:border-darkmode-border grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        {{ with $prevPage }}
+          <a href="{{ .RelPermalink }}" class="group block rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-colors no-underline">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">Previous</span>
+            <span class="block text-sm font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary">{{ .Title }}</span>
+          </a>
+        {{ end }}
+      </div>
+      <div class="sm:text-right">
+        {{ with $nextPage }}
+          <a href="{{ .RelPermalink }}" class="group block rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-colors no-underline">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">Next</span>
+            <span class="block text-sm font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary">{{ .Title }}</span>
+          </a>
+        {{ end }}
+      </div>
+    </nav>
+  {{ end }}
+{{ end }}
