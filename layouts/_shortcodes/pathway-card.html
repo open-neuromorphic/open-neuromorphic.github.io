@@ -7,10 +7,13 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- $discordStats := hugo.Data.discord_stats | default dict -}}
+{{- $discordCount := index $discordStats "member_count_formatted" | default "3,300+" -}}
+{{- $description := replace (.Get "description") "{discord_count}" $discordCount -}}
 {{ partial "components/journey-ribbon-card.html" (dict
   "ctx" .Page
   "title" (.Get "title")
-  "description" (.Get "description")
+  "description" $description
   "markdown_description" true
   "cta_text" (.Get "cta_text")
   "cta_link" (.Get "cta_link")

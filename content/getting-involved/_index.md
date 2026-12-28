@@ -7,7 +7,7 @@ Open Neuromorphic helps signal-boost open-source projects, research, and tools a
 
 {{< pathway-card
 title="Connect & Stay in the Loop"
-description="The easiest way to get involved is to show up where the community talks. Join thousands of researchers, engineers, and students on Discord. No application needed: drop into #welcome, follow active projects, or ask a question."
+description="The easiest way to get involved is to show up where the community talks. Join {discord_count} researchers, engineers, and students on Discord. No application needed: drop into #welcome, follow active projects, or ask a question."
 cta_text="Join Discord"
 cta_link="site-link:discord_invite"
 image="student-path.jpeg"
