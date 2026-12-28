@@ -110,6 +110,9 @@ jobs:
       - name: Fetch Discord Member Count
         run: npm run fetch-discord-stats
 
+      - name: Fetch YouTube Research Shorts
+        run: npm run fetch-shorts
+
       - name: Build Site Entity Graph
         run: npm run build-graph
 

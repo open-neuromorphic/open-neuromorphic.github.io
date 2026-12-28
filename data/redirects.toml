@@ -1,3 +1,7 @@
 [[redirects]]
 path = "/neuromorphic-computing/hacking-hours/*"
 target = "/neuromorphic-computing/software/hacking-hours/:splat"
+
+[[redirects]]
+path = "/blog/fields-of-neuromorphic-study/"
+target = "/blog/research-landscape-neuromorphic-science/"
