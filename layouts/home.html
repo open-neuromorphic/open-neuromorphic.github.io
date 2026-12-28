@@ -6,3 +6,6 @@
 {{ partial "components/community-partners.html" . }}
 {{ partial "homepage/get-involved.html" . }}
 {{ end }}
+{{ define "scripts" }}
+{{ partialCached "helpers/page-script.html" "js/hero-rotator.js" "js/hero-rotator.js" }}
+{{ end }}

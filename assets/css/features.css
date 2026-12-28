@@ -700,3 +700,72 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+
+.hero-rotator {
+  --hero-rotator-spring: linear(
+    0, 0.04 3%, 0.15 8%, 0.31 13%, 0.49 18%, 0.66 23%, 0.81 28%, 0.92 33%,
+    0.99 38%, 1.028 43%, 1.035 48%, 1.026 54%, 1.012 61%, 1.002 69%, 0.998 78%,
+    0.999 88%, 1
+  );
+  display: inline-grid;
+  vertical-align: baseline;
+  text-align: left;
+}
+
+.hero-rotator-track {
+  display: inline-grid;
+  overflow: visible;
+}
+
+.hero-rotator-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  padding-block: 0.22em;
+  margin-block: -0.22em;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  pointer-events: none;
+}
+
+.hero-rotator-word.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-word-enter-move {
+    from { transform: translate3d(0, 0.3em, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes hero-word-enter-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes hero-word-exit {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, -0.22em, 0);
+    }
+  }
+
+  .hero-rotator-word.is-entering {
+    opacity: 0;
+    transform: translate3d(0, 0.3em, 0);
+    animation:
+      hero-word-enter-move 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both,
+      hero-word-enter-fade 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    animation-timing-function: var(--hero-rotator-spring), cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+
+  .hero-rotator-word.is-exiting {
+    animation: hero-word-exit 0.26s cubic-bezier(0.4, 0, 0.8, 0.6) both;
+    will-change: transform, opacity;
+  }
+}
