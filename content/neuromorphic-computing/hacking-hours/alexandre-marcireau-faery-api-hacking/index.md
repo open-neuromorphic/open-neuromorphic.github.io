@@ -7,7 +7,7 @@ description: "See how the Faery API handles event-stream regularization and cust
 video: bkwC0ygMous
 image: alexandre-marcireau-faery-api-hacking.jpg
 software_tags:
-  - faery
+  - "faery"
 experience_tags:
   - practitioner
   - intermediate
@@ -19,6 +19,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 Converting asynchronous, time-continuous event streams into fixed-framerate MP4 videos presents a fundamental data structure clash. In this Hacking Hour, Alexandre Marcireau and host Jens E. Pedersen walk through extending the Faery event processing library to handle robust video rendering and advanced command-line parsing.

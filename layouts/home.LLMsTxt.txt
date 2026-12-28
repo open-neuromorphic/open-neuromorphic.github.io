@@ -2,6 +2,8 @@
 {{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
 {{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $stackIdx := partialCached "logic/get-stack-layers.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
 # {{ site.Title }}
 
 > {{ site.Params.homepageTitle | default site.Params.metadata.description }}
@@ -46,6 +48,27 @@
 ) }}
   {{- with site.GetPage . }}
 - [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . }}{{ end }}
+  {{- end }}
+{{- end }}
+
+## 4-Layer Neuromorphic Stack
+{{- range $stackIdx.layers }}
+  {{- $layerPage := site.GetPage .path }}
+- Layer {{ .step }} — {{ .title }}{{ with $layerPage }} ({{ .Permalink }}){{ end }}: {{ .summary }} Examples: {{ .examples }}
+{{- end }}
+
+## Featured Workshops & Talks
+{{- $evBySlug := newScratch }}
+{{- range $eventCols.past_all }}
+  {{- $evBySlug.SetInMap "map" (partial "helpers/page-slug.html" .) . }}
+{{- end }}
+{{- $slugMap := $evBySlug.Get "map" | default dict }}
+{{- range $et := ((index hugo.Data "event-types").event_types | default slice) }}
+  {{- range ($et.featured_slugs | default slice) }}
+    {{- with index $slugMap (string .) }}
+      {{- $evLayers := partial "helpers/to-slice.html" .Params.stack_layers }}
+- [{{ .Title }}]({{ .Permalink }}) [{{ $et.singular_label }}{{ if gt (len $evLayers) 0 }}; {{ delimit $evLayers ", " }}{{ end }}]: {{ .Description }}
+    {{- end }}
   {{- end }}
 {{- end }}
 

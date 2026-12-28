@@ -19,6 +19,9 @@ description: "Project Phasor is a community initiative building shared compilers
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
+  - "layer-03"
 ---
 
 Project Phasor was launched to address critical inefficiencies within the neuromorphic and NeuroAI ecosystem, targeting the disconnect between academic novelty and commercial sustainability. By organizing community efforts around shared compilation tools, virtual machines, and open datasets, the initiative aims to build the foundational infrastructure required to scale neuromorphic workloads out of Edge inference and into data center-scale training.

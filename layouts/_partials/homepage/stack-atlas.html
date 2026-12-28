@@ -1,44 +1,7 @@
 {{/* INPUT CONTRACT
 . (any) — renders the 4-layer neuromorphic ecosystem stack preview and research landscape overview strip
 */}}
-{{ $layers := slice
-  (dict
-    "step" "01"
-    "title" "Sensing & Event Data"
-    "summary" "Address-event vision streams, tactile sensors, spike encoding utilities, and benchmark datasets."
-    "examples" "Tonic, Faery, AEStream, aedat"
-    "path" "neuromorphic-computing/software/data-tools"
-    "cta" "Data Tools"
-    "icon" "database"
-  )
-  (dict
-    "step" "02"
-    "title" "Models & Training"
-    "summary" "Surrogate-gradient frameworks, local plasticity rules, and GPU or biological simulators."
-    "examples" "snnTorch, Lava, Norse, Spyx, GeNN, NEST"
-    "path" "neuromorphic-computing/software/snn-frameworks"
-    "cta" "SNN Frameworks"
-    "icon" "brain"
-  )
-  (dict
-    "step" "03"
-    "title" "IRs, Compilers & Eval"
-    "summary" "Cross-framework intermediate representations, compiler pipelines, and standardized benchmarks."
-    "examples" "PyNN, NeuroML, NIR, SNN-MLIR, NeuroBench"
-    "path" "neuromorphic-computing/software/compilers"
-    "cta" "Compilers & Eval"
-    "icon" "layer-group"
-  )
-  (dict
-    "step" "04"
-    "title" "Neuromorphic Silicon"
-    "summary" "Event-driven digital cores, mixed-signal analog arrays, commercial edge chips, and FPGAs."
-    "examples" "Loihi 2, Akida, Speck, Pulsar, SpiNNaker2"
-    "path" "neuromorphic-computing/hardware"
-    "cta" "Hardware Guide"
-    "icon" "microchip"
-  )
-}}
+{{ $layers := (partialCached "logic/get-stack-layers.html" .).layers }}
 
 <section class="py-12 md:py-16 bg-theme-light dark:bg-darkmode-theme-dark/40 border-y border-border/70 dark:border-darkmode-border/70">
   <div class="container mx-auto px-6">

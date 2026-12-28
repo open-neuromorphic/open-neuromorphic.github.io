@@ -14,6 +14,9 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-04"
 ---
 
 Sangyeob Kim from KAIST outlines the development of the C-DNN processor and its successor, the C-Transformer, demonstrating how mixing Artificial Neural Networks (ANNs) and Spiking Neural Networks (SNNs) drastically improves energy efficiency. The C-DNN architecture relies on a dynamic workload allocator that assigns data with high spike sparsity to SNN cores and denser data to CNN cores. Extending this technique to large language models, the C-Transformer architecture addresses the massive computational overhead of LLMs, drastically reducing energy consumption and making on-device deployment highly viable.

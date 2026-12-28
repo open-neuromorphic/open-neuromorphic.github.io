@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /*.pdf$
+Disallow: /*.PDF$
 
 Sitemap: https://open-neuromorphic.org/sitemap.xml
 Sitemap: https://open-neuromorphic.org/video-sitemap.xml

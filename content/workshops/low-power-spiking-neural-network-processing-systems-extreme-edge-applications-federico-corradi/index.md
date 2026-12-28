@@ -23,6 +23,9 @@ production_credits:
     role: "Host"
   - name: "fabrizio-ottati"
     role: "Host"
+stack_layers:
+  - "layer-02"
+  - "layer-04"
 ---
 
 Delivering real-time, ultra-low-power artificial intelligence to the extreme edge remains one of the most pressing challenges in computing. While traditional Deep Neural Network (DNN) accelerators focus on minimizing memory access through novel architectures, true edge autonomy—such as insertable biomedical devices or always-on radar gesture recognition—demands micro-watt power budgets. Approaching this challenge through brain-inspired, event-driven Spiking Neural Networks (SNNs) requires rethinking both the silicon architecture and the algorithmic methods used to train them.

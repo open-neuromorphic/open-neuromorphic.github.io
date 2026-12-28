@@ -1,0 +1,18 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of the 4-layer neuromorphic stack from data/stack_layers.toml
+OUTPUT: dict — layers (slice), by_id (id -> layer dict)
+*/ -}}
+{{- $layers := slice -}}
+{{- with hugo.Data.stack_layers -}}
+  {{- $layers = .layers | default slice -}}
+{{- end -}}
+{{- $s := newScratch -}}
+{{- range $layers -}}
+  {{- if .id -}}
+    {{- $s.SetInMap "byId" .id . -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict
+  "layers" $layers
+  "by_id" ($s.Get "byId" | default dict)
+) -}}

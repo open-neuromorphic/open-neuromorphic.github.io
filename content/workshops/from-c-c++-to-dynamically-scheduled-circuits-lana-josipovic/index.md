@@ -11,6 +11,9 @@ description: "Dynamically scheduled dataflow circuits overcome static high-level
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"
+stack_layers:
+  - "layer-03"
+  - "layer-04"
 ---
 
 High-level synthesis (HLS) tools traditionally rely on static, centralized controllers that struggle to extract parallelism from general-purpose C/C++ code, particularly when facing irregular memory access patterns or variable loop bounds. By transitioning from statically scheduled pipelines to dynamically scheduled dataflow circuits, developers can achieve significantly higher throughput and enable advanced behaviors like out-of-order memory accesses directly from high-level code.

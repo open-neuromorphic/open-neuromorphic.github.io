@@ -13,6 +13,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
 ---
 
 Neuromorphic computing frequently focuses on decreasing the energy consumption of AI through efficient, spiking approximations of conventional deep learning methods. However, as Dr. Timoleon Moraitis argues in this session, treating biological inspiration solely as a tool for energy efficiency limits the field. By instead identifying specific, unexploited biological mechanisms—like Hebbian plasticity and short-term synaptic dynamics—neuromorphic models can actually expand the capabilities of State-of-the-Art (SOTA) AI, yielding improvements in generalization, robustness, and learning speed.

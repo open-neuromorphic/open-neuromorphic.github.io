@@ -19,6 +19,10 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+field_of_application_tags:
+  - "education"
 ---
 
 Biological cortical neurons are remarkably sophisticated computational devices, temporally integrating their vast synaptic input over an intricate dendritic tree, subject to complex, nonlinearly interacting internal biological processes. With the aim to explore the computational implications of leaky memory units and nonlinear dendritic processing, the Expressive Leaky Memory (ELM) neuron model was introduced as a biologically inspired phenomenological model of a cortical neuron. Remarkably, by exploiting a few slowly decaying memory-like hidden states and two-layered nonlinear integration of synaptic input, the ELM neuron can accurately match biophysical input-output relationships with under ten thousand trainable parameters.

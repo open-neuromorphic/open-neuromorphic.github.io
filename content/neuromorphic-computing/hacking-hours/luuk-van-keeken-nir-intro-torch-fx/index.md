@@ -7,8 +7,10 @@ description: "Learn how extracting computational graphs with torch.fx allows the
 video: FIqxexNQX4k
 image: luuk-van-keeken-nir-intro-torch-fx.jpg
 software_tags:
-  - snntorch
-  - norse
+  - "snntorch"
+  - "norse"
+  - "neuromorphic-intermediate-representation"
+  - "nirtorch"
 experience_tags:
   - researcher
   - practitioner
@@ -21,6 +23,9 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-03"
 ---
 
 Because the neuromorphic ecosystem relies on fragmented, highly specific software libraries (like Norse, snnTorch, and Rockpool) and heavily restricted hardware (like Intel Loihi and SpiNNaker), moving a trained model from one environment to another is notoriously difficult. In this session, Luuk van Keeken and Jens E. Pedersen explore how the Neuromorphic Intermediate Representation (NIR) resolves this "all-to-all" translation problem, and demonstrate how utilizing `torch.fx` makes extracting graphs from PyTorch-based spiking models significantly more robust.

@@ -1,0 +1,189 @@
+{{/* INPUT CONTRACT
+. (Page) required — event Page rendered for the Session At-a-Glance summary card
+*/}}
+{{ $page := . }}
+{{ $slug := partial "helpers/page-slug.html" $page }}
+{{ $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $page) }}
+{{ $meta := $eventType.meta }}
+{{ $seriesPage := "" }}
+{{ with $meta.section }}{{ $seriesPage = site.GetPage . }}{{ end }}
+{{ $seriesLabel := $meta.singular_label | default $meta.label | default ($eventType.id | humanize | title) }}
+{{ $isArchive := eq ($meta.status | default "") "archive" }}
+
+{{ $stackIdx := partialCached "logic/get-stack-layers.html" $page }}
+{{ $tagIdx := partialCached "logic/get-tag-index.html" $page }}
+{{ $layerIds := partial "helpers/to-slice.html" $page.Params.stack_layers }}
+{{ $swSlugs := partial "helpers/to-slice.html" $page.Params.software_tags }}
+{{ $hwSlugs := partial "helpers/to-slice.html" $page.Params.hardware_tags }}
+{{ $expTags := partial "helpers/to-slice.html" $page.Params.experience_tags }}
+{{ $expertiseTags := partial "helpers/to-slice.html" $page.Params.expertise_tags }}
+{{ $appTags := partial "helpers/to-slice.html" $page.Params.field_of_application_tags }}
+
+{{ $swPages := slice }}
+{{ range $swSlugs }}
+  {{ with index $tagIdx.software_by_slug (string .) }}
+    {{ $swPages = $swPages | append . }}
+  {{ end }}
+{{ end }}
+
+{{ $hwPages := slice }}
+{{ range $hwSlugs }}
+  {{ with index $tagIdx.hardware_by_slug (string .) }}
+    {{ $hwPages = $hwPages | append . }}
+  {{ end }}
+{{ end }}
+
+{{ $resourceDefs := slice
+  (dict "val" $page.Params.speaker_slides "label" "Slides" "style" "regular" "icon" "images" "license" "")
+  (dict "val" $page.Params.speaker_notebook "label" "Notebook" "style" "regular" "icon" "folder" "license" "")
+  (dict "val" $page.Params.speaker_code "label" "Code" "style" "brands" "icon" "github" "license" "")
+  (dict "val" $page.Params.speaker_paper "label" "Paper" "style" "regular" "icon" "file-lines" "license" ($page.Params.paper_license | default ""))
+}}
+{{ $hasResources := or $page.Params.speaker_slides $page.Params.speaker_notebook $page.Params.speaker_code $page.Params.speaker_paper }}
+
+<div class="content-panel p-5 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border dark:border-darkmode-border">
+    <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-0">Session At a Glance</h2>
+    {{ if $seriesPage }}
+      <a href="{{ $seriesPage.RelPermalink }}" class="no-underline hover:opacity-90 transition-opacity">
+        {{ partial "components/badge-pill.html" (dict "label" (cond $isArchive (printf "%s · Archive" $seriesLabel) $seriesLabel) "tone" (cond $isArchive "slate" "primary") "class" "px-2.5 py-0.5 text-[11px]") }}
+      </a>
+    {{ else }}
+      {{ partial "components/badge-pill.html" (dict "label" (cond $isArchive (printf "%s · Archive" $seriesLabel) $seriesLabel) "tone" (cond $isArchive "slate" "primary") "class" "px-2.5 py-0.5 text-[11px]") }}
+    {{ end }}
+  </div>
+
+  {{ if gt (len $layerIds) 0 }}
+    <div class="py-4 border-b border-border dark:border-darkmode-border">
+      <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Topics</div>
+      <div class="space-y-2">
+        {{ range $lid := $layerIds }}
+          {{ with index $stackIdx.by_id (string $lid) }}
+            {{ $guidePage := site.GetPage .path }}
+            <div class="flex items-center justify-between gap-2">
+              {{ if $seriesPage }}
+                <a href="{{ $seriesPage.RelPermalink }}?layer={{ .id }}" class="no-underline hover:opacity-90 transition-opacity" title="Filter {{ $meta.label | default "sessions" }} in {{ .short_label }}">
+                  {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2.5 py-1 text-xs") }}
+                </a>
+              {{ else }}
+                {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2.5 py-1 text-xs") }}
+              {{ end }}
+              {{ if $guidePage }}
+                <a href="{{ $guidePage.RelPermalink }}" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap" aria-label="Browse {{ .cta }}" title="Browse {{ .cta }}">
+                  <span>{{ .cta }}</span>
+                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+                </a>
+              {{ end }}
+            </div>
+          {{ end }}
+        {{ end }}
+      </div>
+    </div>
+  {{ end }}
+
+  {{ if or (gt (len $swPages) 0) (gt (len $hwPages) 0) }}
+    <div class="py-4 border-b border-border dark:border-darkmode-border space-y-3">
+      {{ if gt (len $swPages) 0 }}
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Referenced Software</div>
+          <div class="flex flex-wrap gap-1.5">
+            {{ range $swPages }}
+              <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-body dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-dark border border-border dark:border-white/15 hover:border-primary-strong dark:hover:border-darkmode-primary hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+                {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-3 h-3 opacity-75") }}
+                <span>{{ .Title }}</span>
+              </a>
+            {{ end }}
+          </div>
+        </div>
+      {{ end }}
+
+      {{ if gt (len $hwPages) 0 }}
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Referenced Hardware</div>
+          <div class="flex flex-wrap gap-1.5">
+            {{ range $hwPages }}
+              <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-body dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-dark border border-border dark:border-white/15 hover:border-primary-strong dark:hover:border-darkmode-primary hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+                {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-3 h-3 opacity-75") }}
+                <span>{{ .Params.product_name | default .Title }}</span>
+              </a>
+            {{ end }}
+          </div>
+        </div>
+      {{ end }}
+    </div>
+  {{ end }}
+
+  {{ if or (gt (len $expTags) 0) (gt (len $expertiseTags) 0) (gt (len $appTags) 0) }}
+    <dl class="py-4 border-b border-border dark:border-darkmode-border text-xs sm:text-sm text-text dark:text-darkmode-text space-y-2.5">
+      {{ if gt (len $expTags) 0 }}
+        {{ $labels := slice }}
+        {{ range $expTags }}{{ $labels = $labels | append (. | humanize | title) }}{{ end }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold text-dark dark:text-darkmode-dark shrink-0">Audience &amp; Level:</dt>
+          <dd class="text-right text-gray-600 dark:text-gray-300">{{ delimit $labels ", " }}</dd>
+        </div>
+      {{ end }}
+      {{ if gt (len $expertiseTags) 0 }}
+        {{ $labels := slice }}
+        {{ range $expertiseTags }}
+          {{ $lbl := cond (eq (lower .) "snn") "SNN" (. | humanize | title) }}
+          {{ $labels = $labels | append $lbl }}
+        {{ end }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold text-dark dark:text-darkmode-dark shrink-0">Focus Areas:</dt>
+          <dd class="text-right text-gray-600 dark:text-gray-300">{{ delimit $labels ", " }}</dd>
+        </div>
+      {{ end }}
+      {{ if gt (len $appTags) 0 }}
+        {{ $labels := slice }}
+        {{ range $appTags }}
+          {{ $lbl := cond (eq (lower .) "iot") "IoT" (. | humanize | title) }}
+          {{ $labels = $labels | append $lbl }}
+        {{ end }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold text-dark dark:text-darkmode-dark shrink-0">Applications:</dt>
+          <dd class="text-right text-gray-600 dark:text-gray-300">{{ delimit $labels ", " }}</dd>
+        </div>
+      {{ end }}
+    </dl>
+  {{ end }}
+
+  {{ if or $hasResources $page.Params.video }}
+    <div class="pt-4 space-y-3">
+      {{ if $hasResources }}
+        <div class="flex flex-wrap gap-2">
+          {{ range $def := $resourceDefs }}
+            {{ with $def.val }}
+              {{ $href := . }}
+              {{ if not (or (hasPrefix . "http://") (hasPrefix . "https://")) }}
+                {{ $cleanRef := strings.TrimPrefix "./" . }}
+                {{ with $page.Resources.GetMatch $cleanRef }}
+                  {{ $href = .RelPermalink }}
+                {{ else }}
+                  {{ $resolvedRes := partial "helpers/resolve-link.html" (dict "url" . "ctx" $page) }}
+                  {{ $href = $resolvedRes.url }}
+                {{ end }}
+              {{ end }}
+              {{ $cleanPath := index (split (index (split $href "#") 0) "?") 0 }}
+              {{ $isPdf := strings.HasSuffix (lower (strings.TrimSuffix "/" $cleanPath)) ".pdf" }}
+              <a href="{{ $href }}" target="_blank" rel="{{ cond $isPdf "nofollow noopener" "noopener" }}" data-track-surface="event_resource" data-track-project="{{ $slug }}" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
+                {{ partial "icon.html" (dict "style" $def.style "name" $def.icon "class" "mr-1.5" "width" "1.1em" "height" "1.1em") }}{{ $def.label }}
+                {{ with $def.license }}<span class="ml-1 text-xs font-normal">({{ . }})</span>{{ end }}
+              </a>
+            {{ end }}
+          {{ end }}
+        </div>
+      {{ end }}
+
+      {{ with $page.Params.video }}
+        <div>
+          <a href="https://www.youtube.com/watch?v={{ . }}" target="_blank" rel="noopener" data-track-surface="event_youtube_external" data-track-project="{{ $slug }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-primary-strong dark:hover:text-darkmode-primary hover:underline transition-colors">
+            {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "w-3.5 h-3.5") }}
+            <span>Watch on YouTube</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-2.5 h-2.5 opacity-75") }}
+          </a>
+        </div>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

@@ -2,7 +2,7 @@
 ctx   (Page)   required — current event Page
 type  (string) required — event type id from data/event-types.toml
 limit (int)    optional — max related events to return, default 3
-OUTPUT: Pages — past events of the same type ranked by Hugo's native [related] index, backfilled newest-first
+OUTPUT: Pages — past events of the same type ranked by Hugo's native [related] index (including stack_layers), backfilled by shared stack layer then newest-first
 */ -}}
 {{- $ctx := .ctx -}}
 {{- $type := .type -}}
@@ -10,10 +10,21 @@ OUTPUT: Pages — past events of the same type ranked by Hugo's native [related]
 {{- $eventCols := partialCached "logic/get-event-collections.html" $ctx -}}
 {{- $pastPool := where (index $eventCols.past_by_type $type | default slice) "RelPermalink" "ne" $ctx.RelPermalink -}}
 {{- $typePages := where (where site.RegularPages "Type" $type) "RelPermalink" "ne" $ctx.RelPermalink -}}
+{{- $ctxLayers := partial "helpers/to-slice.html" $ctx.Params.stack_layers -}}
 {{- $related := slice -}}
 {{- range ($typePages.Related $ctx) -}}
   {{- if and (lt (len $related) $limit) (in $pastPool .) -}}
     {{- $related = $related | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (lt (len $related) $limit) (gt (len $ctxLayers) 0) -}}
+  {{- range $cand := $pastPool -}}
+    {{- if and (lt (len $related) $limit) (not (in $related $cand)) -}}
+      {{- $candLayers := partial "helpers/to-slice.html" $cand.Params.stack_layers -}}
+      {{- if gt (len (intersect $ctxLayers $candLayers)) 0 -}}
+        {{- $related = $related | append $cand -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- if lt (len $related) $limit -}}

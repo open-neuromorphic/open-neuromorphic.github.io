@@ -58,6 +58,9 @@
 {{ if .Store.Get "has_chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
 {{ end }}
+{{ if .Store.Get "has_event_filters" }}
+{{ partialCached "helpers/page-script.html" "js/event-filters.js" "js/event-filters.js" }}
+{{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>
 </html>

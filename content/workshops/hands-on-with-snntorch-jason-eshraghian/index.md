@@ -7,7 +7,9 @@ description: "snnTorch applies surrogate gradients to overcome the non-different
 video: aUjWRpisRRg
 image: hands-on-snntorch.png
 speaker_notebook: https://github.com/open-neuromorphic/hands--session-snntorch-230302
-software_tags: ["snntorch", "tonic"]
+software_tags:
+  - "snntorch"
+  - "tonic"
 hardware_tags: []
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["snn", "machine-learning", "software"]
@@ -15,6 +17,8 @@ field_of_application_tags: ["education"]
 production_credits:
   - name: "fabrizio-ottati"
     role: "Host"
+stack_layers:
+  - "layer-02"
 ---
 
 Integrating neuromorphic computing into mainstream machine learning workflows requires tools that leverage existing deep learning ecosystems. In this workshop, snnTorch is utilized to bridge the gap between traditional PyTorch environments and the unique temporal dynamics of Spiking Neural Networks (SNNs). By introducing surrogate gradient descent, the framework enables the application of standard backpropagation to non-differentiable spiking units, making it straightforward to train networks that process highly sparse, time-varying data.

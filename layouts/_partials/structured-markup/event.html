@@ -9,6 +9,41 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with can
   {{- $times = partialCached "logic/get-event-times.html" $page_context (cond (ne $page_context.RelPermalink "") $page_context.RelPermalink $page_context.Title) -}}
 {{- end -}}
 {{- $mentions := partial "structured-markup/resolve-mentions.html" $page_context -}}
+{{- $stackIdx := partialCached "logic/get-stack-layers.html" $page_context -}}
+{{- $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $page_context) -}}
+{{- $seriesPage := "" -}}
+{{- with $eventType.meta.section -}}{{- $seriesPage = site.GetPage . -}}{{- end -}}
+
+{{- $about := slice -}}
+{{- range $mentions -}}{{- $about = $about | append . -}}{{- end -}}
+{{- $keywords := slice -}}
+{{- range (partial "helpers/to-slice.html" $page_context.Params.stack_layers) -}}
+  {{- with index $stackIdx.by_id (string .) -}}
+    {{- $layerUrl := "" -}}
+    {{- with site.GetPage .path -}}{{- $layerUrl = .Permalink -}}{{- end -}}
+    {{- $term := dict
+      "@type" "DefinedTerm"
+      "name" (printf "Layer %s: %s" .step .title)
+      "description" .summary
+    -}}
+    {{- if $layerUrl -}}{{- $term = merge $term (dict "url" $layerUrl) -}}{{- end -}}
+    {{- $about = $about | append $term -}}
+    {{- $keywords = $keywords | append .title -}}
+  {{- end -}}
+{{- end -}}
+{{- range (partial "helpers/to-slice.html" $page_context.Params.expertise_tags) -}}
+  {{- $keywords = $keywords | append (cond (eq (lower (string .)) "snn") "SNN" (string . | humanize | title)) -}}
+{{- end -}}
+{{- range (partial "helpers/to-slice.html" $page_context.Params.field_of_application_tags) -}}
+  {{- $keywords = $keywords | append (cond (eq (lower (string .)) "iot") "IoT" (string . | humanize | title)) -}}
+{{- end -}}
+{{- $keywords = $keywords | uniq -}}
+
+{{- $eduLevels := slice -}}
+{{- range (partial "helpers/to-slice.html" $page_context.Params.experience_tags) -}}
+  {{- $eduLevels = $eduLevels | append (string . | humanize | title) -}}
+{{- end -}}
+{{- $eduLevels = $eduLevels | uniq -}}
 
 {{- $schemaToReturn := dict -}}
 {{- if $times.is_upcoming -}}
@@ -34,6 +69,8 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with can
     {{- if gt (len $authorsLD) 0 -}}{{- $eventLD = merge $eventLD (dict "performer" $authorsLD) -}}{{- end -}}
   {{- end -}}
   {{- if gt (len $mentions) 0 -}}{{- $eventLD = merge $eventLD (dict "mentions" $mentions) -}}{{- end -}}
+  {{- if gt (len $about) 0 -}}{{- $eventLD = merge $eventLD (dict "about" $about) -}}{{- end -}}
+  {{- if gt (len $keywords) 0 -}}{{- $eventLD = merge $eventLD (dict "keywords" $keywords) -}}{{- end -}}
   {{- $schemaToReturn = $eventLD -}}
 {{- else if $page_context.Params.video -}}
   {{- $imageUrls := partial "structured-markup/resolve-images.html" $page_context -}}
@@ -49,14 +86,44 @@ OUTPUT: dict — Schema.org Event, VideoObject, or Article JSON-LD node with can
     "embedUrl" (printf "https://www.youtube.com/embed/%s" $page_context.Params.video)
     "publisher" $pub.publisher
   -}}
+  {{- if $seriesPage -}}
+    {{- $videoLD = merge $videoLD (dict "isPartOf" (dict "@type" "CollectionPage" "name" $seriesPage.Title "url" $seriesPage.Permalink)) -}}
+  {{- end -}}
   {{- if and $page_context.Date (not $page_context.Date.IsZero) -}}
     {{- $videoLD = merge $videoLD (dict "uploadDate" ($page_context.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- with $page_context.Params.duration -}}
+    {{- $videoLD = merge $videoLD (dict "duration" (string .)) -}}
   {{- end -}}
   {{- with $page_context.Params.author -}}
     {{- $authorsLD := partial "structured-markup/person-list.html" . -}}
     {{- if gt (len $authorsLD) 0 -}}{{- $videoLD = merge $videoLD (dict "author" $authorsLD) -}}{{- end -}}
   {{- end -}}
   {{- if gt (len $mentions) 0 -}}{{- $videoLD = merge $videoLD (dict "mentions" $mentions) -}}{{- end -}}
+  {{- if gt (len $about) 0 -}}{{- $videoLD = merge $videoLD (dict "about" $about) -}}{{- end -}}
+  {{- if gt (len $keywords) 0 -}}{{- $videoLD = merge $videoLD (dict "keywords" $keywords) -}}{{- end -}}
+  {{- if gt (len $eduLevels) 0 -}}{{- $videoLD = merge $videoLD (dict "educationalLevel" $eduLevels) -}}{{- end -}}
+  {{- with $page_context.Params.chapters -}}
+    {{- $clips := slice -}}
+    {{- range . -}}
+      {{- $secs := 0 -}}
+      {{- $rawTime := strings.TrimSpace (printf "%v" .time) -}}
+      {{- if in $rawTime ":" -}}
+        {{- range (split $rawTime ":") -}}
+          {{- $secs = add (mul $secs 60) (int (strings.TrimLeft "0" . | default "0")) -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $secs = int (strings.TrimLeft "0" $rawTime | default "0") -}}
+      {{- end -}}
+      {{- $clips = $clips | append (dict
+        "@type" "Clip"
+        "name" .title
+        "startOffset" $secs
+        "url" (printf "https://www.youtube.com/watch?v=%s&t=%ds" $page_context.Params.video $secs)
+      ) -}}
+    {{- end -}}
+    {{- if gt (len $clips) 0 -}}{{- $videoLD = merge $videoLD (dict "hasPart" $clips) -}}{{- end -}}
+  {{- end -}}
   {{- $schemaToReturn = $videoLD -}}
 {{- else -}}
   {{- $schemaToReturn = partial "structured-markup/article-base.html" (dict "ctx" $page_context "schema_type" "Article") -}}

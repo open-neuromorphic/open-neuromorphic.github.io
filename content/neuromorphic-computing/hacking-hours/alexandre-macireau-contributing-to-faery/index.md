@@ -7,8 +7,8 @@ description: "Implementing ROSBag format support in Faery demonstrates how compi
 video: Wt8JPTs-fA8
 image: logo.png
 software_tags:
-  - faery
-  - tonic
+  - "faery"
+  - "tonic"
 experience_tags:
   - practitioner
   - intermediate
@@ -19,6 +19,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
 ---
 
 The open-source Faery library centralizes the parsing and conversion of diverse neuromorphic file formats, shielding end-users from dependency conflicts by compiling heavy computational loads in Rust. In this session, Alexandre Marcireau walks through the practical steps of contributing to the codebase by building a ROSBag format decoder from scratch. By encapsulating high-performance Rust binaries within a Python API, Faery bypasses common Python dependency issues, offering a robust tool for processing fragmented event-based datasets.

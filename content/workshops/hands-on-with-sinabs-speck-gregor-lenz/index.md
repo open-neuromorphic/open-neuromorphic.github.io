@@ -6,8 +6,12 @@ date: 2023-04-04
 description: "See a complete workflow for training spiking neural networks in PyTorch with Sinabs and deploying them directly to the event-driven Speck neuromorphic chip."
 video: kOiyRtvPO2Q
 image: hands-on-sinabs-speck.png
-software_tags: ["sinabs", "snntorch"]
-hardware_tags: ["speck-synsense"]
+software_tags:
+  - "sinabs"
+  - "snntorch"
+  - "tonic"
+hardware_tags:
+  - "speck-synsense"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["software", "digital-hardware", "snn", "computer-vision", "sensory"]
 field_of_application_tags: ["iot", "consumer-electronics"]
@@ -16,6 +20,10 @@ production_credits:
     role: "Host"
   - name: "jason-eshraghian"
     role: "Host"
+stack_layers:
+  - "layer-01"
+  - "layer-02"
+  - "layer-04"
 ---
 
 In this hands-on session, Gregor Lenz demonstrates the end-to-end workflow of training a spiking neural network and deploying it to SynSense's Speck, a fully digital, asynchronous neuromorphic chip with an integrated event camera. Bridging the PyTorch-based Sinabs library with physical hardware, the session shows how to process event-based vision data efficiently. By utilizing the Exodus GPU implementation for Backpropagation Through Time (BPTT), the workflow accelerates training speeds before seamlessly porting the quantized model to the Speck development kit for live, ultra-low-power inference.

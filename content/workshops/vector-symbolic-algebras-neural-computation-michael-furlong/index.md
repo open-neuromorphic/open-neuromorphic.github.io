@@ -6,7 +6,6 @@ date: 2026-07-09
 math: true
 time_zone: "CEST"
 description: "Discover how Vector Symbolic Algebras enable Bayesian optimization that matches state-of-the-art robotics results without cubic scaling in sample count."
-image: "vsa-workshop-banner.png"
 production_credits:
   - name: "alexandre-marcireau"
     role: "Host"
@@ -27,6 +26,8 @@ expertise_tags:
 field_of_application_tags:
   - "robotics"
   - "space"
+stack_layers:
+  - "layer-02"
 ---
 
 Vector Symbolic Algebras (VSAs)—originally referred to as Vector Symbolic Architectures—provide a rigorous mathematical formalism for understanding neural computation through high-dimensional vector spaces. Structural connections between quantum probability, kernel mean embeddings, and connectionist models, suggests this framework can render the complex, continuous dynamics of neural manifolds legible as reasoning over symbolic, discrete, and continuous data.

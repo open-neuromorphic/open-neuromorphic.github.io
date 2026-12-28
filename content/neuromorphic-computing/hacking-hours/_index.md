@@ -1,8 +1,7 @@
 ---
 title: Hacking Hours
-description: >-
-  Join Jens Pedersen and guests for live Hacking Hour sessions, diving into
-  neuromorphic software, coding practices, and collaborative problem-solving.
+meta_title: "Neuromorphic Software Hacking Hours Archive — Open Neuromorphic"
+description: "Recorded archive of 9 live neuromorphic software coding sessions covering Faery, JAX/Pallas, NIR, and open-source ReRAM SoC design."
 type: hacking-hours
 cascade:
   type: "hacking-hours"
@@ -10,13 +9,6 @@ aliases:
   - "/neuromorphic-computing/hacking-hours/"
 ---
 
-Hacking Hours are live, interactive coding sessions dedicated to exploring the world of neuromorphic software. Hosted by Jens Pedersen, these sessions often feature guest developers from the community and industry to provide deep dives into specific neuromorphic frameworks, tools, and problem-solving techniques.
+Hacking Hours is an archived series of 9 live, interactive coding sessions hosted by Jens Pedersen and community guests exploring open-source neuromorphic tooling—including event-stream processing in Faery, JAX/Pallas GPU optimization, `torch.fx` graph tracing for NIR, and open-source ReRAM SoC design.
 
-These sessions are more focused than our general community calls, aiming to produce curated videos and tangible progress on open-source projects. You can still interact with guests and ask questions via the live chat on the stream.
-
----
-
-### Community Coding Initiative
-
-A core goal of Hacking Hours is to improve the neuromorphic software ecosystem. Below is a preview of open-source projects that are actively looking for contributors. This is a great way to get involved and make a real impact on the tools we all use.
-
+Active open-source engineering issues and contributor tasks now live on the [Key Challenges Mission Board](/getting-involved/solving-neuromorphic-computings-key-challenges/).

@@ -4,6 +4,7 @@
 initiative_statuses = ["active", "paused", "completed", "foundational"]
 governance_sources = ["core_leadership_team", "founders"]
 organization_kinds = ["company", "university", "research-lab", "community", "government", "nonprofit"]
+stack_layers = ["layer-01", "layer-02", "layer-03", "layer-04"]
 
 [contributor_fields]
 person_keys = ["author", "maintainer", "maintainers"]
