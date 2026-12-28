@@ -46,7 +46,7 @@ Getting started is easy. If you have a topic you're passionate about, we want to
 
 1.  **Have an Idea:** Think about what you'd like to share. It could be your latest project, a tutorial you've developed, or a concept you find exciting.
 
-2.  **Reach Out to Us:** The best way to propose a session is on our [Discord server](https://discord.gg/hUygPUdD8E), but email is also a great option:
+2.  **Reach Out to Us:** The best way to propose a session is on our [Discord server](site-link:discord_invite), but email is also a great option:
     -   **Discord:**
         -   For **Student Talks**, please post a message in the `#student-talks` channel.
         -   For all other events like **Workshops** or **Hacking Hours**, use the `#proposals-contributions` channel.

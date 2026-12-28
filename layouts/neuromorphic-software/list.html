@@ -28,6 +28,8 @@
         </aside>
       </div>
 
+      {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "software") }}
+
       <div class="mt-16">
         {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid code"

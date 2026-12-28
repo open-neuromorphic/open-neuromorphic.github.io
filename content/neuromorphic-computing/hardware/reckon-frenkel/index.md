@@ -4,20 +4,20 @@ org_slug: "charlotte-frenkel"
 image: reckon.png
 organization:
   org_logo: null
-  product_page_link: 'https://github.com/ChFrenkel/ODIN/'
+  product_page_link: 'https://github.com/ChFrenkel/ReckOn/'
 product:
   announced_date: 2022-02-01T00:00:00.000Z
   applications: Task-agnostic learning over second-long timescales at the extreme edge
   chip_type: Digital
   neurons: 256
-  synapses: 256
+  synapses: 135168
   weight_bits: 8
   activation_bits: 16
   on_chip_learning: true
-  power: 20µW - 150µW (from real-time to accelerated-time learning) at 0.5V
+  power: '20–150 µW (real-time to accelerated learning at 0.5 V)'
   release_year: 2022
   release_date: 2022-02-01T00:00:00.000Z
-  software: null
+  software: 'Open-source Verilog / FPGA'
   status:
     announced: true
     released: true

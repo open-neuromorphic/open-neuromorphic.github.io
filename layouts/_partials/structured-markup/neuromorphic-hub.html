@@ -1,0 +1,160 @@
+{{- /* INPUT CONTRACT
+. (Page) required — /neuromorphic-computing/ section Page rendered for CollectionPage + TechArticle, ItemList, FAQPage, and DefinedTermSet JSON-LD nodes
+OUTPUT: slice of Schema.org JSON-LD node dicts for @graph
+*/ -}}
+{{- $ctx := . -}}
+{{- $nodes := slice -}}
+{{- $pub := partialCached "structured-markup/publisher.html" $ctx -}}
+{{- $imageUrls := partial "structured-markup/resolve-images.html" $ctx -}}
+{{- $guideId := printf "%s#guide" $ctx.Permalink -}}
+{{- $topicId := printf "%s#topic" $ctx.Permalink -}}
+{{- $spokesId := printf "%s#spokes" $ctx.Permalink -}}
+{{- $faqId := printf "%s#faq" $ctx.Permalink -}}
+{{- $glossaryId := printf "%s#glossary" $ctx.Permalink -}}
+
+{{- $topic := dict
+  "@type" "DefinedTerm"
+  "@id" $topicId
+  "name" "Neuromorphic Computing"
+  "description" ($ctx.Params.executive_summary | default $ctx.Description)
+  "sameAs" (slice
+    "https://www.wikidata.org/wiki/Q137425629"
+    "https://www.wikidata.org/wiki/Q1981312"
+    "https://en.wikipedia.org/wiki/Neuromorphic_computing"
+  )
+-}}
+
+{{- $guide := dict
+  "@type" (slice "CollectionPage" "TechArticle")
+  "@id" $guideId
+  "name" $ctx.Title
+  "headline" ($ctx.Params.meta_title | default $ctx.Title)
+  "description" $ctx.Description
+  "url" $ctx.Permalink
+  "inLanguage" (site.Language.Locale | default "en-US")
+  "mainEntityOfPage" (dict "@type" "WebPage" "@id" $ctx.Permalink)
+  "isPartOf" (dict "@id" (printf "%s#website" site.BaseURL))
+  "publisher" $pub.publisher
+  "about" $topic
+  "mainEntity" (dict "@id" $spokesId)
+-}}
+{{- if gt (len $imageUrls) 0 -}}
+  {{- $guide = merge $guide (dict "image" $imageUrls) -}}
+{{- end -}}
+{{- if and $ctx.Date (not $ctx.Date.IsZero) -}}
+  {{- $guide = merge $guide (dict "datePublished" ($ctx.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
+{{- if and $ctx.Lastmod (not $ctx.Lastmod.IsZero) -}}
+  {{- $guide = merge $guide (dict "dateModified" ($ctx.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end -}}
+{{- $authorSlugs := partial "helpers/to-slice.html" ($ctx.Params.author | default $ctx.Params.maintainers) -}}
+{{- if gt (len $authorSlugs) 0 -}}
+  {{- $authors := partial "structured-markup/person-list.html" $authorSlugs -}}
+  {{- if gt (len $authors) 0 -}}
+    {{- $guide = merge $guide (dict "author" $authors) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $ctx.Params.maintainers -}}
+  {{- $extraMaintainers := slice -}}
+  {{- range (partial "helpers/to-slice.html" .) -}}
+    {{- if not (in $authorSlugs .) -}}
+      {{- $extraMaintainers = $extraMaintainers | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $extraMaintainers) 0 -}}
+    {{- $contribs := partial "structured-markup/person-list.html" $extraMaintainers -}}
+    {{- if gt (len $contribs) 0 -}}
+      {{- $guide = merge $guide (dict "contributor" $contribs) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $nodes = $nodes | append $guide -}}
+
+{{- $spokePaths := slice
+  "/neuromorphic-computing/hardware"
+  "/neuromorphic-computing/software"
+  "/ecosystem/directory"
+  "/blog/research-landscape-neuromorphic-science"
+  "/neuromorphic-computing/research"
+  "/neuromorphic-computing/initiatives"
+  "/workshops"
+-}}
+{{- $spokeItems := slice -}}
+{{- $pos := 0 -}}
+{{- range $spokePaths -}}
+  {{- with site.GetPage . -}}
+    {{- $pos = add $pos 1 -}}
+    {{- $item := dict
+      "@type" "ListItem"
+      "position" $pos
+      "name" .Title
+      "url" .Permalink
+    -}}
+    {{- with .Description -}}
+      {{- $item = merge $item (dict "description" .) -}}
+    {{- end -}}
+    {{- $spokeItems = $spokeItems | append $item -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $spokeItems) 0 -}}
+  {{- $nodes = $nodes | append (dict
+    "@type" "ItemList"
+    "@id" $spokesId
+    "name" "Core Open Neuromorphic Guides and Directories"
+    "numberOfItems" (len $spokeItems)
+    "itemListElement" $spokeItems
+  ) -}}
+{{- end -}}
+
+{{- with $ctx.Params.faqs -}}
+  {{- $faqEntities := slice -}}
+  {{- range . -}}
+    {{- if and .question .answer -}}
+      {{- $faqEntities = $faqEntities | append (dict
+        "@type" "Question"
+        "name" .question
+        "acceptedAnswer" (dict
+          "@type" "Answer"
+          "text" .answer
+        )
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $faqEntities) 0 -}}
+    {{- $nodes = $nodes | append (dict
+      "@type" "FAQPage"
+      "@id" $faqId
+      "url" $faqId
+      "mainEntity" $faqEntities
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $ctx.Params.glossary -}}
+  {{- $terms := slice -}}
+  {{- range . -}}
+    {{- if and .term .definition -}}
+      {{- $termSlug := .id | default (.term | anchorize) -}}
+      {{- $termUrl := printf "%s#term-%s" $ctx.Permalink $termSlug -}}
+      {{- $terms = $terms | append (dict
+        "@type" "DefinedTerm"
+        "@id" $termUrl
+        "name" .term
+        "description" .definition
+        "url" $termUrl
+        "inDefinedTermSet" (dict "@id" $glossaryId)
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $terms) 0 -}}
+    {{- $nodes = $nodes | append (dict
+      "@type" "DefinedTermSet"
+      "@id" $glossaryId
+      "name" "Neuromorphic Computing Glossary"
+      "url" $glossaryId
+      "hasDefinedTerm" $terms
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $nodes -}}

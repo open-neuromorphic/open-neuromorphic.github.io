@@ -38,6 +38,10 @@
       {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
     {{ end }}
   {{ end }}
+{{ else if and .IsSection (eq .Section "neuromorphic-computing") (eq .Parent site.Home) }}
+  {{ range (partial "structured-markup/neuromorphic-hub.html" .) }}
+    {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
+  {{ end }}
 {{ end }}
 
 {{ if and (not .IsHome) (ne .Kind "404") }}

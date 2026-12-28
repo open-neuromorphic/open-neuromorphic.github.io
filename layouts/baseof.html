@@ -52,6 +52,9 @@
 {{ if .Store.Get "has_toc" }}
 {{ partialCached "helpers/page-script.html" "js/toc-scrollspy.js" "js/toc-scrollspy.js" }}
 {{ end }}
+{{ if .Store.Get "has_glossary_tooltips" }}
+{{ partialCached "helpers/page-script.html" "js/glossary-tooltips.js" "js/glossary-tooltips.js" }}
+{{ end }}
 {{ if .Store.Get "has_chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
 {{ end }}

@@ -135,8 +135,8 @@ deliverable = false
 [[content_types]]
 id = "neuromorphic-computing"
 match = "section"
-singular = "Computing Hub"
-plural = "Computing Hub"
+singular = "Neuromorphic Computing"
+plural = "Neuromorphic Computing"
 deliverable = false
 
 [[deprecated_keys]]
