@@ -49,6 +49,8 @@
       {{ partial "components/sidebar-toc-shared.html" . }}
     </div>
 
+    {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "blog") }}
+
     {{ with partial "logic/get-related-blog.html" (dict "ctx" . "limit" 3) }}
     <div class="section pb-0">
       <h2 class="h3 mb-6 text-center">Related Posts</h2>

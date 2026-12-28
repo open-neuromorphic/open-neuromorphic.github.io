@@ -16,7 +16,7 @@ showTableOfContents: true
 tags: ["strategic-vision", "workflow", "infrastructure", "community"]
 ---
 
-**TL;DR:** Neuromorphic computing has incredible potential, but our development workflow is far behind conventional machine learning. While ML researchers can go from idea to deployment in days, neuromorphic researchers often spend months just getting their algorithms running on hardware. This infrastructure gap isn't just frustrating—it's fundamentally limiting the field's progress. We need to unite around the tools, standards, and ecosystem that will unleash neuromorphic computing's true potential.
+**TL;DR:** [Neuromorphic computing](/neuromorphic-computing/) has incredible potential, but our development workflow is far behind conventional machine learning. While ML researchers can go from idea to deployment in days, neuromorphic researchers often spend months just getting their algorithms running on hardware. This infrastructure gap isn't just frustrating—it's fundamentally limiting the field's progress. We need to unite around the tools, standards, and ecosystem that will unleash neuromorphic computing's true potential.
 
 
 ---

@@ -32,8 +32,8 @@ label_sub = "(3400+ joined)"
 link = "https://discord.gg/hUygPUdD8E"
 
 [metadata]
-keywords = ["neuromorphic computing", "artificial intelligence", "open source"]
-description = "Explore the world of Neuromorphic Computing, AI, and Devices in an open-source community. Join us for educational content, and collaborative innovation"
+keywords = ["open neuromorphic", "spiking neural networks", "neuromorphic hardware", "open source"]
+description = "Open Neuromorphic is a global open-source community advancing brain-inspired AI, neuromorphic hardware, software toolchains, and collaborative research."
 author = "Open Neuromorphic"
 image = "images/og-image.png"
 
