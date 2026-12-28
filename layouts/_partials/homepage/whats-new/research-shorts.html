@@ -1,0 +1,60 @@
+{{/* INPUT CONTRACT
+shorts (slice) required — YouTube Research Shorts metadata slice from logic/get-homepage-telemetry.html
+*/}}
+{{ $shorts := .shorts | default slice }}
+{{ $ytChannel := partial "helpers/site-link.html" "youtube_channel" }}
+
+<div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-5 sm:p-6 shadow-sm">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-200">
+        {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "width" "1rem" "height" "1rem") }}
+      </span>
+      <div>
+        <h3 class="text-base font-bold text-text dark:text-darkmode-text">Weekly 60-Second Briefings</h3>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Automated weekly digests of active partner issues and research pulses</p>
+      </div>
+    </div>
+    <a href="{{ $ytChannel }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
+      <span>Watch on YouTube</span>
+      {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "width" "0.7rem" "height" "0.7rem") }}
+    </a>
+  </div>
+
+  {{ if gt (len $shorts) 0 }}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {{ range $shorts }}
+        {{ $thumb := .portrait_thumbnail_url | default .thumbnail_url }}
+        <a href="{{ .youtube_url }}" target="_blank" rel="noopener" class="group rounded-lg border border-border/80 dark:border-darkmode-border/80 bg-theme-light/50 dark:bg-darkmode-theme-dark/40 overflow-hidden hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-all no-underline flex flex-col">
+          <div class="relative aspect-[9/16] bg-gray-900 overflow-hidden">
+            {{ if $thumb }}
+              <img src="{{ $thumb }}" alt="{{ .title }}" loading="lazy" decoding="async" class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300">
+            {{ end }}
+            {{ partial "components/video-play-overlay.html" (dict "size_class" "w-12 h-12" "icon_size_class" "w-6 h-6" "rounding_class" "rounded-none") }}
+          </div>
+          <div class="p-3.5 flex flex-col flex-grow justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-bold text-text dark:text-darkmode-text group-hover:text-primary-strong dark:group-hover:text-darkmode-primary line-clamp-2 leading-snug">
+              {{ .title }}
+            </h4>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+              {{ partial "components/badge-pill.html" (dict "label" (.tag | default "ONM Shorts") "tone" "purple") }}
+              {{ with .date }}<span class="tabular-nums">{{ . }}</span>{{ end }}
+            </div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  {{ else }}
+    <div class="rounded-lg bg-theme-light/70 dark:bg-darkmode-theme-dark/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+        Catch 60-second weekly updates on open-source issues, papers, and recorded community talks on our YouTube channel.
+      </p>
+      {{ with site.GetPage "workshops" }}
+        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-4 py-2 text-xs rounded-lg inline-flex items-center gap-1.5 flex-shrink-0">
+          <span>Browse Recorded Talks</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.7rem" "height" "0.7rem") }}
+        </a>
+      {{ end }}
+    </div>
+  {{ end }}
+</div>

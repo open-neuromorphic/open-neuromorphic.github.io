@@ -37,6 +37,7 @@ fontawesome_svgs:
   - { style: brands, name: twitter }
   - { style: brands, name: linkedin }
   - { style: brands, name: youtube }
+  - { style: brands, name: bluesky }
   - { style: brands, name: wikipedia-w }
   - { style: brands, name: facebook }
   - { style: brands, name: x-twitter }
