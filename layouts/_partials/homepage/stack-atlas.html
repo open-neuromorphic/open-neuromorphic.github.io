@@ -1,5 +1,5 @@
 {{/* INPUT CONTRACT
-. (any) — renders the 4-layer neuromorphic ecosystem stack preview and research landscape overview strip
+. (any) — renders the neuromorphic ecosystem topic overview and research landscape strip
 */}}
 {{ $layers := (partialCached "logic/get-stack-layers.html" .).layers }}
 
@@ -8,7 +8,7 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
         <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">Ecosystem Map</span>
-        <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text">The 4-Layer Neuromorphic Stack</h2>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text">Explore the Ecosystem</h2>
       </div>
       {{ with site.GetPage "neuromorphic-computing" }}
         <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
@@ -23,9 +23,8 @@
         {{ $target := site.GetPage .path }}
         <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-5 flex flex-col justify-between shadow-sm">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-bold tracking-wider uppercase text-primary-strong dark:text-darkmode-primary">Layer {{ .step }}</span>
-              <span class="text-gray-500 dark:text-gray-400">
+            <div class="mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-strong/10 dark:bg-darkmode-primary/15 text-primary-strong dark:text-darkmode-primary">
                 {{ partial "icon.html" (dict "style" "solid" "name" .icon "width" "1rem" "height" "1rem") }}
               </span>
             </div>
