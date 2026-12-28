@@ -70,7 +70,7 @@ panel_id (string)    required — id attribute linking button aria-controls to t
             {{ if gt (len $navData.software_categories) 0 }}
               <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Software Stack Categories</div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
                   {{ range $navData.software_categories }}
                     {{ $isCatCurrent := eq $page.RelPermalink .landing_page.RelPermalink }}
                     <a href="{{ .landing_page.RelPermalink }}" class="mega-menu-subtile"{{ if $isCatCurrent }} aria-current="page"{{ end }}>
