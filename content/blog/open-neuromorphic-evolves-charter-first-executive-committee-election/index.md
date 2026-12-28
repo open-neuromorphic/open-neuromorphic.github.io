@@ -13,7 +13,7 @@ Exciting news from the Open Neuromorphic (ONM) community! As our community conti
 
 ## Why the Change?
 
-ONM has always been about open collaboration and shared passion for neuromorphic computing. To ensure we can continue supporting our community effectively and manage our activities transparently, we believe a light organizational structure is needed. This charter and elected committee aim to provide clarity, coordinate efforts, and empower members to contribute even more meaningfully.
+ONM has always been about open collaboration and shared passion for [neuromorphic computing](/neuromorphic-computing/). To ensure we can continue supporting our community effectively and manage our activities transparently, we believe a light organizational structure is needed. This charter and elected committee aim to provide clarity, coordinate efforts, and empower members to contribute even more meaningfully.
 
 ## Introducing the ONM Charter
 

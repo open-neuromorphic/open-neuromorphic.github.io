@@ -1,6 +1,6 @@
 {{/* INPUT CONTRACT
 ctx     (Page)   required — current Hugo Page rendering the upward hub context bridge
-section (string) optional — current section key ("hardware" | "software" | "ecosystem" | "events") to exclude from sibling links
+section (string) optional — current section key ("hardware" | "software" | "ecosystem" | "events" | "blog") to exclude from sibling links
 */}}
 {{ $section := .section | default "" }}
 {{ $hubPage := site.GetPage "/neuromorphic-computing" }}
