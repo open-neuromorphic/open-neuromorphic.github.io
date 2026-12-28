@@ -74,7 +74,7 @@ Details available in the [Review Criteria]({{< ref "/neuromorphic-computing/rese
 
 - [Submit Your Work]({{< ref "/neuromorphic-computing/research/guide/submitter-guide" >}})
 - [Become a Reviewer]({{< ref "/neuromorphic-computing/research/guide/reviewer-guide" >}})
-- Join the `#onr-program` channel on our [Discord](https://discord.gg/SJaUrzgg)
+- Join the `#onr-program` channel on our [Discord](site-link:discord_invite)
 - Contact us at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com)
 
 ## About ONR
