@@ -15,7 +15,7 @@ shorts (slice) required — YouTube Research Shorts metadata slice from logic/ge
         <p class="text-xs text-gray-500 dark:text-gray-400">Automated weekly digests of active partner issues and research pulses</p>
       </div>
     </div>
-    <a href="{{ $ytChannel }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
+    <a href="{{ $ytChannel }}" target="_blank" rel="noopener" data-track-surface="homepage_research_shorts" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
       <span>Watch on YouTube</span>
       {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "width" "0.7rem" "height" "0.7rem") }}
     </a>
@@ -25,7 +25,7 @@ shorts (slice) required — YouTube Research Shorts metadata slice from logic/ge
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {{ range $shorts }}
         {{ $thumb := .portrait_thumbnail_url | default .thumbnail_url }}
-        <a href="{{ .youtube_url }}" target="_blank" rel="noopener" class="group rounded-lg border border-border/80 dark:border-darkmode-border/80 bg-theme-light/50 dark:bg-darkmode-theme-dark/40 overflow-hidden hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-all no-underline flex flex-col">
+        <a href="{{ .youtube_url }}" target="_blank" rel="noopener" data-track-surface="homepage_research_shorts" class="group rounded-lg border border-border/80 dark:border-darkmode-border/80 bg-theme-light/50 dark:bg-darkmode-theme-dark/40 overflow-hidden hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-all no-underline flex flex-col">
           <div class="relative aspect-[9/16] bg-gray-900 overflow-hidden">
             {{ if $thumb }}
               <img src="{{ $thumb }}" alt="{{ .title }}" loading="lazy" decoding="async" class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300">

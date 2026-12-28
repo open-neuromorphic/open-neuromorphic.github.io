@@ -42,7 +42,7 @@ projects_count     (int)   required — count of Mission Board repositories
             {{ end }}
             <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate max-w-[160px]">{{ .project_repo }}</span>
           </div>
-          <a href="{{ .url }}" target="_blank" rel="noopener" class="group block text-sm font-semibold text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary leading-snug line-clamp-2 mb-2">
+          <a href="{{ .url }}" target="_blank" rel="noopener" data-track-surface="homepage_mission_board" data-track-project="{{ .project_repo }}" class="group block text-sm font-semibold text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary leading-snug line-clamp-2 mb-2">
             <span>{{ .title }}</span>
             {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1 text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary" "width" "0.7rem" "height" "0.7rem") }}
           </a>

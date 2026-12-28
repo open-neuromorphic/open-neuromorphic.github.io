@@ -24,7 +24,7 @@ id           (string) optional — HTML anchor id
     <ul class="list-disc list-inside text-sm space-y-1 pl-1">
       {{ range $project_data.all_issues }}
         <li>
-          <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link">
+          <a href="{{ .url }}" target="_blank" rel="noopener" data-track-surface="software_mission_board_promo" data-track-project="{{ $slug }}" class="styled-link">
             {{- .title -}}
             {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
           </a>
