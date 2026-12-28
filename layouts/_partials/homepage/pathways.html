@@ -1,0 +1,153 @@
+{{/* INPUT CONTRACT
+. (any) — renders 4-persona starting path router mapped to learning, software tooling, hardware platforms, and open research
+*/}}
+{{ $t := partialCached "logic/get-homepage-telemetry.html" . }}
+
+<section class="py-12 md:py-16">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text mb-2">Find Your Entry Point</h2>
+        <p class="text-base text-gray-600 dark:text-gray-400 max-w-2xl">
+          Tailored routes whether you are learning first principles, shipping SNN code, benchmarking neuromorphic silicon, or publishing research.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div class="card-surface-interactive p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+              {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" "Start Here" "tone" "amber") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Students &amp; Newcomers</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
+            Learn how spiking neurons, event cameras, and energy-efficient learning differ from dense artificial neural networks.
+          </p>
+        </div>
+
+        <div>
+          {{ with site.GetPage "neuromorphic-computing" }}
+            <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline mb-3">
+              <span>What Is Neuromorphic?</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+          <div class="pt-3 border-t border-border/70 dark:border-darkmode-border/70 flex flex-wrap gap-2 text-xs font-medium">
+            {{ with site.GetPage "blog/research-landscape-neuromorphic-science" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Research Fields</a>
+            {{ end }}
+            {{ with site.GetPage "workshops" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Workshops</a>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface-interactive p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+              {{ partial "icon.html" (dict "style" "solid" "name" "code" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" (printf "%d Tools" $t.software_count) "tone" "indigo") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">ML &amp; Software Builders</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
+            Build spiking models in PyTorch, JAX, or GPU simulators and bridge frameworks through PyNN, NeuroML, NIR, and SNN-MLIR.
+          </p>
+        </div>
+
+        <div>
+          {{ with site.GetPage "neuromorphic-computing/software" }}
+            <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline mb-3">
+              <span>Explore Software Guide</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+          <div class="pt-3 border-t border-border/70 dark:border-darkmode-border/70 flex flex-wrap gap-2 text-xs font-medium">
+            {{ with site.GetPage "neuromorphic-computing/software/snn-frameworks/snntorch" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">snnTorch</a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/software/snn-frameworks/lava" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Lava</a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/software/benchmarks/neurobench" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">NeuroBench</a>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface-interactive p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200">
+              {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" (printf "%d Platforms" $t.hardware_count) "tone" "purple") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Hardware &amp; Edge Engineers</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
+            Compare commercial edge processors, mixed-signal CMOS chips, event-camera SDKs, and open-silicon research cores.
+          </p>
+        </div>
+
+        <div>
+          {{ with site.GetPage "neuromorphic-computing/hardware" }}
+            <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline mb-3">
+              <span>Compare Hardware Guide</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+          <div class="pt-3 border-t border-border/70 dark:border-darkmode-border/70 flex flex-wrap gap-2 text-xs font-medium">
+            {{ with site.GetPage "neuromorphic-computing/hardware/loihi-2-intel" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Loihi 2</a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/hardware/akida-brainchip" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Akida</a>
+            {{ end }}
+            {{ with site.GetPage "neuromorphic-computing/hardware/spinnaker-2-university-of-dresden" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">SpiNNaker2</a>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface-interactive p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+              {{ partial "icon.html" (dict "style" "solid" "name" "compass" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" "Open Research" "tone" "emerald") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Researchers &amp; Collaborators</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
+            Submit reproducible artifacts to Open Neuromorphic Research (ONR), join working groups, or contribute to partner repos.
+          </p>
+        </div>
+
+        <div>
+          {{ with site.GetPage "neuromorphic-computing/research" }}
+            <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline mb-3">
+              <span>Explore ONR Peer Review</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+          <div class="pt-3 border-t border-border/70 dark:border-darkmode-border/70 flex flex-wrap gap-2 text-xs font-medium">
+            {{ with site.GetPage "neuromorphic-computing/initiatives" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Initiatives</a>
+            {{ end }}
+            {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
+              <a href="{{ .RelPermalink }}" class="px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 hover:text-primary-strong dark:hover:text-darkmode-primary">Mission Board</a>
+            {{ end }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

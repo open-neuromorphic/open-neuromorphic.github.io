@@ -1,0 +1,156 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached telemetry and curated content streams for the homepage
+OUTPUT: dict — metrics counts, formatted badges, filtered mission issues, research shorts, and unified dispatches
+*/ -}}
+{{- $s := newScratch -}}
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
+{{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
+{{- $eventsIdx := partialCached "logic/get-events.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
+{{- $upcomingEvents := partialCached "logic/get-sorted-upcoming-events.html" . -}}
+{{- $mbIdx := partialCached "logic/get-mission-board.html" . -}}
+{{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
+
+{{- $discordStats := hugo.Data.discord_stats | default dict -}}
+{{- $discordCount := index $discordStats "member_count_formatted" | default "3,400+" -}}
+{{- $discordOnline := int (index $discordStats "online_count" | default 0) -}}
+{{- $gov := hugo.Data.governance | default dict -}}
+{{- $supportersData := hugo.Data.supporters | default dict -}}
+{{- $supporters := slice -}}
+{{- range (slice "platinum" "gold" "silver" "bronze" "foundational") -}}
+  {{- range (index $supportersData . | default slice) -}}
+    {{- $supporters = $supporters | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $totalStars := 0 -}}
+{{- range $swIdx.all -}}
+  {{- $totalStars = add $totalStars (int (.stars | default 0)) -}}
+{{- end -}}
+{{- $totalStarsLabel := "17k+" -}}
+{{- if ge $totalStars 1000 -}}
+  {{- $totalStarsLabel = printf "%.1fk+" (div (float $totalStars) 1000.0) -}}
+{{- else if gt $totalStars 0 -}}
+  {{- $totalStarsLabel = printf "%d+" $totalStars -}}
+{{- end -}}
+
+{{- $totalIssuesCount := 0 -}}
+{{- $primaryIssues := slice -}}
+{{- $fallbackIssues := slice -}}
+{{- $seenRepos := slice -}}
+{{- range $proj := ($mbIdx.with_issues | default slice) -}}
+  {{- $repoIssues := $proj.all_issues | default slice -}}
+  {{- $totalIssuesCount = add $totalIssuesCount (len $repoIssues) -}}
+  {{- $projLink := "" -}}
+  {{- with $proj.slug -}}
+    {{- with index $tagIndex.software_by_slug (string .) -}}
+      {{- $projLink = .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $repoPicked := false -}}
+  {{- range $iss := $repoIssues -}}
+    {{- $title := string ($iss.title | default "") -}}
+    {{- $lowerTitle := lower $title -}}
+    {{- $isNotice := or (strings.Contains $lowerTitle "do not install") (strings.Contains $lowerTitle "security advisory") (strings.Contains $lowerTitle "cve-") -}}
+    {{- if not $isNotice -}}
+      {{- $tags := $iss.tags | default slice -}}
+      {{- $isStarter := false -}}
+      {{- range $tags -}}
+        {{- $lt := lower (string .) -}}
+        {{- if or (strings.Contains $lt "good first") (strings.Contains $lt "help wanted") (eq $lt "documentation") (eq $lt "enhancement") (eq $lt "feature") -}}
+          {{- $isStarter = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $item := dict
+        "project_name" $proj.name
+        "project_repo" $proj.repo
+        "project_permalink" $projLink
+        "title" $title
+        "url" $iss.url
+        "tags" ($tags | first 2)
+      -}}
+      {{- if and $isStarter (not $repoPicked) -}}
+        {{- $primaryIssues = $primaryIssues | append $item -}}
+        {{- $repoPicked = true -}}
+      {{- else -}}
+        {{- $fallbackIssues = $fallbackIssues | append $item -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not (in $seenRepos $proj.repo) -}}
+    {{- $seenRepos = $seenRepos | append $proj.repo -}}
+  {{- end -}}
+{{- end -}}
+{{- $missionIssues := $primaryIssues -}}
+{{- range $fallbackIssues -}}
+  {{- if lt (len $missionIssues) 4 -}}
+    {{- $missionIssues = $missionIssues | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $missionIssues = $missionIssues | first 4 -}}
+
+{{- $rawDispatches := slice -}}
+{{- range ($blogPosts | first 6) -}}
+  {{- if and .Date (not .Date.IsZero) -}}
+    {{- $rawDispatches = $rawDispatches | append (dict
+      "title" .Title
+      "description" .Description
+      "permalink" .RelPermalink
+      "date" .Date
+      "date_unix" .Date.Unix
+      "date_formatted" (.Date.Format "Jan 2, 2006")
+      "kind_label" "Article"
+      "kind_tone" "indigo"
+      "has_video" (ne (.Params.video | default "") "")
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- range ($eventCols.past_all | first 6) -}}
+  {{- $evMeta := index $eventsIdx.by_permalink .RelPermalink -}}
+  {{- $kindLabel := ($evMeta.singular_label | default ($evMeta.label | default "Event")) -}}
+  {{- $kindTone := "purple" -}}
+  {{- if eq ($evMeta.id | default "") "student-talks" -}}
+    {{- $kindTone = "amber" -}}
+  {{- else if eq ($evMeta.id | default "") "hacking-hours" -}}
+    {{- $kindTone = "emerald" -}}
+  {{- end -}}
+  {{- $rawDispatches = $rawDispatches | append (dict
+    "title" .Title
+    "description" .Description
+    "permalink" .RelPermalink
+    "date" .Date
+    "date_unix" .Date.Unix
+    "date_formatted" (.Date.Format "Jan 2, 2006")
+    "kind_label" $kindLabel
+    "kind_tone" $kindTone
+    "has_video" (ne (.Params.video | default "") "")
+  ) -}}
+{{- end -}}
+{{- $dispatches := (sort $rawDispatches "date_unix" "desc") | first 4 -}}
+
+{{- $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 4 -}}
+
+{{- $s.Set "result" (dict
+  "software_count" (len $swIdx.all)
+  "hardware_count" (len $hwIdx.flat)
+  "total_stars_label" $totalStarsLabel
+  "discord_count" $discordCount
+  "discord_online" $discordOnline
+  "events_count" (len $eventsIdx.all)
+  "contributors_count" (len $summaries.directory)
+  "supporters" $supporters
+  "supporters_count" (len $supporters)
+  "core_leadership_count" (len ($gov.core_leadership_team | default slice))
+  "voting_members_count" (len ($gov.voting_members | default slice))
+  "upcoming_events" $upcomingEvents
+  "total_issues_count" $totalIssuesCount
+  "active_repos_count" (len ($mbIdx.with_issues | default slice))
+  "projects_count" (len ($mbIdx.projects | default slice))
+  "mission_projects" ($mbIdx.projects | default slice | first 4)
+  "mission_issues" $missionIssues
+  "research_shorts" $shorts
+  "dispatches" $dispatches
+) -}}
+{{- return ($s.Get "result") -}}
