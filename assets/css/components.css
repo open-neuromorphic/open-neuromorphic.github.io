@@ -105,7 +105,6 @@
     @apply prose-img:max-w-full prose-img:rounded;
     @apply prose-hr:border-border prose-hr:dark:border-darkmode-border;
     @apply prose-p:text-base;
-    @apply prose-code:px-1;
     @apply prose-a:underline hover:prose-a:text-primary-strong hover:prose-a:dark:text-darkmode-primary;
 
     h2 + h3,
@@ -124,10 +123,6 @@
     ol ul,
     ol ol {
       @apply my-3;
-    }
-
-    :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
-      @apply bg-gray-100 text-gray-800 dark:bg-black dark:text-[#cdf3f5] rounded px-1.5 py-0.5;
     }
 
     :is(:where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
@@ -298,6 +293,35 @@
     li {
       @apply my-0;
     }
+  }
+
+  :is(.content, .prose) :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
+    font-size: 0.875em;
+    font-weight: 500;
+    line-height: inherit;
+    padding: 0.12em 0.4em;
+    border-radius: 0.375rem;
+    background-color: rgba(15, 23, 42, 0.055);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    color: #1e293b;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    overflow-wrap: break-word;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  :is(.content, .prose) :is(h1, h2, h3, h4, h5, h6, strong, b) :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
+    font-weight: inherit;
+  }
+
+  .dark :is(.content, .prose) :is(:where(code):not(:where(pre *, [class~="not-prose"], [class~="not-prose"] *))) {
+    background-color: rgba(255, 255, 255, 0.085);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
   }
 
   .dark .content .table-wrapper > table:has(thead th:nth-child(4)) {
