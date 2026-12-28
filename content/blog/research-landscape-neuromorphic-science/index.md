@@ -250,7 +250,18 @@ These examples matter because the communities are partially disconnected, not is
 
 This is one of the things Open Neuromorphic aims to support: creating connections between these different research communities, making their work more visible to one another, and providing opportunities for collaboration, knowledge sharing, and the exchange of ideas across disciplines. The goal isn't to make these communities work in the same way or adopt a single definition of the field, but to help them recognize where their research intersects and where collaboration can lead to new possibilities.
 
-This map is a work in progress, and it gets better with more perspectives. If you work in one of these areas, or in one we've missed, come join us on the [Open Neuromorphic Discord](https://discord.gg/5j7xH4QgXE). We welcome your ideas, corrections, and additions in our **#taxonomy-dev** channel.
+This map is a work in progress, and it gets better with more perspectives. If you work in one of these areas, or in one we've missed, come join us on the [Open Neuromorphic Discord](site-link:discord_invite). We welcome your ideas, corrections, and additions in our **#taxonomy-dev** channel.
+
+## Explore Open Neuromorphic Resources
+
+Use this landscape map alongside our community guides and active programs to go deeper into any discipline:
+
+- **[Neuromorphic Computing Guide](/neuromorphic-computing/):** Start with our canonical overview comparing neuromorphic architectures across the full stack.
+- **[Neuromorphic Hardware Guide](/neuromorphic-computing/hardware/):** Compare specifications, publications, and availability across documented commercial and academic neuromorphic chips.
+- **[Neuromorphic Software Guide](/neuromorphic-computing/software/):** Browse open-source SNN frameworks, simulators, compilers, event-based data tools, benchmarks, and FPGA implementations.
+- **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/):** Explore open technical submissions and community peer review across neuromorphic disciplines.
+- **[Open Neuromorphic Initiatives](/neuromorphic-computing/initiatives/):** Explore active working groups, shared benchmarks, educational series, and community-led open research infrastructure.
+- **[Get Involved & Volunteer](/getting-involved/):** Find a [volunteer role](/volunteer-opportunities/), propose a workshop or talk, tackle open issues on the [Key Challenges Mission Board](/getting-involved/solving-neuromorphic-computings-key-challenges/), or connect on [Discord](site-link:discord_invite) and [GitHub](https://github.com/open-neuromorphic).
 
 ## Development Note
 
