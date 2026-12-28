@@ -235,7 +235,50 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
         detail.searchResults = await page.evaluate(
           () => document.querySelectorAll('a.search-result-link').length
         );
-        await page.keyboard.press('Escape');
+        const initialActive = await page.evaluate(() => ({
+          descendant: document.getElementById('search-input')?.getAttribute('aria-activedescendant'),
+          firstSelected: document.querySelector('a.search-result-link')?.getAttribute('aria-selected'),
+        }));
+        await page.keyboard.press('ArrowDown');
+        const afterDown = await page.evaluate(
+          () => document.getElementById('search-input')?.getAttribute('aria-activedescendant')
+        );
+        await page.keyboard.press('ArrowUp');
+        const afterUp = await page.evaluate(
+          () => document.getElementById('search-input')?.getAttribute('aria-activedescendant')
+        );
+        const searchKeyboardOk =
+          initialActive.descendant === 'search-result-0' &&
+          initialActive.firstSelected === 'true' &&
+          (detail.searchResults < 2 || afterDown === 'search-result-1') &&
+          afterUp === 'search-result-0';
+        detail.searchKeyboard = { ok: searchKeyboardOk, initialActive, afterDown, afterUp };
+        if (!searchKeyboardOk) record('search-keyboard', JSON.stringify(detail.searchKeyboard));
+
+        await page.evaluate(() => {
+          const input = document.getElementById('search-input');
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await page.type('#search-input', 'fugu');
+        await page.waitForFunction(
+          () => {
+            const first = document.querySelector('a.search-result-link');
+            return first && /fugu/i.test(first.textContent || first.getAttribute('href') || '');
+          },
+          { timeout: 15000 }
+        );
+        const expectedHref = await page.evaluate(
+          () => document.querySelector('a.search-result-link')?.href || ''
+        );
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 }),
+          page.keyboard.press('Enter'),
+        ]);
+        const enterNavOk = Boolean(expectedHref) && page.url() === expectedHref;
+        detail.searchEnterNav = { ok: enterNavOk, expectedHref, actualUrl: page.url() };
+        if (!enterNavOk) record('search-enter-nav', JSON.stringify(detail.searchEnterNav));
+        await page.goto(`${server.origin}${check.route}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       } else if (check.action === 'contributors') {
         const hasFilter = await page.$('.contrib-filter-btn');
         if (hasFilter) {

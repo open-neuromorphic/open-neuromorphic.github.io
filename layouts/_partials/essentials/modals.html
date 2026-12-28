@@ -8,21 +8,37 @@
   {{ end }}
   <div id="search-modal"
        aria-hidden="true"
-       class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-start justify-center pt-16 md:pt-24 backdrop-blur-sm"
+       class="fixed inset-0 bg-black/60 z-[100] hidden items-start justify-center px-3 pt-12 sm:pt-20 backdrop-blur-sm"
        data-search-modal
        data-search-client="{{ $searchClient.RelPermalink }}">
-    <div class="bg-white dark:bg-darkmode-theme-dark rounded-lg shadow-xl w-full max-w-3xl max-h-[80vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
-      <div class="flex justify-between items-center p-4 border-b border-border dark:border-darkmode-border flex-shrink-0">
-        <h3 id="search-modal-title" class="text-xl font-bold">Search</h3>
-        <button type="button" class="p-2 -mr-2 text-2xl hover:text-primary-strong dark:hover:text-darkmode-primary" aria-label="Close search" data-search-close>×</button>
-      </div>
-      <div class="p-4 pb-3 flex-shrink-0 space-y-3 border-b border-border/60 dark:border-darkmode-border/60">
+    <div class="bg-white dark:bg-[#1b1c20] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden border border-gray-200/80 dark:border-white/[0.1] ring-1 ring-black/5 dark:ring-white/[0.04]" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <h2 id="search-modal-title" class="sr-only">Search site</h2>
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-gray-200/80 dark:border-white/[0.08] flex-shrink-0">
+        {{ partial "icon.html" (dict "name" "magnifying-glass" "class" "text-gray-400 dark:text-gray-500 flex-shrink-0" "width" "1.125rem" "height" "1.125rem") }}
         <label for="search-input" class="sr-only">Search site</label>
-        <input type="search" id="search-input" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" class="form-input w-full" placeholder="Search hardware, software, workshops, contributors..." autocomplete="off">
+        <input type="text" inputmode="search" enterkeyhint="go" id="search-input" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" class="w-full min-w-0 bg-transparent border-0 p-0 text-base sm:text-[17px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-0" placeholder="Search hardware, software, workshops, contributors..." autocomplete="off" spellcheck="false">
+        <button type="button" id="search-clear" class="hidden flex-shrink-0 px-2 py-0.5 rounded-md text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors" aria-label="Clear search query">Clear</button>
+        <button type="button" class="flex-shrink-0 px-2 py-1 rounded-md text-xs font-medium text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-white dark:bg-white/[0.07] dark:hover:bg-white/[0.12] transition-colors" aria-label="Close search" data-search-close>Esc</button>
+      </div>
+      <div class="px-4 py-2.5 bg-gray-50/70 dark:bg-white/[0.02] border-b border-gray-200/70 dark:border-white/[0.07] flex-shrink-0">
         <div id="search-facets" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter search by section"></div>
       </div>
-      <div id="search-results" class="overflow-y-auto p-4 space-y-2" aria-live="polite">
-        <div class="text-center text-gray-600 dark:text-gray-400 py-4" id="search-placeholder">Start typing to search or pick a category above.</div>
+      <div id="search-results" class="overflow-y-auto p-3 sm:p-4 space-y-1.5">
+        <div class="flex flex-col items-center justify-center text-center py-10 px-4" id="search-placeholder">
+          <div class="w-10 h-10 rounded-xl bg-primary-soft dark:bg-darkmode-primary/15 text-primary-strong dark:text-darkmode-primary flex items-center justify-center mb-3">
+            {{ partial "icon.html" (dict "name" "magnifying-glass" "width" "1.125rem" "height" "1.125rem") }}
+          </div>
+          <p class="text-sm font-medium text-gray-700 dark:text-gray-200">Search Open Neuromorphic</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Type at least 2 characters, or pick a category above to browse.</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center justify-between px-4 py-2.5 text-xs text-gray-500 dark:text-gray-400 bg-gray-50/80 dark:bg-white/[0.02] border-t border-gray-200/70 dark:border-white/[0.07] flex-shrink-0">
+        <div class="flex items-center gap-3.5">
+          <span class="inline-flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">↑</kbd><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">↓</kbd><span>Navigate</span></span>
+          <span class="inline-flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">↵</kbd><span>Open</span></span>
+          <span class="inline-flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">Esc</kbd><span>Close</span></span>
+        </div>
+        <span class="inline-flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">Ctrl/⌘</kbd><span class="opacity-60">+</span><kbd class="px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 font-mono text-[11px] leading-none">K</kbd></span>
       </div>
     </div>
   </div>
