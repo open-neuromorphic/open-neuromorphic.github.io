@@ -32,7 +32,7 @@ describe('fetchResearchShorts XML parser', () => {
       raw_title: 'Active Open-Source Neuromorphic Issues & PRs | ONM #Shorts',
       youtube_url: 'https://www.youtube.com/shorts/97AB3K-gslE',
       thumbnail_url: 'https://i2.ytimg.com/vi/97AB3K-gslE/hqdefault.jpg',
-      portrait_thumbnail_url: 'https://i.ytimg.com/vi/97AB3K-gslE/oar2.jpg',
+      portrait_thumbnail_url: 'https://i.ytimg.com/vi/97AB3K-gslE/maxresdefault.jpg',
       date: '2026-12-26',
       tag: 'Mission Board',
     });
