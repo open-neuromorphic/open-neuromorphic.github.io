@@ -14,6 +14,7 @@ supports_NIR: false
 language: Python
 maintainer: Sandia National Laboratories
 secondary_categories:
+  - compilers
   - data-tools
 draft: false
 ---

@@ -18,6 +18,7 @@ maintainer:
   - "jens-e-pedersen"
   - "felix-bauer"
 secondary_categories:
+  - compilers
   - data-tools
 draft: false
 ---

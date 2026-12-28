@@ -1,8 +1,8 @@
 ---
-title: Neuromorphic & SNN Compilers (MLIR, CUDA & Toolchains)
-linkTitle: "Compilers"
-description: Explore open-source neuromorphic and SNN compilers, including MLIR and CUDA toolchains that lower trained neural networks to simulators and spiking hardware.
+title: Neuromorphic IRs, Compilers & Lowering Toolchains
+linkTitle: "Compilers & IRs"
+description: Explore open-source neuromorphic intermediate representations (IRs), model description languages, and SNN compilers that lower networks to simulators and spiking hardware.
 weight: 6
 icon: "fas fa-code"
 ---
-Explore open-source compilers and lowering toolchains that translate trained spiking or conventional neural networks into efficient kernels or hardware configurations for GPUs, simulators, and neuromorphic processors.
+Explore open-source intermediate representations (IRs), model description languages, compilers, and lowering toolchains that translate spiking or conventional neural networks across frameworks and into efficient kernels or hardware configurations for GPUs, simulators, and neuromorphic processors.
