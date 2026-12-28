@@ -37,6 +37,9 @@ const initSearch = () => {
   let allFacetCounts = {};
   let activeCategory = 'all';
   let debounceTimer;
+  let analyticsTimer;
+  let pendingAnalytics = null;
+  let lastTrackedKey = '';
   let hasPendingDebounce = false;
   let pendingQueryPromise = null;
   let inFlightSeq = 0;
@@ -44,6 +47,55 @@ const initSearch = () => {
   let requestSeq = 0;
   let lastPointerX = null;
   let lastPointerY = null;
+
+  const ANALYTICS_DEBOUNCE_MS = 1200;
+
+  function normalizeSearchTerm(raw) {
+    return String(raw || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function flushSearchAnalytics() {
+    clearTimeout(analyticsTimer);
+    if (!pendingAnalytics) return;
+    const { term, category, resultsCount } = pendingAnalytics;
+    pendingAnalytics = null;
+    if (term.length < 2) return;
+    const key = `${term}|${category}`;
+    if (key === lastTrackedKey) return;
+    lastTrackedKey = key;
+    if (typeof gtag === 'function') {
+      gtag('event', 'search', {
+        search_term: term,
+        search_category: category,
+        search_results_count: resultsCount,
+        zero_results: resultsCount === 0 ? 'true' : 'false',
+      });
+    }
+  }
+
+  function scheduleSearchAnalytics(query, category, resultsCount) {
+    clearTimeout(analyticsTimer);
+    const term = normalizeSearchTerm(query);
+    if (term.length < 2) {
+      pendingAnalytics = null;
+      return;
+    }
+    pendingAnalytics = { term, category, resultsCount: Number(resultsCount) || 0 };
+    analyticsTimer = setTimeout(flushSearchAnalytics, ANALYTICS_DEBOUNCE_MS);
+  }
+
+  function trackSearchResultClick(url, position, isSectionHit = false) {
+    flushSearchAnalytics();
+    if (typeof gtag !== 'function') return;
+    const term = normalizeSearchTerm(searchInput ? searchInput.value : '');
+    gtag('event', 'select_content', {
+      content_type: isSectionHit ? 'search_section_result' : 'search_result',
+      item_id: url,
+      search_term: term,
+      search_category: activeCategory,
+      search_result_position: position + 1,
+    });
+  }
 
   function showStatusMessage(message) {
     searchResults.textContent = '';
@@ -170,6 +222,8 @@ const initSearch = () => {
     inFlightSeq = seq;
 
     if (query.length < 2 && activeCategory === 'all') {
+      clearTimeout(analyticsTimer);
+      pendingAnalytics = null;
       renderFacetChips(allFacetCounts);
       resetResults();
       if (inFlightSeq === seq) inFlightSeq = 0;
@@ -190,14 +244,18 @@ const initSearch = () => {
     try {
       let res;
       if (query.length >= 2) {
-        if (typeof gtag === 'function') {
-          gtag('event', 'search', { search_term: query });
-        }
         res = await client.search(query, opts);
       } else {
         res = await client.list(opts);
       }
       if (seq !== requestSeq) return;
+
+      if (query.length >= 2) {
+        scheduleSearchAnalytics(query, activeCategory, res.total || 0);
+      } else {
+        clearTimeout(analyticsTimer);
+        pendingAnalytics = null;
+      }
 
       if (query.length >= 2 && activeCategory === 'all' && res.facets && res.facets.search_category) {
         renderFacetChips(res.facets.search_category);
@@ -245,6 +303,7 @@ const initSearch = () => {
     const activeLink = links[targetIndex];
     if (!activeLink) return;
     if (openInNewTab) {
+      trackSearchResultClick(activeLink.getAttribute('href') || activeLink.href, targetIndex, false);
       window.open(activeLink.href, '_blank', 'noopener');
     } else {
       activeLink.click();
@@ -258,7 +317,11 @@ const initSearch = () => {
     focusSelector: 'a[href], button:not([disabled]), input:not([disabled])',
     onOpen: () => { initClient(); },
     onClose: () => {
+      flushSearchAnalytics();
       clearTimeout(debounceTimer);
+      clearTimeout(analyticsTimer);
+      pendingAnalytics = null;
+      lastTrackedKey = '';
       hasPendingDebounce = false;
       pendingQueryPromise = null;
       inFlightSeq = 0;
@@ -332,6 +395,8 @@ const initSearch = () => {
 
   if (searchClear && searchInput) {
     searchClear.addEventListener('click', () => {
+      flushSearchAnalytics();
+      lastTrackedKey = '';
       searchInput.value = '';
       syncClearButton();
       searchInput.focus({ preventScroll: true });
@@ -413,7 +478,10 @@ const initSearch = () => {
       linkEl.setAttribute('aria-selected', 'false');
       linkEl.href = url;
       linkEl.className = 'search-result-link block no-underline';
-      linkEl.addEventListener('click', () => dialog.close(false));
+      linkEl.addEventListener('click', () => {
+        trackSearchResultClick(url, idx, false);
+        dialog.close(false);
+      });
 
       const headerRow = document.createElement('div');
       headerRow.className = 'flex items-center justify-between gap-2.5';
@@ -464,7 +532,10 @@ const initSearch = () => {
           fragLink.href = sh.url || `${url}#${sh.anchor}`;
           fragLink.className = 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-gray-200/75 text-gray-700 hover:bg-primary-soft hover:text-primary-strong dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-darkmode-primary/20 dark:hover:text-white no-underline transition-colors';
           fragLink.textContent = `# ${sh.title}`;
-          fragLink.addEventListener('click', () => dialog.close(false));
+          fragLink.addEventListener('click', () => {
+            trackSearchResultClick(fragLink.getAttribute('href') || fragLink.href, idx, true);
+            dialog.close(false);
+          });
           fragRow.appendChild(fragLink);
         });
         li.appendChild(fragRow);
