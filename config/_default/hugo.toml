@@ -216,6 +216,7 @@ path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
 
 [[cascade]]
 [cascade.params]
+type = "research"
 showTableOfContents = true
 [cascade.target]
 kind = "page"

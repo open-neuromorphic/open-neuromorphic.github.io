@@ -71,51 +71,6 @@
           {{ partial "homepage/whats-new/research-shorts.html" (dict "shorts" $shorts) }}
         </div>
 
-        <div class="mt-12 rounded-xl border border-border dark:border-darkmode-border bg-theme-light/60 dark:bg-darkmode-theme-light/60 p-6">
-          <h2 class="text-2xl font-bold mb-2">Open Hardware, Consortia &amp; Ecosystem Guides</h2>
-          <p class="text-sm text-gray-600 dark:text-gray-300 mb-5">
-            While commercial neuromorphic ASICs often remain NDA-gated or scarce, most researchers build with open-source FPGAs, emulators, and software simulators. Explore our living reference guides or connect as an academic lab or consortium.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {{ with site.GetPage "neuromorphic-computing/hardware" }}
-              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>Hardware Guide</span>
-              </a>
-            {{ end }}
-            {{ with site.GetPage "neuromorphic-computing/software" }}
-              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>Software Guide</span>
-              </a>
-            {{ end }}
-            {{ with site.GetPage "neuromorphic-computing/software/fpga-implementations" }}
-              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "server" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>FPGA Implementations</span>
-              </a>
-            {{ end }}
-            {{ with site.GetPage "/supporters/collaboration-network" }}
-              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "globe" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>Collaboration Network</span>
-              </a>
-            {{ end }}
-            {{ with site.GetPage "/ecosystem/directory" }}
-              <a href="{{ .RelPermalink }}?scope=partners" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "compass" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>Ecosystem Directory</span>
-              </a>
-            {{ end }}
-            {{ with site.GetPage "blog/research-landscape-neuromorphic-science" }}
-              <a href="{{ .RelPermalink }}" class="rounded-lg border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-dark px-4 py-3 text-sm font-semibold text-text dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 inline-flex items-center gap-2 no-underline">
-                {{ partial "icon.html" (dict "style" "solid" "name" "brain" "class" "text-primary-strong dark:text-darkmode-primary") }}
-                <span>Research Landscape Map</span>
-              </a>
-            {{ end }}
-          </div>
-        </div>
-
         {{ $onr := partialCached "logic/get-onr-updates.html" . }}
         {{ $updates := $onr.updates }}
 

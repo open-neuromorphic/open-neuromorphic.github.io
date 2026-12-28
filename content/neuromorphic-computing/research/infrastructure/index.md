@@ -17,7 +17,7 @@ Through our open ontology and master content taxonomy initiatives ([`communicati
 
 ## 3. Bridging the Silicon Divide: Open Hardware, FPGAs & Simulation
 
-Proprietary neuromorphic ASICs generate significant attention, yet most students, independent builders, and academic labs face long waitlists, NDAs, or discontinued dev kits. ONM supports equitable access by highlighting open-source FPGA architectures, digital emulators, and software simulators alongside commercial platforms:
+Proprietary neuromorphic ASICs generate significant attention, yet most students, independent builders, and academic labs face long waitlists, NDAs, or discontinued dev kits. Across Open Neuromorphic, our living reference guides highlight open-source FPGA architectures, digital emulators, and software simulators alongside commercial platforms (with ONR contributing in a collaborative and advisory capacity to support scientific quality and reproducibility):
 
 - [Hardware Guide](/neuromorphic-computing/hardware/) (commercial and academic neuromorphic silicon)
 - [Software Guide](/neuromorphic-computing/software/) (SNN frameworks, compilers, and tooling)
