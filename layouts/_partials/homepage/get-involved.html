@@ -1,33 +1,102 @@
 {{/* INPUT CONTRACT
-. (any) — renders homepage "Ways to Get Involved" pathway cards from data/homepage.toml
+. (any) — renders low-friction community onboarding tiers, active Discord room pointers, and social links
 */}}
-<section class="section pt-8">
-  <div class="container">
-    <h2 class="section-title">Ways to Get Involved</h2>
-    <p class="section-subtitle">
-      Whether you want to learn, build, or share, there's a place for you in the Open Neuromorphic community.
-    </p>
+{{ $t := partialCached "logic/get-homepage-telemetry.html" . }}
+{{ $discordInvite := partial "helpers/site-link.html" "discord_invite" }}
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {{ range hugo.Data.homepage.involvement_pathways }}
-        {{ $resolved := partial "helpers/resolve-link.html" (dict "url" .link) }}
+<section class="py-12 md:py-16">
+  <div class="container mx-auto px-6">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">Join The Community</span>
+      <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text mb-3">
+        Start Where You Are, With Any Commitment Level
+      </h2>
+      <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+        Connect with engineers, researchers, and students building brain-inspired AI and neuromorphic systems around the world.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+      <div class="rounded-xl border border-primary/35 dark:border-darkmode-primary/40 bg-white dark:bg-darkmode-theme-light p-6 shadow-sm flex flex-col justify-between">
         <div>
-          <div class="involvement-card group">
-            {{ with .icon }}
-              <div class="involvement-card__icon">
-                {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl") }}
-              </div>
-            {{ end }}
-            <h3 class="involvement-card__title">{{ .title }}</h3>
-            <div class="involvement-card__description">{{ .description | markdownify }}</div>
-            <span class="involvement-card__cta">
-              {{ .cta_text | default "Learn More" }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "transform transition-transform duration-200 group-hover:translate-x-1") }}
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+              {{ partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1.125rem" "height" "1.125rem") }}
             </span>
-            <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="absolute inset-0 z-10" aria-label="Learn more about {{ .title }}">
-              <span class="sr-only">Learn more about {{ .title }}</span>
-            </a>
+            {{ partial "components/badge-pill.html" (dict "label" (printf "%s Members" $t.discord_count) "tone" "indigo") }}
           </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Ask, Network &amp; Find Roles</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+            Jump into active technical channels across <strong>#general</strong>, <strong>#hardware</strong>, <strong>#educational-resources</strong>, <strong>#research-feed</strong>, and PhD or internship listings in <strong>#job-theses-phd-board</strong>.
+          </p>
         </div>
+        <a href="{{ $discordInvite }}" target="_blank" rel="noopener" class="btn btn-primary w-full px-4 py-2.5 text-sm rounded-lg inline-flex items-center justify-center gap-2">
+          {{ partial "icon.html" (dict "style" "brands" "name" "discord" "width" "0.95rem" "height" "0.95rem") }}
+          <span>Join Discord Community</span>
+        </a>
+      </div>
+
+      <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+              {{ partial "icon.html" (dict "style" "brands" "name" "github" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" "5-Minute Actions" "tone" "emerald") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Boost Open Tooling</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+            Star open repositories you rely on, report missing hardware or framework specs, add an example, or claim a starter task from our partner Mission Board.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          {{ with site.GetPage "getting-involved" }}
+            <a href="{{ .RelPermalink }}" class="btn btn-outline-primary flex-grow px-4 py-2.5 text-sm rounded-lg inline-flex items-center justify-center gap-1.5">
+              <span>Quick Ways to Help</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200">
+              {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "width" "1.125rem" "height" "1.125rem") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict "label" "Talks & Reviews" "tone" "purple") }}
+          </div>
+          <h3 class="text-lg font-bold text-text dark:text-darkmode-text mb-2">Present Work &amp; Publish</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+            Pitch a Student Talk or hands-on Workshop, write a technical walkthrough, or submit reproducible work to Open Neuromorphic Research (ONR).
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          {{ with site.GetPage "getting-involved/share-your-work" }}
+            <a href="{{ .RelPermalink }}" class="btn btn-outline-primary flex-grow px-4 py-2.5 text-sm rounded-lg inline-flex items-center justify-center gap-1.5">
+              <span>Share Your Work</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-gray-600 dark:text-gray-400">
+      <span>Follow ONM channels:</span>
+      {{ range hugo.Data.social.main }}
+        {{ $iconData := partial "helpers/parse-fa-class.html" .icon }}
+        {{ $label := .name | title }}
+        {{ if eq (lower .name) "x-twitter" }}{{ $label = "X" }}{{ end }}
+        {{ if eq (lower .name) "bluesky" }}{{ $label = "Bluesky" }}{{ end }}
+        {{ if eq (lower .name) "github" }}{{ $label = "GitHub" }}{{ end }}
+        {{ if eq (lower .name) "youtube" }}{{ $label = "YouTube" }}{{ end }}
+        {{ if eq (lower .name) "linkedin" }}{{ $label = "LinkedIn" }}{{ end }}
+        <a href="{{ .link | safeURL }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light text-text dark:text-darkmode-text hover:border-primary/60 hover:text-primary-strong dark:hover:text-darkmode-primary transition-colors no-underline">
+          {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "width" "0.8rem" "height" "0.8rem") }}
+          <span>{{ $label }}</span>
+        </a>
       {{ end }}
     </div>
   </div>

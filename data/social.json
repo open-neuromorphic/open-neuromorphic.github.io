@@ -6,6 +6,21 @@
       "link": "https://discord.gg/hUygPUdD8E"
     },
     {
+      "name": "youtube",
+      "icon": "fab fa-youtube",
+      "link": "https://www.youtube.com/@openneuromorphic"
+    },
+    {
+      "name": "bluesky",
+      "icon": "fab fa-bluesky",
+      "link": "https://bsky.app/profile/openneuromorphic.bsky.social"
+    },
+    {
+      "name": "linkedin",
+      "icon": "fab fa-linkedin",
+      "link": "https://www.linkedin.com/company/open-neuromorphic"
+    },
+    {
       "name": "github",
       "icon": "fab fa-github",
       "link": "https://github.com/open-neuromorphic"
@@ -14,16 +29,6 @@
       "name": "x-twitter",
       "icon": "fab fa-x-twitter",
       "link": "https://x.com/OpenNeuroMorph"
-    },
-    {
-      "name": "linkedin",
-      "icon": "fab fa-linkedin",
-      "link": "https://www.linkedin.com/company/open-neuromorphic"
-    },
-    {
-      "name": "youtube",
-      "icon": "fab fa-youtube",
-      "link": "https://www.youtube.com/@openneuromorphic"
     }
   ]
 }
