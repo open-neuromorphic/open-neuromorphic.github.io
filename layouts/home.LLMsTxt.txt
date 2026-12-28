@@ -51,10 +51,10 @@
   {{- end }}
 {{- end }}
 
-## 4-Layer Neuromorphic Stack
+## Ecosystem Focus Areas
 {{- range $stackIdx.layers }}
   {{- $layerPage := site.GetPage .path }}
-- Layer {{ .step }} — {{ .title }}{{ with $layerPage }} ({{ .Permalink }}){{ end }}: {{ .summary }} Examples: {{ .examples }}
+- {{ .title }}{{ with $layerPage }} ({{ .Permalink }}){{ end }}: {{ .summary }} Examples: {{ .examples }}
 {{- end }}
 
 ## Featured Workshops & Talks
