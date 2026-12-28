@@ -15,7 +15,7 @@
 {{ $is_external := $target.is_external }}
 {{ $name := $target.name }}
 
-<a href="{{ $link }}" {{ if $is_external }}target="_blank" rel="noopener"{{ end }} class="supporter-card card-surface-interactive block p-6">
+<a href="{{ $link }}" {{ if $is_external }}target="_blank" rel="noopener" data-track-surface="supporters_grid" data-track-project="{{ $supporter.slug | default $supporter.org_slug }}"{{ end }} class="supporter-card card-surface-interactive block p-6">
   <div class="flex flex-col items-center text-center h-full">
     {{ with $target.logo }}
       {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Resize" "size" "200x webp") }}

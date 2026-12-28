@@ -63,7 +63,7 @@ software_pages (dict) required — map of software slug -> Page from logic/get-t
         {{ range $all_issues }}
           <li class="issue-item p-3 flex items-center gap-4">
             <div class="flex-grow">
-              <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link font-medium">
+              <a href="{{ .url }}" target="_blank" rel="noopener" data-track-surface="mission_board_page" data-track-project="{{ $project.slug | default $project.name }}" class="styled-link font-medium">
                 {{- .title -}}
                 {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
               </a>
