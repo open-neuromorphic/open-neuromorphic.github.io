@@ -54,7 +54,7 @@
       <div class="lg:col-span-5">
         <div class="grid grid-cols-2 gap-3.5">
           {{ with site.GetPage "neuromorphic-computing/software" }}
-            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col min-h-[144px] no-underline">
               <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
                 {{ partial "icon.html" (dict "style" "solid" "name" "code" "width" "1.125rem" "height" "1.125rem") }}
                 {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
@@ -68,7 +68,7 @@
           {{ end }}
 
           {{ with site.GetPage "neuromorphic-computing/hardware" }}
-            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col min-h-[144px] no-underline">
               <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
                 {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "width" "1.125rem" "height" "1.125rem") }}
                 {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
@@ -82,7 +82,7 @@
           {{ end }}
 
           {{ with site.GetPage "workshops" }}
-            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col min-h-[144px] no-underline">
               <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
                 {{ partial "icon.html" (dict "style" "solid" "name" "chalkboard-user" "width" "1.125rem" "height" "1.125rem") }}
                 {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
@@ -96,7 +96,7 @@
           {{ end }}
 
           {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
-            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col min-h-[144px] no-underline">
               <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
                 {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "width" "1.125rem" "height" "1.125rem") }}
                 {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
