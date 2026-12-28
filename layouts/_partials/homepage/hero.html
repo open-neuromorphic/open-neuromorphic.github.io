@@ -1,26 +1,121 @@
 {{/* INPUT CONTRACT
-. (any) — renders homepage hero banner with primary CTA links
+. (any) — renders value-first homepage hero with quick search trigger and 2x2 live ecosystem telemetry bento
 */}}
-<section class="hero-section pt-16 pb-0 md:pt-28 md:pb-0">
-  <div class="container mx-auto px-6 text-center">
-    <h1 class="text-4xl md:text-6xl font-extrabold mb-6 text-text dark:text-darkmode-text">
-      Advancing <span class="gradient-text">Neuromorphic Computing</span>, Together.
-    </h1>
-    <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-3xl mx-auto">
-      {{ site.Params.homepageTitle }}
-    </p>
-    <div class="flex flex-wrap items-center justify-center gap-4">
-      {{ with site.GetPage "neuromorphic-computing" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg inline-flex items-center justify-center gap-2">
-          <span>Explore Neuromorphic Computing</span>
-          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.875rem" "height" "0.875rem") }}
-        </a>
-      {{ end }}
-      {{ with site.GetPage "getting-involved" }}
-        <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg inline-flex items-center justify-center">
-          Get Involved
-        </a>
-      {{ end }}
+{{ $t := partialCached "logic/get-homepage-telemetry.html" . }}
+{{ $discordInvite := partial "helpers/site-link.html" "discord_invite" }}
+
+<section class="hero-section relative pt-10 pb-12 md:pt-16 md:pb-16 border-b border-border/70 dark:border-darkmode-border/70">
+  <div class="container mx-auto px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary border border-primary/25 dark:border-darkmode-primary/30 mb-5">
+          {{ partial "icon.html" (dict "style" "solid" "name" "layer-group" "width" "0.75rem" "height" "0.75rem") }}
+          <span>Open-Source Atlas &amp; Community · {{ $t.discord_count }} Builders</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.12] mb-5 text-text dark:text-darkmode-text">
+          Understand &amp; Build <span class="gradient-text">Neuromorphic Computing</span>, Together.
+        </h1>
+
+        <p class="text-base sm:text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-7 max-w-2xl">
+          Navigate {{ $t.software_count }} neuromorphic software tools, {{ $t.hardware_count }} hardware platforms, foundational field guides, and recorded workshops alongside {{ $t.discord_count }} researchers, engineers, and students.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mb-5">
+          {{ with site.GetPage "neuromorphic-computing" }}
+            <a href="{{ .RelPermalink }}" class="btn btn-primary px-5 py-3 text-sm sm:text-base rounded-lg inline-flex items-center justify-center gap-2">
+              <span>Start: What Is Neuromorphic?</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.875rem" "height" "0.875rem") }}
+            </a>
+          {{ end }}
+          <a href="{{ $discordInvite }}" target="_blank" rel="noopener" class="btn btn-outline-primary px-5 py-3 text-sm sm:text-base rounded-lg inline-flex items-center justify-center gap-2">
+            {{ partial "icon.html" (dict "style" "brands" "name" "discord" "width" "1rem" "height" "1rem") }}
+            <span>Join Discord ({{ $t.discord_count }})</span>
+          </a>
+          {{ with site.GetPage "blog/research-landscape-neuromorphic-science" }}
+            <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">
+              <span>Fields of Science</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+            </a>
+          {{ end }}
+        </div>
+
+        <button type="button" data-target="search-modal" aria-label="Search frameworks, chips, workshops, or topics" class="w-full max-w-xl flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border dark:border-darkmode-border bg-white/95 dark:bg-darkmode-theme-light/95 hover:border-primary/70 dark:hover:border-darkmode-primary/70 shadow-sm text-left transition-all cursor-pointer">
+          <span class="flex items-center gap-3 min-w-0">
+            {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "text-primary-strong dark:text-darkmode-primary flex-shrink-0" "width" "0.95rem" "height" "0.95rem") }}
+            <span class="text-sm text-gray-600 dark:text-gray-300 truncate">Search Loihi 2, snnTorch, event cameras, or benchmarks...</span>
+          </span>
+          <span class="hidden sm:inline-flex items-center text-xs font-semibold text-gray-600 dark:text-gray-300 px-2.5 py-1 rounded-md bg-theme-light dark:bg-darkmode-theme-dark border border-border/80 dark:border-darkmode-border flex-shrink-0">
+            Quick Search
+          </span>
+        </button>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="grid grid-cols-2 gap-3.5">
+          {{ with site.GetPage "neuromorphic-computing/software" }}
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+              <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
+                {{ partial "icon.html" (dict "style" "solid" "name" "code" "width" "1.125rem" "height" "1.125rem") }}
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-text dark:text-darkmode-text tabular-nums">{{ $t.software_count }}</div>
+                <div class="text-sm font-bold text-text dark:text-darkmode-text mt-0.5">Software Tools</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ $t.total_stars_label }} combined GitHub stars</div>
+              </div>
+            </a>
+          {{ end }}
+
+          {{ with site.GetPage "neuromorphic-computing/hardware" }}
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+              <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
+                {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "width" "1.125rem" "height" "1.125rem") }}
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-text dark:text-darkmode-text tabular-nums">{{ $t.hardware_count }}</div>
+                <div class="text-sm font-bold text-text dark:text-darkmode-text mt-0.5">Hardware Chips</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Commercial, academic &amp; open silicon</div>
+              </div>
+            </a>
+          {{ end }}
+
+          {{ with site.GetPage "workshops" }}
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+              <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
+                {{ partial "icon.html" (dict "style" "solid" "name" "chalkboard-user" "width" "1.125rem" "height" "1.125rem") }}
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-text dark:text-darkmode-text tabular-nums">{{ $t.events_count }}</div>
+                <div class="text-sm font-bold text-text dark:text-darkmode-text mt-0.5">Talks &amp; Workshops</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Recorded community walkthroughs</div>
+              </div>
+            </a>
+          {{ end }}
+
+          {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
+            <a href="{{ .RelPermalink }}" class="group card-surface-interactive p-4 sm:p-5 flex flex-col justify-between min-h-[144px] no-underline">
+              <div class="flex items-center justify-between text-primary-strong dark:text-darkmode-primary mb-3">
+                {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "width" "1.125rem" "height" "1.125rem") }}
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary group-hover:translate-x-0.5 transition-all" "width" "0.875rem" "height" "0.875rem") }}
+              </div>
+              <div>
+                {{ if gt $t.total_issues_count 0 }}
+                  <div class="text-2xl sm:text-3xl font-extrabold text-text dark:text-darkmode-text tabular-nums">{{ $t.total_issues_count }}</div>
+                  <div class="text-sm font-bold text-text dark:text-darkmode-text mt-0.5">Open Partner Issues</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Across {{ $t.active_repos_count }} repositories on Mission Board</div>
+                {{ else }}
+                  <div class="text-2xl sm:text-3xl font-extrabold text-text dark:text-darkmode-text tabular-nums">{{ $t.contributors_count }}</div>
+                  <div class="text-sm font-bold text-text dark:text-darkmode-text mt-0.5">Contributors</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ $t.projects_count }} tracked partner repositories</div>
+                {{ end }}
+              </div>
+            </a>
+          {{ end }}
+        </div>
+      </div>
     </div>
   </div>
 </section>
