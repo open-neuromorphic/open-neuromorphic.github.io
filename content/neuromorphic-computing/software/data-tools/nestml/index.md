@@ -14,6 +14,8 @@ supports_hardware: true
 supports_NIR: false
 language: Python
 maintainer: Charl Linssen
+secondary_categories:
+  - compilers
 draft: false
 software_tags:
   - nest

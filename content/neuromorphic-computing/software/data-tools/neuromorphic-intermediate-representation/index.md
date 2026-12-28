@@ -19,6 +19,8 @@ maintainer:
   - "felix-bauer"
   - "jason-eshraghian"
   - "bernhard-vogginger"
+secondary_categories:
+  - compilers
 draft: false
 software_tags:
   - lava

@@ -10,6 +10,8 @@ license: MIT
 supports_hardware: true
 language: C/C++/Python
 maintainer: Jeff Krichmar
+secondary_categories:
+  - simulators
 ---
 
 

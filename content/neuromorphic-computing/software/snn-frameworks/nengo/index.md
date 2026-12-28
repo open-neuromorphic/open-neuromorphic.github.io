@@ -14,6 +14,8 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer: "trevor-bekolay"
+secondary_categories:
+  - simulators
 draft: false
 ---
 

@@ -15,6 +15,8 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer: Intel NC team
+secondary_categories:
+  - simulators
 draft: false
 ---
 
