@@ -10,7 +10,7 @@ product:
   applications: General-purpose experimentation platform for bio-inspired edge computing.
   chip_type: Digital
   neurons: 256
-  synapses: 256
+  synapses: 64k
   weight_bits: 3 bits (+ 1 bit of mapping table)
   activation_bits: null
   on_chip_learning: true

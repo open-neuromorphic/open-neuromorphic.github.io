@@ -10,7 +10,7 @@ product:
   applications: Research
   chip_type: Mixed-signal
   neurons: 256
-  synapses: 64000
+  synapses: 128k
   weight_bits: null
   activation_bits: null
   on_chip_learning: true
@@ -36,7 +36,7 @@ The ROLLS chip implements key requirements for online learning and adaptive beha
 
 ## Overview
 - Presented as a "Reconfigurable On-line Learning Spiking Neuromorphic Processor"
-- 256 silicon neurons, 128K plastic synapses, 256K programmable synapses
+- 256 silicon neurons, 128K synapses: a 256x256 array with long-term plasticity and a 256x256 programmable array with short-term plasticity
 - Mixed-signal analog/digital implementation
 - 180nm CMOS process, 51.4 mm2 die area  
 - Modeling of neural systems that adapt in real-time through on-chip learning
