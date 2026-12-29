@@ -21,3 +21,7 @@ target = "/neuromorphic-computing/research/"
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/badge-system/"
 target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/software/fpga-implementations/tennlab-fpga/"
+target = "/neuromorphic-computing/hardware/tennlab-fpga/"
