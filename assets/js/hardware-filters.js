@@ -1,13 +1,19 @@
 import { onReady } from './ui-core.js';
 
-const trackFilter = (filterType, filterValue) => {
+const trackEvent = (eventName, params) => {
   if (typeof window.gtag === 'function') {
-    window.gtag('event', 'hardware_directory_filter', {
-      filter_type: filterType,
-      filter_value: filterValue,
+    window.gtag('event', eventName, {
+      ...params,
       page_path: window.location.pathname,
     });
   }
+};
+
+const trackFilter = (filterType, filterValue) => {
+  trackEvent('hardware_directory_filter', {
+    filter_type: filterType,
+    filter_value: filterValue,
+  });
 };
 
 const initHardwareDirectory = () => {
@@ -18,6 +24,10 @@ const initHardwareDirectory = () => {
   const cards = Array.from(grid.querySelectorAll('[data-hardware-card]'));
   if (!cards.length) return;
 
+  const tableWrap = document.getElementById('hardware-table-wrap');
+  const tableBody = document.getElementById('hardware-table-body');
+  const rows = tableBody ? Array.from(tableBody.querySelectorAll('[data-hardware-row]')) : [];
+  const viewButtons = Array.from(root.querySelectorAll('[data-hardware-view]'));
   const statusButtons = Array.from(root.querySelectorAll('[data-hardware-status]'));
   const featureButtons = Array.from(root.querySelectorAll('[data-hardware-feature]'));
   const searchInput = document.getElementById('hardware-search');
@@ -30,7 +40,7 @@ const initHardwareDirectory = () => {
   const emptyResetBtn = document.getElementById('hardware-empty-reset');
   const statusCount = document.getElementById('hardware-status-count');
 
-  const records = cards.map((el) => ({
+  const toRecord = (el) => ({
     el,
     order: parseInt(el.dataset.order || '0', 10) || 0,
     status: (el.dataset.status || '').toLowerCase(),
@@ -41,8 +51,12 @@ const initHardwareDirectory = () => {
     year: parseInt(el.dataset.year || '0', 10) || 0,
     title: (el.dataset.title || '').toLowerCase(),
     search: (el.dataset.search || '').toLowerCase(),
-  }));
+  });
 
+  const cardRecords = cards.map(toRecord);
+  const rowRecords = rows.map(toRecord);
+
+  let activeView = 'cards';
   let activeStatus = 'all';
   let activeAvail = 'all';
   let activeArch = 'all';
@@ -56,6 +70,11 @@ const initHardwareDirectory = () => {
 
   const readUrlParams = () => {
     const params = new URLSearchParams(window.location.search);
+
+    const paramView = (params.get('view') || '').trim().toLowerCase();
+    if (paramView === 'table' && tableWrap) {
+      activeView = 'table';
+    }
 
     const paramStatus = (params.get('status') || '').trim().toLowerCase();
     if (
@@ -109,6 +128,8 @@ const initHardwareDirectory = () => {
   const syncUrl = () => {
     if (!window.history || typeof window.history.replaceState !== 'function') return;
     const params = new URLSearchParams(window.location.search);
+    if (activeView !== 'cards') params.set('view', activeView);
+    else params.delete('view');
     if (activeStatus !== 'all') params.set('status', activeStatus);
     else params.delete('status');
     if (activeAvail !== 'all') params.set('availability', activeAvail);
@@ -129,6 +150,19 @@ const initHardwareDirectory = () => {
     window.history.replaceState(null, '', nextUrl);
   };
 
+  const updateView = (visibleCount) => {
+    const showTable = activeView === 'table' && Boolean(tableWrap);
+    viewButtons.forEach((btn) => {
+      const isActive = btn.dataset.hardwareView === activeView;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+    grid.classList.toggle('hidden', showTable || visibleCount === 0);
+    if (tableWrap) {
+      tableWrap.classList.toggle('hidden', !showTable || visibleCount === 0);
+    }
+  };
+
   const updateButtonStates = () => {
     statusButtons.forEach((btn) => {
       const isActive = btn.dataset.hardwareStatus === activeStatus;
@@ -143,26 +177,33 @@ const initHardwareDirectory = () => {
     });
   };
 
+  const compareRecords = (a, b) => {
+    if (activeSort === 'alpha') {
+      return a.title.localeCompare(b.title);
+    }
+    if (activeSort === 'newest') {
+      const diff = b.year - a.year;
+      return diff !== 0 ? diff : a.title.localeCompare(b.title);
+    }
+    if (activeSort === 'oldest') {
+      const aYr = a.year || 9999;
+      const bYr = b.year || 9999;
+      const diff = aYr - bYr;
+      return diff !== 0 ? diff : a.title.localeCompare(b.title);
+    }
+    return a.order - b.order;
+  };
+
   const applySort = () => {
-    const sorted = [...records].sort((a, b) => {
-      if (activeSort === 'alpha') {
-        return a.title.localeCompare(b.title);
-      }
-      if (activeSort === 'newest') {
-        const diff = b.year - a.year;
-        return diff !== 0 ? diff : a.title.localeCompare(b.title);
-      }
-      if (activeSort === 'oldest') {
-        const aYr = a.year || 9999;
-        const bYr = b.year || 9999;
-        const diff = aYr - bYr;
-        return diff !== 0 ? diff : a.title.localeCompare(b.title);
-      }
-      return a.order - b.order;
-    });
-    const frag = document.createDocumentFragment();
-    sorted.forEach((rec) => frag.appendChild(rec.el));
-    grid.appendChild(frag);
+    const cardFrag = document.createDocumentFragment();
+    [...cardRecords].sort(compareRecords).forEach((rec) => cardFrag.appendChild(rec.el));
+    grid.appendChild(cardFrag);
+
+    if (tableBody && rowRecords.length) {
+      const rowFrag = document.createDocumentFragment();
+      [...rowRecords].sort(compareRecords).forEach((rec) => rowFrag.appendChild(rec.el));
+      tableBody.appendChild(rowFrag);
+    }
   };
 
   const applyFilters = () => {
@@ -170,7 +211,7 @@ const initHardwareDirectory = () => {
     const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
     let visibleCount = 0;
 
-    records.forEach((rec) => {
+    const matches = (rec) => {
       const matchStatus = activeStatus === 'all' || rec.status === activeStatus;
       const matchAvail = activeAvail === 'all' || rec.availability === activeAvail;
       const matchArch = activeArch === 'all' || rec.arch === activeArch;
@@ -183,10 +224,17 @@ const initHardwareDirectory = () => {
         }
       }
       const matchSearch = tokens.length === 0 || tokens.every((tok) => rec.search.includes(tok));
+      return matchStatus && matchAvail && matchArch && matchOrg && matchFeatures && matchSearch;
+    };
 
-      const visible = matchStatus && matchAvail && matchArch && matchOrg && matchFeatures && matchSearch;
+    cardRecords.forEach((rec) => {
+      const visible = matches(rec);
       rec.el.classList.toggle('hidden', !visible);
       if (visible) visibleCount += 1;
+    });
+
+    rowRecords.forEach((rec) => {
+      rec.el.classList.toggle('hidden', !matches(rec));
     });
 
     const hasFilters =
@@ -204,9 +252,10 @@ const initHardwareDirectory = () => {
     if (emptyState) {
       emptyState.classList.toggle('hidden', visibleCount > 0);
     }
+    updateView(visibleCount);
     if (statusCount) {
-      const unit = records.length === 1 ? 'hardware system' : 'hardware systems';
-      statusCount.textContent = `Showing ${visibleCount} of ${records.length} ${unit}`;
+      const unit = cardRecords.length === 1 ? 'hardware system' : 'hardware systems';
+      statusCount.textContent = `Showing ${visibleCount} of ${cardRecords.length} ${unit}`;
     }
   };
 
@@ -228,6 +277,17 @@ const initHardwareDirectory = () => {
     applyFilters();
     syncUrl();
   };
+
+  viewButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextView = btn.dataset.hardwareView === 'table' ? 'table' : 'cards';
+      if (nextView === activeView) return;
+      activeView = nextView;
+      applyFilters();
+      syncUrl();
+      trackEvent('hardware_view_toggle', { view: activeView });
+    });
+  });
 
   statusButtons.forEach((btn) => {
     btn.addEventListener('click', () => {

@@ -254,6 +254,7 @@
                 <th scope="col">System</th>
                 <th scope="col">Organization</th>
                 <th scope="col">Architecture</th>
+                <th scope="col">Availability</th>
                 <th scope="col">Scale</th>
                 <th scope="col">Power</th>
                 <th scope="col">Software Toolchain</th>
@@ -264,6 +265,8 @@
                 {{ with site.GetPage (printf "/neuromorphic-computing/hardware/%s" $slug) }}
                   {{ $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
                   {{ $prod := .Params.product | default dict }}
+                  {{ $hwItem := dict }}
+                  {{ range $hwIdx.items }}{{ if eq .slug $slug }}{{ $hwItem = . }}{{ end }}{{ end }}
                   <tr>
                     <th scope="row">
                       <a href="{{ .RelPermalink }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">
@@ -272,6 +275,11 @@
                     </th>
                     <td>{{ $org.name | default "Community" }}</td>
                     <td>{{ index $prod "chip_type" | default "Neuromorphic" }}</td>
+                    <td class="whitespace-nowrap">
+                      {{ if $hwItem.availability_label }}
+                        {{ partial "components/badge-pill.html" (dict "label" $hwItem.availability_label "tone" $hwItem.availability_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
                     <td>
                       {{- $n := index $prod "neurons" -}}
                       {{- if and $n (ne (string $n) "N/A") -}}

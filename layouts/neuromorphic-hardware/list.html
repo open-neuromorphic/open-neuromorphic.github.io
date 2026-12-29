@@ -150,12 +150,18 @@
               {{ end }}
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
-                <span id="hardware-status-count" aria-live="polite">
-                  Showing {{ len $items }} of {{ len $items }} hardware systems
-                </span>
-                <button type="button" id="hardware-clear-btn" class="hidden font-semibold text-primary-strong dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
-                  &times; Reset filters
-                </button>
+                <div class="flex flex-wrap items-center gap-3">
+                  <span id="hardware-status-count" aria-live="polite">
+                    Showing {{ len $items }} of {{ len $items }} hardware systems
+                  </span>
+                  <button type="button" id="hardware-clear-btn" class="hidden font-semibold text-primary-strong dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
+                    &times; Reset filters
+                  </button>
+                </div>
+                <div class="inline-flex items-center gap-1.5" role="group" aria-label="Choose directory view">
+                  <button type="button" class="contrib-filter-btn is-active !py-1 !px-2.5" data-hardware-view="cards" aria-pressed="true">Cards</button>
+                  <button type="button" class="contrib-filter-btn !py-1 !px-2.5" data-hardware-view="table" aria-pressed="false">Table</button>
+                </div>
               </div>
             </div>
           {{ end }}
@@ -177,6 +183,66 @@
               </li>
             {{ end }}
           </ul>
+
+          <div id="hardware-table-wrap" class="hidden hub-table-wrapper mb-6" tabindex="0" role="region" aria-label="Neuromorphic hardware specification comparison table">
+            <table class="hub-comparison-table">
+              <caption class="sr-only">
+                Sortable and filterable comparison of neuromorphic hardware systems across organization, lifecycle status, availability, architecture, license, scale, power, and release year.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">System</th>
+                  <th scope="col">Organization</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Availability</th>
+                  <th scope="col">Architecture</th>
+                  <th scope="col">License</th>
+                  <th scope="col">Neurons</th>
+                  <th scope="col">Synapses</th>
+                  <th scope="col">Power</th>
+                  <th scope="col">Year</th>
+                </tr>
+              </thead>
+              <tbody id="hardware-table-body">
+                {{ range $idx, $item := $items }}
+                  <tr
+                    data-hardware-row
+                    data-order="{{ $idx }}"
+                    data-status="{{ $item.status_key }}"
+                    data-availability="{{ $item.availability }}"
+                    data-arch="{{ $item.arch_key }}"
+                    data-org="{{ $item.org_slug }}"
+                    data-features="{{ delimit $item.features "," }}"
+                    data-year="{{ $item.release_year }}"
+                    data-title="{{ $item.title_lower }}"
+                    data-search="{{ $item.search_text }}">
+                    <th scope="row">
+                      <a href="{{ $item.page.RelPermalink }}" data-track-surface="hardware_table_detail" data-track-project="{{ $item.slug }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap">
+                        {{ $item.product_name }}
+                      </a>
+                    </th>
+                    <td class="whitespace-nowrap">{{ $item.org_name | default "—" }}</td>
+                    <td class="whitespace-nowrap">
+                      {{ if ne $item.status_key "unknown" }}
+                        {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ if $item.availability_label }}
+                        {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
+                    <td class="whitespace-nowrap">{{ $item.chip_type_raw | default "—" }}</td>
+                    <td class="whitespace-nowrap">{{ $item.license | default "—" }}</td>
+                    <td class="tabular-nums whitespace-nowrap">{{ $item.neurons | default "—" }}</td>
+                    <td class="tabular-nums whitespace-nowrap">{{ $item.synapses | default "—" }}</td>
+                    <td class="tabular-nums whitespace-nowrap">{{ $item.power | default "—" }}</td>
+                    <td class="tabular-nums whitespace-nowrap">{{ if ne $item.release_year_label "Undated" }}{{ $item.release_year_label }}{{ else }}—{{ end }}</td>
+                  </tr>
+                {{ end }}
+              </tbody>
+            </table>
+          </div>
 
           <div id="hardware-empty-state" class="hidden mt-6 p-8 sm:p-10 text-center content-panel">
             <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No hardware systems matched your current search or filter criteria.</p>
