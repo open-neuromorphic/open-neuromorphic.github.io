@@ -232,6 +232,23 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   {{- if $ocl -}}{{- $searchParts = $searchParts | append "on-chip learning" "plasticity" -}}{{- end -}}
   {{- if $fpgaMentioned -}}{{- $searchParts = $searchParts | append "fpga" "verilog" "rtl" -}}{{- end -}}
 
+  {{- $availPriority := 5 -}}
+  {{- if or $openHw (eq $availKey "open-rtl") -}}
+    {{- $availPriority = 0 -}}
+  {{- else if eq $availKey "commercial" -}}
+    {{- $availPriority = 1 -}}
+  {{- else if eq $availKey "research-access" -}}
+    {{- $availPriority = 2 -}}
+  {{- else if eq $statusKey "announced" -}}
+    {{- $availPriority = 3 -}}
+  {{- else if eq $availKey "academic-prototype" -}}
+    {{- $availPriority = 4 -}}
+  {{- else if eq $availKey "discontinued" -}}
+    {{- $availPriority = 5 -}}
+  {{- else -}}
+    {{- $availPriority = add $statusPriority 2 -}}
+  {{- end -}}
+
   {{- $items = $items | append (dict
     "page" $page
     "slug" $slug
@@ -249,6 +266,7 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
     "status_label" $statusLabel
     "status_tone" $statusTone
     "status_priority" $statusPriority
+    "access_priority" $availPriority
     "availability" $availKey
     "availability_label" $availLabel
     "availability_tone" $availTone
@@ -278,7 +296,7 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   ) -}}
 {{- end -}}
 
-{{- $sortedItems := sort (sort (sort $items "title_lower" "asc") "release_year" "desc") "status_priority" "asc" -}}
+{{- $sortedItems := sort (sort (sort $items "title_lower" "asc") "release_year" "desc") "access_priority" "asc" -}}
 
 {{- $archCounts := $s.Get "archCounts" | default dict -}}
 {{- $architectures := slice -}}
