@@ -19,11 +19,11 @@
 {{ $showOrgBtn := and (ne $orgWebsite "") (ne $orgWebsite $productUrl) }}
 {{ $trackProject := $page.Params.org_slug | default $slug }}
 
-<div class="content-panel p-6 shadow-lg{{ if $item.open_hardware }} border-t-4 border-t-sky-500 dark:border-t-sky-400{{ end }}">
+<div class="content-panel p-6 shadow-lg{{ if $item.open_hardware }} border-t-4 !border-t-sky-600 !border-sky-400/75 dark:!border-t-sky-400 dark:!border-sky-500/40{{ end }}">
   {{ if $image }}
     {{ $img := partial "helpers/resolve-image.html" (dict "src" $image "ctx" $page "command" "Fit" "size" "400x260 webp Lanczos") }}
     {{ if $img.found }}
-      <div class="p-3 bg-white dark:bg-gray-900/70 border border-border/60 dark:border-white/10 rounded-lg mb-4 flex justify-center">
+      <div class="p-3 bg-white dark:bg-gray-900/70 border border-gray-200/90 dark:border-white/10 rounded-lg mb-4 flex justify-center">
         <img src="{{ $img.url }}" alt="{{ $productName }}"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="max-h-40 w-auto h-auto object-contain rounded-sm">
       </div>
     {{ end }}
@@ -37,8 +37,8 @@
         {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
       {{ end }}
       {{ if $item.open_hardware }}
-        <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-sky-100 text-sky-800 border border-sky-300/80 dark:bg-sky-900/50 dark:text-sky-200 dark:border-sky-500/40">
-          {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-85") }}
+        <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-sky-100 text-sky-900 border border-sky-400/90 dark:bg-sky-900/55 dark:text-sky-100 dark:border-sky-400/45">
+          {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-90") }}
           <span>Open HW · {{ $item.license | default "Verified" }}</span>
         </span>
       {{ end }}

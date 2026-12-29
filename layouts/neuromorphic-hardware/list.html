@@ -31,9 +31,9 @@
               <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.total | default 0) }}</div>
               <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mt-0.5">Hardware Systems</div>
             </div>
-            <div class="content-panel p-3.5 text-center sm:text-left border-sky-300/70 dark:border-sky-500/35 bg-sky-50/40 dark:bg-sky-950/20">
+            <div class="content-panel p-3.5 text-center sm:text-left !border-sky-400/80 border-l-4 !border-l-sky-600 !bg-sky-50 dark:!border-sky-500/40 dark:!border-l-sky-400 dark:!bg-sky-950/30">
               <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-300 tabular-nums">{{ int ($counts.open_hardware | default 0) }}</div>
-              <div class="text-xs font-medium text-sky-800/80 dark:text-sky-200/80 mt-0.5">Open Hardware</div>
+              <div class="text-xs font-semibold text-sky-900 dark:text-sky-200 mt-0.5">Open Hardware</div>
             </div>
             <div class="content-panel p-3.5 text-center sm:text-left">
               <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.released | default 0) }}</div>
@@ -46,7 +46,7 @@
           </div>
 
           {{ if gt (len $items) 0 }}
-            <div id="hardware-filter-controls" class="content-panel p-4 md:p-5 mb-6 space-y-3.5">
+            <div id="hardware-filter-controls" class="content-panel p-4 md:p-5 mb-6 space-y-3.5 border-gray-200/90 dark:border-white/10">
               <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter hardware by lifecycle status">
                 <button type="button" class="contrib-filter-btn is-active" data-hardware-status="all" aria-pressed="true">
                   All Systems ({{ int ($counts.total | default 0) }})
@@ -65,14 +65,14 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
                 <div class="sm:col-span-2 lg:col-span-4 relative">
                   <label for="hardware-search" class="sr-only">Search hardware, organizations, SDKs, or applications</label>
-                  <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-400">
+                  <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-500 dark:text-gray-400">
                     {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
                   </span>
                   <input
                     type="search"
                     id="hardware-search"
                     placeholder="Search chips, labs, SDKs, license, FPGA, or applications..."
-                    class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-dark dark:text-darkmode-dark placeholder:text-gray-600 dark:placeholder:text-gray-400 focus:border-primary focus:ring-0"
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-gray-900 dark:text-darkmode-dark placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors"
                     autocomplete="off" />
                 </div>
 
@@ -80,7 +80,7 @@
                   <label for="hardware-avail-select" class="sr-only">Filter by availability</label>
                   <select
                     id="hardware-avail-select"
-                    class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
                     <option value="all">All Availability</option>
                     {{ range $availabilities }}
                       <option value="{{ .key }}">{{ .label }} ({{ .count }})</option>
@@ -92,7 +92,7 @@
                   <label for="hardware-arch-select" class="sr-only">Filter by architecture</label>
                   <select
                     id="hardware-arch-select"
-                    class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
                     <option value="all">All Architectures</option>
                     {{ range $architectures }}
                       <option value="{{ .key }}">{{ .label }} ({{ .count }})</option>
@@ -104,7 +104,7 @@
                   <label for="hardware-org-select" class="sr-only">Filter by organization</label>
                   <select
                     id="hardware-org-select"
-                    class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
                     <option value="all">All Organizations</option>
                     {{ range $organizations }}
                       <option value="{{ .slug }}">{{ .name }} ({{ .count }})</option>
@@ -116,7 +116,7 @@
                   <label for="hardware-sort-select" class="sr-only">Sort hardware</label>
                   <select
                     id="hardware-sort-select"
-                    class="w-full rounded-lg border border-border dark:border-white/15 bg-body dark:bg-darkmode-theme-dark px-3 py-2 text-sm text-dark dark:text-darkmode-dark focus:border-primary focus:ring-0">
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
                     <option value="recommended">Sort: Open First</option>
                     <option value="newest">Sort: Newest Release</option>
                     <option value="oldest">Sort: Oldest Release</option>
@@ -126,8 +126,8 @@
               </div>
 
               {{ if or (gt (int ($counts.open_hardware | default 0)) 0) (gt (int ($counts.on_chip_learning | default 0)) 0) (gt (int ($counts.fpga | default 0)) 0) }}
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60 dark:border-white/10" role="group" aria-label="Filter hardware by capability">
-                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 mr-1">
+                <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-gray-200 dark:border-white/10" role="group" aria-label="Filter hardware by capability">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 mr-1">
                     {{ partial "icon.html" (dict "style" "solid" "name" "sliders" "class" "w-3.5 h-3.5 text-primary-strong dark:text-darkmode-primary") }}
                     <span>Capabilities</span>
                   </span>
@@ -158,9 +158,9 @@
                     &times; Reset filters
                   </button>
                 </div>
-                <div class="inline-flex items-center gap-1.5" role="group" aria-label="Choose directory view">
-                  <button type="button" class="contrib-filter-btn is-active !py-1 !px-2.5" data-hardware-view="cards" aria-pressed="true">Cards</button>
-                  <button type="button" class="contrib-filter-btn !py-1 !px-2.5" data-hardware-view="table" aria-pressed="false">Table</button>
+                <div class="inline-flex items-center gap-1 rounded-full bg-gray-100 p-0.5 border border-gray-200 dark:bg-darkmode-theme-dark dark:border-white/15" role="group" aria-label="Choose directory view">
+                  <button type="button" class="contrib-filter-btn is-active !py-1 !px-3" data-hardware-view="cards" aria-pressed="true">Cards</button>
+                  <button type="button" class="contrib-filter-btn !py-1 !px-3" data-hardware-view="table" aria-pressed="false">Table</button>
                 </div>
               </div>
             </div>
@@ -205,7 +205,7 @@
               </thead>
               <tbody id="hardware-table-body">
                 {{ range $idx, $item := $items }}
-                  <tr
+                  <tr{{ if $item.open_hardware }} class="is-open-hardware"{{ end }}
                     data-hardware-row
                     data-order="{{ $idx }}"
                     data-status="{{ $item.status_key }}"
@@ -216,7 +216,7 @@
                     data-year="{{ $item.release_year }}"
                     data-title="{{ $item.title_lower }}"
                     data-search="{{ $item.search_text }}">
-                    <th scope="row"{{ if $item.open_hardware }} class="border-l-4 border-l-sky-500 dark:border-l-sky-400"{{ end }}>
+                    <th scope="row">
                       <a href="{{ $item.page.RelPermalink }}" data-track-surface="hardware_table_detail" data-track-project="{{ $item.slug }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap">
                         {{ $item.product_name }}
                       </a>

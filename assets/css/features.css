@@ -251,6 +251,24 @@
     @apply font-semibold;
   }
 
+  #hardware-filter-controls .contrib-filter-btn:not(.is-active) {
+    @apply bg-white border-gray-300 text-gray-700 hover:border-primary-strong/60 hover:bg-indigo-50/70 hover:text-primary-strong;
+  }
+
+  #hardware-filter-controls [data-hardware-view]:not(.is-active) {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .dark #hardware-filter-controls .contrib-filter-btn:not(.is-active) {
+    @apply bg-darkmode-theme-dark border-white/15 text-gray-200 hover:border-darkmode-primary/50 hover:bg-darkmode-theme-dark hover:text-darkmode-primary;
+  }
+
+  .dark #hardware-filter-controls [data-hardware-view]:not(.is-active) {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
   .og-preview-wrapper {
     @apply relative max-w-sm mx-auto lg:max-w-xs;
   }
@@ -519,6 +537,16 @@
     tbody th[scope="row"] {
       border-right-color: rgba(255, 255, 255, 0.1);
     }
+  }
+
+  .hub-comparison-table tbody tr.is-open-hardware th[scope="row"] {
+    border-left: 4px solid #0284c7;
+    background-color: #f0f9ff;
+  }
+
+  .dark .hub-comparison-table tbody tr.is-open-hardware th[scope="row"] {
+    border-left-color: #38bdf8;
+    background-color: #1c2833;
   }
 
   .glossary-card:target {

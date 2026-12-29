@@ -9,7 +9,7 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
 <article class="content-panel hardware-card{{ if $item.open_hardware }} hardware-card--open{{ end }} p-5 sm:p-6 hover:shadow-md{{ if not $item.open_hardware }} hover:border-primary/40 dark:hover:border-darkmode-primary/40{{ end }} transition-all duration-200">
   <div class="flex flex-col sm:flex-row items-start gap-5">
     <div class="flex-shrink-0 w-full sm:w-32 md:w-36">
-      <a href="{{ $page.RelPermalink }}" class="hardware-card__media block rounded-lg overflow-hidden border border-border/70 dark:border-white/10 bg-white dark:bg-gray-900/70 p-2 aspect-[4/3] flex items-center justify-center">
+      <a href="{{ $page.RelPermalink }}" class="hardware-card__media block rounded-lg overflow-hidden border border-gray-200/90 dark:border-white/10 bg-white dark:bg-gray-900/70 p-2 aspect-[4/3] flex items-center justify-center">
         {{ $img := dict "found" false }}
         {{ with $page.Params.image }}
           {{ $img = partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Fit" "size" "320x240 webp Lanczos") }}
@@ -51,8 +51,8 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
           {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
         {{ end }}
         {{ if $item.open_hardware }}
-          <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-sky-100 text-sky-800 border border-sky-300/80 dark:bg-sky-900/50 dark:text-sky-200 dark:border-sky-500/40">
-            {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-85") }}
+          <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-sky-100 text-sky-900 border border-sky-400/90 dark:bg-sky-900/55 dark:text-sky-100 dark:border-sky-400/45">
+            {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-90") }}
             <span>Open HW · {{ $item.license | default "Verified" }}</span>
           </span>
         {{ end }}
@@ -74,7 +74,7 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
       {{ end }}
 
       {{ if $hasSpecs }}
-        <dl class="flex flex-wrap gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-lg bg-body/80 dark:bg-darkmode-theme-dark/70 border border-border/60 dark:border-white/10 mb-3 text-xs">
+        <dl class="flex flex-wrap gap-x-6 gap-y-2 py-2.5 px-3.5 rounded-lg bg-slate-50/90 dark:bg-darkmode-theme-dark/70 border border-slate-200/90 dark:border-white/10 mb-3 text-xs">
           {{ with $item.neurons }}
             <div class="min-w-[5.5rem] flex-1">
               <dt class="text-[11px] font-medium text-gray-500 dark:text-gray-400">Neurons</dt>
