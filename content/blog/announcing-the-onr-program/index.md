@@ -15,7 +15,7 @@ image_attribution:
   author: "Manavya"
 ---
 
-> **2026 ONR 2.0 Update:** This post documents the October 2025 OpenReview pilot launch of ONR. Open Neuromorphic has since retired the OpenReview submission queue and the `#onr-program` Discord channel in favor of a broader open-science program covering daily `CC BY` paper discovery, weekly Research Shorts, open hardware and FPGA collaboration, and convergence infrastructure. Visit the updated **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)** for current ways to participate.
+> **2026 ONR 2.0 Update:** This post documents the October 2025 OpenReview pilot launch of ONR. Open Neuromorphic has since retired the OpenReview submission queue and the `#onr-program` Discord channel in favor of a broader open-science program covering daily `CC BY` paper discovery, weekly Research Shorts, open hardware and FPGA collaboration, and research infrastructure. Visit the updated **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)** for current ways to participate.
 
 ## Call for Papers: Open Neuromorphic Research
 

@@ -127,7 +127,7 @@ weight = 1
 [main.params]
 slot = "featured"
 icon = "fas fa-compass"
-description = "Open-license research discovery, matchmaking, FPGA and convergence infrastructure, and future publication tracks."
+description = "Open-license research discovery, matchmaking, FPGA and research infrastructure, and future publication tracks."
 
 [[main]]
 parent = "research"

@@ -10,7 +10,7 @@ initiative_tags: ["open-neuromorphic-research"]
 ---
 
 ## Role Overview
-Open Neuromorphic Research (ONR) connects researchers, students, and hardware builders through open-license paper discovery, collaboration matchmaking, open hardware and FPGA showcases, and convergence infrastructure. As a Research Reviewer or Triage Steward, you help keep cross-track proposals moving, moderate technical discussions, and review open validation checklists as ONR scales toward formal publication tracks.
+Open Neuromorphic Research (ONR) connects researchers, students, and hardware builders through open-license paper discovery, collaboration matchmaking, open hardware and FPGA showcases, and research infrastructure. As a Research Reviewer or Triage Steward, you help keep cross-track proposals moving, moderate technical discussions, and review open validation checklists as ONR scales toward formal publication tracks.
 
 ## Responsibilities
 - Rapid intake triage (~48–72 hours) for incoming ideas in `#⭐・research-collaborations` and GitHub collaboration proposals, helping clarify scope, flag missing public links, and route non-ONR ideas to Education, Media, Events, or Directories.
