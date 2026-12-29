@@ -70,7 +70,7 @@ Lu.i faithfully realizes continuous-time LIF dynamics directly in discrete analo
 
 Because the entire design is maintained as open hardware on GitHub ([giant-axon/lu.i-neuron-pcb](https://github.com/giant-axon/lu.i-neuron-pcb)), the repository ships everything needed for both circuit simulation and board manufacturing:
 
-- **KiCad Project Files:** Full schematic (`neuron.kicad_sch`), PCB layout (`neuron.kicad_pcb`), and fabrication-ready release packages (tagged releases through March 2025).
+- **KiCad Project Files:** Full schematic (`neuron.kicad_sch`), PCB layout (`neuron.kicad_pcb`), and fabrication-ready release packages (latest tag `03/2025`, published June 2025).
 - **SPICE Models:** Circuit simulation models (`models/`) enabling students and circuit designers to study the analog neuron dynamics in SPICE before ordering hardware.
 - **Curriculum Examples:** Documented multi-neuron wiring diagrams (including hierarchical XOR) and outreach materials in the repository documentation and accompanying 2025 manuscript.
 
@@ -81,4 +81,4 @@ Because the entire design is maintained as open hardware on GitHub ([giant-axon/
 
 ## Selected References
 
-[^stradmann2025]: Stradmann, Y., Göltz, J., Petrovici, M. A., Schemmel, J. & Billaudelle, S. "Lu. i – A low-cost electronic neuron for education and outreach." *Trends in Neuroscience and Education* 38, 100248 (2025). [doi:10.1016/j.tine.2025.100248](https://doi.org/10.1016/j.tine.2025.100248)
+[^stradmann2025]: Stradmann, Y., Göltz, J., Petrovici, M. A., Schemmel, J. & Billaudelle, S. "Lu.i – A low-cost electronic neuron for education and outreach." *Trends in Neuroscience and Education* 38, 100248 (2025). [doi:10.1016/j.tine.2025.100248](https://doi.org/10.1016/j.tine.2025.100248)
