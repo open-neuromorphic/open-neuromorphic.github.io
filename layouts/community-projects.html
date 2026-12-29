@@ -303,50 +303,6 @@
               </div>
             {{ end }}
 
-            {{ if gt (len $allVisibleProjects) 0 }}
-              {{ .Store.Set "has_toc" true }}
-              <div class="p-5 content-panel">
-                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-1">Quick Jump</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Jump directly to a tracked repository</p>
-                <div id="tableOfContentContainer" class="max-h-[45vh] overflow-y-auto pr-1">
-                  <nav id="TableOfContents" aria-label="Tracked repositories">
-                    <ul>
-                      {{ if gt (len $projectsWithIssues) 0 }}
-                        <li>
-                          <a href="#outstanding-issues">Open Issues ({{ int ($stats.total_issues | default 0) }})</a>
-                          <ul>
-                            {{ range $projectsWithIssues }}
-                              <li>
-                                <a href="#{{ .name | anchorize }}" class="flex items-center justify-between gap-2">
-                                  <span class="truncate">{{ .name }}</span>
-                                  <span class="text-[11px] opacity-70 tabular-nums flex-shrink-0">{{ .issue_count }}</span>
-                                </a>
-                              </li>
-                            {{ end }}
-                          </ul>
-                        </li>
-                      {{ end }}
-                      {{ if gt (len $caughtUpPartners) 0 }}
-                        <li>
-                          <a href="#caught-up-partners">Partner Repos ({{ len $caughtUpPartners }})</a>
-                          <ul>
-                            {{ range $caughtUpPartners }}
-                              <li>
-                                <a href="#{{ .name | anchorize }}" class="flex items-center justify-between gap-2">
-                                  <span class="truncate">{{ .name }}</span>
-                                  <span class="text-[10px] opacity-65 flex-shrink-0">Partner</span>
-                                </a>
-                              </li>
-                            {{ end }}
-                          </ul>
-                        </li>
-                      {{ end }}
-                    </ul>
-                  </nav>
-                </div>
-              </div>
-            {{ end }}
-
             {{ partial "components/page-maintainers.html" . }}
           </div>
         </aside>

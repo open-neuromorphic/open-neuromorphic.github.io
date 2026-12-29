@@ -31,7 +31,6 @@ const initMissionBoardFilters = () => {
   const activeGrid = document.getElementById('mission-project-grid');
   const caughtUpSection = document.getElementById('caught-up-partners-section');
   const caughtUpGrid = document.getElementById('caught-up-project-grid');
-  const toc = document.getElementById('TableOfContents');
 
   const cardRecords = cards.map((card) => {
     const issueItems = Array.from(card.querySelectorAll('.issue-item')).map((el) => ({
@@ -391,24 +390,6 @@ const initMissionBoardFilters = () => {
 
   if (clearBtn) clearBtn.addEventListener('click', resetAll);
   if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
-
-  if (toc) {
-    toc.addEventListener('click', (e) => {
-      const link = e.target.closest('a[href^="#"]');
-      if (!link) return;
-      const hash = link.getAttribute('href');
-      const target = resolveHashTarget(hash);
-      if (!target) return;
-      e.preventDefault();
-      if (target.classList.contains('hidden') || target.closest('.hidden')) {
-        resetAll();
-      }
-      scrollToTarget(target);
-      if (window.history && typeof window.history.pushState === 'function') {
-        window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
-      }
-    });
-  }
 
   readUrlParams();
   applySort();
