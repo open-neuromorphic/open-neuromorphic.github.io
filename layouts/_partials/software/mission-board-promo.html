@@ -1,6 +1,6 @@
 {{/* INPUT CONTRACT
-project_slug (string) required — software slug matched against mission board projects
-id           (string) optional — HTML anchor id
+project_slug (string) required - software slug matched against mission board projects
+id           (string) optional - HTML anchor id
 */}}
 {{ $slug := .project_slug }}
 {{ $id := .id }}
@@ -13,27 +13,104 @@ id           (string) optional — HTML anchor id
 {{ end }}
 
 {{ if and $project_data (gt (len $project_data.all_issues) 0) }}
+  {{ $trackSlug := $project_data.track_slug | default $slug }}
+  {{ $stars := int ($project_data.stars | default 0) }}
   <div {{ with $id }}id="{{ . }}"{{ end }} class="mission-board-promo editorial-callout p-5 my-6">
-    <h4 class="text-lg font-bold mb-2 text-dark dark:text-darkmode-dark flex items-center">
-      {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "class" "mr-2 text-primary dark:text-darkmode-primary") }}
-      Help Wanted: Contribute to {{ $project_data.name }}
-    </h4>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <h4 class="text-lg font-bold mb-0 text-dark dark:text-darkmode-dark flex items-center gap-2">
+        {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "class" "text-primary dark:text-darkmode-primary flex-shrink-0") }}
+        <span>Help Wanted: Contribute to {{ $project_data.name }}</span>
+      </h4>
+      {{ if $project_data.is_collab_network }}
+        {{ with site.GetPage "supporters" }}
+          <a href="{{ .RelPermalink }}" class="no-underline hover:opacity-90 transition-opacity inline-flex items-center" title="Open Neuromorphic Collaboration Network partner">
+            {{ partial "components/badge-pill.html" (dict "label" "Collaboration Network" "tone" "amber" "class" "px-2.5 py-0.5 text-[11px]") }}
+          </a>
+        {{ else }}
+          {{ partial "components/badge-pill.html" (dict "label" "Collaboration Network" "tone" "amber" "class" "px-2.5 py-0.5 text-[11px]") }}
+        {{ end }}
+      {{ end }}
+    </div>
+
     <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
-      This project has outstanding issues on our community mission board where your help is needed to move the field forward.
+      Open tasks from the {{ $project_data.name }} repository where community contributions make a direct impact.
     </p>
-    <ul class="list-disc list-inside text-sm space-y-1 pl-1">
-      {{ range $project_data.all_issues }}
-        <li>
-          <a href="{{ .url }}" target="_blank" rel="noopener" data-track-surface="software_mission_board_promo" data-track-project="{{ $slug }}" class="styled-link">
+
+    <ul class="list-none p-0 m-0 space-y-2.5">
+      {{ range first 3 $project_data.all_issues }}
+        <li class="rounded-lg border border-border/75 dark:border-white/10 bg-white/85 dark:bg-darkmode-theme-dark/55 p-3">
+          <a href="{{ .url }}"
+             target="_blank"
+             rel="noopener"
+             data-track-surface="software_mission_board_promo"
+             data-track-project="{{ $trackSlug }}"
+             class="styled-link text-sm font-semibold leading-snug inline-block">
+            {{- with .number }}{{ if gt (int .) 0 }}<span class="font-mono text-xs text-gray-500 dark:text-gray-400 mr-1.5">#{{ . }}</span>{{ end }}{{ end -}}
             {{- .title -}}
             {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
           </a>
+
+          {{ $hasTags := gt (len (.tags | default slice)) 0 }}
+          {{ $isUnclaimed := eq (.unassigned | default false) true }}
+          {{ $createdStr := string (.created_at | default "") }}
+          {{ if or $hasTags $isUnclaimed (ne $createdStr "") }}
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              {{ range (.tags | default slice) }}
+                {{ $lt := lower (string .) }}
+                {{ $tagClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
+                {{ if eq $lt "good first issue" }}
+                  {{ $tagClass = "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" }}
+                {{ else if eq $lt "help wanted" }}
+                  {{ $tagClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
+                {{ else if eq $lt "documentation" }}
+                  {{ $tagClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
+                {{ else if eq $lt "bug" }}
+                  {{ $tagClass = "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200" }}
+                {{ end }}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium {{ $tagClass }}">{{ . }}</span>
+              {{ end }}
+              {{ if $isUnclaimed }}
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium
+                             bg-emerald-50 text-emerald-800 border border-emerald-200/80
+                             dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "circle-check" "class" "w-3 h-3") }}
+                  <span>Unclaimed</span>
+                </span>
+              {{ end }}
+              {{ if ne $createdStr "" }}
+                {{ with try (time.AsTime $createdStr) }}
+                  {{ if not .Err }}
+                    <span class="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                      {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "w-3 h-3") }}
+                      <span>Opened {{ .Value.Format "Jan 2, 2006" }}</span>
+                    </span>
+                  {{ end }}
+                {{ end }}
+              {{ end }}
+            </div>
+          {{ end }}
         </li>
       {{ end }}
     </ul>
-    <div class="mt-4 text-right">
+
+    <div class="mt-4 pt-3 border-t border-border/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+      {{ with $project_data.repo_url }}
+        <a href="{{ . | safeURL }}"
+           target="_blank"
+           rel="noopener"
+           data-track-surface="software_promo_star"
+           data-track-project="{{ $trackSlug }}"
+           aria-label="Star {{ $project_data.name }} on GitHub{{ if gt $stars 0 }} ({{ lang.FormatNumber 0 $stars }} stars){{ end }}"
+           class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 !no-underline">
+          {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "w-3.5 h-3.5") }}
+          {{ partial "icon.html" (dict "style" "solid" "name" "star" "class" "w-3.5 h-3.5 text-amber-500 dark:text-amber-400") }}
+          <span>{{ if gt $stars 0 }}Star · {{ lang.FormatNumber 0 $stars }}{{ else }}Star on GitHub{{ end }}</span>
+        </a>
+      {{ end }}
       {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
-        <a href="{{ .RelPermalink }}#{{ $project_data.name | anchorize }}" class="btn btn-sm btn-outline-primary">View Full Mission Board &rarr;</a>
+        <a href="{{ .RelPermalink }}#{{ $project_data.name | anchorize }}" class="btn btn-sm btn-outline-primary inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 !no-underline ml-auto">
+          <span>View Full Mission Board &rarr;</span>
+        </a>
       {{ end }}
     </div>
   </div>

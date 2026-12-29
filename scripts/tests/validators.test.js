@@ -13,7 +13,11 @@ const {
   auditDomBindings,
   auditAssets,
 } = require('../lib/validators/assetsAndTemplates');
-const { auditConfigAndDataLinks, auditStackLayersData } = require('../lib/validators/configAndData');
+const {
+  auditConfigAndDataLinks,
+  auditStackLayersData,
+  auditSupportersAndProjectsData,
+} = require('../lib/validators/configAndData');
 const { auditContentFiles } = require('../lib/validators/contentFrontmatter');
 const { verifyBuild, parseTagAttrs, resolveInternalUrl } = require('../verifyBuild');
 
@@ -121,6 +125,47 @@ describe('assetsAndTemplates validators', () => {
       assert.match(txt, /bad\/index.*chapters\[0\]\.time/);
       assert.match(txt, /bad\/index.*chapters\[0\]\.title/);
       assert.match(txt, /miss\/index.*requires non-empty stack_layers/);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('validates community_projects.toml slugs, repo format, duplicates, and exclude', async () => {
+    const dir = await makeTempTree({
+      'data/community_projects.toml': [
+        '[[projects]]',
+        'name = "snnTorch"',
+        'slug = "snntorch"',
+        '[[projects]]',
+        'name = "Duplicate"',
+        'slug = "snntorch"',
+        '[[projects]]',
+        'name = "Unknown"',
+        'slug = "missing-tool"',
+        '[[projects]]',
+        'name = "BadRepo"',
+        'repo = "https://github.com/org/repo"',
+        '[[projects]]',
+        'name = "BrokenStub"',
+        'description = "No slug or repo"',
+        '[[projects]]',
+        'name = "ValidCustom"',
+        'repo = "open-neuromorphic/open-neuromorphic.github.io"',
+        'docs_url = "https://open-neuromorphic.org/"',
+        '[[projects]]',
+        'name = "ExcludedStub"',
+        'exclude = true',
+      ].join('\n'),
+    });
+    try {
+      const errs = await auditSupportersAndProjectsData(dir, new Set(['snntorch']), new Set());
+      const msgs = errs.map(([, m]) => m).join('\n');
+      assert.match(msgs, /duplicate project slug "snntorch"/);
+      assert.match(msgs, /unknown software slug "missing-tool"/);
+      assert.match(msgs, /invalid repo format/);
+      assert.match(msgs, /BrokenStub.*requires at least one of slug or repo/);
+      assert.doesNotMatch(msgs, /ValidCustom/);
+      assert.doesNotMatch(msgs, /ExcludedStub/);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

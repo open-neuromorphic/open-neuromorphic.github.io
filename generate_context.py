@@ -56,6 +56,7 @@ LAYOUT_EXTENSIONS = {
 SCRIPTING_EXTENSIONS = {".py", ".sh"}
 SAMPLED_CACHE_JSON_FILES = {
     "data/fetched_issues.json": 2,
+    "data/fetched_repo_meta.json": 2,
     "data/github_stars.json": 5,
     "data/site_graph.json": 1,
 }
