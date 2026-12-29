@@ -1,12 +1,12 @@
 ---
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ODIN'
-org_slug: "charlotte-frenkel"
+org_slug: charlotte-frenkel
 image: odin.png
 organization:
   org_logo: null
-  product_page_link: 'https://github.com/ChFrenkel/ODIN/'
+  product_page_link: https://github.com/ChFrenkel/ODIN/
 product:
-  announced_date: 2019-01-01T00:00:00.000Z
+  announced_date: '2019-01-01T00:00:00Z'
   applications: General-purpose experimentation platform for bio-inspired edge computing.
   chip_type: Digital
   neurons: 256
@@ -16,24 +16,28 @@ product:
   on_chip_learning: true
   power: 30µW - 1mW
   release_year: 2019
-  release_date: 2019-01-01T00:00:00.000Z
+  release_date: '2019-01-01T00:00:00Z'
   software: null
   status:
     announced: true
     released: true
     retired: false
+  availability: open-rtl
+  availability_note: Public Verilog RTL and docs on GitHub (SHL-2.0); physical silicon not sold commercially
+  openness: open-hardware
+  open_hardware: true
+  license: SHL-2.0
+  realization: fpga-rtl
+  repo_url: https://github.com/ChFrenkel/ODIN
 product_name: ODIN
-summary: >-
-  The ODIN 256-neuron 64k-synapse neuromorphic processor highlights how design
-  constraints on the synapses can be released by offloading most synaptic
-  computations at the neuron level. All synapses embed spike-driven synaptic
-  plasticity (SDSP), while neurons are able to phenomenologically reproduce the
-  20 Izhikevich behaviors of cortical spiking neurons. At the time of
-  publication, ODIN demonstrated the highest synaptic density, and the lowest
-  energy per synaptic operation among digital designs. ODIN was fabricated in
-  28nm CMOS and can be prototyped in small FPGAs.
+summary: The ODIN 256-neuron 64k-synapse neuromorphic processor highlights how design constraints on the
+  synapses can be released by offloading most synaptic computations at the neuron level. All synapses
+  embed spike-driven synaptic plasticity (SDSP), while neurons are able to phenomenologically reproduce
+  the 20 Izhikevich behaviors of cortical spiking neurons. At the time of publication, ODIN demonstrated
+  the highest synaptic density, and the lowest energy per synaptic operation among digital designs. ODIN
+  was fabricated in 28nm CMOS and can be prototyped in small FPGAs.
 title: Odin by Charlotte Frenkel
-lastmod: 2026-12-29
+lastmod: '2026-12-29'
 ---
 
 ## Overview

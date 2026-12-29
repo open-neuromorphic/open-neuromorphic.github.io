@@ -47,6 +47,12 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
         {{ if ne $item.status_key "unknown" }}
           {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
         {{ end }}
+        {{ if and $item.availability_label (ne $item.availability "discontinued") }}
+          {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
+        {{ end }}
+        {{ if $item.open_hardware }}
+          {{ partial "components/badge-pill.html" (dict "label" (printf "Open HW (%s)" ($item.license | default "Verified")) "tone" "emerald") }}
+        {{ end }}
         {{ if $item.chip_type_raw }}
           {{ partial "components/badge-pill.html" (dict "label" $item.chip_type_raw "tone" "indigo") }}
         {{ end }}

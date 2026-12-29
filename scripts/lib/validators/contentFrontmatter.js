@@ -114,6 +114,9 @@ async function auditContentFiles({
   const validInitiativeStatuses = new Set((schema.enums && schema.enums.initiative_statuses) || []);
   const validGovernanceSources = new Set((schema.enums && schema.enums.governance_sources) || []);
   const validStackLayers = new Set((schema.enums && schema.enums.stack_layers) || []);
+  const validHwAvailability = new Set((schema.enums && schema.enums.hardware_availability) || []);
+  const validHwOpenness = new Set((schema.enums && schema.enums.hardware_openness) || []);
+  const validHwRealization = new Set((schema.enums && schema.enums.hardware_realization) || []);
   const deprecatedKeys = (schema.deprecated_keys || []).map((d) => [d.key, d.replacement]);
   const eventTypes = await loadEventTypes(root);
   const indexCache = new Map();
@@ -338,6 +341,30 @@ async function auditContentFiles({
           if (typeof fm.organization.social_media_links !== 'object' || Array.isArray(fm.organization.social_media_links)) {
             taxonomyErrors.push([rel, 'organization.social_media_links must be a mapping']);
           }
+        }
+      }
+      if (fm.product && typeof fm.product === 'object' && !Array.isArray(fm.product)) {
+        const prod = fm.product;
+        if ('announce_date' in prod) {
+          deprecatedParams.push([rel, 'product.announce_date (use product.announced_date)']);
+        }
+        if (prod.availability != null && String(prod.availability).trim() !== '' && validHwAvailability.size > 0) {
+          if (!validHwAvailability.has(String(prod.availability).trim())) {
+            taxonomyErrors.push([rel, `invalid product.availability ${JSON.stringify(prod.availability)}`]);
+          }
+        }
+        if (prod.openness != null && String(prod.openness).trim() !== '' && validHwOpenness.size > 0) {
+          if (!validHwOpenness.has(String(prod.openness).trim())) {
+            taxonomyErrors.push([rel, `invalid product.openness ${JSON.stringify(prod.openness)}`]);
+          }
+        }
+        if (prod.realization != null && String(prod.realization).trim() !== '' && validHwRealization.size > 0) {
+          if (!validHwRealization.has(String(prod.realization).trim())) {
+            taxonomyErrors.push([rel, `invalid product.realization ${JSON.stringify(prod.realization)}`]);
+          }
+        }
+        if ('open_hardware' in prod && prod.open_hardware != null && typeof prod.open_hardware !== 'boolean') {
+          taxonomyErrors.push([rel, 'product.open_hardware must be a boolean']);
         }
       }
     }

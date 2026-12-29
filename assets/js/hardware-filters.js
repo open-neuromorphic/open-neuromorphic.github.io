@@ -21,6 +21,7 @@ const initHardwareDirectory = () => {
   const statusButtons = Array.from(root.querySelectorAll('[data-hardware-status]'));
   const featureButtons = Array.from(root.querySelectorAll('[data-hardware-feature]'));
   const searchInput = document.getElementById('hardware-search');
+  const availSelect = document.getElementById('hardware-avail-select');
   const archSelect = document.getElementById('hardware-arch-select');
   const orgSelect = document.getElementById('hardware-org-select');
   const sortSelect = document.getElementById('hardware-sort-select');
@@ -33,6 +34,7 @@ const initHardwareDirectory = () => {
     el,
     order: parseInt(el.dataset.order || '0', 10) || 0,
     status: (el.dataset.status || '').toLowerCase(),
+    availability: (el.dataset.availability || '').toLowerCase(),
     arch: (el.dataset.arch || '').toLowerCase(),
     org: (el.dataset.org || '').toLowerCase(),
     features: (el.dataset.features || '').split(',').filter(Boolean).map((f) => f.toLowerCase()),
@@ -42,6 +44,7 @@ const initHardwareDirectory = () => {
   }));
 
   let activeStatus = 'all';
+  let activeAvail = 'all';
   let activeArch = 'all';
   let activeOrg = 'all';
   let activeSort = 'recommended';
@@ -60,6 +63,12 @@ const initHardwareDirectory = () => {
       statusButtons.some((btn) => btn.dataset.hardwareStatus === paramStatus && !btn.disabled)
     ) {
       activeStatus = paramStatus;
+    }
+
+    const paramAvail = (params.get('availability') || '').trim().toLowerCase();
+    if (paramAvail && hasOption(availSelect, paramAvail)) {
+      activeAvail = paramAvail;
+      availSelect.value = paramAvail;
     }
 
     const paramArch = (params.get('arch') || '').trim().toLowerCase();
@@ -102,6 +111,8 @@ const initHardwareDirectory = () => {
     const params = new URLSearchParams(window.location.search);
     if (activeStatus !== 'all') params.set('status', activeStatus);
     else params.delete('status');
+    if (activeAvail !== 'all') params.set('availability', activeAvail);
+    else params.delete('availability');
     if (activeArch !== 'all') params.set('arch', activeArch);
     else params.delete('arch');
     if (activeOrg !== 'all') params.set('org', activeOrg);
@@ -161,6 +172,7 @@ const initHardwareDirectory = () => {
 
     records.forEach((rec) => {
       const matchStatus = activeStatus === 'all' || rec.status === activeStatus;
+      const matchAvail = activeAvail === 'all' || rec.availability === activeAvail;
       const matchArch = activeArch === 'all' || rec.arch === activeArch;
       const matchOrg = activeOrg === 'all' || rec.org === activeOrg;
       let matchFeatures = true;
@@ -172,13 +184,14 @@ const initHardwareDirectory = () => {
       }
       const matchSearch = tokens.length === 0 || tokens.every((tok) => rec.search.includes(tok));
 
-      const visible = matchStatus && matchArch && matchOrg && matchFeatures && matchSearch;
+      const visible = matchStatus && matchAvail && matchArch && matchOrg && matchFeatures && matchSearch;
       rec.el.classList.toggle('hidden', !visible);
       if (visible) visibleCount += 1;
     });
 
     const hasFilters =
       activeStatus !== 'all' ||
+      activeAvail !== 'all' ||
       activeArch !== 'all' ||
       activeOrg !== 'all' ||
       activeFeatures.size > 0 ||
@@ -199,12 +212,14 @@ const initHardwareDirectory = () => {
 
   const resetAll = () => {
     activeStatus = 'all';
+    activeAvail = 'all';
     activeArch = 'all';
     activeOrg = 'all';
     activeSort = 'recommended';
     searchQuery = '';
     activeFeatures.clear();
     if (searchInput) searchInput.value = '';
+    if (availSelect) availSelect.value = 'all';
     if (archSelect) archSelect.value = 'all';
     if (orgSelect) orgSelect.value = 'all';
     if (sortSelect) sortSelect.value = 'recommended';
@@ -253,6 +268,15 @@ const initHardwareDirectory = () => {
         applyFilters();
         syncUrl();
       }
+    });
+  }
+
+  if (availSelect) {
+    availSelect.addEventListener('change', () => {
+      activeAvail = availSelect.value || 'all';
+      applyFilters();
+      syncUrl();
+      trackFilter('availability', activeAvail);
     });
   }
 

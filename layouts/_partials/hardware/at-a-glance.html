@@ -48,15 +48,20 @@
     </div>
   {{ end }}
 
-  {{ if or $productUrl $showOrgBtn }}
-    <div class="grid {{ if and $productUrl $showOrgBtn }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
+  {{ if or $productUrl $showOrgBtn $item.repo_url }}
+    <div class="grid {{ if and $productUrl (or $showOrgBtn $item.repo_url) }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
       {{ with $productUrl }}
         <a href="{{ . }}" target="_blank" rel="noopener" data-track-surface="hardware_product_page" data-track-project="{{ $trackProject }}" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-3 flex items-center justify-center !no-underline">
           <span>Product Page</span>
           {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 w-3 h-3") }}
         </a>
       {{ end }}
-      {{ if $showOrgBtn }}
+      {{ if $item.repo_url }}
+        <a href="{{ $item.repo_url }}" target="_blank" rel="noopener" data-track-surface="hardware_repo" data-track-project="{{ $slug }}" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-3 flex items-center justify-center !no-underline">
+          <span>Source RTL</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 w-3 h-3") }}
+        </a>
+      {{ else if $showOrgBtn }}
         <a href="{{ $orgWebsite }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $trackProject }}" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-3 flex items-center justify-center !no-underline">
           <span>Organization</span>
           {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 w-3 h-3") }}
@@ -65,9 +70,41 @@
     </div>
   {{ end }}
 
+  {{ if or (eq $item.availability "discontinued") (eq $item.availability "academic-prototype") }}
+    <div class="rounded-lg border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/25 p-3 mb-4 text-xs leading-relaxed text-gray-700 dark:text-gray-200">
+      <p class="mb-2">
+        <strong>Access note:</strong> {{ $item.availability_note | default "This platform is not broadly available for direct purchase or deployment." }}
+      </p>
+      {{ with site.GetPage "/neuromorphic-computing/hardware" }}
+        <div class="flex flex-wrap gap-x-3 gap-y-1">
+          <a href="{{ .RelPermalink }}?availability=open-rtl" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">Open RTL / FPGA &rarr;</a>
+          <a href="{{ .RelPermalink }}?availability=commercial" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">Commercial Kits &rarr;</a>
+        </div>
+      {{ end }}
+    </div>
+  {{ end }}
+
   <div class="border-t border-border dark:border-darkmode-border pt-4">
     <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Specifications At A Glance</h3>
     <dl class="text-sm text-text dark:text-darkmode-text space-y-2 m-0">
+      {{ with $item.availability_label }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Availability</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.license }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">License</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.realization_label }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Form</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
       {{ if and $item.release_year_label (ne $item.release_year_label "Undated") }}
         <div class="flex justify-between items-start gap-3">
           <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Release Year</dt>

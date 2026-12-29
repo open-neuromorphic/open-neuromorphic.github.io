@@ -1,12 +1,12 @@
 ---
 description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ReckOn'
-org_slug: "charlotte-frenkel"
+org_slug: charlotte-frenkel
 image: reckon.png
 organization:
   org_logo: null
-  product_page_link: 'https://github.com/ChFrenkel/ReckOn/'
+  product_page_link: https://github.com/ChFrenkel/ReckOn/
 product:
-  announced_date: 2022-02-01T00:00:00.000Z
+  announced_date: '2022-02-01T00:00:00Z'
   applications: Task-agnostic learning over second-long timescales at the extreme edge
   chip_type: Digital
   neurons: 256
@@ -14,28 +14,31 @@ product:
   weight_bits: 8
   activation_bits: 16
   on_chip_learning: true
-  power: '20–150 µW (real-time to accelerated learning at 0.5 V)'
+  power: 20–150 µW (real-time to accelerated learning at 0.5 V)
   release_year: 2022
-  release_date: 2022-02-01T00:00:00.000Z
-  software: 'Open-source Verilog / FPGA'
+  release_date: '2022-02-01T00:00:00Z'
+  software: Open-source Verilog / FPGA
   status:
     announced: true
     released: true
     retired: false
+  availability: open-rtl
+  availability_note: Public Verilog RTL and docs on GitHub (SHL-2.1); deployable on small FPGAs
+  openness: open-hardware
+  open_hardware: true
+  license: SHL-2.1
+  realization: fpga-rtl
+  repo_url: https://github.com/ChFrenkel/ReckOn
 product_name: ReckOn
-summary: >-
-  ReckOn demonstrates, for the first time, end-to-end on-chip learning over
-  second-long timescales (no external memory accesses, no pre-training). It is
-  based on a bio-inspired alternative to backpropagation through time (BPTT),
-  the e-prop training algorithm, which has been modified to reduce the memory
-  overhead required for training to only 0.8% of the equivalent inference-only
-  design. This allows for a low-cost solution with a 0.45-mm² core area and a
-  <50-µW power budget at 0.5V for real-time learning in 28-nm FDSOI CMOS, which
-  is suitable for an always-on deployment at the extreme edge. Furthermore,
-  similarly to the brain, ReckOn exploits the sensor-agnostic property of
-  spike-based information. Combined with code-agnostic e-prop-based training,
-  this leads to a task-agnostic learning chip that is demonstrated on vision,
-  audition and navigation tasks.
+summary: ReckOn demonstrates, for the first time, end-to-end on-chip learning over second-long timescales
+  (no external memory accesses, no pre-training). It is based on a bio-inspired alternative to backpropagation
+  through time (BPTT), the e-prop training algorithm, which has been modified to reduce the memory overhead
+  required for training to only 0.8% of the equivalent inference-only design. This allows for a low-cost
+  solution with a 0.45-mm² core area and a <50-µW power budget at 0.5V for real-time learning in 28-nm
+  FDSOI CMOS, which is suitable for an always-on deployment at the extreme edge. Furthermore, similarly
+  to the brain, ReckOn exploits the sensor-agnostic property of spike-based information. Combined with
+  code-agnostic e-prop-based training, this leads to a task-agnostic learning chip that is demonstrated
+  on vision, audition and navigation tasks.
 title: ReckOn - Charlotte Frenkel
 ---
 

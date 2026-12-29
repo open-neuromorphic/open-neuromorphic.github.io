@@ -1,10 +1,10 @@
 ---
 description: 'Learn about SynSense''s neuromorphic hardware: Xylo'
-org_slug: "synsense"
+org_slug: synsense
 image: xylo.png
 organization:
   org_logo: synsense.png
-  product_page_link: 'https://www.synsense.ai/products/xylo/'
+  product_page_link: https://www.synsense.ai/products/xylo/
 product:
   announced_date: 2022
   applications: Smart sensing
@@ -16,18 +16,24 @@ product:
   on_chip_learning: false
   power: ~5 mW
   release_year: 2022
-  release_date: 2022-01-01T00:00:00.000Z
+  release_date: '2022-01-01T00:00:00Z'
   software: Rockpool
   status:
     announced: true
     released: true
     retired: false
+  availability: commercial
+  availability_note: Quote-based Xylo-Audio and Xylo-IMU dev kits via SynSense
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: Xylo
-summary: >-
-  Xylo is a 28nm 1000 neuron digital spiking neural network inference chip
-  optimized for ultra-low power edge deployment of trained SNNs, with a flexible
-  architecture to map various network topologies.
+summary: Xylo is a 28nm 1000 neuron digital spiking neural network inference chip optimized for ultra-low
+  power edge deployment of trained SNNs, with a flexible architecture to map various network topologies.
 title: Xylo - SynSense
+software_tags:
+- rockpool
 ---
 
 Xylo is a digital spiking neural network (SNN) inference processor developed by SynSense AG. It is designed to efficiently simulate leaky integrate-and-fire (LIF) neurons to implement deep spiking neural networks for edge processing applications.

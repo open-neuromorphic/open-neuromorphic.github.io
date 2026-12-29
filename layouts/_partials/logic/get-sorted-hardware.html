@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
 . (any) — site-wide cached hardware index grouped by release year plus normalized filter facets
-OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), next_by_permalink (RelPermalink -> next Page), items (slice of normalized dicts), counts (dict), architectures (slice), organizations (slice)
+OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), next_by_permalink (RelPermalink -> next Page), items (slice of normalized dicts), counts (dict), architectures (slice), availabilities (slice), organizations (slice)
 */ -}}
 {{- $all_hardware := where site.RegularPages "Type" "neuromorphic-hardware" -}}
 {{- $s := newScratch -}}
@@ -51,7 +51,11 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
 {{- $retiredCount := 0 -}}
 {{- $oclCount := 0 -}}
 {{- $fpgaCount := 0 -}}
+{{- $openHwCount := 0 -}}
 {{- $archLabels := dict "digital" "Digital" "mixed-signal" "Mixed-Signal" "analog" "Analog" "other" "Other" -}}
+{{- $availLabels := dict "commercial" "Commercial" "research-access" "Research Access" "open-rtl" "Open RTL / FPGA" "academic-prototype" "Prototype" "discontinued" "Discontinued" -}}
+{{- $availTones := dict "commercial" "emerald" "research-access" "indigo" "open-rtl" "purple" "academic-prototype" "slate" "discontinued" "red" -}}
+{{- $realLabels := dict "fabricated-asic" "Fabricated ASIC" "multi-chip-system" "Multi-Chip System" "fpga-rtl" "FPGA / RTL" "pre-silicon" "Pre-Silicon" -}}
 
 {{- range $page := $all_hardware -}}
   {{- $prod := $page.Params.product | default dict -}}
@@ -88,6 +92,29 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
       {{- $announcedCount = add $announcedCount 1 -}}
     {{- end -}}
   {{- end -}}
+
+  {{- $availKey := lower (strings.TrimSpace (printf "%v" ($prod.availability | default ""))) -}}
+  {{- if eq $availKey "<nil>" -}}{{- $availKey = "" -}}{{- end -}}
+  {{- $availLabel := index $availLabels $availKey | default "" -}}
+  {{- $availTone := index $availTones $availKey | default "slate" -}}
+  {{- $availNote := strings.TrimSpace (printf "%v" ($prod.availability_note | default "")) -}}
+  {{- if eq $availNote "<nil>" -}}{{- $availNote = "" -}}{{- end -}}
+  {{- if $availKey -}}
+    {{- $curAvail := $s.Get "availCounts" | default dict -}}
+    {{- $s.SetInMap "availCounts" $availKey (add (int (index $curAvail $availKey | default 0)) 1) -}}
+  {{- end -}}
+
+  {{- $openHw := eq $prod.open_hardware true -}}
+  {{- if $openHw -}}{{- $openHwCount = add $openHwCount 1 -}}{{- end -}}
+  {{- $openness := lower (strings.TrimSpace (printf "%v" ($prod.openness | default ""))) -}}
+  {{- if eq $openness "<nil>" -}}{{- $openness = "" -}}{{- end -}}
+  {{- $license := strings.TrimSpace (printf "%v" ($prod.license | default "")) -}}
+  {{- if eq $license "<nil>" -}}{{- $license = "" -}}{{- end -}}
+  {{- $realKey := lower (strings.TrimSpace (printf "%v" ($prod.realization | default ""))) -}}
+  {{- if eq $realKey "<nil>" -}}{{- $realKey = "" -}}{{- end -}}
+  {{- $realLabel := index $realLabels $realKey | default "" -}}
+  {{- $repoUrl := strings.TrimSpace (printf "%v" ($prod.repo_url | default "")) -}}
+  {{- if eq $repoUrl "<nil>" -}}{{- $repoUrl = "" -}}{{- end -}}
 
   {{- $chipTypeRaw := "" -}}
   {{- with $prod.chip_type -}}
@@ -189,17 +216,19 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   {{- end -}}
 
   {{- $fpgaBlob := printf "%s %s %s %s" $software $summary $desc $page.Title -}}
-  {{- $fpgaMentioned := gt (len (findRE `(?i)\b(fpga|verilog|vhdl|chisel|rtl)\b` $fpgaBlob)) 0 -}}
+  {{- $fpgaMentioned := or (eq $realKey "fpga-rtl") (gt (len (findRE `(?i)\b(fpga|verilog|vhdl|chisel|rtl)\b` $fpgaBlob)) 0) -}}
   {{- if $fpgaMentioned -}}{{- $fpgaCount = add $fpgaCount 1 -}}{{- end -}}
 
   {{- $features := slice -}}
+  {{- if $openHw -}}{{- $features = $features | append "open" -}}{{- end -}}
   {{- if $ocl -}}{{- $features = $features | append "ocl" -}}{{- end -}}
   {{- if $fpgaMentioned -}}{{- $features = $features | append "fpga" -}}{{- end -}}
 
-  {{- $searchParts := slice $page.Title $productName $orgName $chipTypeRaw $archLabel $statusLabel $software $applications $interfaces $summary $desc $releaseYearLabel -}}
+  {{- $searchParts := slice $page.Title $productName $orgName $chipTypeRaw $archLabel $statusLabel $availLabel $availNote $license $realLabel $software $applications $interfaces $summary $desc $releaseYearLabel -}}
   {{- range (partial "helpers/to-slice.html" $page.Params.software_tags) -}}
     {{- $searchParts = $searchParts | append (string .) -}}
   {{- end -}}
+  {{- if $openHw -}}{{- $searchParts = $searchParts | append "open hardware" "open-hardware" "open source" -}}{{- end -}}
   {{- if $ocl -}}{{- $searchParts = $searchParts | append "on-chip learning" "plasticity" -}}{{- end -}}
   {{- if $fpgaMentioned -}}{{- $searchParts = $searchParts | append "fpga" "verilog" "rtl" -}}{{- end -}}
 
@@ -220,6 +249,16 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
     "status_label" $statusLabel
     "status_tone" $statusTone
     "status_priority" $statusPriority
+    "availability" $availKey
+    "availability_label" $availLabel
+    "availability_tone" $availTone
+    "availability_note" $availNote
+    "open_hardware" $openHw
+    "openness" $openness
+    "license" $license
+    "realization" $realKey
+    "realization_label" $realLabel
+    "repo_url" $repoUrl
     "chip_type_raw" $chipTypeRaw
     "arch_key" $archKey
     "arch_label" $archLabel
@@ -250,6 +289,15 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   {{- end -}}
 {{- end -}}
 
+{{- $availCounts := $s.Get "availCounts" | default dict -}}
+{{- $availabilities := slice -}}
+{{- range $k := slice "open-rtl" "commercial" "research-access" "academic-prototype" "discontinued" -}}
+  {{- $cnt := int (index $availCounts $k | default 0) -}}
+  {{- if gt $cnt 0 -}}
+    {{- $availabilities = $availabilities | append (dict "key" $k "label" (index $availLabels $k) "count" $cnt) -}}
+  {{- end -}}
+{{- end -}}
+
 {{- $orgMap := $s.Get "orgMap" | default dict -}}
 {{- $organizations := slice -}}
 {{- range $_, $o := $orgMap -}}
@@ -262,6 +310,7 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   "released" $releasedCount
   "announced" $announcedCount
   "retired" $retiredCount
+  "open_hardware" $openHwCount
   "on_chip_learning" $oclCount
   "fpga" $fpgaCount
   "organizations" (len $organizations)
@@ -275,5 +324,6 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   "items" $sortedItems
   "counts" $counts
   "architectures" $architectures
+  "availabilities" $availabilities
   "organizations" $organizations
 ) -}}
