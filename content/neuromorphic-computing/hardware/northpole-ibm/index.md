@@ -1,21 +1,20 @@
 ---
-description: >-
-  IBM NorthPole specs: 256 cores, 224 MB on-chip SRAM, ~74 W, 8/4/2-bit
-  near-memory neural inference architecture eliminating off-chip memory.
-org_slug: "ibm"
+description: 'IBM NorthPole specs: 256 cores, 224 MB on-chip SRAM, ~74 W, 8/4/2-bit near-memory neural
+  inference architecture eliminating off-chip memory.'
+org_slug: ibm
 image: northpole.png
 organization:
   group_name: Brain-Inspired Computing Group
   org_logo: ibm.jpg
-  product_page_link: 'https://research.ibm.com/blog/northpole-ibm-ai-chip'
+  product_page_link: https://research.ibm.com/blog/northpole-ibm-ai-chip
 product:
   announced_date: '2023-10-20'
-  applications: 'Neural inference, Image classification, Object detection'
-  chip_type: 'Digital (near-memory)'
+  applications: Neural inference, Image classification, Object detection
+  chip_type: Digital (near-memory)
   neurons: 256 cores
   synapses: 224 MB on-chip SRAM
-  weight_bits: '8, 4, 2'
-  activation_bits: '8, 4, 2'
+  weight_bits: 8, 4, 2
+  activation_bits: 8, 4, 2
   on_chip_learning: false
   power: ~74 W
   release_year: 2023
@@ -25,12 +24,16 @@ product:
     announced: true
     released: true
     retired: false
+  availability: academic-prototype
+  availability_note: Internal IBM Research prototype; not publicly sold or cloud-accessible
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: NorthPole
-summary: >-
-  NorthPole is a neural inference architecture that blurs the boundary between
-  compute and memory by eliminating off-chip memory and intertwining compute
-  with memory on-chip. It is a low-precision, massively parallel, and
-  energy-efficient spatial computing architecture.
+summary: NorthPole is a neural inference architecture that blurs the boundary between compute and memory
+  by eliminating off-chip memory and intertwining compute with memory on-chip. It is a low-precision,
+  massively parallel, and energy-efficient spatial computing architecture.
 title: NorthPole - IBM
 ---
 

@@ -1,22 +1,21 @@
 ---
 title: ADA - Neucom
-description: >-
-  Neucom's ADA is a programmable neuromorphic processor for event-based vision
-  preprocessing, using interval-coded computation to process DVS streams at
-  sub-milliwatt power with sub-millisecond latency.
+description: Neucom's ADA is a programmable neuromorphic processor for event-based vision preprocessing,
+  using interval-coded computation to process DVS streams at sub-milliwatt power with sub-millisecond
+  latency.
 image: ada.png
-org_slug: "neucom"
+org_slug: neucom
 organization:
   org_logo: neucom.png
-  product_page_link: 'https://www.neucom.ai'
+  product_page_link: https://www.neucom.ai
 product:
   announced_date: '2025-11-01'
-  applications: 'Event-based Vision, Robotics, Automotive, AR/VR, Industrial IoT'
+  applications: Event-based Vision, Robotics, Automotive, AR/VR, Industrial IoT
   chip_type: Digital
   synapses: 256k
   neurons: 32k
   on_chip_learning: false
-  interfaces: 'UART, AER, SPI'
+  interfaces: UART, AER, SPI
   power: Sub-milliwatt
   release_year: 2026
   software: Axon SDK
@@ -24,12 +23,18 @@ product:
     announced: true
     released: false
     retired: false
-summary: >-
-  ADA (Asynchronous Dataflow Architecture) is a reconfigurable neuromorphic
-  processor designed to preprocess event streams from dynamic vision sensors. It
-  uses interval-coded neural computation to handle sparse, asynchronous data
-  natively, targeting the preprocessing bottleneck in event-based perception
+  availability: research-access
+  availability_note: Virtual prototype and FPGA evaluation for partners; tapeout announced for 2026
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: pre-silicon
+summary: ADA (Asynchronous Dataflow Architecture) is a reconfigurable neuromorphic processor designed
+  to preprocess event streams from dynamic vision sensors. It uses interval-coded neural computation to
+  handle sparse, asynchronous data natively, targeting the preprocessing bottleneck in event-based perception
   systems.
+software_tags:
+- axon
 ---
 
 ## Overview

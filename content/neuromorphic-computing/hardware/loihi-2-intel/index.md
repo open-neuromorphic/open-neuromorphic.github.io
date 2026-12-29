@@ -1,14 +1,13 @@
 ---
-description: >-
-  Intel Loihi 2 neuromorphic chip specs: 1M neurons, 120M synapses, ~1 W on
-  Intel 4, programmable microcode, graded spikes, and INRC research access.
-org_slug: "intel"
+description: 'Intel Loihi 2 neuromorphic chip specs: 1M neurons, 120M synapses, ~1 W on Intel 4, programmable
+  microcode, graded spikes, and INRC research access.'
+org_slug: intel
 image: loihi2.png
 organization:
   org_logo: intel.png
-  product_page_link: 'https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html'
+  product_page_link: https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html
 product:
-  announced_date: 2021-10-01T00:00:00.000Z
+  announced_date: '2021-10-01T00:00:00Z'
   applications: Research
   chip_type: Digital
   neurons: 1 million
@@ -18,19 +17,25 @@ product:
   on_chip_learning: true
   power: ~1 W
   release_year: 2021
-  release_date: 2021-10-01T00:00:00.000Z
-  software: 'Lava (archived)'
+  release_date: '2021-10-01T00:00:00Z'
+  software: Lava (archived)
   status:
     announced: true
     released: true
     retired: false
+  availability: research-access
+  availability_note: Gated research access via Intel Neuromorphic Research Community (INRC) application
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: Loihi 2
-summary: >-
-  Loihi 2 is Intel's latest neuromorphic research chip, implementing spiking
-  neural networks with programmable dynamics, modular connectivity, and
-  optimizations for scale, speed, and efficiency. Early research demonstrates
-  promise for low-latency intelligent signal processing.
+summary: Loihi 2 is Intel's latest neuromorphic research chip, implementing spiking neural networks with
+  programmable dynamics, modular connectivity, and optimizations for scale, speed, and efficiency. Early
+  research demonstrates promise for low-latency intelligent signal processing.
 title: Loihi 2 - Intel
+software_tags:
+- lava
 ---
 
 The Loihi 2 chip by Intel consists of 6 embedded microprocessor cores (Lakemont x86) and 128 fully asynchronous neuron cores (NCs) connected by a network-on-chip. The NCs are optimized for neuromorphic workloads by implementing a group of spiking neurons and including all synapses connected to such neurons. All the communication between NCs is in the form of spike messages. Microprocessor cores are optimized for spike-based communication and execute standard C code to assist with data I/O as well as network configuration, management and monitoring. Some of the new functionalities added in this second version of the Loihi chip are the possibility of implementing custom neuron models using microcode instructions (assembly), the option to generate and transmit graded spikes, and support for three-factor learning rules. A single Loihi 2 chip supports up to 1 million neurons and 120 million synapses.

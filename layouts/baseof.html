@@ -61,6 +61,9 @@
 {{ if .Store.Get "has_event_filters" }}
 {{ partialCached "helpers/page-script.html" "js/event-filters.js" "js/event-filters.js" }}
 {{ end }}
+{{ if .Store.Get "has_hardware_filters" }}
+{{ partialCached "helpers/page-script.html" "js/hardware-filters.js" "js/hardware-filters.js" }}
+{{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>
 </html>

@@ -1,17 +1,15 @@
 ---
 title: Pulsar - Innatera
-description: >-
-  Innatera's Pulsar is the first commercially available, brain-inspired
-  microcontroller for sensing at the edge, offering real-time intelligence at
-  microwatt power levels.
-org_slug: "innatera"
+description: Innatera's Pulsar is the first commercially available, brain-inspired microcontroller for
+  sensing at the edge, offering real-time intelligence at microwatt power levels.
+org_slug: innatera
 image: pulsar.png
 organization:
   org_logo: innatera.png
-  product_page_link: 'https://innatera.com/pulsar'
+  product_page_link: https://innatera.com/pulsar
 product:
-  announced_date: 2025-05-21T00:00:00.000Z
-  applications: 'Wearables, Hearables, Smart Home, IoT, Industrial Monitoring'
+  announced_date: '2025-05-21T00:00:00Z'
+  applications: Wearables, Hearables, Smart Home, IoT, Industrial Monitoring
   chip_type: Mixed-signal
   neurons: N/A
   synapses: N/A
@@ -20,17 +18,21 @@ product:
   on_chip_learning: false
   power: < 1mW (microwatt levels)
   release_year: 2025
-  release_date: 2025-05-21T00:00:00.000Z
+  release_date: '2025-05-21T00:00:00Z'
   software: Talamo SDK
   status:
     announced: true
     released: true
     retired: false
-summary: >-
-  Pulsar is a brain-inspired neuromorphic microcontroller designed for
-  ultra-low-power, real-time intelligence in edge devices. It combines a Spiking
-  Neural Network (SNN) engine with a RISC-V MCU and CNN acceleration to enable
-  smart sensing applications without cloud dependency.
+  availability: commercial
+  availability_note: Commercial neuromorphic MCU; dev kits via Innatera Developer Portal
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
+summary: Pulsar is a brain-inspired neuromorphic microcontroller designed for ultra-low-power, real-time
+  intelligence in edge devices. It combines a Spiking Neural Network (SNN) engine with a RISC-V MCU and
+  CNN acceleration to enable smart sensing applications without cloud dependency.
 ---
 
 ## Overview

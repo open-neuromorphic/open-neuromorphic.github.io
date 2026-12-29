@@ -1,14 +1,13 @@
 ---
-description: >-
-  Intel Loihi 1 (retired) neuromorphic research chip specs: 128k neurons,
-  128M synapses, 14nm, <1.5 W, on-chip STDP learning, and key publications.
-org_slug: "intel"
+description: 'Intel Loihi 1 (retired) neuromorphic research chip specs: 128k neurons, 128M synapses, 14nm,
+  <1.5 W, on-chip STDP learning, and key publications.'
+org_slug: intel
 image: loihi-nahuku-board.jpg
 organization:
   org_logo: intel.png
-  product_page_link: 'https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html'
+  product_page_link: https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html
 product:
-  announced_date: 2018-12-01T00:00:00.000Z
+  announced_date: '2018-12-01T00:00:00Z'
   applications: Research
   chip_type: Digital
   neurons: 128k
@@ -17,17 +16,22 @@ product:
   activation_bits: null
   on_chip_learning: true
   power: <1.5 W
-  release_date: 2018-12-01T00:00:00.000Z
+  release_date: '2018-12-01T00:00:00Z'
   release_year: 2018
   software: nxSDK
   status:
     announced: true
     released: true
     retired: true
+  availability: discontinued
+  availability_note: Retired first-generation research chip; succeeded by Loihi 2
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: Loihi
-summary: >-
-  Loihi 1 is Intel's advanced neuromorphic chip, designed to mimic brain-like
-  processing, enabling efficient, adaptive machine learning applications.
+summary: Loihi 1 is Intel's advanced neuromorphic chip, designed to mimic brain-like processing, enabling
+  efficient, adaptive machine learning applications.
 title: Loihi - Intel
 ---
 

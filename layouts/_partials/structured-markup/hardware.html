@@ -3,6 +3,34 @@
 OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardware and organization @id IRIs
 */ -}}
 {{- $page_context := . -}}
+{{- $prod := $page_context.Params.product | default dict -}}
+{{- $sameAs := slice -}}
+{{- if and $page_context.Params.organization (reflect.IsMap $page_context.Params.organization) -}}
+  {{- with $page_context.Params.organization.product_page_link -}}
+    {{- $sameAs = $sameAs | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with $prod.repo_url -}}
+  {{- if not (in $sameAs .) -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+{{- end -}}
+
+{{- $props := slice -}}
+{{- with $prod.availability -}}
+  {{- $props = $props | append (dict "@type" "PropertyValue" "name" "Availability" "value" (printf "%v" .)) -}}
+{{- end -}}
+{{- with $prod.license -}}
+  {{- $props = $props | append (dict "@type" "PropertyValue" "name" "License" "value" (printf "%v" .)) -}}
+{{- end -}}
+{{- with $prod.chip_type -}}
+  {{- $props = $props | append (dict "@type" "PropertyValue" "name" "Architecture" "value" (printf "%v" .)) -}}
+{{- end -}}
+{{- with $prod.realization -}}
+  {{- $props = $props | append (dict "@type" "PropertyValue" "name" "Realization" "value" (printf "%v" .)) -}}
+{{- end -}}
+{{- if eq $prod.open_hardware true -}}
+  {{- $props = $props | append (dict "@type" "PropertyValue" "name" "Open Hardware" "value" true) -}}
+{{- end -}}
+
 {{- $about := dict
   "@type" "Thing"
   "@id" (partial "helpers/entity-id.html" (dict "kind" "hardware" "page" $page_context))
@@ -10,10 +38,11 @@ OUTPUT: dict — Schema.org TechArticle JSON-LD node linked to canonical hardwar
   "description" ($page_context.RawSummary | default $page_context.Description)
   "url" $page_context.Permalink
 -}}
-{{- if and $page_context.Params.organization (reflect.IsMap $page_context.Params.organization) -}}
-  {{- with $page_context.Params.organization.product_page_link -}}
-    {{- $about = merge $about (dict "sameAs" .) -}}
-  {{- end -}}
+{{- if gt (len $sameAs) 0 -}}
+  {{- $about = merge $about (dict "sameAs" $sameAs) -}}
+{{- end -}}
+{{- if gt (len $props) 0 -}}
+  {{- $about = merge $about (dict "additionalProperty" $props) -}}
 {{- end -}}
 
 {{- $hardwareLD := partial "structured-markup/article-base.html" (dict

@@ -72,11 +72,14 @@
   {{- end }}
 {{- end }}
 
-## Neuromorphic Hardware Guide ({{ len $hwIdx.flat }} systems)
-{{- range $hwIdx.flat }}
-  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
-  {{- $chip := "" }}{{ with .Params.product }}{{ with .chip_type }}{{ $chip = . }}{{ end }}{{ end }}
-- [{{ .Title }}]({{ .Permalink }}){{ if or $org.name $chip }} ({{ $org.name }}{{ if and $org.name $chip }}, {{ end }}{{ $chip }}){{ end }}: {{ .RawSummary | default .Description }}
+## Neuromorphic Hardware Guide ({{ len $hwIdx.items }} systems)
+{{- range $hwIdx.items }}
+  {{- $meta := slice }}
+  {{- if .org_name }}{{- $meta = $meta | append .org_name }}{{- end }}
+  {{- if .chip_type_raw }}{{- $meta = $meta | append .chip_type_raw }}{{- end }}
+  {{- if .availability_label }}{{- $meta = $meta | append .availability_label }}{{- end }}
+  {{- if .open_hardware }}{{- $meta = $meta | append (printf "Open HW: %s" (.license | default "verified")) }}{{- end }}
+- [{{ .title }}]({{ .page.Permalink }}){{ if gt (len $meta) 0 }} ({{ delimit $meta ", " }}){{ end }}: {{ .summary }}
 {{- end }}
 
 ## Neuromorphic Software Guide ({{ len $swIdx.all }} tools)

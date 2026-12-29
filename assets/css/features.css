@@ -251,6 +251,24 @@
     @apply font-semibold;
   }
 
+  #hardware-filter-controls .contrib-filter-btn:not(.is-active) {
+    @apply bg-white border-gray-300 text-gray-700 hover:border-primary-strong/60 hover:bg-indigo-50/70 hover:text-primary-strong;
+  }
+
+  #hardware-filter-controls [data-hardware-view]:not(.is-active) {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .dark #hardware-filter-controls .contrib-filter-btn:not(.is-active) {
+    @apply bg-darkmode-theme-dark border-white/15 text-gray-200 hover:border-darkmode-primary/50 hover:bg-darkmode-theme-dark hover:text-darkmode-primary;
+  }
+
+  .dark #hardware-filter-controls [data-hardware-view]:not(.is-active) {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
   .og-preview-wrapper {
     @apply relative max-w-sm mx-auto lg:max-w-xs;
   }
@@ -392,7 +410,9 @@
     .contrib-filter-btn,
     .mission-star-btn,
     #mission-board-controls select,
-    #mission-board-controls input[type="search"] {
+    #mission-board-controls input[type="search"],
+    #hardware-filter-controls select,
+    #hardware-filter-controls input[type="search"] {
       min-block-size: 44px;
     }
 
@@ -516,6 +536,56 @@
     thead th:first-child,
     tbody th[scope="row"] {
       border-right-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  .hub-comparison-table tbody tr.is-open-hardware th[scope="row"] {
+    border-left: 4px solid #0284c7;
+    background-color: #f0f9ff;
+  }
+
+  .dark .hub-comparison-table tbody tr.is-open-hardware th[scope="row"] {
+    border-left-color: #38bdf8;
+    background-color: #1c2833;
+  }
+
+  .hub-comparison-table.hardware-comparison-table {
+    min-width: 960px;
+
+    thead th {
+      @apply px-2.5 py-3 text-[11px];
+    }
+
+    tbody th[scope="row"],
+    tbody td {
+      @apply px-2.5 py-2.5 text-xs sm:text-[13px] leading-snug;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #hardware-layout.is-table-view .hardware-layout__main {
+      grid-column: span 12 / span 12;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__aside {
+      grid-column: span 12 / span 12;
+      margin-top: 0;
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__og {
+      margin-bottom: 0;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__sticky {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
     }
   }
 

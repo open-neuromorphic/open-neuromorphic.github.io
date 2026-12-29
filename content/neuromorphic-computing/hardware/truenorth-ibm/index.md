@@ -1,14 +1,13 @@
 ---
-description: >-
-  IBM TrueNorth (retired) neurosynaptic chip specs: 4,096 cores, 1M neurons,
-  256M synapses, 28nm CMOS, ultra-low-power asynchronous spike routing.
-org_slug: "ibm"
+description: 'IBM TrueNorth (retired) neurosynaptic chip specs: 4,096 cores, 1M neurons, 256M synapses,
+  28nm CMOS, ultra-low-power asynchronous spike routing.'
+org_slug: ibm
 image: truenorth.jpg
 organization:
   org_logo: ibm.jpg
   product_page_link: null
 product:
-  announced_date: 2014-01-01T00:00:00.000Z
+  announced_date: '2014-01-01T00:00:00Z'
   applications: DNN acceleration
   chip_type: Digital
   neurons: 1 million
@@ -17,19 +16,23 @@ product:
   activation_bits: null
   on_chip_learning: false
   power: ~0.3 W
-  release_date: 2014-06-01T00:00:00.000Z
+  release_date: '2014-06-01T00:00:00Z'
   release_year: 2014
   software: Custom
   status:
     announced: true
     released: true
     retired: true
+  availability: discontinued
+  availability_note: Retired internal IBM Research chip; no public hardware access
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: TrueNorth
-summary: >-
-  TrueNorth is a 5.4B transistor, 4096 core, 1M neuron, 256M synapse
-  neurosynaptic chip implemented in 28nm. Through a mixed async-sync design &
-  custom toolflow, it achieves 58GSOPS & 400GSOPS/W efficiency while running
-  neural networks in 65mW real-time.
+summary: TrueNorth is a 5.4B transistor, 4096 core, 1M neuron, 256M synapse neurosynaptic chip implemented
+  in 28nm. Through a mixed async-sync design & custom toolflow, it achieves 58GSOPS & 400GSOPS/W efficiency
+  while running neural networks in 65mW real-time.
 title: TrueNorth - IBM
 ---
 

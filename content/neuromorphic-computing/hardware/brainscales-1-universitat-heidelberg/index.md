@@ -1,18 +1,17 @@
 ---
 description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-1'
-org_slug: "heidelberg-university"
+org_slug: heidelberg-university
 image: brainscales-1_2016.jpg
 organization:
   org_logo: heidelberg.jpg
-  product_page_link: 'https://wiki.ebrains.eu/bin/view/Collabs/neuromorphic/BrainScaleS/'
+  product_page_link: https://wiki.ebrains.eu/bin/view/Collabs/neuromorphic/BrainScaleS/
   social_media_links:
-    linkedin: 'https://www.linkedin.com/company/ebrains-eu/'
-    twitter: 'https://twitter.com/ebrains_eu'
+    linkedin: https://www.linkedin.com/company/ebrains-eu/
+    twitter: https://twitter.com/ebrains_eu
 product:
-  announced_date: 2016-03-16T00:00:00.000Z
-  applications: >-
-    Neuroscientific research into Learning and developmental processes,
-    energy-efficient spiking neural networks
+  announced_date: '2016-03-16T00:00:00Z'
+  applications: Neuroscientific research into Learning and developmental processes, energy-efficient spiking
+    neural networks
   chip_type: Mixed-signal
   neurons: 196608
   synapses: 43253760
@@ -21,18 +20,22 @@ product:
   on_chip_learning: true
   power: ~600 W
   release_year: 2016
-  release_date: 2016-03-16T00:00:00.000Z
-  software: 'PyNN.brainscales, BrainScaleS-1 OS'
+  release_date: '2016-03-16T00:00:00Z'
+  software: PyNN.brainscales, BrainScaleS-1 OS
   status:
     announced: true
     released: true
     retired: false
+  availability: research-access
+  availability_note: Legacy wafer-scale system hosted on EBRAINS (active users prioritized on BrainScaleS-2)
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: multi-chip-system
 product_name: BrainScaleS-1
-summary: >-
-  The BrainScaleS-1 is an accelerated spiking neuromorphic system integrating
-  200k adaptive exponential integrate-and-fire neurons, 43M plastic synapses,
-  and event routing on a silicon wafer substrate. It enables fast emulation of
-  complex neural dynamics and exploration of STDP-type synaptic plasticity.
+summary: The BrainScaleS-1 is an accelerated spiking neuromorphic system integrating 200k adaptive exponential
+  integrate-and-fire neurons, 43M plastic synapses, and event routing on a silicon wafer substrate. It
+  enables fast emulation of complex neural dynamics and exploration of STDP-type synaptic plasticity.
 title: BrainScaleS-1 — Heidelberg University
 ---
 

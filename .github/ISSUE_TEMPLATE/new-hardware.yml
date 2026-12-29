@@ -64,6 +64,32 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: availability
+    attributes:
+      label: Access & Availability
+      options:
+        - Commercial (dev kit or purchase / quote)
+        - Research Access (cloud, EBRAINS, INRC, or NDA)
+        - Open RTL / FPGA (public HDL with verified license)
+        - Academic Prototype (no general access)
+        - Discontinued / Retired
+    validations:
+      required: true
+
+  - type: input
+    id: license
+    attributes:
+      label: Hardware / RTL License (if applicable)
+      description: Verified SPDX license (e.g., SHL-2.1, Apache-2.0, CERN-OHL-P-2.0), "No LICENSE file (All Rights Reserved)", or "Proprietary".
+      placeholder: "e.g. Proprietary or SHL-2.1"
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: Public RTL / HDL Repository (optional)
+      placeholder: "https://github.com/..."
+
   - type: checkboxes
     id: on_chip_learning
     attributes:
