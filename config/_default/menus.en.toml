@@ -117,7 +117,7 @@ identifier = "research"
 weight = 3
 [main.params]
 layout = "mega"
-subtitle = "Open Neuromorphic Research (ONR) peer review, artifact badges, and author/reviewer guides."
+subtitle = "Open-license paper discovery, collaborations, open hardware infrastructure, and progressive peer review."
 
 [[main]]
 parent = "research"
@@ -126,58 +126,28 @@ pageRef = "/neuromorphic-computing/research"
 weight = 1
 [main.params]
 slot = "featured"
-icon = "fas fa-award"
-description = "Open, transparent peer review supporting reproducible neuromorphic benchmarks, datasets, and tooling."
+icon = "fas fa-compass"
+description = "Open-license research discovery, matchmaking, FPGA and research infrastructure, and future publication tracks."
 
 [[main]]
 parent = "research"
-name = "Submitter Guide"
-pageRef = "/neuromorphic-computing/research/guide/submitter-guide"
+name = "Outputs & Pilots"
+pageRef = "/neuromorphic-computing/research/papers"
 weight = 2
 [main.params]
 slot = "primary"
-icon = "fas fa-pen-to-square"
-description = "How to prepare artifacts, repositories, and rolling ONR submissions."
+icon = "fas fa-book-open"
+description = "Research briefings, pilot outputs, and upcoming reviewed track publications."
 
 [[main]]
 parent = "research"
-name = "Reviewer Guide"
-pageRef = "/neuromorphic-computing/research/guide/reviewer-guide"
+name = "Join as a Reviewer"
+pageRef = "/volunteer-opportunities/research-reviewer-onr"
 weight = 3
 [main.params]
 slot = "primary"
 icon = "fas fa-magnifying-glass"
-description = "Join the ONR reviewer pool and assess community artifacts on OpenReview."
-
-[[main]]
-parent = "research"
-name = "Review Criteria"
-pageRef = "/neuromorphic-computing/research/guide/review-criteria"
-weight = 4
-[main.params]
-slot = "primary"
-icon = "fas fa-star"
-description = "Evaluation standards covering openness, reproducibility, and impact."
-
-[[main]]
-parent = "research"
-name = "Badge System"
-pageRef = "/neuromorphic-computing/research/guide/badge-system"
-weight = 5
-[main.params]
-slot = "secondary"
-icon = "fas fa-award"
-description = "Recognition tiers for verified open research artifacts."
-
-[[main]]
-parent = "research"
-name = "Open Definition"
-pageRef = "/about/governance/open-definition"
-weight = 6
-[main.params]
-slot = "secondary"
-icon = "fas fa-book-open"
-description = "Licensing and openness guidelines across ONM."
+description = "Help triage proposals, moderate discussions, and review open checklists."
 
 [[main]]
 name = "Blog"

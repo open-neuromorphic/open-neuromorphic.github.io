@@ -159,7 +159,7 @@ kind = "page"
 kind = "section"
 
 [[search.excludes]]
-path = "{/privacy,/terms-conditions,/neuromorphic-computing/research/papers/example-paper}"
+path = "{/privacy,/terms-conditions}"
 
 [[cascade]]
 [cascade.params]
@@ -214,6 +214,14 @@ path = "{/neuromorphic-computing/initiatives,/neuromorphic-computing/initiatives
 search_category = "Research"
 [cascade.target]
 path = "{/neuromorphic-computing/research,/neuromorphic-computing/research/**}"
+
+[[cascade]]
+[cascade.params]
+type = "research"
+showTableOfContents = true
+[cascade.target]
+kind = "page"
+path = "/neuromorphic-computing/research/**"
 
 [[cascade]]
 [cascade.params]

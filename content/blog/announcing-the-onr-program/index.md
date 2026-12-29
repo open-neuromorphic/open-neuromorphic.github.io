@@ -15,6 +15,8 @@ image_attribution:
   author: "Manavya"
 ---
 
+> **2026 ONR 2.0 Update:** This post documents the October 2025 OpenReview pilot launch of ONR. Open Neuromorphic has since retired the OpenReview submission queue and the `#onr-program` Discord channel in favor of a broader open-science program covering daily `CC BY` paper discovery, weekly Research Shorts, open hardware and FPGA collaboration, and research infrastructure. Visit the updated **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)** for current ways to participate.
+
 ## Call for Papers: Open Neuromorphic Research
 
 Open Neuromorphic is launching [**Open Neuromorphic Research**]({{< ref "/neuromorphic-computing/research/" >}}) a peer review initiative designed to highlight open, reproducible, and high-impact work in neuromorphic computing. Submissions are reviewed by volunteers from the community and, if approved, receive the **ONM Community Approved** badge along with a certificate page in our [Approved Research Registry]({{< ref "/neuromorphic-computing/research/papers" >}}).
@@ -46,7 +48,7 @@ Submissions may be GitHub repositories, Jupyter notebooks, whitepapers, or IEEE-
 
 ## How It Works
 
-1. **Prepare Your Submission**: Follow the [Submitter's Guide]({{< ref "/neuromorphic-computing/research/guide/submitter-guide" >}})
+1. **Prepare Your Submission**: See current [ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)
 2. **Submit via OpenReview**: Use the [ONR Submission Portal](https://openreview.net/group?id=ONR)
 3. **Community Review**: Your submission is reviewed by 3–5 volunteers, based on criteria like clarity, reproducibility, and contribution
 4. **Receive Recognition**: Approved projects are awarded a badge and added to our public registry
@@ -62,7 +64,7 @@ Reviews focus on:
 - **Openness** (permissive license, transparent methods)  
 - **Community value** (benefit to students, researchers, etc.)
 
-Details available in the [Review Criteria]({{< ref "/neuromorphic-computing/research/guide/review-criteria" >}}).
+Details available in [Active Workstreams & Progressive Rubrics](/neuromorphic-computing/research/#active-workstreams).
 
 ### Timeline
 
@@ -72,9 +74,9 @@ Details available in the [Review Criteria]({{< ref "/neuromorphic-computing/rese
 
 ## Get Involved
 
-- [Submit Your Work]({{< ref "/neuromorphic-computing/research/guide/submitter-guide" >}})
-- [Become a Reviewer]({{< ref "/neuromorphic-computing/research/guide/reviewer-guide" >}})
-- Join the `#onr-program` channel on our [Discord](site-link:discord_invite)
+- [ONR 2.0 Workstreams & Collaboration](/neuromorphic-computing/research/#active-workstreams)
+- [Become a Reviewer](/volunteer-opportunities/research-reviewer-onr/)
+- Join the `#🧊・research` channel on our [Discord](site-link:discord_invite)
 - Contact us at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com)
 
 ## About ONR

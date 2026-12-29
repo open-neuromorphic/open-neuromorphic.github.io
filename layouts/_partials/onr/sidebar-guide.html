@@ -1,14 +1,22 @@
 {{/* INPUT CONTRACT
 . (Page) required — current ONR guide or research-papers Page context
 */}}
-{{ partial "components/sidebar-nav-guide.html" (dict "ctx" . "title" "ONR Program Guide" "items" hugo.Data.nav_sidebars.onr) }}
-
-{{ if .IsSection }}
+{{ if .IsPage }}
+  <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto space-y-6 pr-1">
+    {{ partial "components/sidebar-nav-guide.html" (dict "ctx" . "title" "ONR Program Guide" "items" hugo.Data.nav_sidebars.onr) }}
+    {{ if and .Params.showTableOfContents (partial "helpers/has-toc.html" .) }}
+      {{ .Store.Set "has_toc" true }}
+      <div class="p-5 content-panel">
+        <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3">On This Page</h3>
+        <div id="tableOfContentContainer" class="mt-3 pr-1">
+          {{ .TableOfContents }}
+        </div>
+      </div>
+    {{ end }}
+  </div>
+{{ else }}
+  {{ partial "components/sidebar-nav-guide.html" (dict "ctx" . "title" "ONR Program Guide" "items" hugo.Data.nav_sidebars.onr) }}
   {{ with site.GetPage "neuromorphic-computing/research" }}
     {{ partial "onr/program-lead.html" . }}
   {{ end }}
-{{ end }}
-
-{{ if .IsPage }}
-  {{ partial "components/sidebar-on-this-page.html" . }}
 {{ end }}

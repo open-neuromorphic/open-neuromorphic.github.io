@@ -18,6 +18,8 @@ A condensed-matter physicist studying skyrmions for computation, a cognitive sci
 
 Understanding why means separating two layers. The **Primary Fields** are the broad foundational knowledge domains that neuromorphic research draws its methods and concepts from. The second layer maps the **research areas, computational paradigms, technological approaches, and emerging communities** that develop where those domains meet. These are not all the same kind of category: some describe ways of computing, others describe physical implementations, and still others describe specialized research communities. The distinction is useful for organizing the landscape, not for imposing a single academic hierarchy.
 
+> **Put this landscape into practice with Open Neuromorphic:** Explore how these seven pillars and convergences feed into shared ontology work, open FPGA and hardware showcases, and daily open-license paper discovery at **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/#active-workstreams)**, or browse our **[Neuromorphic Computing Hub](/neuromorphic-computing/)**.
+
 ## Part 1: Primary Fields (The Foundational Pillars)
 
 These are the foundational knowledge domains that neuromorphic research draws upon. Most predate neuromorphic engineering by decades or centuries and continue to exist independently, with their own research communities, methodologies, and open questions.

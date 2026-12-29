@@ -2,33 +2,53 @@
 . (Page) required — ONR section Page
 */}}
 {{ $page := . }}
+{{ $discordCount := (hugo.Data.discord_stats | default dict).member_count_formatted | default "3,400+" }}
 
-<section class="hero-section pt-6 pb-12 md:pt-10 md:pb-20">
+<section class="hero-section pt-6 pb-8 md:pt-8 md:pb-12">
   <div class="container mx-auto px-6">
 
-    <div class="flex flex-wrap items-center justify-between gap-y-2 mb-8 text-left">
+    <div class="flex flex-wrap items-center justify-between gap-y-2 mb-6 text-left">
       {{ partial "components/breadcrumb.html" (dict "ctx" .) }}
       {{ partial "components/edit-page-link.html" . }}
     </div>
 
-    <div class="text-center mt-8 md:mt-12">
-      <h1 class="text-4xl md:text-6xl font-extrabold mb-6 text-text dark:text-darkmode-text">
+    <div class="text-center mt-4 md:mt-6">
+      <div class="mb-4">
+        {{ partial "components/badge-pill.html" (dict "label" "Open Neuromorphic Research · ONR 2.0" "tone" "indigo") }}
+      </div>
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 text-text dark:text-darkmode-text">
         <span class="gradient-text">Open Neuromorphic Research</span>
       </h1>
-      <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-3xl mx-auto">
+      <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-7 max-w-3xl mx-auto">
         {{ $page.Description }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4">
-        {{ with site.GetPage "neuromorphic-computing/research/guide/submitter-guide" }}
-          <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg">Submit Your Work</a>
-        {{ end }}
-        {{ with site.GetPage "neuromorphic-computing/research/guide/reviewer-guide" }}
-          <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Become a Reviewer</a>
+        <a href="#active-workstreams" class="btn btn-primary px-6 py-3 text-base rounded-lg">Explore ONR 2.0 Workstreams</a>
+        {{ with site.GetPage "getting-involved/share-your-work" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Share Your Work</a>
         {{ end }}
       </div>
-    </div>
+      {{ with site.GetPage "volunteer-opportunities/research-reviewer-onr" }}
+        <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          Interested in helping triage ideas or review open artifacts? <a href="{{ .RelPermalink }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">Join as a reviewer or triage steward</a>.
+        </p>
+      {{ end }}
 
-    {{ partial "components/endorsements.html" (dict "show_heading" false) }}
+      <div class="mt-8 pt-6 border-t border-border/70 dark:border-darkmode-border/70 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-gray-600 dark:text-gray-300">
+        <span class="inline-flex items-center gap-2">
+          {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "text-primary-strong dark:text-darkmode-primary") }}
+          <span>Weekly Research Shorts</span>
+        </span>
+        <span class="inline-flex items-center gap-2">
+          {{ partial "icon.html" (dict "style" "brands" "name" "discord" "class" "text-primary-strong dark:text-darkmode-primary") }}
+          <span><strong>{{ $discordCount }}</strong> Discord community</span>
+        </span>
+        <span class="inline-flex items-center gap-2">
+          {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "text-primary-strong dark:text-darkmode-primary") }}
+          <span>Open Hardware &amp; FPGA Showcase</span>
+        </span>
+      </div>
+    </div>
 
   </div>
 </section>

@@ -9,6 +9,110 @@
           {{ .Content }}
         </div>
 
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Permissive-license paper discovery, weekly Research Shorts briefings, and public collaboration intake.
+            </p>
+          </div>
+          <div class="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Open Hardware and FPGA Showcase calls, hardware validation checklists, and shared ontology mapping.
+            </p>
+          </div>
+          <div class="rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/30 p-4">
+            <div class="flex items-center gap-2 mb-1.5">
+              {{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}
+            </div>
+            <p class="text-xs text-text dark:text-darkmode-text leading-relaxed">
+              Formal short paper, tutorial, and replication tracks, progressive rubrics, and Process as Provenance DOIs.
+            </p>
+          </div>
+        </div>
+
+        <div id="active-workstreams" class="mt-12">
+          <h2 class="text-3xl font-bold mb-2">ONR 2.0 Workstreams</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">
+            What is live today, what is still in progress, and the open tickets behind each track.
+          </p>
+
+          <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light divide-y divide-border/70 dark:divide-darkmode-border/70 shadow-sm overflow-hidden">
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Research Discovery &amp; Briefings</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Sharing new open-license publications so the community can vote and discuss them.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Daily <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#❄️・research-feed</code> posts for CC BY, CC BY-SA, and CC0 papers (no NC/ND/default arXiv).</li>
+                <li>Vote with 🔥 to start 24-hour threads in <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#🧊・research</code>; every Tuesday we publish 60-second Shorts to YouTube, LinkedIn, and Bluesky highlighting community work.</li>
+                <li>Authors: choose CC BY 4.0, CC BY-SA, or CC0 on arXiv/Zenodo so your work can be shared.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Collaborate &amp; Pitch an Idea</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "WIP" "tone" "amber") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Two-tier public intake workflow currently rolling out across ONM tracks.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Early ideas on Discord (<code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#⭐・research-collaborations</code> and <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#🧊・research</code> are open).</li>
+                <li>Ongoing talks with research labs to understand their capabilities and bridge their work with the broader ecosystem.</li>
+                <li>We may extend this to GitHub forms in the future.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Research Infrastructure &amp; Standards</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Working groups tracked openly on GitHub and in <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#⚗️・research-dev</code>, <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#🏷️・taxonomy-dev</code>, and <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#⚒️・hardware-software-curation</code>.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Shared neuromorphic ontology &amp; taxonomy (RDF, SKOS, PROV-O) — <a href="https://github.com/open-neuromorphic/communications/issues/167" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#167</a>, <a href="https://github.com/open-neuromorphic/communications/issues/154" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#154</a></li>
+                <li>Open Hardware &amp; FPGA Showcase (15–45 min CC BY walkthroughs) — <a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a></li>
+                <li>Benchmarking &amp; hardware validation checklists (NeuroBench, energy, COI) — <a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a></li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Future Tracks, Reviewing &amp; Recognition</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                The October 2025 &ldquo;ONM Community Approved&rdquo; badge is retired while we design formal community-reviewed tracks.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li><strong>Planned tracks:</strong> Short Papers, Tutorials &amp; Open Hardware Demos, Replication/Null Notes, and Meta-Notes.</li>
+                <li><strong>Reviewing &amp; triage stewards:</strong> Volunteer moderation in <code class="rounded bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 px-1.5 py-0.5 text-[0.875em] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">#🧊・research</code>, proposal routing, and checklist review (<a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>, <a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a>).</li>
+                <li><strong>Evaluation rubrics:</strong> Evolving 1–5 rubric covering clarity, grounding, soundness, reproducibility, and community value.</li>
+                <li><strong>Attribution &amp; credit:</strong> Credited today across contributor profiles, guides, Blog, Workshops, Student Talks, and Shorts; exploring ORCID/CRediT roles and Zenodo DOIs for Process as Provenance (PaP).</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+        {{ $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 3 }}
+        <div id="research-briefings" class="mt-12">
+          {{ partial "homepage/whats-new/research-shorts.html" (dict "shorts" $shorts) }}
+        </div>
+
         {{ $onr := partialCached "logic/get-onr-updates.html" . }}
         {{ $updates := $onr.updates }}
 
@@ -22,7 +126,7 @@
           <div class="text-center mt-12">
             <div class="flex flex-wrap justify-center gap-4">
               {{ with site.GetPage "neuromorphic-computing/research/papers" }}
-              <a href="{{ .RelPermalink }}" class="btn btn-primary">View Full Research Registry</a>
+              <a href="{{ .RelPermalink }}" class="btn btn-primary">Research Outputs &amp; Pilots</a>
               {{ end }}
               {{ with site.GetPage "blog" }}
               <a href="{{ .RelPermalink }}" class="btn btn-outline-primary">Explore ONM Blog</a>
@@ -32,12 +136,11 @@
         </div>
 
         <div class="mt-16">
-          <h2 class="text-3xl font-bold mb-8 text-center">How to Participate</h2>
+          <h2 class="text-3xl font-bold mb-8 text-center">Outputs &amp; Reviewer Role</h2>
           <div class="space-y-4 my-8">
             {{ $guides := slice
-              (dict "path" "neuromorphic-computing/research/guide/submitter-guide" "fallback" "Learn how to prepare and submit your work for community review.")
-              (dict "path" "neuromorphic-computing/research/guide/reviewer-guide" "fallback" "Understand the workflow and principles for providing constructive feedback.")
-              (dict "path" "neuromorphic-computing/research/guide/review-criteria" "fallback" "The evaluation rubric used to assess all ONR submissions.")
+              (dict "path" "neuromorphic-computing/research/papers" "fallback" "ONR research briefings, pilot artifacts, and future community-reviewed outputs.")
+              (dict "path" "volunteer-opportunities/research-reviewer-onr" "fallback" "Help triage cross-track proposals, moderate discussions, and review open checklists.")
             }}
             {{ range $g := $guides }}
               {{ with site.GetPage $g.path }}
@@ -66,7 +169,4 @@
     </div>
   </div>
 </section>
-{{ end }}
-{{ define "scripts" }}
-{{ partialCached "helpers/page-script.html" "js/endorsement-slideshow.js" "js/endorsement-slideshow.js" }}
 {{ end }}

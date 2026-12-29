@@ -1,13 +1,7 @@
 [[onr]]
 path = "/neuromorphic-computing/research/"
 [[onr]]
-path = "/neuromorphic-computing/research/guide/submitter-guide/"
-[[onr]]
-path = "/neuromorphic-computing/research/guide/reviewer-guide/"
-[[onr]]
-path = "/neuromorphic-computing/research/guide/review-criteria/"
-[[onr]]
-path = "/neuromorphic-computing/research/guide/badge-system/"
+path = "/neuromorphic-computing/research/papers/"
 
 [[governance]]
 path = "/about/governance/"
