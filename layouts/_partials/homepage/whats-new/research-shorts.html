@@ -22,7 +22,8 @@ shorts (slice) required — YouTube Research Shorts metadata slice from logic/ge
   </div>
 
   {{ if gt (len $shorts) 0 }}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    {{ $gridCols := cond (eq (len $shorts) 3) "grid-cols-1 sm:grid-cols-3" "grid-cols-2 lg:grid-cols-4" }}
+    <div class="grid {{ $gridCols }} gap-4">
       {{ range $shorts }}
         {{ $thumb := .portrait_thumbnail_url | default .thumbnail_url }}
         <a href="{{ .youtube_url }}" target="_blank" rel="noopener" class="group rounded-lg border border-border/80 dark:border-darkmode-border/80 bg-theme-light/50 dark:bg-darkmode-theme-dark/40 overflow-hidden hover:border-primary/60 dark:hover:border-darkmode-primary/60 transition-all no-underline flex flex-col">

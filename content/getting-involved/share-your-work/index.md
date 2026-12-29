@@ -16,8 +16,8 @@ Looking to share an idea, find collaborators, showcase open hardware or FPGA wor
 
 -   **Open-License Discovery & Weekly Briefings:** Daily `CC BY`, `CC BY-SA`, and `CC0` preprint discovery in `#❄️・research-feed` and weekly 60-second briefings on YouTube Shorts, LinkedIn, and Bluesky ([Discovery & Briefings](/neuromorphic-computing/research/dissemination/)).
 -   **Two-Tier Collaboration Intake:** Pitch early ideas on Discord or submit a ~500-word public proposal on GitHub, routed cleanly across Research, Education, Media, Events, and Directories.
--   **Open Hardware & FPGA Showcase:** Share 15 to 45 minute `CC BY` lab walkthroughs or live workshops ([Open Infrastructure](/neuromorphic-computing/research/infrastructure/)).
--   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([Recognition & Future Tracks](/neuromorphic-computing/research/recognition/)).
+-   **Open Hardware & FPGA Showcase:** Share 15 to 45 minute `CC BY` lab walkthroughs or live workshops ([`communications#169`](https://github.com/open-neuromorphic/communications/issues/169)).
+-   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([Active Workstreams](/neuromorphic-computing/research/#active-workstreams)).
 
 ### Ready to Pitch?
 

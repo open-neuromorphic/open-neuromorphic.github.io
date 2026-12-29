@@ -64,7 +64,7 @@ Reviews focus on:
 - **Openness** (permissive license, transparent methods)  
 - **Community value** (benefit to students, researchers, etc.)
 
-Details available in the [Review Criteria](/neuromorphic-computing/research/criteria/).
+Details available in [Active Workstreams & Progressive Rubrics](/neuromorphic-computing/research/#active-workstreams).
 
 ### Timeline
 
@@ -75,7 +75,7 @@ Details available in the [Review Criteria](/neuromorphic-computing/research/crit
 ## Get Involved
 
 - [Submit Your Work (Collaborate & Pitch)](/neuromorphic-computing/research/collaborate/)
-- [Become a Reviewer](/neuromorphic-computing/research/reviewing/)
+- [Become a Reviewer](/volunteer-opportunities/research-reviewer-onr/)
 - Join the `#🧊・research` channel on our [Discord](site-link:discord_invite)
 - Contact us at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com)
 

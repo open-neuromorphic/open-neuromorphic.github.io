@@ -12,12 +12,12 @@ target = "/neuromorphic-computing/research/collaborate/"
 
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/reviewer-guide/"
-target = "/neuromorphic-computing/research/reviewing/"
+target = "/volunteer-opportunities/research-reviewer-onr/"
 
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/review-criteria/"
-target = "/neuromorphic-computing/research/criteria/"
+target = "/neuromorphic-computing/research/"
 
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/badge-system/"
-target = "/neuromorphic-computing/research/recognition/"
+target = "/neuromorphic-computing/research/"

@@ -17,7 +17,7 @@ aliases:
   - "/p/snn-library-benchmarks/"
 ---
 
-> **2026 Benchmark Update:** The original `snn-library-benchmarks` repository referenced below is archived as a historical snapshot. For active, community-maintained neuromorphic benchmarking and validation standards, explore our **[Benchmarks Software Guide](/neuromorphic-computing/software/benchmarks/)**, **NeuroBench**, and ONM's ongoing **[Open Convergence Infrastructure & Hardware Validation Checklists](/neuromorphic-computing/research/infrastructure/)** ([`communications#153`](https://github.com/open-neuromorphic/communications/issues/153)).
+> **2026 Benchmark Update:** The original `snn-library-benchmarks` repository referenced below is archived as a historical snapshot. For active, community-maintained neuromorphic benchmarking and validation standards, explore our **[Benchmarks Software Guide](/neuromorphic-computing/software/benchmarks/)**, **NeuroBench**, and ONM's ongoing **[Hardware Validation Checklists](/neuromorphic-computing/research/#active-workstreams)** ([`communications#153`](https://github.com/open-neuromorphic/communications/issues/153)).
 
 ## Introduction 
 

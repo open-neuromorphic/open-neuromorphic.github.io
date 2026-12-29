@@ -151,43 +151,23 @@ description = "Pitch research ideas, tutorials, talks, or Open Hardware demos ac
 
 [[main]]
 parent = "research"
-name = "Open Infrastructure"
-pageRef = "/neuromorphic-computing/research/infrastructure"
-weight = 4
-[main.params]
-slot = "primary"
-icon = "fas fa-layer-group"
-description = "Shared ontology, open FPGA access, validation checklists, IR pluralism, and Process as Provenance."
-
-[[main]]
-parent = "research"
-name = "Reviewing & Rubrics"
-pageRef = "/neuromorphic-computing/research/reviewing"
-weight = 5
-[main.params]
-slot = "secondary"
-icon = "fas fa-magnifying-glass"
-description = "Join cross-track triage stewards and future domain-anchored peer review."
-
-[[main]]
-parent = "research"
-name = "Recognition & Tracks"
-pageRef = "/neuromorphic-computing/research/recognition"
-weight = 6
-[main.params]
-slot = "secondary"
-icon = "fas fa-award"
-description = "Attribution today and planned badges for short papers, tutorials, and replications."
-
-[[main]]
-parent = "research"
 name = "Outputs & Pilots"
 pageRef = "/neuromorphic-computing/research/papers"
-weight = 7
+weight = 4
 [main.params]
 slot = "secondary"
 icon = "fas fa-book-open"
 description = "Research briefings, pilot outputs, and upcoming reviewed track publications."
+
+[[main]]
+parent = "research"
+name = "Join as a Reviewer"
+pageRef = "/volunteer-opportunities/research-reviewer-onr"
+weight = 5
+[main.params]
+slot = "secondary"
+icon = "fas fa-magnifying-glass"
+description = "Help triage proposals, moderate discussions, and review open checklists."
 
 [[main]]
 name = "Blog"
