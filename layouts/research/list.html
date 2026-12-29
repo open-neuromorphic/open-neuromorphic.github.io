@@ -36,37 +36,103 @@
           </div>
         </div>
 
-        <div id="active-workstreams" class="mt-12 rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-6 shadow-sm">
-          <h2 class="text-2xl font-bold mb-2">ONR 2.0 Workstreams &amp; Open Tickets</h2>
-          <p class="text-sm text-gray-600 dark:text-gray-300 mb-5">
-            What is live today, what is still a work in progress, and where each infrastructure, review, rubric, and publication-track effort is tracked openly on GitHub and Discord:
+        <div id="active-workstreams" class="mt-12">
+          <h2 class="text-3xl font-bold mb-2">ONR 2.0 Workstreams</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">
+            What is live today, what is still in progress, and the open tickets behind each track.
           </p>
-          <ul class="space-y-4 text-sm text-text dark:text-darkmode-text leading-relaxed list-disc pl-5">
-            <li>
-              <strong>Research Discovery &amp; Briefings</strong> ({{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}):
-              New open-license research publications (<code>CC BY</code>, <code>CC BY-SA</code>, <code>CC0</code>; excludes <code>NC</code>, <code>ND</code>, and default arXiv non-exclusive licenses) are posted to <code>#❄️・research-feed</code> so the community can vote with <code>🔥</code> and start 24-hour threads in <code>#🧊・research</code>. We aggregate the top-voted papers into weekly 60-second video briefings (<code>#Shorts</code>) shared across YouTube, LinkedIn, and Bluesky. <em>Tip for authors:</em> select <code>CC BY 4.0</code> on arXiv/Zenodo so your work can be shared.
-            </li>
-            <li>
-              <strong>Collaborate &amp; Pitch an Idea</strong> ({{ partial "components/badge-pill.html" (dict "label" "WIP" "tone" "amber") }}):
-              Two-tier public intake workflow is still rolling out: early ideas and matchmaking on Discord (<code>#⭐・research-collaborations</code> rolling out; <code>#🧊・research</code> is always open) and structured ~500-word proposals via <a href="https://github.com/open-neuromorphic/communications/issues" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">open-neuromorphic/communications issues</a>. Routes ideas across Research, Education, Social Media, Events &amp; Showcase, and Directories &amp; Mission Board. Please avoid posting confidential/NDA manuscripts publicly — email <a href="mailto:openneuromorphic+contact@gmail.com" class="text-primary-strong dark:text-darkmode-primary hover:underline">openneuromorphic+contact@gmail.com</a> for private inquiries.
-            </li>
-            <li>
-              <strong>Open Convergence Infrastructure &amp; Standards</strong> ({{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}):
-              Shared neuromorphic ontology and taxonomy (<code>RDF</code>, <code>SKOS</code>, <code>PROV-O</code> — <a href="https://github.com/open-neuromorphic/communications/issues/167" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">communications#167</a>, <a href="https://github.com/open-neuromorphic/communications/issues/154" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#154</a>), Open Hardware &amp; FPGA Showcase calls for 15–45 min <code>CC BY</code> walkthroughs (<a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a>), and governed benchmarking and validation checklists (NeuroBench, wall-plug vs. host/idle energy, COI disclosures — <a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>). Discuss in <code>#⚗️・research-dev</code>, <code>#🏷️・taxonomy-dev</code>, and <code>#⚒️・hardware-software-curation</code>.
-            </li>
-            <li>
-              <strong>Reviewing &amp; Triage Stewards</strong> ({{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}):
-              Volunteer stewards triage <code>#⭐・research-collaborations</code> and GitHub proposals (~48–72h), moderate 24-hour threads in <code>#🧊・research</code>, and review validation checklists (<a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>, <a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a>). No OpenReview profile required — see the {{ with site.GetPage "volunteer-opportunities/research-reviewer-onr" }}<a href="{{ .RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">Research Reviewer role</a>{{ else }}Research Reviewer role{{ end }} and ask to join <code>#onm-research-reviewers</code>.
-            </li>
-            <li>
-              <strong>Review Criteria &amp; Progressive Rubrics</strong> ({{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}):
-              Welcomes empirical SNN work, descriptive biology, ontologies, replications, null/negative results, and open hardware demos. Emphasizes checklist-first transparency (<a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">communications#153</a>), permissive licensing matching the {{ with site.GetPage "about/governance/open-definition" }}<a href="{{ .RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">ONM Open Definition</a>{{ else }}ONM Open Definition{{ end }}, and an evolving 1–5 rubric covering goal clarity, literature grounding, soundness, reproducibility, and community value.
-            </li>
-            <li>
-              <strong>Recognition, Attribution &amp; Future Tracks</strong> ({{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}):
-              The premature &ldquo;ONM Community Approved&rdquo; badge from October 2025 is retired. Today contributors are credited across contributor profiles, guides, Blog, Workshops, Student Talks, and weekly Shorts. Future tracks in design cover Short Papers (~6 pages), Peer-Reviewed Tutorials &amp; Open Hardware Demos, Reproducibility &amp; Null Result Notes, and Meta-Neuromorphic Perspectives (1–2 pages), with <code>ORCID</code>/<code>CRediT</code> roles and <code>Zenodo</code> DOIs for Process as Provenance (<code>PaP</code>) in exploration.
-            </li>
-          </ul>
+
+          <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light divide-y divide-border/70 dark:divide-darkmode-border/70 shadow-sm overflow-hidden">
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Research Discovery &amp; Briefings</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Sharing new open-license publications so the community can vote and discuss them.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Daily <code>#❄️・research-feed</code> posts for CC BY, CC BY-SA, and CC0 papers (no NC/ND/default arXiv).</li>
+                <li>Vote with 🔥 to start 24-hour threads in <code>#🧊・research</code>; top papers become weekly 60-second Shorts.</li>
+                <li>Authors: choose CC BY 4.0 on arXiv/Zenodo so your work can be shared.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Collaborate &amp; Pitch an Idea</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "WIP" "tone" "amber") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Two-tier public intake workflow currently rolling out across ONM tracks.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Early ideas on Discord (<code>#⭐・research-collaborations</code> rolling out; <code>#🧊・research</code> is open).</li>
+                <li>Structured proposals via <a href="https://github.com/open-neuromorphic/communications/issues" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">communications issues</a> (~500 words max).</li>
+                <li>Keep confidential or NDA work private — email <a href="mailto:openneuromorphic+contact@gmail.com" class="text-primary-strong dark:text-darkmode-primary hover:underline">openneuromorphic+contact@gmail.com</a>.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Open Convergence Infrastructure &amp; Standards</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Working groups tracked openly on GitHub and in <code>#⚗️・research-dev</code>, <code>#🏷️・taxonomy-dev</code>, and <code>#⚒️・hardware-software-curation</code>.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Shared neuromorphic ontology &amp; taxonomy (RDF, SKOS, PROV-O) — <a href="https://github.com/open-neuromorphic/communications/issues/167" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#167</a>, <a href="https://github.com/open-neuromorphic/communications/issues/154" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#154</a></li>
+                <li>Open Hardware &amp; FPGA Showcase (15–45 min CC BY walkthroughs) — <a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a></li>
+                <li>Benchmarking &amp; hardware validation checklists (NeuroBench, energy, COI) — <a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a></li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Reviewing &amp; Triage Stewards</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Volunteer stewards keep discussions constructive and route proposals (~48–72h).
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Moderate <code>#🧊・research</code> threads and review checklists (<a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>, <a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a>).</li>
+                <li>No OpenReview profile required — see the {{ with site.GetPage "volunteer-opportunities/research-reviewer-onr" }}<a href="{{ .RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">Research Reviewer role</a>{{ else }}Research Reviewer role{{ end }} to join <code>#onm-research-reviewers</code>.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Review Criteria &amp; Progressive Rubrics</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Checklist-first transparency (<a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>) aligned with the {{ with site.GetPage "about/governance/open-definition" }}<a href="{{ .RelPermalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">ONM Open Definition</a>{{ else }}ONM Open Definition{{ end }}.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Covers empirical SNN work, descriptive biology, ontologies, replications, null results, and open hardware.</li>
+                <li>Evolving 1–5 rubric: clarity, grounding, soundness, reproducibility, and community value.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark">Recognition, Attribution &amp; Future Tracks</h3>
+                {{ partial "components/badge-pill.html" (dict "label" "In Design" "tone" "indigo") }}
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                The October 2025 &ldquo;ONM Community Approved&rdquo; badge is retired.
+              </p>
+              <ul class="space-y-1.5 text-sm text-text dark:text-darkmode-text list-disc pl-5">
+                <li>Credited today across contributor profiles, guides, Blog, Workshops, Student Talks, and Shorts.</li>
+                <li>Planned tracks: Short Papers, Tutorials &amp; Open Hardware Demos, Replication/Null Notes, and Meta-Notes.</li>
+                <li>Exploring ORCID/CRediT roles and Zenodo DOIs for Process as Provenance (PaP).</li>
+              </ul>
+            </div>
+
+          </div>
         </div>
 
         {{ $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 3 }}
