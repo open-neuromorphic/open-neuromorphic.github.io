@@ -175,3 +175,11 @@ slug = "university-of-sussex"
 name = "University of Sussex"
 kind = "university"
 website = "https://www.sussex.ac.uk/"
+
+[[organizations]]
+slug = "university-of-tennessee-knoxville"
+name = "University of Tennessee, Knoxville"
+kind = "university"
+aliases = ["UTK", "TENNLab"]
+website = "https://www.utk.edu/"
+
