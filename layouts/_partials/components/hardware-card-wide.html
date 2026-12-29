@@ -6,7 +6,7 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
 {{ $orgName := $item.org_name }}
 {{ $hasSpecs := or (ne $item.neurons "") (ne $item.synapses "") (ne $item.power "") (ne $item.software "") }}
 
-<article class="content-panel hardware-card p-5 sm:p-6 hover:shadow-md hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-all duration-200">
+<article class="content-panel hardware-card{{ if $item.open_hardware }} hardware-card--open{{ end }} p-5 sm:p-6 hover:shadow-md{{ if not $item.open_hardware }} hover:border-primary/40 dark:hover:border-darkmode-primary/40{{ end }} transition-all duration-200">
   <div class="flex flex-col sm:flex-row items-start gap-5">
     <div class="flex-shrink-0 w-full sm:w-32 md:w-36">
       <a href="{{ $page.RelPermalink }}" class="hardware-card__media block rounded-lg overflow-hidden border border-border/70 dark:border-white/10 bg-white dark:bg-gray-900/70 p-2 aspect-[4/3] flex items-center justify-center">
@@ -51,7 +51,10 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
           {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
         {{ end }}
         {{ if $item.open_hardware }}
-          {{ partial "components/badge-pill.html" (dict "label" (printf "Open HW (%s)" ($item.license | default "Verified")) "tone" "emerald") }}
+          <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300/80 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-500/40">
+            {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-85") }}
+            <span>Open HW · {{ $item.license | default "Verified" }}</span>
+          </span>
         {{ end }}
         {{ if $item.chip_type_raw }}
           {{ partial "components/badge-pill.html" (dict "label" $item.chip_type_raw "tone" "indigo") }}

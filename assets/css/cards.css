@@ -117,6 +117,30 @@
     contain-intrinsic-size: auto 220px;
   }
 
+  .hardware-card--open {
+    border-left: 4px solid #10b981;
+    border-color: color-mix(in srgb, #10b981 32%, transparent);
+    border-left-color: #10b981;
+    background-image: linear-gradient(125deg, color-mix(in srgb, #10b981 7%, transparent) 0%, transparent 45%);
+
+    &:hover {
+      border-color: color-mix(in srgb, #10b981 60%, transparent);
+      border-left-color: #10b981;
+      box-shadow: 0 8px 24px -10px color-mix(in srgb, #10b981 30%, transparent);
+    }
+  }
+
+  .dark .hardware-card--open {
+    border-left-color: #34d399;
+    border-color: color-mix(in srgb, #34d399 28%, transparent);
+    background-image: linear-gradient(125deg, color-mix(in srgb, #34d399 9%, transparent) 0%, transparent 48%);
+
+    &:hover {
+      border-color: color-mix(in srgb, #34d399 55%, transparent);
+      border-left-color: #34d399;
+    }
+  }
+
   .hardware-card-wide-link {
     @apply card-surface-interactive p-4;
     text-decoration: none !important;
