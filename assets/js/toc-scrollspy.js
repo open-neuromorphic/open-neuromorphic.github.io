@@ -50,15 +50,9 @@ const initTocScrollspy = () => {
   };
 
   const headerEl = document.querySelector("header");
-  const filterPanelEl = document.querySelector(".filter-panel-glow");
-  const filterTop = filterPanelEl
-    ? (parseFloat(window.getComputedStyle(filterPanelEl).top) || 96) : 96;
 
   const getTriggerY = () => {
     const h = headerEl ? headerEl.getBoundingClientRect().height : 80;
-    if (filterPanelEl && isVisible(filterPanelEl)) {
-      return Math.max(h + 48, filterTop + filterPanelEl.offsetHeight + 40);
-    }
     return h + 48;
   };
 

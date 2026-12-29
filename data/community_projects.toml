@@ -1,3 +1,17 @@
+# Extra Mission Board repositories and optional overrides for Collaboration Network
+# projects automatically imported from data/supporters.toml ([[foundational]]).
+#
+# Optional keys per [[projects]] entry:
+#   name             - Display name override (defaults to software guide title)
+#   slug             - Software guide folder slug under content/neuromorphic-computing/software/
+#   repo             - GitHub "owner/repo" override (required when slug is omitted)
+#   description      - Short summary override
+#   docs_url         - Official documentation URL override
+#   sponsor_url      - GitHub Sponsors or OpenCollective URL
+#   contributing_url - Direct CONTRIBUTING.md URL
+#   badge_label      - Optional custom badge text (e.g. "ONM Core")
+#   exclude          - Set true to suppress a supporters.toml entry from the board
+
 [[projects]]
 name = "AEStream"
 slug = "aestream"
@@ -35,10 +49,6 @@ name = "NIRTorch"
 slug = "nirtorch"
 
 [[projects]]
-name = "NIRViz"
-description = "NIR visualization for Python and CLI."
-
-[[projects]]
 name = "Norse"
 slug = "norse"
 
@@ -46,6 +56,7 @@ slug = "norse"
 name = "ONM Website"
 repo = "open-neuromorphic/open-neuromorphic.github.io"
 description = "The ONM community website."
+badge_label = "ONM Core"
 
 [[projects]]
 name = "SNN-MLIR"
@@ -54,10 +65,6 @@ slug = "snn-mlir"
 [[projects]]
 name = "snnTorch"
 slug = "snntorch"
-
-[[projects]]
-name = "Tonic"
-slug = "tonic"
 
 [[projects]]
 name = "Neuromorphic Drivers"

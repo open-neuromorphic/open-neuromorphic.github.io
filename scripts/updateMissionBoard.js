@@ -3,87 +3,167 @@
 require('dotenv').config();
 const fs = require('fs/promises');
 const path = require('path');
-const toml = require('@iarna/toml');
-const { fetchGithubAPI, runWithConcurrency, loadSoftwareRepos } = require('./lib/utils');
+const { fetchGithubAPI, runWithConcurrency } = require('./lib/utils');
+const {
+  MAX_ISSUES_PER_REPO,
+  resolveMissionBoardProjects,
+  fetchOpenNonPrIssues,
+  summarizeRepoIssues,
+  extractRepoMeta,
+} = require('./lib/missionBoard');
 
 const ROOT = process.cwd();
-const TOML_PATH = path.join(ROOT, 'data', 'community_projects.toml');
-const OUTPUT_JSON_PATH = path.join(ROOT, 'data', 'fetched_issues.json');
 const GITHUB_TOKEN = process.env.PAT_FOR_ISSUES || process.env.GITHUB_TOKEN;
-const ALLOWED_TAGS = new Set(['good first issue', 'documentation', 'bug', 'enhancement', 'testing']);
 const CONCURRENCY = 6;
 
-async function updateMissionBoard() {
-  if (!GITHUB_TOKEN) {
+const ISSUE_QUERIES = [
+  {
+    query: 'state=open&labels=good%20first%20issue&sort=updated&direction=desc',
+    targetCount: 8,
+    maxPages: 2,
+  },
+  {
+    query: 'state=open&labels=help%20wanted&sort=updated&direction=desc',
+    targetCount: 8,
+    maxPages: 2,
+  },
+  {
+    query: 'state=open&sort=created&direction=desc',
+    targetCount: 12,
+    maxPages: 3,
+  },
+];
+
+async function readJsonSafe(filePath, fallback) {
+  try {
+    return JSON.parse(await fs.readFile(filePath, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+async function fetchRepoData(repo, token, { fetcher = fetchGithubAPI, now = new Date() } = {}) {
+  const rawMeta = await fetcher(`https://api.github.com/repos/${repo}`, token);
+  if (!rawMeta) return null;
+
+  if (rawMeta.archived === true || rawMeta.has_issues === false) {
+    return {
+      issues: [],
+      meta: extractRepoMeta(rawMeta, repo, { gfiCount: 0, hwCount: 0 }),
+    };
+  }
+
+  const byNumber = new Map();
+  for (const cfg of ISSUE_QUERIES) {
+    const batch = await fetchOpenNonPrIssues(repo, cfg.query, token, {
+      targetCount: cfg.targetCount,
+      maxPages: cfg.maxPages,
+      perPage: 50,
+      fetcher,
+    });
+    for (const item of batch) {
+      if (item && item.number != null && !byNumber.has(item.number)) {
+        byNumber.set(item.number, item);
+      }
+    }
+  }
+
+  const summary = summarizeRepoIssues(Array.from(byNumber.values()), {
+    limit: MAX_ISSUES_PER_REPO,
+    now,
+  });
+
+  return {
+    issues: summary.issues,
+    meta: extractRepoMeta(rawMeta, repo, {
+      gfiCount: summary.gfi_count,
+      hwCount: summary.hw_count,
+    }),
+  };
+}
+
+async function updateMissionBoard({ root = ROOT, token = GITHUB_TOKEN } = {}) {
+  if (!token) {
     console.warn('Warning: Missing GITHUB_TOKEN / PAT_FOR_ISSUES; skipping mission board refresh.');
     return;
   }
-  const data = toml.parse(await fs.readFile(TOML_PATH, 'utf8'));
-  const softwareRepos = await loadSoftwareRepos(path.join(ROOT, 'content'));
 
-  let existingData = {};
-  try {
-    existingData = JSON.parse(await fs.readFile(OUTPUT_JSON_PATH, 'utf8'));
-  } catch {}
-  const existingByLower = new Map(Object.entries(existingData).map(([k, v]) => [k.toLowerCase(), v]));
+  const issuesPath = path.join(root, 'data', 'fetched_issues.json');
+  const metaPath = path.join(root, 'data', 'fetched_repo_meta.json');
+  const projects = await resolveMissionBoardProjects(root);
 
-  const projects = (data.projects || [])
-    .map((p) => {
-      if (!p) return null;
-      const repo = p.repo || (p.slug ? softwareRepos.get(p.slug) : null);
-      return repo ? { ...p, repo } : null;
-    })
-    .filter(Boolean);
+  const existingIssues = await readJsonSafe(issuesPath, {});
+  const existingIssuesByLower = new Map(
+    Object.entries(existingIssues || {}).map(([k, v]) => [k.toLowerCase(), v])
+  );
+  const existingMetaPayload = await readJsonSafe(metaPath, {});
+  const existingMetaByLower = new Map(
+    Object.entries((existingMetaPayload && existingMetaPayload.repos) || {})
+      .map(([k, v]) => [k.toLowerCase(), v])
+  );
 
-  const results = new Map();
+  const issueResults = new Map();
+  const metaResults = new Map();
+  const now = new Date();
   let rateLimited = false;
 
   await runWithConcurrency(projects, CONCURRENCY, async (project) => {
-    const cached = existingByLower.get(project.repo.toLowerCase());
+    const repoKey = project.repo.toLowerCase();
+    const cachedIssues = existingIssuesByLower.get(repoKey);
+    const cachedMeta = existingMetaByLower.get(repoKey);
+
     if (rateLimited) {
-      if (cached) results.set(project.repo, cached);
+      if (cachedIssues !== undefined) issueResults.set(project.repo, cachedIssues);
+      if (cachedMeta !== undefined) metaResults.set(project.repo, cachedMeta);
       return;
     }
-    console.log(`- Fetching issues for ${project.repo}...`);
+
+    console.log(`- Fetching metadata and issues for ${project.repo}...`);
     try {
-      let issues = await fetchGithubAPI(
-        `https://api.github.com/repos/${project.repo}/issues?state=open&sort=created&direction=desc&per_page=15&labels=help%20wanted`,
-        GITHUB_TOKEN
-      );
-      let filtered = (issues || []).filter((i) => !i.pull_request);
-      if (filtered.length === 0) {
-        issues = await fetchGithubAPI(
-          `https://api.github.com/repos/${project.repo}/issues?state=open&sort=created&direction=desc&per_page=15`,
-          GITHUB_TOKEN
-        );
-        filtered = (issues || []).filter((i) => !i.pull_request);
+      const result = await fetchRepoData(project.repo, token, { now });
+      if (!result) {
+        console.warn(`Warning: repository not found or inaccessible: ${project.repo}`);
+        if (cachedIssues !== undefined) issueResults.set(project.repo, cachedIssues);
+        if (cachedMeta !== undefined) metaResults.set(project.repo, cachedMeta);
+        return;
       }
-      results.set(project.repo, filtered.slice(0, 3).map((i) => ({
-        title: i.title,
-        url: i.html_url,
-        tags: i.labels.map((l) => l.name.toLowerCase()).filter((n) => ALLOWED_TAGS.has(n)),
-      })));
-    } catch (e) {
-      if (e.isRateLimit) {
+      issueResults.set(project.repo, result.issues);
+      metaResults.set(project.repo, result.meta);
+    } catch (err) {
+      if (err.isRateLimit) {
         rateLimited = true;
-        console.warn(`Rate limit reached on ${project.repo}; preserving cached issues for remaining repos.`);
+        console.warn(`Rate limit reached on ${project.repo}; preserving cached data for remaining repos.`);
       } else {
-        console.error(`Failed ${project.repo}:`, e.message);
+        console.error(`Failed ${project.repo}:`, err.message);
       }
-      if (cached) results.set(project.repo, cached);
+      if (cachedIssues !== undefined) issueResults.set(project.repo, cachedIssues);
+      if (cachedMeta !== undefined) metaResults.set(project.repo, cachedMeta);
     }
   });
 
   const fetchedData = {};
+  const reposMeta = {};
   for (const project of projects) {
-    if (results.has(project.repo)) fetchedData[project.repo] = results.get(project.repo);
+    if (issueResults.has(project.repo)) fetchedData[project.repo] = issueResults.get(project.repo);
+    if (metaResults.has(project.repo)) reposMeta[project.repo] = metaResults.get(project.repo);
   }
 
-  await fs.writeFile(OUTPUT_JSON_PATH, `${JSON.stringify(fetchedData, null, 2)}\n`);
-  console.log('Mission board updated.');
+  const metaPayload = {
+    generated_at: now.toISOString(),
+    repos: reposMeta,
+  };
+
+  await fs.mkdir(path.dirname(issuesPath), { recursive: true });
+  await fs.writeFile(issuesPath, `${JSON.stringify(fetchedData, null, 2)}\n`);
+  await fs.writeFile(metaPath, `${JSON.stringify(metaPayload, null, 2)}\n`);
+  console.log(`Mission board updated (${Object.keys(fetchedData).length} repos).`);
 }
 
-updateMissionBoard().catch((e) => {
-  console.error('Error updating mission board:', e);
-  process.exit(1);
-});
+if (require.main === module) {
+  updateMissionBoard().catch((e) => {
+    console.error('Error updating mission board:', e);
+    process.exit(1);
+  });
+}
+
+module.exports = { fetchRepoData, updateMissionBoard };

@@ -168,6 +168,7 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
     { name: 'software', route: `${basePath}neuromorphic-computing/software/` },
     { name: 'contributors', route: `${basePath}contributors/`, action: 'contributors' },
     { name: 'workshops-list', route: `${basePath}workshops/`, action: 'workshops' },
+    { name: 'mission-board', route: `${basePath}getting-involved/solving-neuromorphic-computings-key-challenges/`, action: 'mission-board' },
   ];
   if (lightboxRel) checks.push({ name: 'lightbox', route: `${basePath}${lightboxRel}`, action: 'lightbox' });
   if (workshopRel) checks.push({ name: 'workshop', route: `${basePath}${workshopRel}` });
@@ -308,6 +309,59 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
           && afterFilter.search.includes('layer=layer-01') && afterReset === initialCards;
         detail.workshopsFilter = { ok: workshopsFilterOk, initialCards, afterFilter, afterReset };
         if (!workshopsFilterOk) record('workshops-filter', JSON.stringify(detail.workshopsFilter));
+      } else if (check.action === 'mission-board') {
+        await page.waitForSelector('#mission-board-directory', { timeout: 5000 });
+        await page.waitForSelector('#mission-board-controls', { timeout: 5000 });
+        const initialCards = await page.evaluate(
+          () => document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length
+        );
+        await page.click('#mission-board-controls [data-mission-scope="collab"]');
+        const afterScope = await page.evaluate(() => {
+          const visible = Array.from(
+            document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)')
+          );
+          return {
+            count: visible.length,
+            allCollab: visible.every((el) => el.dataset.collab === 'true'),
+            clearVisible: !document.getElementById('mission-clear-btn')?.classList.contains('hidden'),
+            search: window.location.search,
+          };
+        });
+        await page.click('#mission-clear-btn');
+        const afterScopeReset = await page.evaluate(() => ({
+          count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+          search: window.location.search,
+        }));
+        const firstTagBtn = await page.$('#mission-tag-filters [data-mission-tag]');
+        let tagFilterOk = true;
+        if (firstTagBtn) {
+          await firstTagBtn.click();
+          const afterTag = await page.evaluate(() => ({
+            count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+            clearVisible: !document.getElementById('mission-clear-btn')?.classList.contains('hidden'),
+            search: window.location.search,
+          }));
+          await page.click('#mission-clear-btn');
+          const afterTagReset = await page.evaluate(() => ({
+            count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+            search: window.location.search,
+          }));
+          tagFilterOk = afterTag.count > 0 && afterTag.clearVisible
+            && afterTag.search.includes('tag=')
+            && afterTagReset.count === initialCards
+            && !afterTagReset.search.includes('tag=');
+        }
+        const missionOk = initialCards > 0
+          && afterScope.count > 0
+          && afterScope.count <= initialCards
+          && afterScope.allCollab
+          && afterScope.clearVisible
+          && afterScope.search.includes('scope=collab')
+          && afterScopeReset.count === initialCards
+          && !afterScopeReset.search.includes('scope=')
+          && tagFilterOk;
+        detail.missionBoard = { ok: missionOk, initialCards, afterScope, afterScopeReset, tagFilterOk };
+        if (!missionOk) record('mission-board-filter', JSON.stringify(detail.missionBoard));
       } else if (check.action === 'lightbox') {
         await page.waitForSelector('.glightbox', { timeout: 5000 });
         await page.evaluate(async () => {

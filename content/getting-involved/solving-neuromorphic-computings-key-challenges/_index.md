@@ -1,35 +1,41 @@
 ---
 title: "Solving Neuromorphic Computing's Key Challenges"
-description: "Join a community-led effort to solve key challenges in neuromorphic computing. This mission board highlights high-impact projects where your open-source contributions can accelerate the entire field."
+description: "Explore open-source neuromorphic issues, good first tasks, and Collaboration Network repositories. Filter by skill or language, star tools, and contribute."
 layout: "community-projects"
 image: abstract-6099214_1920.jpg
 maintainers:
   - "justin-riddiough"
 ---
 
-Welcome to the Open Neuromorphic Mission Board! The progress of neuromorphic computing is propelled by a vibrant open-source community, but it also faces key challenges in software, interoperability, and tooling. This board is a community-curated list of high-impact challenges where your contributions can make a real difference.
-
-By tackling these issues, you can help support vital open-source tools, prevent maintainer burnout, and directly contribute to the future of the field.
+Welcome to the Open Neuromorphic Mission Board. Browse open-source tasks synced
+daily from Collaboration Network partner repositories and community tools, filter
+by skill or language, or star repositories you rely on to support maintainers.
 
 {{< details summary="Project Maintainers: Add Your Project's Tasks" >}}
-Are you a maintainer in the neuromorphic ecosystem? We invite you to connect with us to feature your project's tasks and guide community contributions. This board is automatically updated daily to reflect the latest open issues from participating projects. Here’s how you can get involved:
+Are you a maintainer of an open-source neuromorphic tool? Joining the
+[Open Neuromorphic Collaboration Network](/supporters/) automatically connects
+your repository to the Mission Board, our Software Guide promo widgets, and
+weekly community digests.
 
-#### Step 1: Tag Your GitHub Issues
-Our automated system uses a priority-based approach to select issues for this board.
+#### Step 1: Join the Collaboration Network
+Partner projects listed in `data/supporters.toml` are automatically tracked on
+this board, including when all labeled starter tasks are caught up so visitors
+can still explore your docs and star your repository.
 
--   **Primary Method (Recommended):** Add the `help wanted` label to issues you'd like to feature. The system will prioritize the three most recent open issues with this tag. This is the best way to signal that a task is aligned with our community's collaborative goals.
+#### Step 2: Label Actionable GitHub Issues
+Our daily sync fetches open non-PR issues and prioritizes contributor-friendly tasks:
 
--   **Fallback Method:** If a project has no open issues tagged with `help wanted`, the system will automatically select the three most recent open issues, regardless of their labels.
+- **Starter and Help Wanted Tags (Recommended):** Add `good first issue` or
+  `help wanted` (common aliases such as `good-first-issue`, `beginner-friendly`,
+  `help-wanted`, and `contributions welcome` are recognized automatically).
+- **Skill Tags:** Add `documentation`, `bug`, `enhancement`, or `testing` to
+  help contributors filter for tasks matching their background.
+- **Noise Filtering:** Pull requests, locked threads, stale/blocked items, and
+  security notices are filtered out automatically.
 
-While not required for selection, we still recommend using tags like `good first issue`, `documentation`, `bug`, `enhancement`, and `testing` to help contributors find tasks that match their skills.
-
-#### Step 2: Add Persistent Links (Optional)
-If you have important links like a **sponsorship page**, an **onboarding guide**, or other resources you'd like to feature permanently on your project's card, please reach out to us.
-
--   **Contact Us:** Message a **Core Leadership Team member** on our [Discord server](site-link:discord_invite) or email us at [openneuromorphic+contact@gmail.com](site-link:contact_email).
--   **Provide Links:** Let us know the title and URL for each link you want to add. We will add them to the `data/community_projects.toml` file for you.
-
-This ensures your project not only gets help with specific tasks but also directs community members to your key resources.
+#### Step 3: Add Optional Links (Docs, Sponsors, Contributing Guide)
+To feature a custom documentation URL, GitHub Sponsors page, or contributing
+guide on your project card, message a Core Leadership Team member on our
+[Discord server](site-link:discord_invite) or email
+[openneuromorphic+contact@gmail.com](site-link:contact_email).
 {{< /details >}}
-
-For real-time discussion and collaboration, join us on the [Open Neuromorphic Discord server](site-link:discord_invite).

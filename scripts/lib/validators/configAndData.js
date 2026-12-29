@@ -255,9 +255,49 @@ async function auditSupportersAndProjectsData(root, softwareSlugs, orgSlugs) {
   const projFile = path.join(root, 'data/community_projects.toml');
   if (await pathExists(projFile)) {
     const parsed = toml.parse(await fs.readFile(projFile, 'utf8'));
-    for (const proj of parsed.projects || []) {
-      if (proj && proj.slug && !softwareSlugs.has(proj.slug)) {
-        errors.push(['data/community_projects.toml', `unknown software slug ${JSON.stringify(proj.slug)}`]);
+    const repoFormatRe = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+    const seenSlugs = new Set();
+    const seenRepos = new Set();
+    for (const [idx, proj] of (parsed.projects || []).entries()) {
+      if (!proj || typeof proj !== 'object') {
+        errors.push(['data/community_projects.toml', `projects[${idx}] must be an object`]);
+        continue;
+      }
+      const slug = typeof proj.slug === 'string' ? proj.slug.trim() : '';
+      const repo = typeof proj.repo === 'string' ? proj.repo.trim() : '';
+      const isExcluded = proj.exclude === true;
+      if ('exclude' in proj && typeof proj.exclude !== 'boolean') {
+        errors.push(['data/community_projects.toml', `projects[${idx}].exclude must be a boolean`]);
+      }
+      if (slug) {
+        if (!softwareSlugs.has(slug)) {
+          errors.push(['data/community_projects.toml', `unknown software slug ${JSON.stringify(slug)}`]);
+        }
+        const slugKey = slug.toLowerCase();
+        if (seenSlugs.has(slugKey)) {
+          errors.push(['data/community_projects.toml', `duplicate project slug ${JSON.stringify(slug)}`]);
+        }
+        seenSlugs.add(slugKey);
+      }
+      if (repo) {
+        if (!repoFormatRe.test(repo)) {
+          errors.push(['data/community_projects.toml', `invalid repo format ${JSON.stringify(repo)} (expected "owner/repo")`]);
+        }
+        const repoKey = repo.toLowerCase();
+        if (seenRepos.has(repoKey)) {
+          errors.push(['data/community_projects.toml', `duplicate project repo ${JSON.stringify(repo)}`]);
+        }
+        seenRepos.add(repoKey);
+      }
+      if (!isExcluded && !slug && !repo) {
+        const label = proj.name ? ` (${proj.name})` : '';
+        errors.push(['data/community_projects.toml', `projects[${idx}]${label} requires at least one of slug or repo`]);
+      }
+      for (const urlField of ['docs_url', 'sponsor_url', 'contributing_url']) {
+        const rawUrl = proj[urlField];
+        if (rawUrl != null && String(rawUrl).trim() !== '' && !/^https?:\/\//i.test(String(rawUrl).trim())) {
+          errors.push(['data/community_projects.toml', `projects[${idx}].${urlField} must be an http(s) URL`]);
+        }
       }
     }
   }
