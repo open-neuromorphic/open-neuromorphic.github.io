@@ -7,15 +7,15 @@ status: "active"
 stewardship_target: "neuromorphic-computing/research"
 contributors:
   - slug: "michael-furlong"
-    role: "ONR Program Lead"
+    role: "Research Lead"
     since: "2026-10-01"
     active: true
   - slug: "raul-parada"
-    role: "Communications & Outreach"
+    role: "Comms Lead"
     since: "2026-10-01"
     active: true
   - slug: "justin-riddiough"
-    role: "Infrastructure & Program Operations"
+    role: "Infrastructure Lead"
     since: "2025-10-01"
     active: true
   - slug: "danny-rosen"
