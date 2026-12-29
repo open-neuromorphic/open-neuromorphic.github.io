@@ -392,7 +392,9 @@
     .contrib-filter-btn,
     .mission-star-btn,
     #mission-board-controls select,
-    #mission-board-controls input[type="search"] {
+    #mission-board-controls input[type="search"],
+    #hardware-filter-controls select,
+    #hardware-filter-controls input[type="search"] {
       min-block-size: 44px;
     }
 

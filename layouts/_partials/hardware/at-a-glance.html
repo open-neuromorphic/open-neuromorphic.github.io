@@ -1,0 +1,187 @@
+{{/* INPUT CONTRACT
+. (Page) required — neuromorphic-hardware Page
+*/}}
+{{ $page := . }}
+{{ $slug := partial "helpers/page-slug.html" $page }}
+{{ $hw := partialCached "logic/get-sorted-hardware.html" $page }}
+{{ $item := dict }}
+{{ range $hw.items }}
+  {{ if eq .slug $slug }}
+    {{ $item = . }}
+  {{ end }}
+{{ end }}
+
+{{ $productName := $item.product_name | default ($page.Params.product_name | default $page.Title) }}
+{{ $org := $item.org | default (partial "helpers/resolve-organization.html" (dict "slug" ($page.Params.org_slug | default "") "page_org" $page.Params.organization)) }}
+{{ $image := $page.Params.image }}
+{{ $productUrl := $org.product_page_link | default "" }}
+{{ $orgWebsite := $org.website | default "" }}
+{{ $showOrgBtn := and (ne $orgWebsite "") (ne $orgWebsite $productUrl) }}
+{{ $trackProject := $page.Params.org_slug | default $slug }}
+
+<div class="content-panel p-6 shadow-lg">
+  {{ if $image }}
+    {{ $img := partial "helpers/resolve-image.html" (dict "src" $image "ctx" $page "command" "Fit" "size" "400x260 webp Lanczos") }}
+    {{ if $img.found }}
+      <div class="p-3 bg-white dark:bg-gray-900/70 border border-border/60 dark:border-white/10 rounded-lg mb-4 flex justify-center">
+        <img src="{{ $img.url }}" alt="{{ $productName }}"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="max-h-40 w-auto h-auto object-contain rounded-sm">
+      </div>
+    {{ end }}
+  {{ end }}
+
+  <h2 class="text-2xl font-bold text-center text-dark dark:text-darkmode-dark mb-2.5">{{ $productName }}</h2>
+
+  {{ if or (ne $item.status_key "unknown") $item.chip_type_raw $item.on_chip_learning $item.fpga_mentioned }}
+    <div class="flex flex-wrap gap-1.5 justify-center mb-4">
+      {{ if and $item.status_key (ne $item.status_key "unknown") }}
+        {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
+      {{ end }}
+      {{ with $item.chip_type_raw }}
+        {{ partial "components/badge-pill.html" (dict "label" . "tone" "indigo") }}
+      {{ end }}
+      {{ if $item.on_chip_learning }}
+        {{ partial "components/badge-pill.html" (dict "label" "On-Chip Learning" "tone" "purple") }}
+      {{ end }}
+      {{ if $item.fpga_mentioned }}
+        {{ partial "components/badge-pill.html" (dict "label" "FPGA / RTL" "tone" "slate") }}
+      {{ end }}
+    </div>
+  {{ end }}
+
+  {{ if or $productUrl $showOrgBtn }}
+    <div class="grid {{ if and $productUrl $showOrgBtn }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
+      {{ with $productUrl }}
+        <a href="{{ . }}" target="_blank" rel="noopener" data-track-surface="hardware_product_page" data-track-project="{{ $trackProject }}" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-3 flex items-center justify-center !no-underline">
+          <span>Product Page</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 w-3 h-3") }}
+        </a>
+      {{ end }}
+      {{ if $showOrgBtn }}
+        <a href="{{ $orgWebsite }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $trackProject }}" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-3 flex items-center justify-center !no-underline">
+          <span>Organization</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5 w-3 h-3") }}
+        </a>
+      {{ end }}
+    </div>
+  {{ end }}
+
+  <div class="border-t border-border dark:border-darkmode-border pt-4">
+    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Specifications At A Glance</h3>
+    <dl class="text-sm text-text dark:text-darkmode-text space-y-2 m-0">
+      {{ if and $item.release_year_label (ne $item.release_year_label "Undated") }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Release Year</dt>
+          <dd class="text-right tabular-nums m-0">{{ $item.release_year_label }}</dd>
+        </div>
+      {{ end }}
+      {{ if and $item.status_key (ne $item.status_key "unknown") }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Status</dt>
+          <dd class="text-right m-0">{{ $item.status_label }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.chip_type_raw }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Chip Type</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.neurons }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Neurons</dt>
+          <dd class="text-right tabular-nums m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.synapses }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Synapses</dt>
+          <dd class="text-right tabular-nums m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.weight_bits }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Weight Bits</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.activation_bits }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Activation Bits</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ if $item.on_chip_learning }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">On-Chip Learning</dt>
+          <dd class="text-right m-0">{{ $item.on_chip_learning_label | default "Yes" }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.power }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Power</dt>
+          <dd class="text-right tabular-nums m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.interfaces }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Interfaces</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.software }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Software</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+      {{ with $item.applications }}
+        <div class="flex justify-between items-start gap-3">
+          <dt class="font-semibold shrink-0 text-dark dark:text-darkmode-dark">Applications</dt>
+          <dd class="text-right m-0">{{ . }}</dd>
+        </div>
+      {{ end }}
+    </dl>
+  </div>
+
+  {{ if or $org.name $org.org_logo $org.linkedin $org.twitter $org.wikipedia }}
+    <div class="border-t border-border dark:border-darkmode-border pt-4 mt-4">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Developed By</h3>
+      <div class="flex items-center gap-3">
+        {{ if $org.org_logo }}
+          <div class="bg-white p-1.5 rounded-md border border-border/60 dark:border-white/10 shrink-0">
+            {{ partial "image.html" (dict "src" $org.org_logo "ctx" $page "alt" ($org.name | default $productName) "class" "max-h-10 w-auto object-contain" "size" "140x") }}
+          </div>
+        {{ end }}
+        <div class="min-w-0 flex-1">
+          {{ $label := cond (ne $org.group_name "") (printf "%s at %s" $org.group_name $org.name) $org.name }}
+          {{ if $org.website }}
+            <p class="text-sm font-bold leading-snug mb-1">
+              <a href="{{ $org.website }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $trackProject }}" class="styled-link">{{ $label }}</a>
+            </p>
+          {{ else if $label }}
+            <p class="text-sm font-bold leading-snug text-dark dark:text-darkmode-dark mb-1">{{ $label }}</p>
+          {{ end }}
+          {{ if or $org.linkedin $org.twitter $org.wikipedia }}
+            <div class="flex flex-wrap items-center gap-2.5 text-xs text-gray-600 dark:text-gray-400">
+              {{ with $org.linkedin }}
+                <a href="{{ . }}" target="_blank" rel="noopener" aria-label="{{ $org.name }} on LinkedIn" class="hover:text-primary-strong dark:hover:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "brands" "name" "linkedin" "class" "w-3.5 h-3.5") }}
+                </a>
+              {{ end }}
+              {{ with $org.twitter }}
+                <a href="{{ . }}" target="_blank" rel="noopener" aria-label="{{ $org.name }} on X" class="hover:text-primary-strong dark:hover:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "brands" "name" "x-twitter" "class" "w-3.5 h-3.5") }}
+                </a>
+              {{ end }}
+              {{ with $org.wikipedia }}
+                <a href="{{ . }}" target="_blank" rel="noopener" aria-label="{{ $org.name }} on Wikipedia" class="hover:text-primary-strong dark:hover:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "brands" "name" "wikipedia-w" "class" "w-3.5 h-3.5") }}
+                </a>
+              {{ end }}
+            </div>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  {{ end }}
+</div>
