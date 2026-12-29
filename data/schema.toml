@@ -7,7 +7,7 @@ organization_kinds = ["company", "university", "research-lab", "community", "gov
 stack_layers = ["layer-01", "layer-02", "layer-03", "layer-04"]
 hardware_availability = ["commercial", "research-access", "open-rtl", "academic-prototype", "discontinued"]
 hardware_openness = ["open-hardware", "source-available", "proprietary"]
-hardware_realization = ["fabricated-asic", "multi-chip-system", "fpga-rtl", "pre-silicon"]
+hardware_realization = ["fabricated-asic", "multi-chip-system", "fpga-rtl", "discrete-pcb", "pre-silicon"]
 
 [contributor_fields]
 person_keys = ["author", "maintainer", "maintainers"]

@@ -55,7 +55,7 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
 {{- $archLabels := dict "digital" "Digital" "mixed-signal" "Mixed-Signal" "analog" "Analog" "other" "Other" -}}
 {{- $availLabels := dict "commercial" "Commercial" "research-access" "Research Access" "open-rtl" "Open RTL / FPGA" "academic-prototype" "Prototype" "discontinued" "Discontinued" -}}
 {{- $availTones := dict "commercial" "emerald" "research-access" "indigo" "open-rtl" "purple" "academic-prototype" "slate" "discontinued" "red" -}}
-{{- $realLabels := dict "fabricated-asic" "Fabricated ASIC" "multi-chip-system" "Multi-Chip System" "fpga-rtl" "FPGA / RTL" "pre-silicon" "Pre-Silicon" -}}
+{{- $realLabels := dict "fabricated-asic" "Fabricated ASIC" "multi-chip-system" "Multi-Chip System" "fpga-rtl" "FPGA / RTL" "discrete-pcb" "Discrete PCB" "pre-silicon" "Pre-Silicon" -}}
 
 {{- range $page := $all_hardware -}}
   {{- $prod := $page.Params.product | default dict -}}

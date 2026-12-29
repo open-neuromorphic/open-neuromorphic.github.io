@@ -104,6 +104,14 @@ name = "Neural Adaptive Computing Laboratory (NAC Lab)"
 kind = "research-lab"
 
 [[organizations]]
+slug = "pulp-platform"
+name = "PULP Platform (ETH Zurich & University of Bologna)"
+kind = "research-lab"
+website = "https://pulp-platform.org/"
+twitter = "https://twitter.com/pulp_platform"
+wikipedia = "https://en.wikipedia.org/wiki/ETH_Zurich"
+
+[[organizations]]
 slug = "stanford"
 name = "Stanford University"
 kind = "university"
