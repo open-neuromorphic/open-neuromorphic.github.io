@@ -549,6 +549,46 @@
     background-color: #1c2833;
   }
 
+  .hub-comparison-table.hardware-comparison-table {
+    min-width: 960px;
+
+    thead th {
+      @apply px-2.5 py-3 text-[11px];
+    }
+
+    tbody th[scope="row"],
+    tbody td {
+      @apply px-2.5 py-2.5 text-xs sm:text-[13px] leading-snug;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #hardware-layout.is-table-view .hardware-layout__main {
+      grid-column: span 12 / span 12;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__aside {
+      grid-column: span 12 / span 12;
+      margin-top: 0;
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__og {
+      margin-bottom: 0;
+    }
+
+    #hardware-layout.is-table-view .hardware-layout__sticky {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+  }
+
   .glossary-card:target {
     @apply border-primary dark:border-darkmode-primary ring-2 ring-primary/30 dark:ring-darkmode-primary/35;
     scroll-margin-top: 6rem;

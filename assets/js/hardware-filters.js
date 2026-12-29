@@ -24,6 +24,7 @@ const initHardwareDirectory = () => {
   const cards = Array.from(grid.querySelectorAll('[data-hardware-card]'));
   if (!cards.length) return;
 
+  const layout = document.getElementById('hardware-layout');
   const tableWrap = document.getElementById('hardware-table-wrap');
   const tableBody = document.getElementById('hardware-table-body');
   const rows = tableBody ? Array.from(tableBody.querySelectorAll('[data-hardware-row]')) : [];
@@ -152,6 +153,9 @@ const initHardwareDirectory = () => {
 
   const updateView = (visibleCount) => {
     const showTable = activeView === 'table' && Boolean(tableWrap);
+    if (layout) {
+      layout.classList.toggle('is-table-view', showTable);
+    }
     viewButtons.forEach((btn) => {
       const isActive = btn.dataset.hardwareView === activeView;
       btn.classList.toggle('is-active', isActive);

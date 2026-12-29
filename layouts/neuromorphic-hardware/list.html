@@ -12,8 +12,8 @@
 
 <section class="section pt-8">
   <div class="container">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
-      <div class="lg:col-span-8 min-w-0">
+    <div id="hardware-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+      <div class="hardware-layout__main lg:col-span-8 min-w-0">
         <div class="content mb-6">
           {{ if .Content }}
             {{ .Content }}
@@ -185,7 +185,7 @@
           </ul>
 
           <div id="hardware-table-wrap" class="hidden hub-table-wrapper mb-6" tabindex="0" role="region" aria-label="Neuromorphic hardware specification comparison table">
-            <table class="hub-comparison-table">
+            <table class="hub-comparison-table hardware-comparison-table">
               <caption class="sr-only">
                 Sortable and filterable comparison of neuromorphic hardware systems across organization, lifecycle status, availability, architecture, license, scale, power, and release year.
               </caption>
@@ -221,7 +221,7 @@
                         {{ $item.product_name }}
                       </a>
                     </th>
-                    <td class="whitespace-nowrap">{{ $item.org_name | default "—" }}</td>
+                    <td class="min-w-[8.5rem] max-w-[12.5rem]">{{ $item.org_name | default "—" }}</td>
                     <td class="whitespace-nowrap">
                       {{ if ne $item.status_key "unknown" }}
                         {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
@@ -232,11 +232,11 @@
                         {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
                       {{ else }}—{{ end }}
                     </td>
-                    <td class="whitespace-nowrap">{{ $item.chip_type_raw | default "—" }}</td>
+                    <td class="min-w-[6rem] max-w-[9rem]">{{ $item.chip_type_raw | default "—" }}</td>
                     <td class="whitespace-nowrap">{{ $item.license | default "—" }}</td>
-                    <td class="tabular-nums whitespace-nowrap">{{ $item.neurons | default "—" }}</td>
-                    <td class="tabular-nums whitespace-nowrap">{{ $item.synapses | default "—" }}</td>
-                    <td class="tabular-nums whitespace-nowrap">{{ $item.power | default "—" }}</td>
+                    <td class="tabular-nums min-w-[5.5rem] max-w-[9.5rem]">{{ $item.neurons | default "—" }}</td>
+                    <td class="tabular-nums min-w-[6rem] max-w-[10.5rem]">{{ $item.synapses | default "—" }}</td>
+                    <td class="tabular-nums min-w-[6rem] max-w-[10.5rem]">{{ $item.power | default "—" }}</td>
                     <td class="tabular-nums whitespace-nowrap">{{ if ne $item.release_year_label "Undated" }}{{ $item.release_year_label }}{{ else }}—{{ end }}</td>
                   </tr>
                 {{ end }}
@@ -253,7 +253,7 @@
           </div>
         </div>
 
-        <div class="mt-12 mb-16">
+        <div class="mt-12 mb-8">
           {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid microchip"
           "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
@@ -264,11 +264,11 @@
         </div>
       </div>
 
-      <aside class="lg:col-span-4 mt-10 lg:mt-0">
-        <div class="mb-6">
+      <aside class="hardware-layout__aside lg:col-span-4 mt-10 lg:mt-0">
+        <div class="hardware-layout__og mb-6">
           {{ partial "components/og-preview.html" . }}
         </div>
-        <div class="sticky top-24 space-y-6">
+        <div class="hardware-layout__sticky lg:sticky lg:top-24 flex flex-col gap-6">
           {{ with site.GetPage "/neuromorphic-computing/software" }}
             <div class="content-panel p-5">
               <div class="flex items-center gap-2.5 mb-2">
