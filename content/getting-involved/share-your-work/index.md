@@ -8,51 +8,23 @@ aliases:
 
 Sharing your knowledge with the community is one of the most impactful ways to contribute. We are always looking for passionate individuals to present their work, lead a tutorial, or spark a discussion. You don't need to be a seasoned presenter—our team is here to handle the hosting logistics and support you every step of the way.
 
-## Pitch a Research Collaboration or Artifact (ONR 2.0)
+## How to Share Your Work
 
-Looking to share an idea, find collaborators, showcase open hardware or FPGA work, or get your research amplified? Start with **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/)**.
+We are currently building out a more structured proposal and intake process. For now, the best ways to reach us are on our [Discord server](site-link:discord_invite) or by email:
 
-### How ONR Supports Your Work Today
+-   **Discord:**
+    -   Share your ideas and start discussions in `#general` (or `#research-collaborations` for research collaborations).
+    -   Propose ONM-related activities, talks, or workshops in `#💫・contribution-ideas`.
+    -   For **Student Talks**, post in `#student-talks`.
+    -   Alternatively, send a direct message to a **Core Leadership Team** member.
+-   **Email:** Reach out directly to [openneuromorphic@gmail.com](mailto:openneuromorphic@gmail.com).
 
--   **Open-License Discovery & Weekly Briefings:** Daily `CC BY`, `CC BY-SA`, and `CC0` preprint discovery in `#❄️・research-feed` and weekly 60-second briefings on YouTube Shorts, LinkedIn, and Bluesky ([ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)).
--   **Two-Tier Collaboration Intake (WIP):** Early ideas on Discord or a ~500-word public proposal on GitHub ([`open-neuromorphic/communications`](https://github.com/open-neuromorphic/communications/issues)), routed across Research, Education, Media, Events, and Directories.
--   **Open Hardware & FPGA Showcase:** Share 15 to 45 minute `CC BY` lab walkthroughs or live workshops ([`communications#169`](https://github.com/open-neuromorphic/communications/issues/169)).
--   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)).
+### Tell Us About Your Idea
 
-### Ready to Pitch?
-
-Explore **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/#active-workstreams)**, or browse our [Blog](/blog/), [Workshops](/workshops/), [Student Talks](/neuromorphic-computing/student-talks/), [Hardware Guide](/neuromorphic-computing/hardware/), and [Software Guide](/neuromorphic-computing/software/).
-
-## Event Formats
-
-You can contribute by speaking or leading a session in one of our established formats:
-
--   ### Workshops
-    Lead a hands-on session or a deep-dive presentation on a specific neuromorphic tool, technology, or research area.
-
--   ### Student Talks
-    Present your ongoing research, a recently published paper, or a comprehensive literature review. This is a great platform for students and early-career researchers to gain experience and feedback. For more details, see the [Student Talks initiative page](/neuromorphic-computing/initiatives/student-talks-initiative/).
-
--   ### Hacking Hours
-    Join a live coding session as a guest to showcase a library, tackle a specific problem, or explore a new concept with the community.
-
-## How to Propose Your Talk or Session
-
-Getting started is easy. If you have a topic you're passionate about, we want to hear from you.
-
-1.  **Have an Idea:** Think about what you'd like to share. It could be your latest project, a tutorial you've developed, or a concept you find exciting.
-
-2.  **Reach Out to Us:** The best way to propose a session is on our [Discord server](site-link:discord_invite), but email is also a great option:
-    -   **Discord:**
-        -   For **Student Talks**, please post a message in the `#student-talks` channel.
-        -   For all other events like **Workshops** or **Hacking Hours**, use `#💫・contribution-ideas` or `#📅・event-coordination`.
-        -   Alternatively, you can send a direct message to a Core Leadership Team member.
-    -   **Email:** Send your proposal directly to [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com).
-
-3.  **Tell Us About Your Idea:** In your message, please include:
-    -   A brief title and description of your proposed talk/workshop.
-    -   The type of event you're interested in (Workshop, Student Talk, etc.).
-    -   A short bio of yourself.
+When you reach out, please include:
+-   A brief title and description of your idea, talk, or activity.
+-   What format or help you're interested in (e.g. workshop, talk, blog post, collaboration).
+-   A short bio or relevant links.
 
 ## Our Support For You
 
