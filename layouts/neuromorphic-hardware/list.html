@@ -31,9 +31,9 @@
               <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.total | default 0) }}</div>
               <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mt-0.5">Hardware Systems</div>
             </div>
-            <div class="content-panel p-3.5 text-center sm:text-left border-cyan-300/70 dark:border-cyan-500/35 bg-cyan-50/40 dark:bg-cyan-950/20">
-              <div class="text-xl sm:text-2xl font-extrabold text-cyan-700 dark:text-cyan-300 tabular-nums">{{ int ($counts.open_hardware | default 0) }}</div>
-              <div class="text-xs font-medium text-cyan-800/80 dark:text-cyan-200/80 mt-0.5">Open Hardware</div>
+            <div class="content-panel p-3.5 text-center sm:text-left border-sky-300/70 dark:border-sky-500/35 bg-sky-50/40 dark:bg-sky-950/20">
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-300 tabular-nums">{{ int ($counts.open_hardware | default 0) }}</div>
+              <div class="text-xs font-medium text-sky-800/80 dark:text-sky-200/80 mt-0.5">Open Hardware</div>
             </div>
             <div class="content-panel p-3.5 text-center sm:text-left">
               <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.released | default 0) }}</div>
@@ -216,7 +216,7 @@
                     data-year="{{ $item.release_year }}"
                     data-title="{{ $item.title_lower }}"
                     data-search="{{ $item.search_text }}">
-                    <th scope="row"{{ if $item.open_hardware }} class="border-l-4 border-l-cyan-500 dark:border-l-cyan-400"{{ end }}>
+                    <th scope="row"{{ if $item.open_hardware }} class="border-l-4 border-l-sky-500 dark:border-l-sky-400"{{ end }}>
                       <a href="{{ $item.page.RelPermalink }}" data-track-surface="hardware_table_detail" data-track-project="{{ $item.slug }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap">
                         {{ $item.product_name }}
                       </a>

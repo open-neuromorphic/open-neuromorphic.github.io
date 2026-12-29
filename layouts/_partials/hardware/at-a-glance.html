@@ -19,7 +19,7 @@
 {{ $showOrgBtn := and (ne $orgWebsite "") (ne $orgWebsite $productUrl) }}
 {{ $trackProject := $page.Params.org_slug | default $slug }}
 
-<div class="content-panel p-6 shadow-lg{{ if $item.open_hardware }} border-t-4 border-t-cyan-500 dark:border-t-cyan-400{{ end }}">
+<div class="content-panel p-6 shadow-lg{{ if $item.open_hardware }} border-t-4 border-t-sky-500 dark:border-t-sky-400{{ end }}">
   {{ if $image }}
     {{ $img := partial "helpers/resolve-image.html" (dict "src" $image "ctx" $page "command" "Fit" "size" "400x260 webp Lanczos") }}
     {{ if $img.found }}
@@ -37,7 +37,7 @@
         {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
       {{ end }}
       {{ if $item.open_hardware }}
-        <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-cyan-100 text-cyan-800 border border-cyan-300/80 dark:bg-cyan-900/50 dark:text-cyan-200 dark:border-cyan-500/40">
+        <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-sky-100 text-sky-800 border border-sky-300/80 dark:bg-sky-900/50 dark:text-sky-200 dark:border-sky-500/40">
           {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-85") }}
           <span>Open HW · {{ $item.license | default "Verified" }}</span>
         </span>
