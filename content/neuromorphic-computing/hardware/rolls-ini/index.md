@@ -30,6 +30,7 @@ summary: >-
   neuron/synapse circuits with added digital configuration logic for
   flexibility.
 title: ROLLS - INI
+lastmod: 2026-12-29
 ---
 
 The ROLLS chip implements key requirements for online learning and adaptive behavior in neuromorphic systems, with highly flexible digital configuration options.

@@ -19,6 +19,11 @@
           <div class="content mb-10">
             {{ .Content }}
           </div>
+          {{ if and .Lastmod (not .Lastmod.IsZero) }}
+            <p class="text-sm italic text-gray-600 dark:text-gray-400 mb-8">
+              Last updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}</time>.
+            </p>
+          {{ end }}
 
           {{ partial "shared/related-content.html" . }}
 

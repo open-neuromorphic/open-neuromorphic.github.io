@@ -32,6 +32,7 @@ summary: >-
   near-threshold operation down to 0.5V, enabling a 10x increase in neural
   simulation capacity per watt over SpiNNaker1.
 title: SpiNNaker 2 - University of Dresden
+lastmod: 2026-12-29
 ---
 
 SpiNNaker2 is the successor of the SpiNNaker (Spiking Neural Network Architecture) system developed at the University of Manchester. In contrast to SpiNNaker1, SpiNNaker2 extends beyond being a pure neuromorphic computing platform simulating spiking neural networks, and also supports traditional and event-based Deep Neural Networks (DNNs). 
