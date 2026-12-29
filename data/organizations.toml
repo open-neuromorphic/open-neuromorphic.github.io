@@ -104,6 +104,13 @@ name = "Neural Adaptive Computing Laboratory (NAC Lab)"
 kind = "research-lab"
 
 [[organizations]]
+slug = "oak-ridge-national-laboratory"
+name = "Oak Ridge National Laboratory"
+kind = "research-lab"
+aliases = ["ORNL"]
+website = "https://www.ornl.gov/"
+
+[[organizations]]
 slug = "pulp-platform"
 name = "PULP Platform (ETH Zurich & University of Bologna)"
 kind = "research-lab"
