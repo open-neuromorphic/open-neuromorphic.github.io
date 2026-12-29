@@ -51,7 +51,7 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
           {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
         {{ end }}
         {{ if $item.open_hardware }}
-          <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300/80 dark:bg-emerald-900/50 dark:text-emerald-200 dark:border-emerald-500/40">
+          <span class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[11px] bg-cyan-100 text-cyan-800 border border-cyan-300/80 dark:bg-cyan-900/50 dark:text-cyan-200 dark:border-cyan-500/40">
             {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-2.5 h-2.5 opacity-85") }}
             <span>Open HW · {{ $item.license | default "Verified" }}</span>
           </span>
