@@ -29,12 +29,12 @@ contributors:
 
 ## Key Activities
 
-- **Open-License Discovery & Weekly Briefings:** Daily permissive-license (`CC BY`, `CC BY-SA`, `CC0`) preprint discovery in `#❄️・research-feed`, 24-hour discussions in `#🧊・research`, and automated weekly video briefings across YouTube Shorts, LinkedIn, and Bluesky ([Discovery & Briefings](/neuromorphic-computing/research/dissemination/)).
-- **Collaborations & Open Hardware Access:** Two-tier intake via `#⭐・research-collaborations` and GitHub with multi-track routing across research, education, media, events, and the Open Hardware and FPGA Showcase ([Collaborate & Pitch](/neuromorphic-computing/research/collaborate/)).
+- **Open-License Discovery & Weekly Briefings:** Daily permissive-license (`CC BY`, `CC BY-SA`, `CC0`) preprint discovery in `#❄️・research-feed`, 24-hour discussions in `#🧊・research`, and automated weekly video briefings across YouTube Shorts, LinkedIn, and Bluesky ([ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)).
+- **Collaborations & Open Hardware Access (WIP):** Two-tier intake via `#⭐・research-collaborations` (rolling out) and GitHub with multi-track routing across research, education, media, events, and the Open Hardware and FPGA Showcase ([`communications#169`](https://github.com/open-neuromorphic/communications/issues/169)).
 - **Convergence Infrastructure & Standards:** Shared neuromorphic ontology ([`communications#167`](https://github.com/open-neuromorphic/communications/issues/167), [`#154`](https://github.com/open-neuromorphic/communications/issues/154)), Open Hardware & FPGA Showcase ([`#169`](https://github.com/open-neuromorphic/communications/issues/169)), vendor-neutral benchmarking and validation checklists ([`#153`](https://github.com/open-neuromorphic/communications/issues/153)), Process as Provenance (`PaP`), and OSPO-style continuity ([Active Workstreams](/neuromorphic-computing/research/#active-workstreams)).
 - **Leadership & Operations:** Research standards and rubrics led by [Michael Furlong](/contributors/michael-furlong/), outreach and communications led by [Raúl Parada](/contributors/raul-parada/), and web/automation infrastructure (`onm-research` in [ONM Ops Bots](https://github.com/open-neuromorphic/ops-bots)) supported by [Justin Riddiough](/contributors/justin-riddiough/).
 
 ## Get Involved
 
-- Visit the [Open Neuromorphic Research Hub](/neuromorphic-computing/research/) to explore [Discovery & Briefings](/neuromorphic-computing/research/dissemination/), [Collaborate & Pitch](/neuromorphic-computing/research/collaborate/), and [Active Workstreams & Open Tickets](/neuromorphic-computing/research/#active-workstreams).
+- Visit the [Open Neuromorphic Research Hub](/neuromorphic-computing/research/) to see all [ONR 2.0 Workstreams & Open Tickets](/neuromorphic-computing/research/#active-workstreams).
 - Explore the [Research Reviewer (ONR Program)](/volunteer-opportunities/research-reviewer-onr/) volunteer role or join the research channels on our [Discord server](site-link:discord_invite).

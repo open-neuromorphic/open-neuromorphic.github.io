@@ -8,7 +8,7 @@ target = "/blog/research-landscape-neuromorphic-science/"
 
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/submitter-guide/"
-target = "/neuromorphic-computing/research/collaborate/"
+target = "/neuromorphic-computing/research/"
 
 [[redirects]]
 path = "/neuromorphic-computing/research/guide/reviewer-guide/"

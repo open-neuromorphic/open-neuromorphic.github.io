@@ -131,31 +131,11 @@ description = "Open-license research discovery, matchmaking, FPGA and convergenc
 
 [[main]]
 parent = "research"
-name = "Discover & Briefings"
-pageRef = "/neuromorphic-computing/research/dissemination"
+name = "Outputs & Pilots"
+pageRef = "/neuromorphic-computing/research/papers"
 weight = 2
 [main.params]
 slot = "primary"
-icon = "fas fa-rocket"
-description = "Daily CC-licensed preprint feeds, community voting, and weekly video briefings."
-
-[[main]]
-parent = "research"
-name = "Collaborate & Pitch"
-pageRef = "/neuromorphic-computing/research/collaborate"
-weight = 3
-[main.params]
-slot = "primary"
-icon = "fas fa-user-group"
-description = "Pitch research ideas, tutorials, talks, or Open Hardware demos across ONM tracks."
-
-[[main]]
-parent = "research"
-name = "Outputs & Pilots"
-pageRef = "/neuromorphic-computing/research/papers"
-weight = 4
-[main.params]
-slot = "secondary"
 icon = "fas fa-book-open"
 description = "Research briefings, pilot outputs, and upcoming reviewed track publications."
 
@@ -163,9 +143,9 @@ description = "Research briefings, pilot outputs, and upcoming reviewed track pu
 parent = "research"
 name = "Join as a Reviewer"
 pageRef = "/volunteer-opportunities/research-reviewer-onr"
-weight = 5
+weight = 3
 [main.params]
-slot = "secondary"
+slot = "primary"
 icon = "fas fa-magnifying-glass"
 description = "Help triage proposals, moderate discussions, and review open checklists."
 

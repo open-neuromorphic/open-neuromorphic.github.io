@@ -22,10 +22,10 @@
         {{ $page.Description }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-4">
-        {{ with site.GetPage "neuromorphic-computing/research/collaborate" }}
-          <a href="{{ .RelPermalink }}" class="btn btn-primary px-6 py-3 text-base rounded-lg">Pitch an Idea or Collaboration</a>
+        <a href="#active-workstreams" class="btn btn-primary px-6 py-3 text-base rounded-lg">Explore ONR 2.0 Workstreams</a>
+        {{ with site.GetPage "getting-involved/share-your-work" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Share Your Work</a>
         {{ end }}
-        <a href="#research-pillars" class="btn btn-outline-primary px-6 py-3 text-base rounded-lg">Explore Discovery &amp; Infrastructure</a>
       </div>
       {{ with site.GetPage "volunteer-opportunities/research-reviewer-onr" }}
         <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">

@@ -14,14 +14,14 @@ Looking to share an idea, find collaborators, showcase open hardware or FPGA wor
 
 ### How ONR Supports Your Work Today
 
--   **Open-License Discovery & Weekly Briefings:** Daily `CC BY`, `CC BY-SA`, and `CC0` preprint discovery in `#❄️・research-feed` and weekly 60-second briefings on YouTube Shorts, LinkedIn, and Bluesky ([Discovery & Briefings](/neuromorphic-computing/research/dissemination/)).
--   **Two-Tier Collaboration Intake:** Pitch early ideas on Discord or submit a ~500-word public proposal on GitHub, routed cleanly across Research, Education, Media, Events, and Directories.
+-   **Open-License Discovery & Weekly Briefings:** Daily `CC BY`, `CC BY-SA`, and `CC0` preprint discovery in `#❄️・research-feed` and weekly 60-second briefings on YouTube Shorts, LinkedIn, and Bluesky ([ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)).
+-   **Two-Tier Collaboration Intake (WIP):** Early ideas on Discord or a ~500-word public proposal on GitHub ([`open-neuromorphic/communications`](https://github.com/open-neuromorphic/communications/issues)), routed across Research, Education, Media, Events, and Directories.
 -   **Open Hardware & FPGA Showcase:** Share 15 to 45 minute `CC BY` lab walkthroughs or live workshops ([`communications#169`](https://github.com/open-neuromorphic/communications/issues/169)).
--   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([Active Workstreams](/neuromorphic-computing/research/#active-workstreams)).
+-   **Future Formal Tracks:** Short papers, tutorials, reproducibility/null reports, and meta-notes are currently in design ([ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)).
 
 ### Ready to Pitch?
 
-Visit **[Collaborate & Pitch an Idea](/neuromorphic-computing/research/collaborate/)** for the inclusive 6-part prompt and routing table, or explore our [Blog](/blog/), [Workshops](/workshops/), [Student Talks](/neuromorphic-computing/student-talks/), [Hardware Guide](/neuromorphic-computing/hardware/), and [Software Guide](/neuromorphic-computing/software/).
+Explore **[Open Neuromorphic Research (ONR)](/neuromorphic-computing/research/#active-workstreams)**, or browse our [Blog](/blog/), [Workshops](/workshops/), [Student Talks](/neuromorphic-computing/student-talks/), [Hardware Guide](/neuromorphic-computing/hardware/), and [Software Guide](/neuromorphic-computing/software/).
 
 ## Event Formats
 
@@ -45,7 +45,7 @@ Getting started is easy. If you have a topic you're passionate about, we want to
 2.  **Reach Out to Us:** The best way to propose a session is on our [Discord server](site-link:discord_invite), but email is also a great option:
     -   **Discord:**
         -   For **Student Talks**, please post a message in the `#student-talks` channel.
-        -   For all other events like **Workshops** or **Hacking Hours**, use `#💫・contribution-ideas`, `#📅・event-coordination`, or the [Collaborate & Pitch](/neuromorphic-computing/research/collaborate/) flow.
+        -   For all other events like **Workshops** or **Hacking Hours**, use `#💫・contribution-ideas` or `#📅・event-coordination`.
         -   Alternatively, you can send a direct message to a Core Leadership Team member.
     -   **Email:** Send your proposal directly to [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com).
 

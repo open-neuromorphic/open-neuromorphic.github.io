@@ -15,7 +15,7 @@ image_attribution:
   author: "Manavya"
 ---
 
-> **2026 ONR 2.0 Update:** This post documents the October 2025 OpenReview pilot launch of ONR. Open Neuromorphic has since retired the OpenReview submission queue and the `#onr-program` Discord channel in favor of a broader open-science program covering daily `CC BY` paper discovery, weekly Research Shorts, open hardware and FPGA collaboration, and convergence infrastructure. Visit the updated **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)** or **[Collaborate & Pitch an Idea](/neuromorphic-computing/research/collaborate/)** for current ways to participate.
+> **2026 ONR 2.0 Update:** This post documents the October 2025 OpenReview pilot launch of ONR. Open Neuromorphic has since retired the OpenReview submission queue and the `#onr-program` Discord channel in favor of a broader open-science program covering daily `CC BY` paper discovery, weekly Research Shorts, open hardware and FPGA collaboration, and convergence infrastructure. Visit the updated **[Open Neuromorphic Research Hub](/neuromorphic-computing/research/)** for current ways to participate.
 
 ## Call for Papers: Open Neuromorphic Research
 
@@ -48,7 +48,7 @@ Submissions may be GitHub repositories, Jupyter notebooks, whitepapers, or IEEE-
 
 ## How It Works
 
-1. **Prepare Your Submission**: Follow the [Submitter's Guide (updated as Collaborate & Pitch)](/neuromorphic-computing/research/collaborate/)
+1. **Prepare Your Submission**: See current [ONR 2.0 Workstreams](/neuromorphic-computing/research/#active-workstreams)
 2. **Submit via OpenReview**: Use the [ONR Submission Portal](https://openreview.net/group?id=ONR)
 3. **Community Review**: Your submission is reviewed by 3–5 volunteers, based on criteria like clarity, reproducibility, and contribution
 4. **Receive Recognition**: Approved projects are awarded a badge and added to our public registry
@@ -74,7 +74,7 @@ Details available in [Active Workstreams & Progressive Rubrics](/neuromorphic-co
 
 ## Get Involved
 
-- [Submit Your Work (Collaborate & Pitch)](/neuromorphic-computing/research/collaborate/)
+- [ONR 2.0 Workstreams & Collaboration](/neuromorphic-computing/research/#active-workstreams)
 - [Become a Reviewer](/volunteer-opportunities/research-reviewer-onr/)
 - Join the `#🧊・research` channel on our [Discord](site-link:discord_invite)
 - Contact us at [openneuromorphic+contact@gmail.com](mailto:openneuromorphic+contact@gmail.com)

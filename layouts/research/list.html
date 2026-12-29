@@ -36,40 +36,20 @@
           </div>
         </div>
 
-        <div id="research-pillars" class="mt-12">
-          <h2 class="text-3xl font-bold mb-6">Live ONR 2.0 Pillars</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {{ $pillars := slice
-              (dict "path" "neuromorphic-computing/research/dissemination" "icon" "rocket" "badge" "Live Today" "tone" "emerald" "title" "Dissemination Engine" "desc" "Daily open-license preprint discovery (CC BY, CC BY-SA, CC0), community voting, 24-hour Discord threads, and weekly multi-channel video briefings.")
-              (dict "path" "neuromorphic-computing/research/collaborate" "icon" "user-group" "badge" "Live Today" "tone" "emerald" "title" "Collaborations & Open Hardware" "desc" "Two-tier intake via Discord and GitHub with multi-track routing across research, education, media, events, and Open Hardware/FPGA demo calls.")
-            }}
-            {{ range $p := $pillars }}
-              {{ with site.GetPage $p.path }}
-              <a href="{{ .RelPermalink }}" class="card-surface-interactive p-5 flex flex-col h-full no-underline group">
-                <div class="flex items-center justify-between gap-3 mb-3">
-                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
-                    {{ partial "icon.html" (dict "style" "solid" "name" $p.icon "class" "text-lg") }}
-                  </span>
-                  {{ partial "components/badge-pill.html" (dict "label" $p.badge "tone" $p.tone) }}
-                </div>
-                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-2">{{ $p.title }}</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed flex-grow">{{ $p.desc }}</p>
-                <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong dark:text-darkmode-primary">
-                  <span>Explore pillar</span>
-                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.8rem" "height" "0.8rem") }}
-                </div>
-              </a>
-              {{ end }}
-            {{ end }}
-          </div>
-        </div>
-
         <div id="active-workstreams" class="mt-12 rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-6 shadow-sm">
-          <h2 class="text-2xl font-bold mb-2">Active Workstreams &amp; Open Tickets</h2>
+          <h2 class="text-2xl font-bold mb-2">ONR 2.0 Workstreams &amp; Open Tickets</h2>
           <p class="text-sm text-gray-600 dark:text-gray-300 mb-5">
-            ONR's infrastructure, review, rubric, and publication-track efforts are tracked openly on GitHub and Discord while they mature from pilot to formal tracks:
+            What is live today, what is still a work in progress, and where each infrastructure, review, rubric, and publication-track effort is tracked openly on GitHub and Discord:
           </p>
-          <ul class="space-y-3 text-sm text-text dark:text-darkmode-text leading-relaxed list-disc pl-5">
+          <ul class="space-y-4 text-sm text-text dark:text-darkmode-text leading-relaxed list-disc pl-5">
+            <li>
+              <strong>Research Discovery &amp; Briefings</strong> ({{ partial "components/badge-pill.html" (dict "label" "Live Today" "tone" "emerald") }}):
+              Daily automated discovery (<code>onm-research</code>) indexes <strong>500+</strong> permissive-license preprints (<code>CC BY</code>, <code>CC BY-SA</code>, <code>CC0</code>; excludes <code>NC</code>, <code>ND</code>, and default arXiv non-exclusive licenses) in <code>#❄️・research-feed</code>. Community members vote with <code>🔥</code> for 24-hour threads in <code>#🧊・research</code>, and top papers become weekly 60-second briefings (<code>#Shorts</code>) on YouTube, LinkedIn, and Bluesky. <em>Tip for authors:</em> select <code>CC BY 4.0</code> on arXiv/Zenodo and link public code, RTL, or datasets.
+            </li>
+            <li>
+              <strong>Collaborate &amp; Pitch an Idea</strong> ({{ partial "components/badge-pill.html" (dict "label" "WIP" "tone" "amber") }}):
+              Two-tier public intake workflow is still rolling out: early ideas and matchmaking on Discord (<code>#⭐・research-collaborations</code> rolling out; <code>#🧊・research</code> is always open) and structured ~500-word proposals via <a href="https://github.com/open-neuromorphic/communications/issues" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">open-neuromorphic/communications issues</a>. Routes ideas across Research, Education, Social Media, Events &amp; Showcase, and Directories &amp; Mission Board. Please avoid posting confidential/NDA manuscripts publicly — email <a href="mailto:openneuromorphic+contact@gmail.com" class="text-primary-strong dark:text-darkmode-primary hover:underline">openneuromorphic+contact@gmail.com</a> for private inquiries.
+            </li>
             <li>
               <strong>Open Convergence Infrastructure &amp; Standards</strong> ({{ partial "components/badge-pill.html" (dict "label" "Active Pilot" "tone" "amber") }}):
               Shared neuromorphic ontology and taxonomy (<code>RDF</code>, <code>SKOS</code>, <code>PROV-O</code> — <a href="https://github.com/open-neuromorphic/communications/issues/167" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">communications#167</a>, <a href="https://github.com/open-neuromorphic/communications/issues/154" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#154</a>), Open Hardware &amp; FPGA Showcase calls for 15–45 min <code>CC BY</code> walkthroughs (<a href="https://github.com/open-neuromorphic/communications/issues/169" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#169</a>), and governed benchmarking and validation checklists (NeuroBench, wall-plug vs. host/idle energy, COI disclosures — <a href="https://github.com/open-neuromorphic/communications/issues/153" class="text-primary-strong dark:text-darkmode-primary hover:underline" target="_blank" rel="noopener">#153</a>). Discuss in <code>#⚗️・research-dev</code>, <code>#🏷️・taxonomy-dev</code>, and <code>#⚒️・hardware-software-curation</code>.
