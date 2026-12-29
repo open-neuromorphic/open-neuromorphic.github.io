@@ -49,10 +49,6 @@ name = "NIRTorch"
 slug = "nirtorch"
 
 [[projects]]
-name = "Norse"
-slug = "norse"
-
-[[projects]]
 name = "ONM Website"
 repo = "open-neuromorphic/open-neuromorphic.github.io"
 description = "The ONM community website."
