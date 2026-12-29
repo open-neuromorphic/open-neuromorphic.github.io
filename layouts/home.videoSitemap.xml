@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   {{- $pastEvents := (partialCached "logic/get-event-collections.html" .).past_all -}}
+  {{- $stackIdx := partialCached "logic/get-stack-layers.html" . -}}
   {{- $seen := dict -}}
   {{- $videoPages := slice -}}
 
@@ -34,6 +35,16 @@
         {{- end -}}
         <video:uploader info="{{ site.Home.Permalink }}">{{ site.Title }}</video:uploader>
         <video:live>no</video:live>
+        {{- $vtags := slice -}}
+        {{- range (partial "helpers/to-slice.html" .Params.stack_layers) -}}
+          {{- with index $stackIdx.by_id (string .) -}}{{- $vtags = $vtags | append .title -}}{{- end -}}
+        {{- end -}}
+        {{- range (partial "helpers/to-slice.html" .Params.software_tags) -}}{{- $vtags = $vtags | append (string .) -}}{{- end -}}
+        {{- range (partial "helpers/to-slice.html" .Params.hardware_tags) -}}{{- $vtags = $vtags | append (string .) -}}{{- end -}}
+        {{- range (partial "helpers/to-slice.html" .Params.expertise_tags) -}}{{- $vtags = $vtags | append (string .) -}}{{- end -}}
+        {{- range (first 32 ($vtags | uniq)) -}}
+          <video:tag>{{ . | plainify }}</video:tag>
+        {{- end -}}
       </video:video>
     </url>
   {{- end -}}

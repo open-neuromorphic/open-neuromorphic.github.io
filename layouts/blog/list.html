@@ -17,6 +17,7 @@
         {{ end }}
       </div>
       {{ partial "components/pagination.html" . }}
+      {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "blog") }}
       <div class="mt-16">
         {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid pen-to-square"

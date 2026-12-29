@@ -33,6 +33,7 @@ tmp/og-cache-manifest.json
 __pycache__/
 *.pyc
 /data/fetched_issues.json
+/data/fetched_repo_meta.json
 
 # AI context bundles and local virtualenvs
 onm_website_hugo_*_bundle.*

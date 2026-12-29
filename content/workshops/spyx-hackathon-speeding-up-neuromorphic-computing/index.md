@@ -4,7 +4,11 @@ author:
   - "kade-heckel"
 date: 2023-12-13
 video: gKNegntASLI
-software_tags: ["spyx", "snntorch", "norse", "nengo"]
+software_tags:
+  - "spyx"
+  - "snntorch"
+  - "norse"
+  - "nengo"
 speaker_code: https://github.com/kmheckel/spyx
 image: workshop-thumbnail-default.png
 description: "Spyx is a JAX-based SNN framework that leverages JIT compilation to fuse training loops and execute entirely on the GPU, reducing training times to minutes."
@@ -13,6 +17,8 @@ expertise_tags: ["snn", "software", "machine-learning"]
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
 ---
 
 In this workshop, Kade Heckel introduces Spyx, a high-performance spiking neural network (SNN) library built on JAX. The session provides a deep dive into how Spyx maximizes training throughput by caching data in VRAM and fusing entire training loops into single GPU kernels, eliminating the traditional bottlenecks of iterative CPU-to-GPU data transfers.

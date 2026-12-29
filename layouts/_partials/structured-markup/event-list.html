@@ -1,0 +1,60 @@
+{{- /* INPUT CONTRACT
+. (Page) required — event section list Page (workshops, student-talks, or hacking-hours)
+OUTPUT: slice of Schema.org CollectionPage and ItemList JSON-LD node dicts for @graph
+*/ -}}
+{{- $ctx := . -}}
+{{- $nodes := slice -}}
+{{- $pub := partialCached "structured-markup/publisher.html" $ctx -}}
+{{- $eventType := partial "helpers/resolve-event-type.html" (dict "ctx" $ctx) -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" $ctx -}}
+{{- $upcoming := index $eventCols.upcoming_by_type $eventType.id | default slice -}}
+{{- $past := index $eventCols.past_by_type $eventType.id | default slice -}}
+{{- $collectionId := printf "%s#collection" $ctx.Permalink -}}
+{{- $itemsId := printf "%s#items" $ctx.Permalink -}}
+
+{{- $listItems := slice -}}
+{{- $pos := 0 -}}
+{{- range $upcoming -}}
+  {{- $p := .page -}}
+  {{- if not $p.Params.noindex -}}
+    {{- $pos = add $pos 1 -}}
+    {{- $item := dict "@type" "ListItem" "position" $pos "name" $p.Title "url" $p.Permalink -}}
+    {{- with $p.Description -}}{{- $item = merge $item (dict "description" .) -}}{{- end -}}
+    {{- $listItems = $listItems | append $item -}}
+  {{- end -}}
+{{- end -}}
+{{- range $p := $past -}}
+  {{- if not $p.Params.noindex -}}
+    {{- $pos = add $pos 1 -}}
+    {{- $item := dict "@type" "ListItem" "position" $pos "name" $p.Title "url" $p.Permalink -}}
+    {{- with $p.Description -}}{{- $item = merge $item (dict "description" .) -}}{{- end -}}
+    {{- $listItems = $listItems | append $item -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $collection := dict
+  "@type" "CollectionPage"
+  "@id" $collectionId
+  "name" ($ctx.Params.meta_title | default $ctx.Title)
+  "description" $ctx.Description
+  "url" $ctx.Permalink
+  "inLanguage" (site.Language.Locale | default "en-US")
+  "isPartOf" (dict "@id" (printf "%s#website" site.BaseURL))
+  "publisher" $pub.publisher
+-}}
+{{- if gt (len $listItems) 0 -}}
+  {{- $collection = merge $collection (dict "mainEntity" (dict "@id" $itemsId)) -}}
+{{- end -}}
+{{- $nodes = $nodes | append $collection -}}
+
+{{- if gt (len $listItems) 0 -}}
+  {{- $nodes = $nodes | append (dict
+    "@type" "ItemList"
+    "@id" $itemsId
+    "name" $ctx.Title
+    "numberOfItems" (len $listItems)
+    "itemListElement" $listItems
+  ) -}}
+{{- end -}}
+
+{{- return $nodes -}}

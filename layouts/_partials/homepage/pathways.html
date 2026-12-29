@@ -149,5 +149,43 @@
         </div>
       </div>
     </div>
+
+    <div class="mt-5 rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 shadow-sm">
+      <div class="flex items-start gap-4">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary flex-shrink-0">
+          {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "width" "1.125rem" "height" "1.125rem") }}
+        </span>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-text dark:text-darkmode-text mb-1">Want to help build the ecosystem?</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-2xl">
+            Support open-source coordination, host community events, curate hardware &amp; software guides, welcome newcomers, or join our working groups.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+        {{ with site.GetPage "volunteer-opportunities" }}
+          <a href="{{ .RelPermalink }}" class="btn btn-primary px-4 py-2.5 text-xs sm:text-sm rounded-lg inline-flex items-center gap-1.5">
+            <span>Browse Volunteer Roles</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+          </a>
+        {{ end }}
+        {{ with site.GetPage "getting-involved" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 border border-border/70 dark:border-darkmode-border hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">
+            Get Involved
+          </a>
+        {{ end }}
+        {{ with site.GetPage "neuromorphic-computing/initiatives" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 border border-border/70 dark:border-darkmode-border hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">
+            Initiatives
+          </a>
+        {{ end }}
+        {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-theme-light dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 border border-border/70 dark:border-darkmode-border hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">
+            Mission Board
+          </a>
+        {{ end }}
+      </div>
+    </div>
   </div>
 </section>

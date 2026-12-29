@@ -8,16 +8,16 @@ description: "Faery's stream-based API and the Neuromorphic Intermediate Represe
 video: 1Jz3cj2y1k0
 image: faery-innatera-nir-hacking.jpg
 software_tags:
-  - nengo
-  - aestream
-  - norse
-  - spyx
-  - faery
-  - neuromorphic-intermediate-representation
-  - nirtorch
+  - "faery"
+  - "aestream"
+  - "neuromorphic-intermediate-representation"
+  - "nirtorch"
+  - "nengo"
+  - "norse"
+  - "spyx"
 hardware_tags:
-  - pulsar-by-innatera
-  - snp-by-innatera
+  - "pulsar-by-innatera"
+  - "snp-by-innatera"
 experience_tags:
   - practitioner
   - researcher
@@ -30,6 +30,10 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
+  - "layer-03"
+  - "layer-04"
 ---
 
 Standardizing the software stack is a critical step as neuromorphic computing moves toward commercial deployment. This session explores the architecture of the Faery library—a tool for processing continuous and finite event camera data—and examines how intermediate standards like the Neuromorphic Intermediate Representation (NIR) facilitate interoperability with physical edge platforms like Innatera's mixed-signal chips.

@@ -42,6 +42,10 @@
   {{ range (partial "structured-markup/neuromorphic-hub.html" .) }}
     {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
   {{ end }}
+{{ else if and .IsSection (or (isset $eventsIndex.types_by_id .Type) (isset $eventsIndex.types_by_id .Section)) }}
+  {{ range (partial "structured-markup/event-list.html" .) }}
+    {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
+  {{ end }}
 {{ end }}
 
 {{ if and (not .IsHome) (ne .Kind "404") }}

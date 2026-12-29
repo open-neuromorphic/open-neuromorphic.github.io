@@ -15,7 +15,7 @@
   <div class="flex-1">
     {{ $label := cond (ne $org.group_name "") (printf "%s at %s" $org.group_name $org.name) $org.name }}
     {{ if $org.website }}
-      <p class="text-xl font-bold mb-2"><a href="{{ $org.website }}" target="_blank" rel="noopener" class="styled-link">{{ $label }}</a></p>
+      <p class="text-xl font-bold mb-2"><a href="{{ $org.website }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $page.Params.org_slug | default $page.File.ContentBaseName }}" class="styled-link">{{ $label }}</a></p>
     {{ else if $label }}
       <p class="text-xl font-bold mb-2">{{ $label }}</p>
     {{ end }}
@@ -47,7 +47,7 @@
     </div>
     {{ if $org.product_page_link }}
     <div class="mt-4 text-right">
-      <a href="{{ $org.product_page_link }}" target="_blank" rel="noopener" class="btn btn-primary">Official Product Page</a>
+      <a href="{{ $org.product_page_link }}" target="_blank" rel="noopener" data-track-surface="hardware_product_page" data-track-project="{{ $page.Params.org_slug | default $page.File.ContentBaseName }}" class="btn btn-primary">Official Product Page</a>
     </div>
     {{ end }}
   </div>

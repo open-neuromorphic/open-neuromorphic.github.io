@@ -20,12 +20,12 @@
   {{ if or .website .source_code }}
   <div class="grid {{ if and .website .source_code }}grid-cols-2{{ else }}grid-cols-1{{ end }} gap-2 mb-4">
     {{ with .website }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" data-track-surface="guide_official_docs" data-track-project="{{ $page.File.ContentBaseName }}" class="btn btn-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Website {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}
     {{ with .source_code }}
-    <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
+    <a href="{{ . }}" target="_blank" rel="noopener" data-track-surface="guide_repo" data-track-project="{{ $page.File.ContentBaseName }}" class="btn btn-outline-primary has-inline-icon !text-sm !py-2 !px-4 flex items-center justify-center">
       Source Code {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "ml-1.5") }}
     </a>
     {{ end }}
@@ -134,7 +134,7 @@
       <div class="flex justify-between items-start">
         <dt class="font-semibold shrink-0 pr-2">PyPI Package:</dt>
         <dd class="text-right">
-          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ . }}</a>
+          <a href="https://pypi.org/project/{{ . }}" target="_blank" rel="noopener" data-track-surface="guide_pypi" data-track-project="{{ $page.File.ContentBaseName }}" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ . }}</a>
         </dd>
       </div>
       {{ end }}

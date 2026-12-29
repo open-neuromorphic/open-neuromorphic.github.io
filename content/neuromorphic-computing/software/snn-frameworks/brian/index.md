@@ -17,6 +17,8 @@ maintainer:
   - Romain Brette
   - "marcel-stimberg"
   - Dan Goodman
+secondary_categories:
+  - simulators
 draft: false
 ---
 

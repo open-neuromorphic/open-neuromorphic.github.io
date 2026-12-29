@@ -33,7 +33,7 @@
           "warn" true
         ) }}
         {{ $page := $target.page }}
-        <a href="{{ $target.url }}" {{ if $target.is_external }}target="_blank" rel="noopener"{{ end }} class="group rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 flex flex-col items-center justify-between gap-3 text-center hover:border-primary/60 dark:hover:border-darkmode-primary/60 hover:shadow-sm transition-all no-underline min-h-[112px]">
+        <a href="{{ $target.url }}" {{ if $target.is_external }}target="_blank" rel="noopener" data-track-surface="homepage_supporter_marquee" data-track-project="{{ $supporter.slug | default $supporter.org_slug }}"{{ end }} class="group rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 flex flex-col items-center justify-between gap-3 text-center hover:border-primary/60 dark:hover:border-darkmode-primary/60 hover:shadow-sm transition-all no-underline min-h-[112px]">
           {{ $hasImageLogo := false }}
           <div class="h-11 w-full flex items-center justify-center">
             {{ with $target.logo }}

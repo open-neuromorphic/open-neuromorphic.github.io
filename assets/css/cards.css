@@ -62,17 +62,28 @@
     @apply block;
   }
 
-  .event-card--grid .event-card__image-link,
-  .event-card--featured .event-card__image-link {
-    @apply pb-4;
-  }
-
   .event-card__image {
-    @apply w-full rounded mb-0;
+    @apply w-full mb-0;
   }
 
-  .event-card--wide .event-card__content-container {
-    @apply pl-0 lg:pl-4;
+  .event-layer-card {
+    &:hover:not(:has(.event-layer-card-btn:disabled)) {
+      @apply shadow-md border-primary/50 dark:border-darkmode-primary/50 -translate-y-0.5;
+    }
+
+    &:has(.event-layer-card-btn.is-active) {
+      border-color: var(--color-primary-strong);
+      background-color: color-mix(in srgb, var(--color-primary) 7%, transparent);
+      @apply shadow-md ring-1 ring-primary-strong/40 dark:ring-darkmode-primary/40;
+    }
+
+    &:has(.event-layer-card-btn:disabled) {
+      @apply opacity-60;
+    }
+  }
+
+  .event-layer-card-btn:disabled {
+    @apply cursor-not-allowed;
   }
 
   .event-card__title {

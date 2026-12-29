@@ -8,7 +8,7 @@ class LiteYTEmbed extends HTMLElement {
     this.setupDom();
   }
   static get observedAttributes() {
-    return ["videoid", "playlistid"];
+    return ["videoid", "playlistid", "poster"];
   }
   connectedCallback() {
     this.addEventListener("pointerover", LiteYTEmbed.warmConnections, {
@@ -52,14 +52,18 @@ class LiteYTEmbed extends HTMLElement {
   get noCookie() {
     return this.hasAttribute("nocookie");
   }
+  get poster() {
+    return (this.getAttribute("poster") || "").trim();
+  }
   get posterQuality() {
-    return this.getAttribute("posterquality") || "hqdefault";
+    return this.getAttribute("posterquality") || "sddefault";
   }
   get posterLoading() {
     return this.getAttribute("posterloading") || "lazy";
   }
   get params() {
-    return `start=${this.videoStartAt}&${this.getAttribute("params")}`;
+    const extra = (this.getAttribute("params") || "").trim();
+    return extra ? `start=${this.videoStartAt}&${extra}` : `start=${this.videoStartAt}`;
   }
   setupDom() {
     const shadowDom = this.attachShadow({ mode: "open" });
@@ -172,6 +176,10 @@ class LiteYTEmbed extends HTMLElement {
   }
   attributeChangedCallback(name, oldVal, newVal) {
     switch (name) {
+      case "poster": {
+        if (oldVal !== newVal && this.videoId) this.initImagePlaceholder();
+        break;
+      }
       case "videoid":
       case "playlistid": {
         if (oldVal !== newVal) {
@@ -217,14 +225,36 @@ class LiteYTEmbed extends HTMLElement {
       );
     }
   }
+  seekTo(seconds) {
+    this.videoStartAt = Math.max(0, Math.floor(Number(seconds) || 0));
+    if (this.isIframeLoaded) {
+      const existing = this.shadowRoot.querySelector("iframe");
+      if (existing) existing.remove();
+      this.isIframeLoaded = false;
+    }
+    this.addIframe(false);
+  }
   initImagePlaceholder() {
-    LiteYTEmbed.addPrefetch("preconnect", "https://i.ytimg.com/");
-    const posterUrlWebp = `https://i.ytimg.com/vi_webp/${this.videoId}/${this.posterQuality}.webp`;
-    const posterUrlJpeg = `https://i.ytimg.com/vi/${this.videoId}/${this.posterQuality}.jpg`;
     this.domRefImg.fallback.loading = this.posterLoading;
-    this.domRefImg.webp.srcset = posterUrlWebp;
-    this.domRefImg.jpeg.srcset = posterUrlJpeg;
-    this.domRefImg.fallback.src = posterUrlJpeg;
+    if (this.poster) {
+      this.domRefImg.webp.removeAttribute("srcset");
+      this.domRefImg.jpeg.removeAttribute("srcset");
+      this.domRefImg.fallback.src = this.poster;
+    } else {
+      LiteYTEmbed.addPrefetch("preconnect", "https://i.ytimg.com/");
+      const posterUrlWebp = `https://i.ytimg.com/vi_webp/${this.videoId}/${this.posterQuality}.webp`;
+      const posterUrlJpeg = `https://i.ytimg.com/vi/${this.videoId}/${this.posterQuality}.jpg`;
+      this.domRefImg.webp.srcset = posterUrlWebp;
+      this.domRefImg.jpeg.srcset = posterUrlJpeg;
+      this.domRefImg.fallback.src = posterUrlJpeg;
+      this.domRefImg.fallback.onerror = () => {
+        if (this.domRefImg.fallback.dataset.fallbackApplied) return;
+        this.domRefImg.fallback.dataset.fallbackApplied = "1";
+        this.domRefImg.webp.removeAttribute("srcset");
+        this.domRefImg.jpeg.removeAttribute("srcset");
+        this.domRefImg.fallback.src = `https://i.ytimg.com/vi/${this.videoId}/hqdefault.jpg`;
+      };
+    }
     this.domRefImg.fallback.setAttribute(
       "aria-label",
       `${this.videoPlay}: ${this.videoTitle}`
@@ -275,4 +305,19 @@ class LiteYTEmbed extends HTMLElement {
   }
 }
 LiteYTEmbed.isPreconnected = false;
-customElements.define("youtube-lite", LiteYTEmbed);
+if (!customElements.get("youtube-lite")) {
+  customElements.define("youtube-lite", LiteYTEmbed);
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-yt-seek]") : null;
+  if (!btn) return;
+  const seconds = Number(btn.getAttribute("data-yt-seek"));
+  if (Number.isNaN(seconds)) return;
+  const targetId = btn.getAttribute("data-yt-target");
+  const player = (targetId && document.getElementById(targetId)) || document.querySelector("youtube-lite");
+  if (player && typeof player.seekTo === "function") {
+    e.preventDefault();
+    player.seekTo(seconds);
+    player.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});

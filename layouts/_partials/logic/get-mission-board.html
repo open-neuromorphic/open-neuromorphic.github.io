@@ -1,11 +1,9 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached mission board data combining data/community_projects.toml, software metadata, and data/fetched_issues
-OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
+. (any) - site-wide cached mission board data merging data/supporters.toml (foundational), data/community_projects.toml, software metadata, data/fetched_issues, and data/fetched_repo_meta
+OUTPUT: dict - projects, by_slug, with_issues, caught_up_partners, sorted_tags, languages, stats
 */ -}}
 {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
 {{- $swIdx := partialCached "logic/get-software-index.html" . -}}
-{{- $projects := slice -}}
-{{- $withIssues := slice -}}
 {{- $s := newScratch -}}
 
 {{- range $repoKey, $issues := (hugo.Data.fetched_issues | default dict) -}}
@@ -13,59 +11,353 @@ OUTPUT: dict — projects, by_slug, with_issues, sorted_tags
 {{- end -}}
 {{- $issuesByLower := $s.Get "issuesByLowerRepo" | default dict -}}
 
-{{- range hugo.Data.community_projects.projects -}}
-  {{- $swPage := "" -}}
-  {{- with .slug -}}
-    {{- with index $tagIndex.software_by_slug (string .) -}}{{- $swPage = . -}}{{- end -}}
-  {{- end -}}
+{{- $rawMeta := hugo.Data.fetched_repo_meta | default dict -}}
+{{- $generatedAt := string (index $rawMeta "generated_at" | default "") -}}
+{{- range $repoKey, $meta := (index $rawMeta "repos" | default dict) -}}
+  {{- $s.SetInMap "metaByLowerRepo" (lower $repoKey) $meta -}}
+{{- end -}}
+{{- $metaByLower := $s.Get "metaByLowerRepo" | default dict -}}
 
-  {{- $name := .name | default "" -}}
-  {{- $description := .description | default "" -}}
-  {{- if $swPage -}}
-    {{- if not $name -}}{{- $name = $swPage.Title -}}{{- end -}}
-    {{- if not $description -}}{{- $description = $swPage.Description -}}{{- end -}}
-  {{- end -}}
-  {{- $repo := .repo | default "" -}}
-  {{- if and (not $repo) $swPage -}}
-    {{- with index $swIdx.by_permalink $swPage.RelPermalink -}}
-      {{- if .is_github -}}{{- $repo = .repo_path -}}{{- end -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{- $allIssues := slice -}}
-  {{- if $repo -}}
-    {{- $allIssues = index $issuesByLower (lower $repo) | default slice -}}
-  {{- end -}}
-
-  {{- range $allIssues -}}
-    {{- with .tags -}}
-      {{- range . -}}
-        {{- $tag := string . -}}
-        {{- $tagCounts := $s.Get "tagCounts" | default dict -}}
-        {{- $s.SetInMap "tagCounts" $tag (add (index $tagCounts $tag | default 0) 1) -}}
+{{- $communityProjects := (hugo.Data.community_projects | default dict).projects | default slice -}}
+{{- range $communityProjects -}}
+  {{- if eq (.exclude | default false) true -}}
+    {{- $exSlug := strings.TrimSpace (string (.slug | default "")) -}}
+    {{- $exRepo := strings.TrimSpace (string (.repo | default "")) | strings.TrimPrefix "/" | strings.TrimSuffix "/" -}}
+    {{- if ne $exSlug "" -}}
+      {{- $s.SetInMap "excludedSlugs" (lower $exSlug) true -}}
+      {{- with index $tagIndex.software_by_slug $exSlug -}}
+        {{- with index $swIdx.by_permalink .RelPermalink -}}
+          {{- if and .is_github .repo_path -}}
+            {{- $s.SetInMap "excludedRepos" (lower .repo_path) true -}}
+          {{- end -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
+    {{- if ne $exRepo "" -}}
+      {{- $s.SetInMap "excludedRepos" (lower $exRepo) true -}}
+    {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- $excludedSlugs := $s.Get "excludedSlugs" | default dict -}}
+{{- $excludedRepos := $s.Get "excludedRepos" | default dict -}}
 
-  {{- $enriched := merge . (dict "name" $name "description" $description "repo" $repo "all_issues" $allIssues) -}}
-  {{- $projects = $projects | append $enriched -}}
-  {{- if .slug -}}
-    {{- $s.SetInMap "bySlug" (string .slug) $enriched -}}
+{{- $rawCandidates := slice -}}
+{{- range ((hugo.Data.supporters | default dict).foundational | default slice) -}}
+  {{- $supSlug := strings.TrimSpace (string (.slug | default "")) -}}
+  {{- if ne $supSlug "" -}}
+    {{- $rawCandidates = $rawCandidates | append (dict
+      "slug" $supSlug
+      "name" (strings.TrimSpace (string (.name | default "")))
+      "is_collab_network" true
+    ) -}}
   {{- end -}}
-  {{- if gt (len $allIssues) 0 -}}
-    {{- $withIssues = $withIssues | append $enriched -}}
+  {{- if and .hero_display (reflect.IsMap .hero_display) -}}
+    {{- $heroSlug := strings.TrimSpace (string (.hero_display.slug | default "")) -}}
+    {{- if ne $heroSlug "" -}}
+      {{- $rawCandidates = $rawCandidates | append (dict
+        "slug" $heroSlug
+        "name" (strings.TrimSpace (string (.hero_display.name | default "")))
+        "is_collab_network" true
+      ) -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
+{{- range $communityProjects -}}
+  {{- if ne (.exclude | default false) true -}}
+    {{- $rawCandidates = $rawCandidates | append (merge . (dict "is_collab_network" false)) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $orderedKeys := slice -}}
+{{- range $cand := $rawCandidates -}}
+  {{- $slug := strings.TrimSpace (string ($cand.slug | default "")) -}}
+  {{- $slugKey := lower $slug -}}
+  {{- $swPage := "" -}}
+  {{- if ne $slug "" -}}
+    {{- with index $tagIndex.software_by_slug $slug -}}{{- $swPage = . -}}{{- end -}}
+  {{- end -}}
+  {{- $swItem := dict -}}
+  {{- if $swPage -}}
+    {{- $swItem = index $swIdx.by_permalink $swPage.RelPermalink | default dict -}}
+  {{- end -}}
+  {{- $explicitRepo := strings.TrimSpace (string ($cand.repo | default "")) | strings.TrimPrefix "/" | strings.TrimSuffix "/" -}}
+  {{- $repo := $explicitRepo -}}
+  {{- if and (eq $repo "") $swItem.is_github -}}
+    {{- $repo = string ($swItem.repo_path | default "") -}}
+  {{- end -}}
+  {{- $repoKey := lower $repo -}}
+  {{- $isExcluded := or
+    (and (ne $slugKey "") (index $excludedSlugs $slugKey))
+    (and (ne $repoKey "") (index $excludedRepos $repoKey))
+  -}}
+
+  {{- if and (not $isExcluded) (or (ne $slug "") (ne $repo "")) -}}
+    {{- $keyBySlug := $s.Get "keyBySlug" | default dict -}}
+    {{- $keyByRepo := $s.Get "keyByRepo" | default dict -}}
+    {{- $existingKey := "" -}}
+    {{- if ne $slugKey "" -}}{{- $existingKey = index $keyBySlug $slugKey | default "" -}}{{- end -}}
+    {{- if and (eq $existingKey "") (ne $repoKey "") -}}{{- $existingKey = index $keyByRepo $repoKey | default "" -}}{{- end -}}
+
+    {{- if ne $existingKey "" -}}
+      {{- $prev := index ($s.Get "mergedByKey") $existingKey -}}
+      {{- $nextName := strings.TrimSpace (string ($cand.name | default "")) | default $prev.name -}}
+      {{- $nextSlug := cond (ne $slug "") $slug $prev.slug -}}
+      {{- $nextRepo := cond (ne $explicitRepo "") $explicitRepo ($prev.repo | default $repo) -}}
+      {{- $nextDesc := strings.TrimSpace (string ($cand.description | default "")) | default $prev.description -}}
+      {{- $nextDocs := strings.TrimSpace (string ($cand.docs_url | default "")) | default $prev.docs_url -}}
+      {{- $nextSponsor := strings.TrimSpace (string ($cand.sponsor_url | default "")) | default $prev.sponsor_url -}}
+      {{- $nextContrib := strings.TrimSpace (string ($cand.contributing_url | default "")) | default $prev.contributing_url -}}
+      {{- $nextBadge := strings.TrimSpace (string ($cand.badge_label | default "")) | default $prev.badge_label -}}
+      {{- $nextCollab := or ($prev.is_collab_network | default false) ($cand.is_collab_network | default false) -}}
+      {{- $merged := dict
+        "name" $nextName
+        "slug" $nextSlug
+        "repo" $nextRepo
+        "description" $nextDesc
+        "docs_url" $nextDocs
+        "sponsor_url" $nextSponsor
+        "contributing_url" $nextContrib
+        "badge_label" $nextBadge
+        "is_collab_network" $nextCollab
+      -}}
+      {{- $s.SetInMap "mergedByKey" $existingKey $merged -}}
+      {{- if ne $nextSlug "" -}}{{- $s.SetInMap "keyBySlug" (lower $nextSlug) $existingKey -}}{{- end -}}
+      {{- if ne $nextRepo "" -}}{{- $s.SetInMap "keyByRepo" (lower $nextRepo) $existingKey -}}{{- end -}}
+    {{- else -}}
+      {{- $canonKey := cond (ne $slugKey "") (printf "slug:%s" $slugKey) (printf "repo:%s" $repoKey) -}}
+      {{- $orderedKeys = $orderedKeys | append $canonKey -}}
+      {{- $entry := dict
+        "name" (strings.TrimSpace (string ($cand.name | default "")))
+        "slug" $slug
+        "repo" $repo
+        "description" (strings.TrimSpace (string ($cand.description | default "")))
+        "docs_url" (strings.TrimSpace (string ($cand.docs_url | default "")))
+        "sponsor_url" (strings.TrimSpace (string ($cand.sponsor_url | default "")))
+        "contributing_url" (strings.TrimSpace (string ($cand.contributing_url | default "")))
+        "badge_label" (strings.TrimSpace (string ($cand.badge_label | default "")))
+        "is_collab_network" ($cand.is_collab_network | default false)
+      -}}
+      {{- $s.SetInMap "mergedByKey" $canonKey $entry -}}
+      {{- if ne $slugKey "" -}}{{- $s.SetInMap "keyBySlug" $slugKey $canonKey -}}{{- end -}}
+      {{- if ne $repoKey "" -}}{{- $s.SetInMap "keyByRepo" $repoKey $canonKey -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $mergedByKey := $s.Get "mergedByKey" | default dict -}}
+{{- $projects := slice -}}
+{{- $withIssues := slice -}}
+{{- $caughtUpPartners := slice -}}
+{{- $languagesRaw := slice -}}
+{{- $totalIssues := 0 -}}
+{{- $starterIssuesTotal := 0 -}}
+{{- $collabPartnersCount := 0 -}}
+
+{{- range $canonKey := $orderedKeys -}}
+  {{- $base := index $mergedByKey $canonKey -}}
+  {{- $slug := $base.slug | default "" -}}
+  {{- $swPage := "" -}}
+  {{- if ne $slug "" -}}
+    {{- with index $tagIndex.software_by_slug $slug -}}{{- $swPage = . -}}{{- end -}}
+  {{- end -}}
+  {{- $swItem := dict -}}
+  {{- if $swPage -}}
+    {{- $swItem = index $swIdx.by_permalink $swPage.RelPermalink | default dict -}}
+  {{- end -}}
+
+  {{- $repo := $base.repo | default "" -}}
+  {{- $repoMeta := dict -}}
+  {{- if ne $repo "" -}}
+    {{- $repoMeta = index $metaByLower (lower $repo) | default dict -}}
+  {{- end -}}
+
+  {{- $isArchived := eq ($repoMeta.archived | default false) true -}}
+  {{- if not $isArchived -}}
+    {{- $name := $base.name | default "" -}}
+    {{- if and (eq $name "") $swPage -}}{{- $name = $swPage.Title -}}{{- end -}}
+    {{- if eq $name "" -}}{{- $name = $repo -}}{{- end -}}
+
+    {{- $description := $base.description | default "" -}}
+    {{- if and (eq $description "") $swPage -}}{{- $description = $swPage.Description -}}{{- end -}}
+    {{- if eq $description "" -}}{{- $description = string ($repoMeta.description | default "") -}}{{- end -}}
+
+    {{- $trackSlug := cond (ne $slug "") $slug ($name | urlize) -}}
+    {{- $repoUrl := string ($repoMeta.html_url | default "") -}}
+    {{- if and (eq $repoUrl "") $swItem.repo_url -}}{{- $repoUrl = string $swItem.repo_url -}}{{- end -}}
+    {{- if and (eq $repoUrl "") (ne $repo "") -}}{{- $repoUrl = printf "https://github.com/%s" $repo -}}{{- end -}}
+
+    {{- $docsUrl := $base.docs_url | default "" -}}
+    {{- if and (eq $docsUrl "") $swPage -}}
+      {{- with $swPage.Params.website -}}
+        {{- $docsUrl = strings.TrimSpace (string .) -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $softwarePermalink := "" -}}
+    {{- if $swPage -}}{{- $softwarePermalink = $swPage.RelPermalink -}}{{- end -}}
+
+    {{- $isCollab := eq ($base.is_collab_network | default false) true -}}
+    {{- $isOnmCore := and (ne $repo "") (hasPrefix (lower $repo) "open-neuromorphic/") -}}
+
+    {{- $stars := int ($swItem.stars | default 0) -}}
+    {{- if isset $repoMeta "stars" -}}
+      {{- $stars = int ($repoMeta.stars | default 0) -}}
+    {{- end -}}
+
+    {{- $language := strings.TrimSpace (string ($repoMeta.language | default "")) -}}
+    {{- if and (eq $language "") $swPage -}}
+      {{- with $swPage.Params.language -}}
+        {{- $langParts := split (string .) "," -}}
+        {{- if gt (len $langParts) 0 -}}
+          {{- $language = strings.TrimSpace (index $langParts 0) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if ne $language "" -}}
+      {{- $languagesRaw = $languagesRaw | append $language -}}
+    {{- end -}}
+
+    {{- $license := strings.TrimSpace (string ($repoMeta.license | default "")) -}}
+    {{- if and (eq $license "") $swPage -}}
+      {{- with $swPage.Params.license -}}
+        {{- $license = strings.TrimSpace (string .) -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $pushedAt := string ($repoMeta.pushed_at | default "") -}}
+    {{- $openIssuesCount := int ($repoMeta.open_issues_count | default 0) -}}
+
+    {{- $allIssues := slice -}}
+    {{- if ne $repo "" -}}
+      {{- $allIssues = index $issuesByLower (lower $repo) | default slice -}}
+    {{- end -}}
+
+    {{- $issueCount := len $allIssues -}}
+    {{- $totalIssues = add $totalIssues $issueCount -}}
+    {{- $starterCount := 0 -}}
+    {{- $hasGfi := false -}}
+    {{- $hasHw := false -}}
+    {{- $issueTags := slice -}}
+    {{- $latestIssueAt := "" -}}
+
+    {{- range $iss := $allIssues -}}
+      {{- $issTags := $iss.tags | default slice -}}
+      {{- $issIsStarter := eq (string ($iss.tier | default "")) "starter" -}}
+      {{- if eq (string ($iss.tier | default "")) "help_wanted" -}}{{- $hasHw = true -}}{{- end -}}
+      {{- range $issTags -}}
+        {{- $tag := lower (strings.TrimSpace (string .)) -}}
+        {{- if ne $tag "" -}}
+          {{- $issueTags = $issueTags | append $tag -}}
+          {{- if eq $tag "good first issue" -}}{{- $issIsStarter = true -}}{{- end -}}
+          {{- if eq $tag "help wanted" -}}{{- $hasHw = true -}}{{- end -}}
+          {{- $tagCounts := $s.Get "tagCounts" | default dict -}}
+          {{- $s.SetInMap "tagCounts" $tag (add (index $tagCounts $tag | default 0) 1) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $issIsStarter -}}
+        {{- $starterCount = add $starterCount 1 -}}
+        {{- $hasGfi = true -}}
+      {{- end -}}
+      {{- $issDate := string ($iss.updated_at | default $iss.created_at | default "") -}}
+      {{- if and (ne $issDate "") (gt $issDate $latestIssueAt) -}}
+        {{- $latestIssueAt = $issDate -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $starterIssuesTotal = add $starterIssuesTotal $starterCount -}}
+    {{- if $isCollab -}}{{- $collabPartnersCount = add $collabPartnersCount 1 -}}{{- end -}}
+
+    {{- $enriched := dict
+      "name" $name
+      "slug" $slug
+      "track_slug" $trackSlug
+      "description" $description
+      "repo" $repo
+      "repo_url" $repoUrl
+      "docs_url" $docsUrl
+      "sponsor_url" ($base.sponsor_url | default "")
+      "contributing_url" ($base.contributing_url | default "")
+      "badge_label" ($base.badge_label | default "")
+      "software_permalink" $softwarePermalink
+      "is_collab_network" $isCollab
+      "is_onm_core" $isOnmCore
+      "stars" $stars
+      "language" $language
+      "license" $license
+      "pushed_at" $pushedAt
+      "open_issues_count" $openIssuesCount
+      "archived" false
+      "all_issues" $allIssues
+      "issue_count" $issueCount
+      "starter_count" $starterCount
+      "has_good_first_issue" $hasGfi
+      "has_help_wanted" $hasHw
+      "issue_tags" ($issueTags | uniq)
+      "latest_issue_at" $latestIssueAt
+      "collab_rank" (cond $isCollab 1 0)
+      "sort_name" (lower $name)
+    -}}
+
+    {{- $projects = $projects | append $enriched -}}
+    {{- if ne $slug "" -}}
+      {{- $s.SetInMap "bySlug" $slug $enriched -}}
+    {{- end -}}
+    {{- if gt $issueCount 0 -}}
+      {{- $withIssues = $withIssues | append $enriched -}}
+    {{- else if $isCollab -}}
+      {{- $caughtUpPartners = $caughtUpPartners | append $enriched -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if gt (len $projects) 1 -}}
+  {{- $projects = sort (sort (sort (sort $projects "sort_name" "asc") "stars" "desc") "starter_count" "desc") "collab_rank" "desc" -}}
+{{- end -}}
+{{- if gt (len $withIssues) 1 -}}
+  {{- $withIssues = sort (sort (sort (sort $withIssues "sort_name" "asc") "stars" "desc") "starter_count" "desc") "collab_rank" "desc" -}}
+{{- end -}}
+{{- if gt (len $caughtUpPartners) 1 -}}
+  {{- $caughtUpPartners = sort (sort $caughtUpPartners "sort_name" "asc") "stars" "desc" -}}
+{{- end -}}
+
+{{- $tagPriority := dict
+  "good first issue" 1
+  "help wanted" 2
+  "documentation" 3
+  "bug" 4
+  "enhancement" 5
+  "testing" 6
+-}}
 {{- $sortedTags := slice -}}
 {{- range $tag, $count := ($s.Get "tagCounts" | default dict) -}}
-  {{- $sortedTags = $sortedTags | append (dict "tag" $tag "count" $count) -}}
+  {{- $sortedTags = $sortedTags | append (dict
+    "tag" $tag
+    "count" $count
+    "order" (index $tagPriority $tag | default 99)
+  ) -}}
 {{- end -}}
-{{- $sortedTags = sort $sortedTags "tag" "asc" -}}
+{{- if gt (len $sortedTags) 1 -}}
+  {{- $sortedTags = sort (sort $sortedTags "tag" "asc") "order" "asc" -}}
+{{- end -}}
+
+{{- $languages := slice -}}
+{{- if gt (len $languagesRaw) 0 -}}
+  {{- $languages = sort ($languagesRaw | uniq) -}}
+{{- end -}}
 
 {{- return (dict
   "projects" $projects
   "by_slug" ($s.Get "bySlug" | default dict)
   "with_issues" $withIssues
+  "caught_up_partners" $caughtUpPartners
   "sorted_tags" $sortedTags
+  "languages" $languages
+  "stats" (dict
+    "total_issues" $totalIssues
+    "total_projects" (len $projects)
+    "active_projects" (len $withIssues)
+    "collab_partners" $collabPartnersCount
+    "starter_issues" $starterIssuesTotal
+    "generated_at" $generatedAt
+  )
 ) -}}

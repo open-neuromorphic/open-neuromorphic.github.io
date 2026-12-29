@@ -37,57 +37,86 @@ OUTPUT: dict — metrics counts, formatted badges, filtered mission issues, rese
 {{- end -}}
 
 {{- $totalIssuesCount := 0 -}}
+{{- $collabStarterIssues := slice -}}
 {{- $primaryIssues := slice -}}
+{{- $secondaryRepoIssues := slice -}}
 {{- $fallbackIssues := slice -}}
-{{- $seenRepos := slice -}}
 {{- range $proj := ($mbIdx.with_issues | default slice) -}}
   {{- $repoIssues := $proj.all_issues | default slice -}}
   {{- $totalIssuesCount = add $totalIssuesCount (len $repoIssues) -}}
-  {{- $projLink := "" -}}
-  {{- with $proj.slug -}}
-    {{- with index $tagIndex.software_by_slug (string .) -}}
+  {{- $projLink := $proj.software_permalink | default "" -}}
+  {{- if and (eq $projLink "") $proj.slug -}}
+    {{- with index $tagIndex.software_by_slug (string $proj.slug) -}}
       {{- $projLink = .RelPermalink -}}
     {{- end -}}
   {{- end -}}
+  {{- $projSlug := $proj.track_slug | default $proj.slug | default ($proj.name | urlize) -}}
+  {{- $isCollab := eq ($proj.is_collab_network | default false) true -}}
+  {{- $projStars := int ($proj.stars | default 0) -}}
   {{- $repoPicked := false -}}
+  {{- $repoFallbackPicked := false -}}
   {{- range $iss := $repoIssues -}}
     {{- $title := string ($iss.title | default "") -}}
     {{- $lowerTitle := lower $title -}}
-    {{- $isNotice := or (strings.Contains $lowerTitle "do not install") (strings.Contains $lowerTitle "security advisory") (strings.Contains $lowerTitle "cve-") -}}
+    {{- $isNotice := or
+      (strings.Contains $lowerTitle "do not install")
+      (strings.Contains $lowerTitle "security advisory")
+      (strings.Contains $lowerTitle "security incident")
+      (strings.Contains $lowerTitle "malicious")
+      (strings.Contains $lowerTitle "cve-")
+    -}}
     {{- if not $isNotice -}}
       {{- $tags := $iss.tags | default slice -}}
-      {{- $isStarter := false -}}
+      {{- $tier := string ($iss.tier | default "") -}}
+      {{- $unassigned := cond (isset $iss "unassigned") (eq $iss.unassigned true) true -}}
+      {{- $isTopStarter := or (eq $tier "starter") (eq $tier "help_wanted") -}}
+      {{- $isActionable := $isTopStarter -}}
       {{- range $tags -}}
         {{- $lt := lower (string .) -}}
-        {{- if or (strings.Contains $lt "good first") (strings.Contains $lt "help wanted") (eq $lt "documentation") (eq $lt "enhancement") (eq $lt "feature") -}}
-          {{- $isStarter = true -}}
+        {{- if or (strings.Contains $lt "good first") (strings.Contains $lt "help wanted") -}}
+          {{- $isTopStarter = true -}}
+          {{- $isActionable = true -}}
+        {{- else if or (eq $lt "documentation") (eq $lt "enhancement") (eq $lt "feature") -}}
+          {{- $isActionable = true -}}
         {{- end -}}
       {{- end -}}
       {{- $item := dict
         "project_name" $proj.name
+        "project_slug" $projSlug
         "project_repo" $proj.repo
         "project_permalink" $projLink
+        "is_collab_network" $isCollab
+        "stars" $projStars
+        "tier" $tier
+        "unassigned" $unassigned
         "title" $title
         "url" $iss.url
         "tags" ($tags | first 2)
       -}}
-      {{- if and $isStarter (not $repoPicked) -}}
+      {{- if and $isCollab $isTopStarter (not $repoPicked) -}}
+        {{- $collabStarterIssues = $collabStarterIssues | append $item -}}
+        {{- $repoPicked = true -}}
+      {{- else if and $isActionable (not $repoPicked) -}}
         {{- $primaryIssues = $primaryIssues | append $item -}}
         {{- $repoPicked = true -}}
+      {{- else if and (not $repoPicked) (not $repoFallbackPicked) -}}
+        {{- $secondaryRepoIssues = $secondaryRepoIssues | append $item -}}
+        {{- $repoFallbackPicked = true -}}
       {{- else -}}
         {{- $fallbackIssues = $fallbackIssues | append $item -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- if not (in $seenRepos $proj.repo) -}}
-    {{- $seenRepos = $seenRepos | append $proj.repo -}}
-  {{- end -}}
 {{- end -}}
-{{- $missionIssues := $primaryIssues -}}
+{{- $missionIssues := $collabStarterIssues -}}
+{{- range $primaryIssues -}}
+  {{- if lt (len $missionIssues) 4 -}}{{- $missionIssues = $missionIssues | append . -}}{{- end -}}
+{{- end -}}
+{{- range $secondaryRepoIssues -}}
+  {{- if lt (len $missionIssues) 4 -}}{{- $missionIssues = $missionIssues | append . -}}{{- end -}}
+{{- end -}}
 {{- range $fallbackIssues -}}
-  {{- if lt (len $missionIssues) 4 -}}
-    {{- $missionIssues = $missionIssues | append . -}}
-  {{- end -}}
+  {{- if lt (len $missionIssues) 4 -}}{{- $missionIssues = $missionIssues | append . -}}{{- end -}}
 {{- end -}}
 {{- $missionIssues = $missionIssues | first 4 -}}
 
@@ -130,7 +159,7 @@ OUTPUT: dict — metrics counts, formatted badges, filtered mission issues, rese
 {{- end -}}
 {{- $dispatches := (sort $rawDispatches "date_unix" "desc") | first 4 -}}
 
-{{- $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 4 -}}
+{{- $shorts := ((hugo.Data.research_shorts | default dict).items | default slice) | first 3 -}}
 
 {{- $s.Set "result" (dict
   "software_count" (len $swIdx.all)

@@ -14,6 +14,14 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
+  - "layer-02"
+software_tags:
+  - "tonic"
+field_of_application_tags:
+  - "robotics"
+  - "automotive"
 ---
 
 For autonomous robots to navigate complex environments, they must be able to recognize previously visited locations despite drastic changes in lighting, weather, or viewpoint. Conventional visual place recognition relies on processing full, high-resolution camera frames through deep neural networks, which is computationally expensive and slow. In this session, Tobias Fischer demonstrates how utilizing event-based vision and extreme spatial subsampling allows robotic systems to localize themselves with near-instant latency and minimal storage overhead.

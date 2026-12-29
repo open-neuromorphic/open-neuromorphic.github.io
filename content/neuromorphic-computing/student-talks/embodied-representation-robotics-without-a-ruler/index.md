@@ -17,6 +17,9 @@ field_of_application_tags:
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-01"
+  - "layer-02"
 ---
 
 Conventional robotic navigation relies heavily on "sense-plan-act" loops tethered to external units like meters. If a sensor is bumped or a motor’s torque changes, the strict metric calibration fails, often resulting in crashes. In contrast, biological agents operate perfectly without knowing what a meter is, evaluating distances implicitly based on what their muscles need to do to reach a target. In this session, Levi Burner introduces *Embodied Visuomotor Representation*, detailing how robots can mathematically infer distance in action-implied units, successfully navigating complex tasks without any prior hardware calibration.

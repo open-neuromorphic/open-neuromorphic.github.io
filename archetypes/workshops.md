@@ -13,6 +13,7 @@ video: "" # YouTube video ID after the event (e.g., "dQw4w9WgXcQ")
 image: "workshop-banner.png" # 1200x630px recommended; place in this folder
 # type: "workshops" is inherited via section cascade
 # Cross-reference slugs (must match folder slugs in content/neuromorphic-computing/software|hardware/)
+stack_layers: [] # Required: ["layer-01", "layer-02", "layer-03", "layer-04"]
 software_tags: []
 # hardware_tags: []
 experience_tags: [] # e.g. ["student", "practitioner", "researcher", "industry", "intermediate", "advanced"]

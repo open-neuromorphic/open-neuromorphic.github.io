@@ -6,7 +6,9 @@ date: 2023-10-23
 video: DN-b8Ra_mD4
 image: workshop-thumbnail-default.png
 description: "Innatera's Talamo SDK streamlines deploying spiking neural network architectures to mixed-signal neuromorphic hardware for low-power edge audio processing."
-hardware_tags: ["pulsar-by-innatera","snp-by-innatera"]
+hardware_tags:
+  - "pulsar-by-innatera"
+  - "snp-by-innatera"
 experience_tags: ["practitioner", "intermediate"]
 expertise_tags: ["analog-hardware", "software", "sensory", "machine-learning"]
 field_of_application_tags: ["iot"]
@@ -17,6 +19,9 @@ production_credits:
     role: "Media Operations"
 aliases:
   - "/workshops/innatera/"
+stack_layers:
+  - "layer-02"
+  - "layer-04"
 ---
 
 George Vathakkattil Joseph, Product Architect at Innatera, breaks down the Talamo SDK—a software stack designed to bridge the gap between spiking neural network (SNN) development and deployment on mixed-signal neuromorphic hardware. The session covers how developers can transition from standard PyTorch environments to fully optimized edge AI pipelines operating close to the sensor.

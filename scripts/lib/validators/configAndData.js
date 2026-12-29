@@ -24,6 +24,7 @@ function extractTomlLinksFromObject(node, keySet, found) {
 async function auditConfigAndDataLinks(root, validPaths) {
   const targets = [
     [path.join(root, 'data/event-types.toml'), ['section']],
+    [path.join(root, 'data/stack_layers.toml'), ['path']],
     [path.join(root, 'data/nav_sidebars.toml'), ['path']],
     [path.join(root, 'data/homepage.toml'), ['cta_link', 'url', 'link']],
     [path.join(root, 'config/_default/menus.en.toml'), ['url', 'pageRef']],
@@ -254,9 +255,49 @@ async function auditSupportersAndProjectsData(root, softwareSlugs, orgSlugs) {
   const projFile = path.join(root, 'data/community_projects.toml');
   if (await pathExists(projFile)) {
     const parsed = toml.parse(await fs.readFile(projFile, 'utf8'));
-    for (const proj of parsed.projects || []) {
-      if (proj && proj.slug && !softwareSlugs.has(proj.slug)) {
-        errors.push(['data/community_projects.toml', `unknown software slug ${JSON.stringify(proj.slug)}`]);
+    const repoFormatRe = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+    const seenSlugs = new Set();
+    const seenRepos = new Set();
+    for (const [idx, proj] of (parsed.projects || []).entries()) {
+      if (!proj || typeof proj !== 'object') {
+        errors.push(['data/community_projects.toml', `projects[${idx}] must be an object`]);
+        continue;
+      }
+      const slug = typeof proj.slug === 'string' ? proj.slug.trim() : '';
+      const repo = typeof proj.repo === 'string' ? proj.repo.trim() : '';
+      const isExcluded = proj.exclude === true;
+      if ('exclude' in proj && typeof proj.exclude !== 'boolean') {
+        errors.push(['data/community_projects.toml', `projects[${idx}].exclude must be a boolean`]);
+      }
+      if (slug) {
+        if (!softwareSlugs.has(slug)) {
+          errors.push(['data/community_projects.toml', `unknown software slug ${JSON.stringify(slug)}`]);
+        }
+        const slugKey = slug.toLowerCase();
+        if (seenSlugs.has(slugKey)) {
+          errors.push(['data/community_projects.toml', `duplicate project slug ${JSON.stringify(slug)}`]);
+        }
+        seenSlugs.add(slugKey);
+      }
+      if (repo) {
+        if (!repoFormatRe.test(repo)) {
+          errors.push(['data/community_projects.toml', `invalid repo format ${JSON.stringify(repo)} (expected "owner/repo")`]);
+        }
+        const repoKey = repo.toLowerCase();
+        if (seenRepos.has(repoKey)) {
+          errors.push(['data/community_projects.toml', `duplicate project repo ${JSON.stringify(repo)}`]);
+        }
+        seenRepos.add(repoKey);
+      }
+      if (!isExcluded && !slug && !repo) {
+        const label = proj.name ? ` (${proj.name})` : '';
+        errors.push(['data/community_projects.toml', `projects[${idx}]${label} requires at least one of slug or repo`]);
+      }
+      for (const urlField of ['docs_url', 'sponsor_url', 'contributing_url']) {
+        const rawUrl = proj[urlField];
+        if (rawUrl != null && String(rawUrl).trim() !== '' && !/^https?:\/\//i.test(String(rawUrl).trim())) {
+          errors.push(['data/community_projects.toml', `projects[${idx}].${urlField} must be an http(s) URL`]);
+        }
       }
     }
   }
@@ -295,6 +336,52 @@ async function auditThemeConfig(root) {
   return errors;
 }
 
+async function auditStackLayersData(root) {
+  const errors = [];
+  const layersFile = path.join(root, 'data/stack_layers.toml');
+  if (!(await pathExists(layersFile))) {
+    return [['data/stack_layers.toml', 'missing canonical 4-layer stack registry']];
+  }
+  const schema = await loadSchema(root);
+  const expectedIds = (schema.enums && Array.isArray(schema.enums.stack_layers) && schema.enums.stack_layers.length > 0)
+    ? schema.enums.stack_layers
+    : ['layer-01', 'layer-02', 'layer-03', 'layer-04'];
+  const expectedSet = new Set(expectedIds);
+  try {
+    const parsed = toml.parse(await fs.readFile(layersFile, 'utf8'));
+    const layers = Array.isArray(parsed.layers) ? parsed.layers : [];
+    if (layers.length !== expectedIds.length) {
+      errors.push(['data/stack_layers.toml', `expected ${expectedIds.length} layers, found ${layers.length}`]);
+    }
+    const seen = new Set();
+    for (const [idx, layer] of layers.entries()) {
+      if (!layer || typeof layer !== 'object') {
+        errors.push(['data/stack_layers.toml', `layers[${idx}] must be an object`]);
+        continue;
+      }
+      const id = String(layer.id || '').trim();
+      if (!id || !expectedSet.has(id)) {
+        errors.push(['data/stack_layers.toml', `layers[${idx}] invalid id ${JSON.stringify(layer.id)}`]);
+      } else if (seen.has(id)) {
+        errors.push(['data/stack_layers.toml', `duplicate layer id ${JSON.stringify(id)}`]);
+      } else {
+        seen.add(id);
+      }
+      for (const reqField of ['step', 'title', 'short_label', 'summary', 'path', 'cta', 'icon', 'tone']) {
+        if (!String(layer[reqField] || '').trim()) {
+          errors.push(['data/stack_layers.toml', `layers[${idx}] missing ${JSON.stringify(reqField)}`]);
+        }
+      }
+    }
+    for (const reqId of expectedIds) {
+      if (!seen.has(reqId)) errors.push(['data/stack_layers.toml', `missing layer ${JSON.stringify(reqId)}`]);
+    }
+  } catch (err) {
+    errors.push(['data/stack_layers.toml', `invalid TOML: ${err.message}`]);
+  }
+  return errors;
+}
+
 async function auditSchemaAndSiteGraph(root) {
   const errors = [];
   const schemaFile = path.join(root, 'data/schema.toml');
@@ -306,10 +393,14 @@ async function auditSchemaAndSiteGraph(root) {
       for (const sec of ['enums', 'contributor_fields', 'links', 'section_cascades', 'content_types', 'deprecated_keys']) {
         if (!parsed[sec]) errors.push(['data/schema.toml', `missing required section ${JSON.stringify(sec)}`]);
       }
+      if (!parsed.enums || !Array.isArray(parsed.enums.stack_layers) || parsed.enums.stack_layers.length === 0) {
+        errors.push(['data/schema.toml', 'missing required enums.stack_layers list']);
+      }
     } catch (err) {
       errors.push(['data/schema.toml', `invalid TOML: ${err.message}`]);
     }
   }
+  errors.push(...(await auditStackLayersData(root)));
   const graphFile = path.join(root, 'data/site_graph.json');
   if (await pathExists(graphFile)) {
     try {
@@ -334,6 +425,7 @@ module.exports = {
   auditOrganizationsData,
   auditSupportersAndProjectsData,
   auditParamsLinks,
+  auditStackLayersData,
   auditSchemaAndSiteGraph,
   auditThemeConfig,
 };

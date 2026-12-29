@@ -10,14 +10,32 @@ video: A96rInDg8zo
 speaker_code: "https://github.com/neuromorphs/nir"
 image: neuromorphic-intermediate-representation.png
 description: "See how the Neuromorphic Intermediate Representation (NIR) enables seamless SNN model deployment across Norse, SynSense Speck, and SpiNNaker2 hardware."
-software_tags: ["norse", "snntorch", "spyx", "neuromorphic-intermediate-representation", "nirtorch"]
-hardware_tags: ["speck-synsense", "spinnaker-2-university-of-dresden", "loihi-intel", "xylo-synsense"]
+software_tags:
+  - "neuromorphic-intermediate-representation"
+  - "nirtorch"
+  - "norse"
+  - "snntorch"
+  - "spyx"
+  - "lava"
+  - "nengo"
+  - "rockpool"
+  - "sinabs"
+hardware_tags:
+  - "speck-synsense"
+  - "spinnaker-2-university-of-dresden"
+  - "loihi-2-intel"
+  - "loihi-intel"
+  - "xylo-synsense"
 experience_tags: ["practitioner", "researcher", "intermediate"]
 expertise_tags: ["software", "digital-hardware", "analog-hardware", "snn"]
 field_of_application_tags: ["education", "iot"]
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-03"
+  - "layer-04"
 ---
 
 This workshop introduces the Neuromorphic Intermediate Representation (NIR), a crucial open-source standard designed to decouple neuromorphic algorithm development from specific hardware constraints. The session demonstrates how researchers can use NIR to port dynamic, spiking neural network models effortlessly between disparate software frameworks and neuromorphic edge hardware.

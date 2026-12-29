@@ -13,6 +13,8 @@ supports_hardware: false
 supports_NIR: false
 language: Python
 maintainer: "james-knight"
+secondary_categories:
+  - simulators
 draft: false
 ---
 

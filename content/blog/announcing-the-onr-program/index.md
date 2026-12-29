@@ -81,6 +81,6 @@ Details available in [Active Workstreams & Progressive Rubrics](/neuromorphic-co
 
 ## About ONR
 
-The ONR initiative supports transparent, community-led peer review in neuromorphic computing. Our mission is to elevate high-quality, open-source projects and promote practices that make research more reproducible, collaborative, and impactful.
+The ONR initiative supports transparent, community-led peer review in [neuromorphic computing](/neuromorphic-computing/). Our mission is to elevate high-quality, open-source projects and promote practices that make research more reproducible, collaborative, and impactful.
 
 For all details, visit the [ONR Hub]({{< ref "/neuromorphic-computing/research" >}}).
