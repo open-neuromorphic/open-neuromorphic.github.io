@@ -10,7 +10,7 @@ product:
   applications: General-purpose experimentation platform for bio-inspired edge computing.
   chip_type: Digital
   neurons: 256
-  synapses: 256
+  synapses: 64k
   weight_bits: 3 bits (+ 1 bit of mapping table)
   activation_bits: null
   on_chip_learning: true
@@ -33,6 +33,7 @@ summary: >-
   energy per synaptic operation among digital designs. ODIN was fabricated in
   28nm CMOS and can be prototyped in small FPGAs.
 title: Odin by Charlotte Frenkel
+lastmod: 2026-12-29
 ---
 
 ## Overview
