@@ -26,12 +26,14 @@ static/images/og-image-*.jpg
 tmp/og-cache-manifest.json
 /data/github_stars.json
 /data/discord_stats.json
+/data/research_shorts.json
 /ai_context.md
 /.cache/
 
 __pycache__/
 *.pyc
 /data/fetched_issues.json
+/data/fetched_repo_meta.json
 
 # AI context bundles and local virtualenvs
 onm_website_hugo_*_bundle.*

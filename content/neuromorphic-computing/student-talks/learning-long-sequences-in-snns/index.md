@@ -19,6 +19,9 @@ expertise_tags:
 production_credits:
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-02"
+  - "layer-03"
 ---
 
 Traditional Spiking Neural Networks (SNNs) and Recurrent Neural Networks (RNNs) suffer from iterative simulation bottlenecks, preventing them from leveraging GPU parallelism for long-sequence tasks. In this session, PhD student Matei Stan outlines a novel approach combining SNNs with structured State Space Models (SSMs). By substituting continuous nonlinearities in SSMs with spiking activations and utilizing a custom "Gated Spiking Unit" (GSU), the resulting architecture successfully trains in parallel while maintaining sparse, energy-efficient inference, outperforming standard Transformers on long-range dependency benchmarks.

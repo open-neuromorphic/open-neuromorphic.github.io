@@ -14,7 +14,6 @@ license: LGPL-2.0-or-later
 supports_hardware: true
 supports_NIR: false
 language: Python
-organization: heidelberg-university
 draft: false
 maintainer: Electronic Visions Group
 ---

@@ -162,10 +162,13 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
 
   const checks = [
     { name: 'homepage', route: basePath, action: 'home' },
+    { name: 'neuromorphic-hub', route: `${basePath}neuromorphic-computing/` },
     { name: 'hardware', route: `${basePath}neuromorphic-computing/hardware/` },
     { name: 'hardware-detail', route: `${basePath}neuromorphic-computing/hardware/loihi-2-intel/` },
     { name: 'software', route: `${basePath}neuromorphic-computing/software/` },
     { name: 'contributors', route: `${basePath}contributors/`, action: 'contributors' },
+    { name: 'workshops-list', route: `${basePath}workshops/`, action: 'workshops' },
+    { name: 'mission-board', route: `${basePath}getting-involved/solving-neuromorphic-computings-key-challenges/`, action: 'mission-board' },
   ];
   if (lightboxRel) checks.push({ name: 'lightbox', route: `${basePath}${lightboxRel}`, action: 'lightbox' });
   if (workshopRel) checks.push({ name: 'workshop', route: `${basePath}${workshopRel}` });
@@ -234,7 +237,50 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
         detail.searchResults = await page.evaluate(
           () => document.querySelectorAll('a.search-result-link').length
         );
-        await page.keyboard.press('Escape');
+        const initialActive = await page.evaluate(() => ({
+          descendant: document.getElementById('search-input')?.getAttribute('aria-activedescendant'),
+          firstSelected: document.querySelector('a.search-result-link')?.getAttribute('aria-selected'),
+        }));
+        await page.keyboard.press('ArrowDown');
+        const afterDown = await page.evaluate(
+          () => document.getElementById('search-input')?.getAttribute('aria-activedescendant')
+        );
+        await page.keyboard.press('ArrowUp');
+        const afterUp = await page.evaluate(
+          () => document.getElementById('search-input')?.getAttribute('aria-activedescendant')
+        );
+        const searchKeyboardOk =
+          initialActive.descendant === 'search-result-0' &&
+          initialActive.firstSelected === 'true' &&
+          (detail.searchResults < 2 || afterDown === 'search-result-1') &&
+          afterUp === 'search-result-0';
+        detail.searchKeyboard = { ok: searchKeyboardOk, initialActive, afterDown, afterUp };
+        if (!searchKeyboardOk) record('search-keyboard', JSON.stringify(detail.searchKeyboard));
+
+        await page.evaluate(() => {
+          const input = document.getElementById('search-input');
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await page.type('#search-input', 'fugu');
+        await page.waitForFunction(
+          () => {
+            const first = document.querySelector('a.search-result-link');
+            return first && /fugu/i.test(first.textContent || first.getAttribute('href') || '');
+          },
+          { timeout: 15000 }
+        );
+        const expectedHref = await page.evaluate(
+          () => document.querySelector('a.search-result-link')?.href || ''
+        );
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 }),
+          page.keyboard.press('Enter'),
+        ]);
+        const enterNavOk = Boolean(expectedHref) && page.url() === expectedHref;
+        detail.searchEnterNav = { ok: enterNavOk, expectedHref, actualUrl: page.url() };
+        if (!enterNavOk) record('search-enter-nav', JSON.stringify(detail.searchEnterNav));
+        await page.goto(`${server.origin}${check.route}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       } else if (check.action === 'contributors') {
         const hasFilter = await page.$('.contrib-filter-btn');
         if (hasFilter) {
@@ -243,6 +289,79 @@ async function verifyRuntime({ root = process.cwd(), publicDir = 'public', baseP
         } else {
           detail.filterClicked = false;
         }
+      } else if (check.action === 'workshops') {
+        await page.waitForSelector('#event-directory', { timeout: 5000 });
+        const initialCards = await page.evaluate(
+          () => document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length
+        );
+        await page.click('#event-directory [data-event-layer-btn="layer-01"]');
+        const afterFilter = await page.evaluate(() => ({
+          visible: document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length,
+          featuredHidden: Boolean(document.getElementById('event-featured-strip')?.classList.contains('hidden')),
+          search: window.location.search,
+        }));
+        await page.click('#event-clear-btn');
+        const afterReset = await page.evaluate(
+          () => document.querySelectorAll('#event-grid [data-event-card]:not(.hidden)').length
+        );
+        const workshopsFilterOk = initialCards > 0 && afterFilter.visible > 0
+          && afterFilter.visible < initialCards && afterFilter.featuredHidden
+          && afterFilter.search.includes('layer=layer-01') && afterReset === initialCards;
+        detail.workshopsFilter = { ok: workshopsFilterOk, initialCards, afterFilter, afterReset };
+        if (!workshopsFilterOk) record('workshops-filter', JSON.stringify(detail.workshopsFilter));
+      } else if (check.action === 'mission-board') {
+        await page.waitForSelector('#mission-board-directory', { timeout: 5000 });
+        await page.waitForSelector('#mission-board-controls', { timeout: 5000 });
+        const initialCards = await page.evaluate(
+          () => document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length
+        );
+        await page.click('#mission-board-controls [data-mission-scope="collab"]');
+        const afterScope = await page.evaluate(() => {
+          const visible = Array.from(
+            document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)')
+          );
+          return {
+            count: visible.length,
+            allCollab: visible.every((el) => el.dataset.collab === 'true'),
+            clearVisible: !document.getElementById('mission-clear-btn')?.classList.contains('hidden'),
+            search: window.location.search,
+          };
+        });
+        await page.click('#mission-clear-btn');
+        const afterScopeReset = await page.evaluate(() => ({
+          count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+          search: window.location.search,
+        }));
+        const firstTagBtn = await page.$('#mission-tag-filters [data-mission-tag]');
+        let tagFilterOk = true;
+        if (firstTagBtn) {
+          await firstTagBtn.click();
+          const afterTag = await page.evaluate(() => ({
+            count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+            clearVisible: !document.getElementById('mission-clear-btn')?.classList.contains('hidden'),
+            search: window.location.search,
+          }));
+          await page.click('#mission-clear-btn');
+          const afterTagReset = await page.evaluate(() => ({
+            count: document.querySelectorAll('#mission-board-directory [data-project-card]:not(.hidden)').length,
+            search: window.location.search,
+          }));
+          tagFilterOk = afterTag.count > 0 && afterTag.clearVisible
+            && afterTag.search.includes('tag=')
+            && afterTagReset.count === initialCards
+            && !afterTagReset.search.includes('tag=');
+        }
+        const missionOk = initialCards > 0
+          && afterScope.count > 0
+          && afterScope.count <= initialCards
+          && afterScope.allCollab
+          && afterScope.clearVisible
+          && afterScope.search.includes('scope=collab')
+          && afterScopeReset.count === initialCards
+          && !afterScopeReset.search.includes('scope=')
+          && tagFilterOk;
+        detail.missionBoard = { ok: missionOk, initialCards, afterScope, afterScopeReset, tagFilterOk };
+        if (!missionOk) record('mission-board-filter', JSON.stringify(detail.missionBoard));
       } else if (check.action === 'lightbox') {
         await page.waitForSelector('.glightbox', { timeout: 5000 });
         await page.evaluate(async () => {

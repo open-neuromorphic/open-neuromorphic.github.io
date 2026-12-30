@@ -1,39 +1,46 @@
 ---
-description: 'Learn about Institute of Neuroinformatics''s neuromorphic hardware: DYNAP-SE2'
-org_slug: "institute-of-neuroinformatics"
+description: "DYNAP-SE2 mixed-signal neuromorphic processor specs: 1,024 AdExpIF neurons, 65k synapses across 4 cores in 180nm CMOS, STP, and Rockpool/Samna support."
+org_slug: institute-of-neuroinformatics
 image: dynap-se2.jpg
 organization:
   group_name: Neuromorphic Cognitive Systems
   org_logo: UZH.jpg
-  product_page_link: 'https://www.synsense.ai/products/neuromorphic-chip-dynap-se2/'
+  product_page_link: https://www.synsense.ai/products/neuromorphic-chip-dynap-se2/
 product:
-  announced_date: 2023-08-01T00:00:00.000Z
+  announced_date: '2023-08-01T00:00:00Z'
   applications: Research
   chip_type: Mixed-signal
-  neurons: 4096
-  synapses: '65K, maximum synapses per neuron are 256'
+  neurons: 1024
+  synapses: 65K, maximum synapses per neuron are 256
   weight_bits: 4+2
   activation_bits: analog
   on_chip_learning: false
   power: ~5 mW
   release_date: null
   release_year: 2023
-  software: 'Rockpool, Samna'
+  software: Rockpool, Samna
   status:
     announced: true
     released: limited availibility
     retired: false
+  availability: commercial
+  availability_note: Evaluation stack PCBs available via quote request
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: DYNAP-SE2
-summary: >-
-  The DYNAP-SE2 is a configurable, mixed-signal neuromorphic chip featuring 1024
-  neurons, 65k plastic synapses, specialized dendrites, low-latency event
-  routing, and multi-timescale adaptation dynamics. This enables real-time
-  prototyping of biologically inspired spiking neural networks for ultra-low
-  power edge processing.
+summary: The DYNAP-SE2 is a configurable, mixed-signal neuromorphic chip featuring 1024 neurons, 65k plastic
+  synapses, specialized dendrites, low-latency event routing, and multi-timescale adaptation dynamics.
+  This enables real-time prototyping of biologically inspired spiking neural networks for ultra-low power
+  edge processing.
 title: DYNAP-SE2 - Institute of Neuroinformatics
+meta_title: "DYNAP-SE2 (INI): Sub-mW Mixed-Signal Neuromorphic Chip Specs"
+software_tags:
+- rockpool
 ---
 
-The DYNAP-SE2 is a mixed-signal neuromorphic processor chip manufactured using 180nm CMOS technology. It occupies a 98mm² silicon area and contains 1024 leaky integrate-and-fire spiking neuron circuits, along with 64k reconfigurable synapses. The chip's architecture supports real-time emulation of neural and synaptic dynamics for processing event-based sensory data.
+The DYNAP-SE2 is a mixed-signal neuromorphic processor chip manufactured using 180nm CMOS technology. It occupies a 98mm² silicon area and contains 1,024 leaky integrate-and-fire spiking neuron circuits (four 256-neuron cores), along with 64k reconfigurable synapses ([Richter et al., 2024](https://doi.org/10.1088/2634-4386/ad1cd7)). The chip's architecture supports real-time emulation of neural and synaptic dynamics for processing event-based sensory data.
 
 ### Recurrent Network Primitives
 
@@ -81,9 +88,7 @@ The toolchain supporting the DYNAP-SE2 includes Samna (https://pypi.org/project/
 
 | Date        | Title                                                                                                                                                                                 | Authors                                                                                           | Venue/Source                      |
 |-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|-----------------------------------|
-| January 2024| [DYNAP-SE2: a scalable multi-core dynamic neuromorphic asynchronous spiking neural network processor](https://doi.org/10.1088/2634-4386/ad1cd7)                                       | Ole Richter, Chenxi Wu,
-
- Adrian M. Whatley, German Köstinger, Carsten Nielsen, Ning Qiao, Giacomo Indiveri | IOP Neuromorph. Comput. Eng. 4    |
+| January 2024| [DYNAP-SE2: a scalable multi-core dynamic neuromorphic asynchronous spiking neural network processor](https://doi.org/10.1088/2634-4386/ad1cd7)                                       | Ole Richter, Chenxi Wu, Adrian M. Whatley, German Köstinger, Carsten Nielsen, Ning Qiao, Giacomo Indiveri | IOP Neuromorph. Comput. Eng. 4    |
 | October 2023| [DYNAP-SE2: a scalable multi-core dynamic neuromorphic asynchronous spiking neural network processor](https://arxiv.org/abs/2310.00564)                                                | Ole Richter, Chenxi Wu, Adrian M. Whatley, German Köstinger, Carsten Nielsen, Ning Qiao, Giacomo Indiveri | arXiv                             |
 
 ### Related Publications

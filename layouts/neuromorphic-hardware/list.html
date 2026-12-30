@@ -1,37 +1,259 @@
 {{ define "main" }}
+{{ .Store.Set "has_hardware_filters" true }}
 {{ partial "page-header.html" . }}
 {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
+{{ $discordUrl := partial "helpers/site-link.html" "discord_invite" }}
+{{ $hw := partialCached "logic/get-sorted-hardware.html" . }}
+{{ $items := $hw.items | default slice }}
+{{ $counts := $hw.counts | default dict }}
+{{ $architectures := $hw.architectures | default slice }}
+{{ $availabilities := $hw.availabilities | default slice }}
+{{ $organizations := $hw.organizations | default slice }}
 
 <section class="section pt-8">
   <div class="container">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
-      <div class="lg:col-span-8 min-w-0">
-        <div class="prose dark:prose-invert max-w-none mb-12 text-center mx-auto">
+    <div id="hardware-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+      <div class="hardware-layout__main lg:col-span-8 min-w-0">
+        <div class="content mb-6">
           {{ if .Content }}
             {{ .Content }}
           {{ else }}
             <p class="text-lg">
-              Welcome to the Open Neuromorphic Hardware Guide. This directory provides a comprehensive overview of neuromorphic hardware, from pioneering past projects to the latest commercial and research chips. Each entry includes key specifications, architectural details, and links to relevant publications.
-              For definitions of common terms, please see the <a href="#glossary">glossary</a> below.
+              Welcome to the Open Neuromorphic Hardware Guide. Compare neuromorphic chips and research systems across architecture, scale, power, and SDKs.
+              New to the field? Start with our <a href="{{ with site.GetPage "/neuromorphic-computing" }}{{ .RelPermalink }}{{ end }}" class="styled-link">Neuromorphic Computing Guide</a> and <a href="{{ with site.GetPage "/neuromorphic-computing" }}{{ .RelPermalink }}#glossary{{ end }}" class="styled-link">glossary of core terms</a>.
             </p>
           {{ end }}
         </div>
 
-        {{ $hw := partialCached "logic/get-sorted-hardware.html" . }}
-        <ul class="list-none p-0">
-          {{ range $year := $hw.years }}
-          <li class="year-section mb-12">
-            <h2 class="text-3xl font-bold mb-6 pb-2 border-b border-border dark:border-darkmode-border text-center lg:text-left">{{ $year }}</h2>
-            <ul class="space-y-6 list-none p-0">
-              {{ range (index $hw.groups $year) }}
-              <li>{{ partial "components/hardware-card-wide.html" . }}</li>
-              {{ end }}
-            </ul>
-          </li>
-          {{ end }}
-        </ul>
+        <div id="hardware-directory">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="content-panel p-3.5 text-center sm:text-left">
+              <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.total | default 0) }}</div>
+              <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mt-0.5">Hardware Systems</div>
+            </div>
+            <div class="content-panel p-3.5 text-center sm:text-left !border-sky-400/80 border-l-4 !border-l-sky-600 !bg-sky-50 dark:!border-sky-500/40 dark:!border-l-sky-400 dark:!bg-sky-950/30">
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-300 tabular-nums">{{ int ($counts.open_hardware | default 0) }}</div>
+              <div class="text-xs font-semibold text-sky-900 dark:text-sky-200 mt-0.5">Open Hardware</div>
+            </div>
+            <div class="content-panel p-3.5 text-center sm:text-left">
+              <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.released | default 0) }}</div>
+              <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mt-0.5">Released / Active</div>
+            </div>
+            <div class="content-panel p-3.5 text-center sm:text-left">
+              <div class="text-xl sm:text-2xl font-extrabold text-dark dark:text-darkmode-dark tabular-nums">{{ int ($counts.organizations | default 0) }}</div>
+              <div class="text-xs font-medium text-gray-600 dark:text-gray-400 mt-0.5">Labs &amp; Vendors</div>
+            </div>
+          </div>
 
-        <div class="mt-12 mb-16">
+          {{ if gt (len $items) 0 }}
+            <div id="hardware-filter-controls" class="content-panel p-4 md:p-5 mb-6 space-y-3.5 border-gray-200/90 dark:border-white/10">
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter hardware by lifecycle status">
+                <button type="button" class="contrib-filter-btn is-active" data-hardware-status="all" aria-pressed="true">
+                  All Systems ({{ int ($counts.total | default 0) }})
+                </button>
+                <button type="button" class="contrib-filter-btn" data-hardware-status="released" aria-pressed="false"{{ if eq (int ($counts.released | default 0)) 0 }} disabled{{ end }}>
+                  Released ({{ int ($counts.released | default 0) }})
+                </button>
+                <button type="button" class="contrib-filter-btn" data-hardware-status="announced" aria-pressed="false"{{ if eq (int ($counts.announced | default 0)) 0 }} disabled{{ end }}>
+                  Announced ({{ int ($counts.announced | default 0) }})
+                </button>
+                <button type="button" class="contrib-filter-btn" data-hardware-status="retired" aria-pressed="false"{{ if eq (int ($counts.retired | default 0)) 0 }} disabled{{ end }}>
+                  Retired ({{ int ($counts.retired | default 0) }})
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+                <div class="sm:col-span-2 lg:col-span-4 relative">
+                  <label for="hardware-search" class="sr-only">Search hardware, organizations, SDKs, or applications</label>
+                  <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-500 dark:text-gray-400">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
+                  </span>
+                  <input
+                    type="search"
+                    id="hardware-search"
+                    placeholder="Search chips, labs, SDKs, license, FPGA, or applications..."
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark pl-10 pr-4 py-2 text-sm text-gray-900 dark:text-darkmode-dark placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors"
+                    autocomplete="off" />
+                </div>
+
+                <div>
+                  <label for="hardware-avail-select" class="sr-only">Filter by availability</label>
+                  <select
+                    id="hardware-avail-select"
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
+                    <option value="all">All Availability</option>
+                    {{ range $availabilities }}
+                      <option value="{{ .key }}">{{ .label }} ({{ .count }})</option>
+                    {{ end }}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="hardware-arch-select" class="sr-only">Filter by architecture</label>
+                  <select
+                    id="hardware-arch-select"
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
+                    <option value="all">All Architectures</option>
+                    {{ range $architectures }}
+                      <option value="{{ .key }}">{{ .label }} ({{ .count }})</option>
+                    {{ end }}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="hardware-org-select" class="sr-only">Filter by organization</label>
+                  <select
+                    id="hardware-org-select"
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
+                    <option value="all">All Organizations</option>
+                    {{ range $organizations }}
+                      <option value="{{ .slug }}">{{ .name }} ({{ .count }})</option>
+                    {{ end }}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="hardware-sort-select" class="sr-only">Sort hardware</label>
+                  <select
+                    id="hardware-sort-select"
+                    class="w-full rounded-lg border border-gray-300 dark:border-white/15 bg-gray-50/75 hover:bg-white hover:border-gray-400 focus:bg-white dark:bg-darkmode-theme-dark dark:hover:bg-darkmode-theme-dark dark:hover:border-white/25 dark:focus:bg-darkmode-theme-dark px-3 py-2 text-sm text-gray-900 dark:text-darkmode-dark focus:border-primary-strong dark:focus:border-darkmode-primary focus:ring-2 focus:ring-primary-strong/20 dark:focus:ring-darkmode-primary/25 focus:outline-none transition-colors">
+                    <option value="recommended">Sort: Open First</option>
+                    <option value="newest">Sort: Newest Release</option>
+                    <option value="oldest">Sort: Oldest Release</option>
+                    <option value="alpha">Sort: Name (A–Z)</option>
+                  </select>
+                </div>
+              </div>
+
+              {{ if or (gt (int ($counts.open_hardware | default 0)) 0) (gt (int ($counts.on_chip_learning | default 0)) 0) (gt (int ($counts.fpga | default 0)) 0) }}
+                <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-gray-200 dark:border-white/10" role="group" aria-label="Filter hardware by capability">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 mr-1">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "sliders" "class" "w-3.5 h-3.5 text-primary-strong dark:text-darkmode-primary") }}
+                    <span>Capabilities</span>
+                  </span>
+                  {{ if gt (int ($counts.open_hardware | default 0)) 0 }}
+                    <button type="button" class="contrib-filter-btn" data-hardware-feature="open" aria-pressed="false">
+                      Open Hardware ({{ int ($counts.open_hardware | default 0) }})
+                    </button>
+                  {{ end }}
+                  {{ if gt (int ($counts.on_chip_learning | default 0)) 0 }}
+                    <button type="button" class="contrib-filter-btn" data-hardware-feature="ocl" aria-pressed="false">
+                      On-Chip Learning ({{ int ($counts.on_chip_learning | default 0) }})
+                    </button>
+                  {{ end }}
+                  {{ if gt (int ($counts.fpga | default 0)) 0 }}
+                    <button type="button" class="contrib-filter-btn" data-hardware-feature="fpga" aria-pressed="false">
+                      FPGA / Verilog ({{ int ($counts.fpga | default 0) }})
+                    </button>
+                  {{ end }}
+                </div>
+              {{ end }}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-gray-600 dark:text-gray-400">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span id="hardware-status-count" aria-live="polite">
+                    Showing {{ len $items }} of {{ len $items }} hardware systems
+                  </span>
+                  <button type="button" id="hardware-clear-btn" class="hidden font-semibold text-primary-strong dark:text-darkmode-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">
+                    &times; Reset filters
+                  </button>
+                </div>
+                <div class="inline-flex items-center gap-1 rounded-full bg-gray-100 p-0.5 border border-gray-200 dark:bg-darkmode-theme-dark dark:border-white/15" role="group" aria-label="Choose directory view">
+                  <button type="button" class="contrib-filter-btn is-active !py-1 !px-3" data-hardware-view="cards" aria-pressed="true">Cards</button>
+                  <button type="button" class="contrib-filter-btn !py-1 !px-3" data-hardware-view="table" aria-pressed="false">Table</button>
+                </div>
+              </div>
+            </div>
+          {{ end }}
+
+          <ul id="hardware-grid" class="space-y-5 list-none p-0">
+            {{ range $idx, $item := $items }}
+              <li
+                data-hardware-card
+                data-order="{{ $idx }}"
+                data-status="{{ $item.status_key }}"
+                data-availability="{{ $item.availability }}"
+                data-arch="{{ $item.arch_key }}"
+                data-org="{{ $item.org_slug }}"
+                data-features="{{ delimit $item.features "," }}"
+                data-year="{{ $item.release_year }}"
+                data-title="{{ $item.title_lower }}"
+                data-search="{{ $item.search_text }}">
+                {{ partial "components/hardware-card-wide.html" (dict "item" $item) }}
+              </li>
+            {{ end }}
+          </ul>
+
+          <div id="hardware-table-wrap" class="hidden hub-table-wrapper mb-6" tabindex="0" role="region" aria-label="Neuromorphic hardware specification comparison table">
+            <table class="hub-comparison-table hardware-comparison-table">
+              <caption class="sr-only">
+                Sortable and filterable comparison of neuromorphic hardware systems across organization, lifecycle status, availability, architecture, license, scale, power, and release year.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">System</th>
+                  <th scope="col">Organization</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Availability</th>
+                  <th scope="col">Architecture</th>
+                  <th scope="col">License</th>
+                  <th scope="col">Neurons</th>
+                  <th scope="col">Synapses</th>
+                  <th scope="col">Power</th>
+                  <th scope="col">Year</th>
+                </tr>
+              </thead>
+              <tbody id="hardware-table-body">
+                {{ range $idx, $item := $items }}
+                  <tr{{ if $item.open_hardware }} class="is-open-hardware"{{ end }}
+                    data-hardware-row
+                    data-order="{{ $idx }}"
+                    data-status="{{ $item.status_key }}"
+                    data-availability="{{ $item.availability }}"
+                    data-arch="{{ $item.arch_key }}"
+                    data-org="{{ $item.org_slug }}"
+                    data-features="{{ delimit $item.features "," }}"
+                    data-year="{{ $item.release_year }}"
+                    data-title="{{ $item.title_lower }}"
+                    data-search="{{ $item.search_text }}">
+                    <th scope="row">
+                      <a href="{{ $item.page.RelPermalink }}" data-track-surface="hardware_table_detail" data-track-project="{{ $item.slug }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap">
+                        {{ $item.product_name }}
+                      </a>
+                    </th>
+                    <td class="min-w-[8.5rem] max-w-[12.5rem]">{{ $item.org_name | default "—" }}</td>
+                    <td class="whitespace-nowrap">
+                      {{ if ne $item.status_key "unknown" }}
+                        {{ partial "components/badge-pill.html" (dict "label" $item.status_label "tone" $item.status_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ if $item.availability_label }}
+                        {{ partial "components/badge-pill.html" (dict "label" $item.availability_label "tone" $item.availability_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
+                    <td class="min-w-[6rem] max-w-[9rem]">{{ $item.chip_type_raw | default "—" }}</td>
+                    <td class="whitespace-nowrap">{{ $item.license | default "—" }}</td>
+                    <td class="tabular-nums min-w-[5.5rem] max-w-[9.5rem]">{{ $item.neurons | default "—" }}</td>
+                    <td class="tabular-nums min-w-[6rem] max-w-[10.5rem]">{{ $item.synapses | default "—" }}</td>
+                    <td class="tabular-nums min-w-[6rem] max-w-[10.5rem]">{{ $item.power | default "—" }}</td>
+                    <td class="tabular-nums whitespace-nowrap">{{ if ne $item.release_year_label "Undated" }}{{ $item.release_year_label }}{{ else }}—{{ end }}</td>
+                  </tr>
+                {{ end }}
+              </tbody>
+            </table>
+          </div>
+
+          <div id="hardware-empty-state" class="hidden mt-6 p-8 sm:p-10 text-center content-panel">
+            <p class="text-base text-gray-600 dark:text-gray-400 mb-4">No hardware systems matched your current search or filter criteria.</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" id="hardware-empty-reset" class="btn btn-sm btn-outline-primary">Reset Filters</button>
+              <a href="{{ $discordUrl }}" target="_blank" rel="noopener" data-track-surface="hardware_empty_discord" class="btn btn-sm btn-primary !no-underline">Ask in Discord #hardware</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-12 mb-8">
           {{ partial "components/content-contribute-cta.html" (dict
           "icon" "solid microchip"
           "title" "Help Us <span class=\"gradient-text\">Improve this Guide</span>"
@@ -42,32 +264,68 @@
         </div>
       </div>
 
-      <aside class="lg:col-span-4 mt-10 lg:mt-0">
-        <div class="mb-6">
+      <aside class="hardware-layout__aside lg:col-span-4 mt-10 lg:mt-0">
+        <div class="hardware-layout__og mb-6">
           {{ partial "components/og-preview.html" . }}
         </div>
-        <div class="sticky top-24 space-y-6">
+        <div class="hardware-layout__sticky lg:sticky lg:top-24 flex flex-col gap-6">
+          {{ with site.GetPage "/neuromorphic-computing/software" }}
+            <div class="content-panel p-5">
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary flex-shrink-0">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-4 h-4") }}
+                </span>
+                <h3 class="text-base font-bold text-dark dark:text-darkmode-dark mb-0">Pair With Software</h3>
+              </div>
+              <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-3.5">
+                Explore SNN frameworks, simulators, compilers, and event-camera tools to run workloads on hardware or FPGA.
+              </p>
+              <a href="{{ .RelPermalink }}" class="btn btn-sm btn-outline-primary w-full inline-flex items-center justify-center gap-1.5 !no-underline">
+                <span>Browse Software Guide</span>
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+              </a>
+            </div>
+          {{ end }}
+
+          <div class="content-panel p-5">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary flex-shrink-0">
+                {{ partial "icon.html" (dict "style" "brands" "name" "discord" "class" "w-4 h-4") }}
+              </span>
+              <h3 class="text-base font-bold text-dark dark:text-darkmode-dark mb-0">Ask in #hardware</h3>
+            </div>
+            <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-3.5">
+              Comparing chips, getting started with FPGAs, or looking for hands-on access? Discuss directly with researchers and builders on Discord.
+            </p>
+            <a href="{{ $discordUrl }}" target="_blank" rel="noopener" data-track-surface="hardware_sidebar_discord" class="btn btn-sm btn-primary w-full inline-flex items-center justify-center gap-1.5 !no-underline">
+              <span>Join Discord</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-3 h-3 opacity-80") }}
+            </a>
+          </div>
+
           {{ partial "components/page-maintainers.html" . }}
         </div>
       </aside>
     </div>
 
-    <div id="glossary" class="pt-12 max-w-4xl mx-auto">
-      <h2 class="text-3xl font-bold text-center mb-8">Glossary of Terms</h2>
-      <details class="content-panel p-6 shadow-md group">
-        <summary class="font-semibold text-xl text-dark dark:text-darkmode-dark list-none flex justify-between items-center cursor-pointer">
-          <span>Click to expand/collapse glossary</span>
-          <span aria-hidden="true" class="float-right transition-transform duration-300 text-2xl group-open:rotate-45">+</span>
-        </summary>
-        <div class="mt-4 grid md:grid-cols-2 gap-x-8 gap-y-4 prose dark:prose-invert max-w-none">
-          {{ range .Params.glossary }}
-          <div class="glossary-item">
-            <p><strong>{{ .term }}:</strong> {{ .definition | markdownify }}</p>
-          </div>
-          {{ end }}
+    {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "hardware") }}
+
+    {{ with site.GetPage "/neuromorphic-computing" }}
+    <div id="glossary" class="pt-4 pb-12 max-w-4xl mx-auto">
+      <div class="content-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold mb-1">Looking for Neuromorphic Terminology?</h2>
+          <p class="text-sm text-text dark:text-darkmode-text mb-0">
+            Definitions for Spiking Neural Networks (SNNs), STDP, memristors, event-based sensors, and non-von Neumann architectures now live in the central Neuromorphic Computing Guide.
+          </p>
         </div>
-      </details>
+        <a href="{{ .RelPermalink }}#glossary" class="btn btn-sm btn-outline-primary shrink-0 !no-underline">
+          <span>Read Core Glossary</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+        </a>
+      </div>
     </div>
+    {{ end }}
   </div>
 </section>
 {{ end }}

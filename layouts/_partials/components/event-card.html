@@ -1,11 +1,12 @@
 {{/* INPUT CONTRACT
 ctx        (Page)   required — the event page
 variant    (string) optional — "grid" | "wide" | "featured", default "grid"
-image_size (string) optional — default "500x"
+image_size (string) optional — default "640x360"
 */}}
 {{ $ctx := .ctx }}
 {{ $variant := .variant | default "grid" }}
-{{ $image_size := .image_size | default "500x" }}
+{{ $image_size := .image_size | default "640x360" }}
+{{ $fillSize := cond (gt (len (findRE `^\d+x\d+` $image_size)) 0) $image_size "640x360" }}
 
 {{ $thumb := partial "helpers/resolve-thumbnail.html" $ctx }}
 {{ $video_id := $ctx.Params.video }}
@@ -16,50 +17,139 @@ image_size (string) optional — default "500x"
 {{ end }}
 {{ $displayDate := cond $times.is_upcoming $times.start $ctx.Date }}
 
-{{ $isWide := eq $variant "wide" }}
-{{ $variantClass := cond $isWide "event-card--wide grid grid-cols-1 lg:grid-cols-12 gap-6" (cond (eq $variant "featured") "event-card--featured" "event-card--grid") }}
+{{ $stackIdx := partialCached "logic/get-stack-layers.html" $ctx }}
+{{ $tagIdx := partialCached "logic/get-tag-index.html" $ctx }}
+{{ $layerIds := partial "helpers/to-slice.html" $ctx.Params.stack_layers }}
+{{ $expTags := partial "helpers/to-slice.html" $ctx.Params.experience_tags }}
 
-<div class="event-card {{ $variantClass }}">
-  <div class="{{ if $isWide }}lg:col-span-4{{ end }} event-card__media-container">
-    {{ if and (eq $variant "featured") $video_id }}
-      <div class="mb-4 rounded">
-        {{ partial "youtube-lite.html" (dict "id" $video_id) }}
-      </div>
-    {{ else }}
-      <a href="{{ $ctx.RelPermalink }}" class="event-card__image-link relative block group">
-        {{ if $thumb.resource }}
-          {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Resize" "size" (printf "%s webp Lanczos" $image_size)) }}
-          <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="event-card__image w-full object-cover rounded">
-        {{ else if $thumb.url }}
-          <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async" class="event-card__image w-full object-cover rounded">
-        {{ end }}
-        {{ if $video_id }}
-          {{ partial "components/video-play-overlay.html" (dict "rounding_class" "rounded") }}
-        {{ end }}
-      </a>
+{{ $levelBadge := "" }}
+{{ range $lvl := slice "beginner" "intermediate" "advanced" }}
+  {{ if and (eq $levelBadge "") (in $expTags $lvl) }}
+    {{ $levelBadge = $lvl | title }}
+  {{ end }}
+{{ end }}
+
+{{ $guideChips := slice }}
+{{ range (partial "helpers/to-slice.html" $ctx.Params.software_tags) }}
+  {{ if lt (len $guideChips) 3 }}
+    {{ with index $tagIdx.software_by_slug (string .) }}
+      {{ $guideChips = $guideChips | append (dict "title" .Title "url" .RelPermalink "icon" "code") }}
     {{ end }}
+  {{ end }}
+{{ end }}
+{{ range (partial "helpers/to-slice.html" $ctx.Params.hardware_tags) }}
+  {{ if lt (len $guideChips) 3 }}
+    {{ with index $tagIdx.hardware_by_slug (string .) }}
+      {{ $guideChips = $guideChips | append (dict "title" (.Params.product_name | default .Title) "url" .RelPermalink "icon" "microchip") }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $hasCode := or $ctx.Params.speaker_code $ctx.Params.speaker_notebook }}
+{{ $hasSlides := ne ($ctx.Params.speaker_slides | default "") "" }}
+{{ $hasPaper := ne ($ctx.Params.speaker_paper | default "") "" }}
+{{ $hasFooter := or (gt (len $guideChips) 0) $hasCode $hasSlides $hasPaper }}
+
+{{ $isWide := eq $variant "wide" }}
+{{ $variantClass := cond $isWide "event-card--wide grid grid-cols-1 lg:grid-cols-12 overflow-hidden" "event-card--grid flex flex-col h-full overflow-hidden" }}
+
+<article class="event-card card-surface-interactive {{ $variantClass }}">
+  <div class="{{ if $isWide }}lg:col-span-5{{ end }} event-card__media-container">
+    <a href="{{ $ctx.RelPermalink }}" class="event-card__image-link relative block group aspect-video overflow-hidden bg-gray-900">
+      {{ if $thumb.resource }}
+        {{ $img := partial "helpers/resolve-image.html" (dict "resource" $thumb.resource "command" "Fill" "size" (printf "%s webp Lanczos" $fillSize)) }}
+        <img src="{{ $img.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+      {{ else if $thumb.url }}
+        <img src="{{ $thumb.url }}" alt="{{ $thumb.alt }}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+      {{ end }}
+      {{ if $video_id }}
+        {{ partial "components/video-play-overlay.html" (dict "size_class" "w-12 h-12" "icon_size_class" "w-6 h-6" "rounding_class" "rounded-none") }}
+      {{ end }}
+    </a>
   </div>
 
-  <div class="{{ if $isWide }}lg:col-span-8 min-w-0{{ end }} event-card__content-container">
-    <h4 class="event-card__title {{ if $isWide }}mb-3 md:pt-4 lg:pt-0{{ else }}mb-3{{ end }}">
-      <a href="{{ $ctx.RelPermalink }}">{{ $ctx.Title }}</a>
-    </h4>
-    <ul class="event-card__meta-list">
-      <li class="event-card__meta-item inline-flex items-start">
-        {{ partial "icon.html" (dict "style" "regular" "name" "circle-user" "class" "mr-2 mt-0.5 flex-shrink-0") }}<span>{{ partial "components/author-links.html" $ctx }}</span>
-      </li>
+  <div class="{{ if $isWide }}lg:col-span-7{{ end }} event-card__content-container p-5 flex flex-col flex-grow min-w-0">
+    {{ if or (gt (len $layerIds) 0) $levelBadge }}
+      <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+        {{ range $lid := $layerIds }}
+          {{ with index $stackIdx.by_id (string $lid) }}
+            {{ partial "components/badge-pill.html" (dict "label" .short_label "tone" .tone "class" "px-2 py-0.5 text-[11px]") }}
+          {{ end }}
+        {{ end }}
+        {{ with $levelBadge }}
+          {{ partial "components/badge-pill.html" (dict "label" . "tone" "slate" "class" "px-2 py-0.5 text-[11px]") }}
+        {{ end }}
+      </div>
+    {{ end }}
+
+    <h3 class="text-lg font-bold leading-snug mb-2 line-clamp-2">
+      <a href="{{ $ctx.RelPermalink }}" class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">{{ $ctx.Title }}</a>
+    </h3>
+
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-600 dark:text-gray-400 mb-3">
+      {{ with $ctx.Params.author }}
+        <div class="inline-flex items-center gap-2 min-w-0">
+          {{ partial "components/avatar-stack.html" (dict
+            "people" .
+            "fill" "48x48 Lanczos"
+            "stack_class" "flex flex-shrink-0 -space-x-1.5"
+            "avatar_class" "w-6 h-6 border border-white dark:border-darkmode-theme-light"
+            "icon_class" "text-[10px] text-gray-400"
+            "hide_empty" true
+            "max" 3
+          ) }}
+          <span class="truncate">{{ partial "components/author-links.html" $ctx }}</span>
+        </div>
+      {{ end }}
       {{ if and $displayDate (not $displayDate.IsZero) }}
-        <li class="event-card__meta-item inline-flex items-center">
-          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-2") }}{{ $displayDate.Format "January 2, 2006" }}
-        </li>
+        <span class="inline-flex items-center whitespace-nowrap">
+          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "class" "mr-1 w-3 h-3") }}{{ $displayDate.Format "Jan 2, 2006" }}
+        </span>
       {{ end }}
       {{ if $times.is_upcoming }}
-        <li class="event-card__meta-item inline-flex items-center">
-          {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-2") }}
+        <span class="inline-flex items-center whitespace-nowrap">
+          {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "mr-1 w-3 h-3") }}
           {{ partial "components/event-time.html" (dict "start" $times.start "end" $times.end "time_zone" $times.zone_string) }}
-        </li>
+        </span>
       {{ end }}
-    </ul>
-    <p class="event-card__description {{ if $isWide }}mb-2{{ else }}mb-6{{ end }}">{{ $ctx.Description }}</p>
+    </div>
+
+    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-3 mb-4">{{ $ctx.Description }}</p>
+
+    {{ if $hasFooter }}
+      <div class="mt-auto pt-3 border-t border-border/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          {{ range $guideChips }}
+            <a href="{{ .url }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-body dark:bg-darkmode-theme-dark text-gray-700 dark:text-gray-300 border border-border/80 dark:border-white/10 hover:border-primary-strong dark:hover:border-darkmode-primary hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+              {{ partial "icon.html" (dict "style" "solid" "name" .icon "class" "w-2.5 h-2.5 opacity-75") }}
+              <span>{{ .title }}</span>
+            </a>
+          {{ end }}
+        </div>
+
+        {{ if or $hasCode $hasSlides $hasPaper }}
+          <div class="flex items-center gap-2 text-[11px] font-medium text-gray-500 dark:text-gray-400 flex-shrink-0">
+            {{ if $hasCode }}
+              <span class="inline-flex items-center gap-1" title="Includes code or notebook">
+                {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "w-3 h-3") }}
+                <span>Code</span>
+              </span>
+            {{ end }}
+            {{ if $hasSlides }}
+              <span class="inline-flex items-center gap-1" title="Includes slides">
+                {{ partial "icon.html" (dict "style" "regular" "name" "images" "class" "w-3 h-3") }}
+                <span>Slides</span>
+              </span>
+            {{ end }}
+            {{ if $hasPaper }}
+              <span class="inline-flex items-center gap-1" title="Includes paper">
+                {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "w-3 h-3") }}
+                <span>Paper</span>
+              </span>
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
+    {{ end }}
   </div>
-</div>
+</article>

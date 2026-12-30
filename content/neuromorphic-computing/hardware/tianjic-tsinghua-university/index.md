@@ -1,12 +1,12 @@
 ---
-description: 'Learn about Tsinghua University''s neuromorphic hardware: Tianjic'
-org_slug: "tsinghua-university"
+description: "Tsinghua Tianjic hybrid neuromorphic chip specs: 40k neurons, 10M synapses in 28nm CMOS (~1 W), 610 GB/s bandwidth, supporting both SNNs and ANNs."
+org_slug: tsinghua-university
 image: tianjic.jpg
 organization:
   org_logo: tsinghua.png
   product_page_link: null
 product:
-  announced_date: 2019-08-01T00:00:00.000Z
+  announced_date: '2019-08-01T00:00:00Z'
   applications: ANN/SNN acceleration
   chip_type: Digital
   neurons: 40k
@@ -15,19 +15,24 @@ product:
   activation_bits: null
   on_chip_learning: false
   power: ~1 W
-  release_date: 2020-02-13T00:00:00.000Z
+  release_date: '2020-02-13T00:00:00Z'
   release_year: 2020
   software: Custom
   status:
     announced: true
     released: true
     retired: false
+  availability: academic-prototype
+  availability_note: Academic prototype at Tsinghua CBICR; commercialized downstream via Lynxi Technologies
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: Tianjic
-summary: >-
-  Tianjic supports both spiking and non-spiking models. Its motivation is to
-  enable hybrid networks that blend biological plausibility from neuroscience
-  with predictive accuracy from deep learning.
+summary: Tianjic supports both spiking and non-spiking models. Its motivation is to enable hybrid networks
+  that blend biological plausibility from neuroscience with predictive accuracy from deep learning.
 title: Tianjic - Tsinghua University
+meta_title: "Tianjic (Tsinghua): Hybrid ANN & SNN Neuromorphic Chip Specs"
 ---
 
 Tianjic is a unified neural network chip architecture proposed in 2019 that aims to efficiently support both spiking neural networks (SNNs) from the neuromorphic computing field and artificial neural networks (ANNs) commonly used in deep learning. It was unveiled by a team of researchers from Tsinghua University in Beijing, led by Professor Luping Shi.

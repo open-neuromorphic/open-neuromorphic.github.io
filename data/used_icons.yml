@@ -27,19 +27,23 @@ fontawesome_svgs:
   - { style: solid, name: database }
   - { style: solid, name: star }
   - { style: solid, name: share-nodes }
-  - { style: solid, name: heart }
   - { style: solid, name: envelope }
   - { style: solid, name: book-open }
   - { style: solid, name: compass }
   - { style: solid, name: layer-group }
   - { style: solid, name: circle-question }
   - { style: solid, name: globe }
+  - { style: solid, name: handshake }
+  - { style: solid, name: circle-check }
+  - { style: solid, name: heart }
+  - { style: solid, name: sliders }
   - { style: brands, name: discord }
   - { style: brands, name: github }
   - { style: brands, name: gitlab }
   - { style: brands, name: twitter }
   - { style: brands, name: linkedin }
   - { style: brands, name: youtube }
+  - { style: brands, name: bluesky }
   - { style: brands, name: wikipedia-w }
   - { style: brands, name: facebook }
   - { style: brands, name: x-twitter }

@@ -15,7 +15,6 @@ license: MIT
 supports_hardware: false
 supports_NIR: false
 language: Python
-organization: fmi-zenke-lab
 draft: false
 maintainer: FMI Zenke Lab
 ---

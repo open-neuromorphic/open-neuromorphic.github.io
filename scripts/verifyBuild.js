@@ -15,7 +15,6 @@ const CRITICAL_CSS_CLASSES = [
   'is-dropdown-open',
   'cookie-box-hide',
   'is-active',
-  'contribution-bubble',
   'event-type-tag-link',
 ];
 

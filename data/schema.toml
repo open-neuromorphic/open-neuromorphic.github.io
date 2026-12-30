@@ -4,6 +4,10 @@
 initiative_statuses = ["active", "paused", "completed", "foundational"]
 governance_sources = ["core_leadership_team", "founders"]
 organization_kinds = ["company", "university", "research-lab", "community", "government", "nonprofit"]
+stack_layers = ["layer-01", "layer-02", "layer-03", "layer-04"]
+hardware_availability = ["commercial", "research-access", "open-rtl", "academic-prototype", "discontinued"]
+hardware_openness = ["open-hardware", "source-available", "proprietary"]
+hardware_realization = ["fabricated-asic", "multi-chip-system", "fpga-rtl", "discrete-pcb", "pre-silicon"]
 
 [contributor_fields]
 person_keys = ["author", "maintainer", "maintainers"]
@@ -135,8 +139,8 @@ deliverable = false
 [[content_types]]
 id = "neuromorphic-computing"
 match = "section"
-singular = "Computing Hub"
-plural = "Computing Hub"
+singular = "Neuromorphic Computing"
+plural = "Neuromorphic Computing"
 deliverable = false
 
 [[content_types]]

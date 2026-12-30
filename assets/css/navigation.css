@@ -1,6 +1,20 @@
 @layer components {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+    @apply px-4 py-2.5 rounded-lg bg-primary-strong text-white dark:bg-darkmode-primary dark:text-gray-950 font-semibold text-sm shadow-lg;
+    &:focus-visible {
+      position: fixed;
+      left: 1rem;
+      top: 1rem;
+      @apply outline-none ring-2 ring-white dark:ring-gray-950;
+    }
+  }
+
   .navbar {
-    @apply flex flex-nowrap items-center justify-between gap-2 lg:gap-4;
+    @apply flex flex-nowrap items-center justify-between gap-2 xl:gap-4;
   }
 
   .navbar-brand {
@@ -10,16 +24,27 @@
   .navbar-nav {
     @apply lg:text-left;
     .nav-link {
-      @apply text-gray-700 dark:text-darkmode-light px-3 py-2;
+      @apply text-gray-700 dark:text-darkmode-light px-2 xl:px-2.5 py-2 relative text-sm font-semibold;
       &:hover,
-      &.active {
+      &.active,
+      &[aria-current="page"] {
         color: var(--color-primary-strong);
+      }
+      &.active::after,
+      &[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0.5rem;
+        inset-block-end: 0.25rem;
+        height: 2px;
+        border-radius: 9999px;
+        background-color: var(--color-primary-strong);
       }
     }
   }
 
   .nav-link {
-    @apply text-dark hover:text-primary-strong dark:text-darkmode-dark dark:hover:text-darkmode-primary block p-3 font-semibold transition lg:px-2.5 lg:py-2;
+    @apply text-dark hover:text-primary-strong dark:text-darkmode-dark dark:hover:text-darkmode-primary block p-2 font-semibold transition;
   }
 
   .nav-dropdown {
@@ -152,6 +177,35 @@
     }
     &:focus-visible {
       @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
+    }
+    &[aria-current="page"] {
+      @apply border-l-4 border-primary-strong dark:border-darkmode-primary bg-primary-soft/60 dark:bg-darkmode-primary/15;
+    }
+  }
+
+  .mega-menu-spotlight {
+    @apply border-primary/30 dark:border-darkmode-primary/35 bg-primary-soft/50 dark:bg-darkmode-primary/10 p-4;
+    &:hover {
+      @apply bg-primary-soft/80 dark:bg-darkmode-primary/20 border-primary/55 dark:border-darkmode-primary/55;
+    }
+  }
+
+  .mega-menu-item-featured {
+    @apply border-border/70 dark:border-darkmode-border/45 bg-theme-light/40 dark:bg-darkmode-theme-light/40;
+  }
+
+  .mega-menu-subtile {
+    @apply inline-flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-darkmode-theme-dark border border-border/80 dark:border-darkmode-border/50 text-xs font-medium text-dark dark:text-darkmode-text transition-colors duration-200;
+    text-decoration: none !important;
+    min-height: 36px;
+    &:hover {
+      @apply border-primary/55 dark:border-darkmode-primary/55 text-primary-strong dark:text-darkmode-primary bg-primary-soft/50 dark:bg-darkmode-theme-light;
+    }
+    &:focus-visible {
+      @apply outline-none ring-2 ring-primary-strong dark:ring-darkmode-primary;
+    }
+    &[aria-current="page"] {
+      @apply border-l-4 border-primary-strong dark:border-darkmode-primary bg-primary-soft dark:bg-darkmode-primary/15 font-semibold text-primary-strong dark:text-darkmode-primary;
     }
   }
 
@@ -313,6 +367,9 @@
 }
 
 @media (forced-colors: active) {
+  .navbar-nav .nav-link[aria-current="page"],
+  .mega-menu-item[aria-current="page"],
+  .mega-menu-subtile[aria-current="page"],
   .mobile-nav-card[aria-current="page"],
   .mobile-nav-link-tile[aria-current="page"] {
     outline: 2px solid Highlight;

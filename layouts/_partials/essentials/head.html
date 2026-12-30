@@ -66,7 +66,8 @@
 </script>
 {{ end }}
 
-{{ if hugo.IsProduction }}
+{{ $gaSiteHost := (urls.Parse site.BaseURL).Host }}
+{{ if and hugo.IsProduction (eq $gaSiteHost "open-neuromorphic.org") }}
 {{ with site.Params.google_analytics }}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
 <script>

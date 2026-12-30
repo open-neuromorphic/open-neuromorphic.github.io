@@ -6,7 +6,8 @@ date: 2024-01-25
 description: "IBM's NorthPole chip intertwines memory and compute, achieving 25x higher energy and 5x higher space efficiency than conventional architectures."
 video: 7s1M09z_ql8
 image: ibm-northpole-workshop.png
-hardware_tags: ["northpole-ibm"]
+hardware_tags:
+  - "northpole-ibm"
 experience_tags: ["researcher", "industry", "advanced"]
 expertise_tags: ["digital-hardware", "machine-learning"]
 field_of_application_tags: ["consumer-electronics", "defense", "iot", "automotive"]
@@ -17,6 +18,8 @@ production_credits:
     role: "Host"
   - name: "justin-riddiough"
     role: "Media Operations"
+stack_layers:
+  - "layer-04"
 ---
 
 Computing systems have traditionally been constrained by the von Neumann bottleneck, where significant energy and time are wasted shuttling data between centralized memory and distinct processing cores. IBM's NorthPole chip represents a dramatic architectural departure, drawing inspiration from organic brains while optimizing for inorganic silicon. By entirely eliminating off-chip memory and deeply intertwining SRAM directly within its modular compute cores, NorthPole acts externally as an active memory chip while achieving record-breaking energy efficiency and space efficiency.

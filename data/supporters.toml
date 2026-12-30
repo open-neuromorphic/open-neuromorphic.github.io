@@ -34,3 +34,6 @@ dark_logo_invert = true
 slug = "neuromorphic-drivers"
 name = "Neuromorphic Drivers"
 dark_logo_invert = true
+
+[[foundational]]
+org_slug = "uc-santa-cruz"

@@ -18,9 +18,15 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- $isPdf := false -}}
+{{- with try (urls.Parse $href) -}}
+  {{- if not .Err -}}
+    {{- $isPdf = strings.HasSuffix (lower (strings.TrimSuffix "/" .Value.Path)) ".pdf" -}}
+  {{- end -}}
+{{- end -}}
 <a href="{{ $href | safeURL }}"
    {{- with .Title }} title="{{ . }}"{{ end -}}
-   {{- if $isExternal }} target="_blank" rel="noopener"{{ end -}}
+   {{- if $isPdf }} target="_blank" rel="nofollow noopener"{{ else if $isExternal }} target="_blank" rel="noopener"{{ end -}}
 >
 {{- .Text | safeHTML -}}
 {{- if $isExternal -}}

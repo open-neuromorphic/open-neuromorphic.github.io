@@ -2,25 +2,33 @@
   {{ partial "page-header.html" . }}
   {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
   {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
+  {{ $hw := partialCached "logic/get-sorted-hardware.html" . }}
+  {{ $nextPage := index $hw.next_by_permalink .RelPermalink }}
   <section class="section pt-6">
     <div class="container">
-      <div class="mb-8">
-        <div class="content-panel p-6 shadow-lg">
-          {{ partial "hardware/product-info.html" .Page }}
-        </div>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+        <article class="lg:col-span-8 min-w-0">
+          {{ with .RawSummary }}
+            <p class="mb-6 text-xl leading-relaxed text-dark dark:text-darkmode-dark">{{ . }}</p>
+          {{ end }}
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
-        <article class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0">
-          <p class="mb-6 text-xl">{{ .RawSummary }}</p>
-          <div class="content-panel p-6 shadow-lg mb-8">
-            {{ partial "hardware/company-info.html" .Page }}
+          <div class="lg:hidden mb-8">
+            {{ partial "hardware/at-a-glance.html" .Page }}
           </div>
+
           <div class="content mb-10">
             {{ .Content }}
           </div>
 
+          {{ if and .Lastmod (not .Lastmod.IsZero) }}
+            <p class="text-sm italic text-gray-600 dark:text-gray-400 mb-8">
+              Last updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format (site.Params.dateFormatSingle | default "January 2, 2006") }}</time>.
+            </p>
+          {{ end }}
+
           {{ partial "shared/related-content.html" . }}
+
+          {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "hardware") }}
 
           <div class="max-w-4xl mx-auto mt-12 mb-16">
             {{ partial "components/content-contribute-cta.html" (dict
@@ -33,9 +41,35 @@
             ) }}
           </div>
           {{ partial "components/share-cta.html" . }}
-
         </article>
-        {{ partial "components/sidebar-toc-shared.html" . }}
+
+        <aside class="lg:col-span-4 hidden lg:block">
+          <div class="mb-6">
+            {{ partial "components/og-preview.html" . }}
+          </div>
+          <div class="sticky top-24 space-y-6">
+            {{ partial "hardware/at-a-glance.html" .Page }}
+
+            {{ if $showToc }}
+              {{ .Store.Set "has_toc" true }}
+              <div class="p-5 content-panel">
+                <div class="pb-3">
+                  <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3">On This Page</h3>
+                </div>
+                <div id="tableOfContentContainer" class="max-h-[calc(100vh-28rem)] overflow-y-auto pr-1">
+                  {{ .TableOfContents }}
+                </div>
+                {{ with $nextPage }}
+                  {{ partial "components/next-article-card.html" . }}
+                {{ end }}
+              </div>
+            {{ else if $nextPage }}
+              <div class="p-5 content-panel">
+                {{ partial "components/next-article-card.html" $nextPage }}
+              </div>
+            {{ end }}
+          </div>
+        </aside>
       </div>
     </div>
   </section>

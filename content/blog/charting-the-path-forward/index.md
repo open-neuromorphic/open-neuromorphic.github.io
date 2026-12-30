@@ -89,7 +89,7 @@ Open Neuromorphic is a community-first organization, and scaling these initiativ
 
 ### How to Get Involved:
 1. **Comment on GitHub:** Jump directly into any of the tracking issues linked above ([#131](https://github.com/open-neuromorphic/communications/issues/131), [#146](https://github.com/open-neuromorphic/communications/issues/146), [#153](https://github.com/open-neuromorphic/communications/issues/153), [#154](https://github.com/open-neuromorphic/communications/issues/154)) to share your thoughts or volunteer for a task.
-2. **Join the Discord:** Head over to our **[Discord Community](https://discord.gg/openneuromorphic)** to participate in active working threads in `#content-development`, `#onm-tech-contributors`, and `#general`.
+2. **Join the Discord:** Head over to our **[Discord Community](site-link:discord_invite)** to participate in active working threads in `#content-development`, `#onm-tech-contributors`, and `#general`.
 3. **Contact Leadership:** Reach out to the Executive Committee directly at **open.neuromorphic@gmail.com**.
 
 Let us know what excites you most. Your voice and contributions drive the roadmap forward!

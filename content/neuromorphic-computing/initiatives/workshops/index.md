@@ -43,5 +43,5 @@ The **Workshop Hosting** initiative coordinates expert-led live workshops, hands
 
 ## Get Involved
 
-- **Propose a Workshop:** Follow our [Share Your Work](/getting-involved/share-your-work/) guide or pitch a topic in `#proposals-contributions` on [Discord](https://discord.gg/hUygPUdD8E).
+- **Propose a Workshop:** Follow our [Share Your Work](/getting-involved/share-your-work/) guide or pitch a topic in `#💫・contribution-ideas` on [Discord](site-link:discord_invite).
 - **Volunteer as a Host:** Explore the [Event Host / Co-Host](/volunteer-opportunities/event-host/) volunteer role to help organize and moderate upcoming sessions.

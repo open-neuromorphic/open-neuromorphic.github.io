@@ -1,10 +1,12 @@
 {{ define "main" }}
 {{ partial "homepage/hero.html" . }}
-{{ partial "components/community-partners.html" . }}
+{{ partial "homepage/pathways.html" . }}
+{{ partial "homepage/stack-atlas.html" . }}
 {{ partial "homepage/whats-new.html" . }}
-{{ partial "homepage/journey.html" . }}
+{{ partial "components/community-partners.html" . }}
 {{ partial "homepage/get-involved.html" . }}
 {{ end }}
 {{ define "scripts" }}
-{{ partialCached "helpers/page-script.html" "js/contribution-bubbles.js" "js/contribution-bubbles.js" }}
+{{ partialCached "helpers/page-script.html" "js/hero-rotator.js" "js/hero-rotator.js" }}
+{{ partialCached "helpers/page-script.html" "js/shorts-lightbox.js" "js/shorts-lightbox.js" }}
 {{ end }}

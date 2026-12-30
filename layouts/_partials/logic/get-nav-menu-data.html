@@ -1,0 +1,61 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached directory counts, category chips, and badge labels for header mega-menus
+OUTPUT: dict — badges (map), software_categories (slice), featured_hardware (slice), counts (dict)
+*/ -}}
+{{- $s := newScratch -}}
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
+{{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
+{{- $mbIdx := partialCached "logic/get-mission-board.html" . -}}
+{{- $eventsIdx := partialCached "logic/get-events.html" . -}}
+{{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $ecoDir := partialCached "logic/get-ecosystem-directory.html" . -}}
+
+{{- $discordCount := (hugo.Data.discord_stats | default dict).member_count_formatted | default "3,400+" -}}
+{{- $workshopsCount := len (index $eventsIdx.by_type "workshops" | default slice) -}}
+{{- $totalIssues := 0 -}}
+{{- range ($mbIdx.with_issues | default slice) -}}
+  {{- $totalIssues = add $totalIssues (len (.all_issues | default slice)) -}}
+{{- end -}}
+{{- $issuesBadge := printf "%d Repos" (len ($mbIdx.projects | default slice)) -}}
+{{- if gt $totalIssues 0 -}}
+  {{- $issuesBadge = printf "%d Open" $totalIssues -}}
+{{- end -}}
+
+{{- $badges := dict
+  "new" "New Guide"
+  "hardware" (printf "%d Platforms" (len $hwIdx.flat))
+  "software" (printf "%d Tools" (len $swIdx.all))
+  "organizations" (printf "%d Orgs" $ecoDir.stats.total_orgs)
+  "issues" $issuesBadge
+  "workshops" (printf "%d Sessions" $workshopsCount)
+  "contributors" (printf "%d Contributors" (len $summaries.directory))
+  "discord" (printf "%s on Discord" $discordCount)
+-}}
+
+{{- $hwPicks := slice -}}
+{{- range $pick := (slice
+  (dict "path" "neuromorphic-computing/hardware/loihi-2-intel" "label" "Loihi 2")
+  (dict "path" "neuromorphic-computing/hardware/akida-brainchip" "label" "Akida")
+  (dict "path" "neuromorphic-computing/hardware/speck-synsense" "label" "Speck")
+  (dict "path" "neuromorphic-computing/hardware/spinnaker-2-university-of-dresden" "label" "SpiNNaker2")
+) -}}
+  {{- with site.GetPage $pick.path -}}
+    {{- $hwPicks = $hwPicks | append (dict "title" $pick.label "label" .Title "url" .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $s.Set "result" (dict
+  "badges" $badges
+  "software_categories" ($swIdx.categories | default slice)
+  "featured_hardware" $hwPicks
+  "counts" (dict
+    "software" (len $swIdx.all)
+    "hardware" (len $hwIdx.flat)
+    "organizations" $ecoDir.stats.total_orgs
+    "issues" $totalIssues
+    "contributors" (len $summaries.directory)
+    "workshops" $workshopsCount
+    "discord" $discordCount
+  )
+) -}}
+{{- return ($s.Get "result") -}}

@@ -1,8 +1,7 @@
 ---
-description: >-
-  TEXEL is a mixed-signal neuromorphic research chip for on-chip learning and
-  future BEOL memristive device integration.
-org_slug: "university-of-groningen"
+description: TEXEL is a mixed-signal neuromorphic research chip for on-chip learning and future BEOL memristive
+  device integration.
+org_slug: university-of-groningen
 image: texel.png
 organization:
   group_name: Bio-Inspired Circuits and Systems Lab / CogniGron
@@ -10,27 +9,31 @@ organization:
   product_page_link: null
 product:
   announced_date: '2025-07-11'
-  applications: 'Neuromorphic research, on-chip learning, BEOL memristive device integration'
+  applications: Neuromorphic research, on-chip learning, BEOL memristive device integration
   chip_type: Mixed-signal
   neurons: 180
   synapses: 10000
   weight_bits: Binary plastic weights
-  activation_bits: '1-bit spikes, analog neuron state'
+  activation_bits: 1-bit spikes, analog neuron state
   on_chip_learning: true
-  power: 27.4 uW static CMOS; 25.9 pJ/spike NeuOp at 80 Hz
+  power: 27.4 µW static CMOS; 25.9 pJ/spike NeuOp at 80 Hz
   release_year: 2025
   release_date: '2025-07-11'
-  software: null
+  software: Custom lab tooling
   status:
     announced: true
     released: true
     retired: false
+  availability: academic-prototype
+  availability_note: Academic CMOS research platform; industry collaboration via CogniGron demonstrators
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: TEXEL
-summary: >-
-  TEXEL is a fabricated 180 nm mixed-signal spiking neural network processor for
-  studying local on-chip learning and future integration of two- and
-  three-terminal memristive devices. It serves as a research platform for hybrid
-  CMOS-memristor neuromorphic systems.
+summary: TEXEL is a fabricated 180 nm mixed-signal spiking neural network processor for studying local
+  on-chip learning and future integration of two- and three-terminal memristive devices. It serves as
+  a research platform for hybrid CMOS-memristor neuromorphic systems.
 title: TEXEL - University of Groningen
 ---
 
@@ -66,7 +69,7 @@ The interface supports operation voltages up to 5 V, read-write pulse widths fro
 
 ## Demonstrations
 
-TEXEL is validated through neuron measurements, synaptic plasticity measurements, memristive-interface circuit tests, post-layout simulations, and power measurements. The chip was measured at 27.4 uW static power and 25.9 pJ per spike neural operation at 80 Hz.
+TEXEL is validated through neuron measurements, synaptic plasticity measurements, memristive-interface circuit tests, post-layout simulations, and power measurements. The chip was measured at 27.4 µW static power and 25.9 pJ per spike neural operation at 80 Hz.
 
 At network level, TEXEL was used to implement a small spiking neural network using Vector-Symbolic Architectures, also known as hyperdimensional computing. Simple semantic sets such as vehicles and colors were encoded as sparse high-dimensional vectors, mapped into spike trains, and associated with two neuron populations using on-chip learning. After learning, the chip responded to items belonging to the learned sets and did not respond to an object outside the learned sets.
 

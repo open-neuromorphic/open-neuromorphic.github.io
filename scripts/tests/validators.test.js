@@ -7,12 +7,18 @@ const os = require('node:os');
 const path = require('node:path');
 const {
   parseIconSpec,
+  auditIcons,
   auditLayouts,
   auditPartialContracts,
   auditDomBindings,
   auditAssets,
 } = require('../lib/validators/assetsAndTemplates');
-const { auditConfigAndDataLinks } = require('../lib/validators/configAndData');
+const {
+  auditConfigAndDataLinks,
+  auditStackLayersData,
+  auditSupportersAndProjectsData,
+} = require('../lib/validators/configAndData');
+const { auditContentFiles } = require('../lib/validators/contentFrontmatter');
 const { verifyBuild, parseTagAttrs, resolveInternalUrl } = require('../verifyBuild');
 
 async function makeTempTree(files) {
@@ -72,6 +78,94 @@ describe('assetsAndTemplates validators', () => {
       assert.equal(sharedCache.size, 2);
       const cachedDomErrs = await auditDomBindings(dir, layoutFiles, path.join(dir, 'assets/js'), sharedCache);
       assert.equal(cachedDomErrs.length, 1);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('validates stack_layers registry, icons/paths, and event frontmatter', async () => {
+    const mk = (id, step, icon, p) =>
+      `[[layers]]\nid = "${id}"\nstep = "${step}"\ntitle = "L${step}"\nshort_label = "S${step}"\n`
+      + `summary = "D"\nexamples = "E"\npath = "${p}"\ncta = "Go"\nicon = "${icon}"\ntone = "indigo"\n`;
+    const dir = await makeTempTree({
+      'data/schema.toml': '[enums]\nstack_layers = ["layer-01", "layer-02", "layer-03", "layer-04"]\n',
+      'data/event-types.toml': '[[event_types]]\nid = "workshops"\nsection = "workshops"\nhas_leaf_events = true\n',
+      'data/used_icons.yml': 'fontawesome_svgs:\n  - { style: solid, name: database }\n'
+        + '  - { style: solid, name: brain }\n  - { style: solid, name: layer-group }\n'
+        + '  - { style: solid, name: microchip }\n',
+      'data/stack_layers.toml':
+        mk('layer-01', '01', 'database', 'neuromorphic-computing/software/data-tools')
+        + mk('layer-02', '02', 'brain', 'neuromorphic-computing/software/snn-frameworks')
+        + mk('layer-03', '03', 'layer-group', 'neuromorphic-computing/software/compilers')
+        + mk('layer-04', '04', 'microchip', 'neuromorphic-computing/hardware'),
+      'content/workshops/_index.md': '---\ntitle: Workshops\ncascade:\n  type: workshops\n---\n',
+      'content/workshops/ok/index.md': '---\ntitle: OK\ndate: 2025-01-01\nstack_layers: ["layer-01"]\n'
+        + 'chapters:\n  - time: "01:30"\n    title: Intro\n---\n',
+      'content/workshops/bad/index.md': '---\ntitle: Bad\ndate: 2025-01-01\nstack_layers: ["layer-99"]\n'
+        + 'chapters:\n  - time: ""\n    title: ""\n---\n',
+      'content/workshops/miss/index.md': '---\ntitle: Miss\ndate: 2025-01-01\n---\n',
+    });
+    try {
+      assert.deepEqual(await auditStackLayersData(dir), []);
+      assert.deepEqual((await auditIcons(dir, [])).errors, []);
+      const validPaths = new Set([
+        'workshops', 'neuromorphic-computing/software/data-tools',
+        'neuromorphic-computing/software/snn-frameworks',
+        'neuromorphic-computing/software/compilers', 'neuromorphic-computing/hardware',
+      ]);
+      assert.deepEqual(await auditConfigAndDataLinks(dir, validPaths), []);
+      const res = await auditContentFiles({
+        root: dir, contentDir: path.join(dir, 'content'),
+        validSwCats: new Set(), softwareSlugs: new Set(), hardwareSlugs: new Set(),
+        initiativeSlugs: new Set(), recordPersonRef: () => {},
+      });
+      const txt = res.taxonomyErrors.map(([f, m]) => `${f}: ${m}`).join('\n');
+      assert.doesNotMatch(txt, /ok\/index/);
+      assert.match(txt, /bad\/index.*invalid stack_layers entry "layer-99"/);
+      assert.match(txt, /bad\/index.*chapters\[0\]\.time/);
+      assert.match(txt, /bad\/index.*chapters\[0\]\.title/);
+      assert.match(txt, /miss\/index.*requires non-empty stack_layers/);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('validates community_projects.toml slugs, repo format, duplicates, and exclude', async () => {
+    const dir = await makeTempTree({
+      'data/community_projects.toml': [
+        '[[projects]]',
+        'name = "snnTorch"',
+        'slug = "snntorch"',
+        '[[projects]]',
+        'name = "Duplicate"',
+        'slug = "snntorch"',
+        '[[projects]]',
+        'name = "Unknown"',
+        'slug = "missing-tool"',
+        '[[projects]]',
+        'name = "BadRepo"',
+        'repo = "https://github.com/org/repo"',
+        '[[projects]]',
+        'name = "BrokenStub"',
+        'description = "No slug or repo"',
+        '[[projects]]',
+        'name = "ValidCustom"',
+        'repo = "open-neuromorphic/open-neuromorphic.github.io"',
+        'docs_url = "https://open-neuromorphic.org/"',
+        '[[projects]]',
+        'name = "ExcludedStub"',
+        'exclude = true',
+      ].join('\n'),
+    });
+    try {
+      const errs = await auditSupportersAndProjectsData(dir, new Set(['snntorch']), new Set());
+      const msgs = errs.map(([, m]) => m).join('\n');
+      assert.match(msgs, /duplicate project slug "snntorch"/);
+      assert.match(msgs, /unknown software slug "missing-tool"/);
+      assert.match(msgs, /invalid repo format/);
+      assert.match(msgs, /BrokenStub.*requires at least one of slug or repo/);
+      assert.doesNotMatch(msgs, /ValidCustom/);
+      assert.doesNotMatch(msgs, /ExcludedStub/);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

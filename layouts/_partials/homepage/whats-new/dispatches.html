@@ -1,0 +1,45 @@
+{{/* INPUT CONTRACT
+ctx        (Page)  optional — homepage Page context
+dispatches (slice) required — unified chronological dispatch items from logic/get-homepage-telemetry.html
+*/}}
+{{ $dispatches := .dispatches | default slice }}
+
+<div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light shadow-sm overflow-hidden h-full flex flex-col">
+  <div class="px-5 py-4 border-b border-border/80 dark:border-darkmode-border/80 flex items-center justify-between gap-3">
+    <h3 class="text-base font-bold text-text dark:text-darkmode-text">Latest Ecosystem Dispatches</h3>
+    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Articles &amp; Recorded Sessions</span>
+  </div>
+
+  {{ if gt (len $dispatches) 0 }}
+    <ul class="divide-y divide-border/70 dark:divide-darkmode-border/70">
+      {{ range $dispatches }}
+        <li>
+          <a href="{{ .permalink }}" class="group block p-5 hover:bg-theme-light/60 dark:hover:bg-darkmode-theme-dark/40 transition-colors no-underline">
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              {{ partial "components/badge-pill.html" (dict "label" .kind_label "tone" .kind_tone) }}
+              <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{{ .date_formatted }}</span>
+              {{ if .has_video }}
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+                  {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "width" "0.8rem" "height" "0.8rem") }}
+                  <span>Recorded</span>
+                </span>
+              {{ end }}
+            </div>
+            <h4 class="text-base font-bold text-text dark:text-darkmode-text group-hover:text-primary-strong dark:group-hover:text-darkmode-primary transition-colors mb-1">
+              {{ .title }}
+            </h4>
+            {{ with .description }}
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed">
+                {{ . }}
+              </p>
+            {{ end }}
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  {{ else }}
+    <div class="p-6 text-sm text-gray-600 dark:text-gray-400">
+      Explore our latest community articles and recorded technical sessions across the ecosystem.
+    </div>
+  {{ end }}
+</div>

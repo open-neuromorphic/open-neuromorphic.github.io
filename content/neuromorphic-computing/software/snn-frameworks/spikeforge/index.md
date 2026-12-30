@@ -16,7 +16,6 @@ supports_hardware: false
 supports_NIR: true
 language: Python
 maintainer: Capsize LLC
-organization: capsize-llc
 draft: false
 ---
 

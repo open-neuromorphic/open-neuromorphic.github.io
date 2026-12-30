@@ -14,7 +14,6 @@ supports_hardware: true
 supports_NIR: false
 language: 'Python, C++'
 maintainer: Kaspersky
-organization: kaspersky
 draft: false
 ---
 

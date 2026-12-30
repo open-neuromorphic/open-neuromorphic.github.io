@@ -14,6 +14,8 @@ supports_hardware: false
 supports_NIR: true
 language: Python
 maintainer: Krishna Varma
+secondary_categories:
+  - snn-frameworks
 draft: false
 ---
 

@@ -2,6 +2,8 @@
 {{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
 {{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $stackIdx := partialCached "logic/get-stack-layers.html" . -}}
+{{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
 # {{ site.Title }}
 
 > {{ site.Params.homepageTitle | default site.Params.metadata.description }}
@@ -49,11 +51,35 @@
   {{- end }}
 {{- end }}
 
-## Neuromorphic Hardware Guide ({{ len $hwIdx.flat }} systems)
-{{- range $hwIdx.flat }}
-  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
-  {{- $chip := "" }}{{ with .Params.product }}{{ with .chip_type }}{{ $chip = . }}{{ end }}{{ end }}
-- [{{ .Title }}]({{ .Permalink }}){{ if or $org.name $chip }} ({{ $org.name }}{{ if and $org.name $chip }}, {{ end }}{{ $chip }}){{ end }}: {{ .RawSummary | default .Description }}
+## Ecosystem Focus Areas
+{{- range $stackIdx.layers }}
+  {{- $layerPage := site.GetPage .path }}
+- {{ .title }}{{ with $layerPage }} ({{ .Permalink }}){{ end }}: {{ .summary }} Examples: {{ .examples }}
+{{- end }}
+
+## Featured Workshops & Talks
+{{- $evBySlug := newScratch }}
+{{- range $eventCols.past_all }}
+  {{- $evBySlug.SetInMap "map" (partial "helpers/page-slug.html" .) . }}
+{{- end }}
+{{- $slugMap := $evBySlug.Get "map" | default dict }}
+{{- range $et := ((index hugo.Data "event-types").event_types | default slice) }}
+  {{- range ($et.featured_slugs | default slice) }}
+    {{- with index $slugMap (string .) }}
+      {{- $evLayers := partial "helpers/to-slice.html" .Params.stack_layers }}
+- [{{ .Title }}]({{ .Permalink }}) [{{ $et.singular_label }}{{ if gt (len $evLayers) 0 }}; {{ delimit $evLayers ", " }}{{ end }}]: {{ .Description }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+## Neuromorphic Hardware Guide ({{ len $hwIdx.items }} systems)
+{{- range $hwIdx.items }}
+  {{- $meta := slice }}
+  {{- if .org_name }}{{- $meta = $meta | append .org_name }}{{- end }}
+  {{- if .chip_type_raw }}{{- $meta = $meta | append .chip_type_raw }}{{- end }}
+  {{- if .availability_label }}{{- $meta = $meta | append .availability_label }}{{- end }}
+  {{- if .open_hardware }}{{- $meta = $meta | append (printf "Open HW: %s" (.license | default "verified")) }}{{- end }}
+- [{{ .title }}]({{ .page.Permalink }}){{ if gt (len $meta) 0 }} ({{ delimit $meta ", " }}){{ end }}: {{ .summary }}
 {{- end }}
 
 ## Neuromorphic Software Guide ({{ len $swIdx.all }} tools)

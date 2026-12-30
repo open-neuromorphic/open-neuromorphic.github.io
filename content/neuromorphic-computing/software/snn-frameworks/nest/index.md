@@ -13,6 +13,8 @@ supports_hardware: false
 supports_NIR: false
 language: Python
 maintainer: Jochen Martin Eppler
+secondary_categories:
+  - simulators
 draft: false
 ---
 

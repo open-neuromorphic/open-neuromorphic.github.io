@@ -1,49 +1,64 @@
 {{/* INPUT CONTRACT
-. (any) — renders homepage upcoming events, most recent past event, and recent blog insights
+. (any) — renders upcoming events (when scheduled), unified dispatches, Mission Board issues, and Research Shorts
 */}}
-{{ $sortedAllUpcomingEvents := partialCached "logic/get-sorted-upcoming-events.html" . }}
-{{ $sorted_past_events := (partialCached "logic/get-event-collections.html" .).past_all }}
-{{ $most_recent_past_event := cond (gt (len $sorted_past_events) 0) (index $sorted_past_events 0) "" }}
+{{ $t := partialCached "logic/get-homepage-telemetry.html" . }}
 
-<section class="mt-8 mb-14">
+<section class="py-12 md:py-16">
   <div class="container mx-auto px-6">
-    <h2 class="section-title">What's New at ONM</h2>
-    <p class="section-subtitle">Stay up-to-date with the latest events, articles, and community highlights.</p>
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">Live Activity</span>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text">Dispatches, Open Issues &amp; Weekly Briefs</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+        {{ with site.GetPage "blog" }}
+          <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-primary-strong dark:text-darkmode-primary hover:underline">
+            <span>Blog</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+          </a>
+        {{ end }}
+        {{ with site.GetPage "workshops" }}
+          <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-primary-strong dark:text-darkmode-primary hover:underline">
+            <span>Workshops</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+          </a>
+        {{ end }}
+      </div>
+    </div>
 
-    {{ if $sortedAllUpcomingEvents }}
+    {{ if gt (len $t.upcoming_events) 0 }}
       {{ .Store.Set "has_calendar" true }}
       {{ .Store.Set "has_event_time" true }}
-      <div class="upcoming-events-section mb-16">
-        <h3 class="text-2xl font-bold mb-8 text-center text-text dark:text-darkmode-text">Upcoming Events</h3>
-        {{ $numUpcoming := len $sortedAllUpcomingEvents }}
-        {{ if eq $numUpcoming 1 }}
-          <div class="max-w-4xl mx-auto mb-8">
-            {{ partial "components/upcoming-event-card.html" (dict "event" (index $sortedAllUpcomingEvents 0) "variant" "wide") }}
-          </div>
-        {{ else }}
-          <div class="grid grid-cols-1 md:grid-cols-2 {{ if ge $numUpcoming 3 }}lg:grid-cols-3{{ end }} gap-8 mb-8">
-            {{ range first 3 $sortedAllUpcomingEvents }}
-              {{ partial "components/upcoming-event-card.html" (dict "event" . "variant" "grid") }}
-            {{ end }}
-          </div>
-        {{ end }}
-
-        {{ $workshopsPage := site.GetPage "workshops" }}
-        {{ if and $workshopsPage (gt (len $sortedAllUpcomingEvents) 3) }}
-          <div class="text-center mt-0">
-            <a href="{{ $workshopsPage.RelPermalink }}" class="btn btn-outline-primary">View All Events</a>
-          </div>
-        {{ end }}
+      {{ $upcoming := $t.upcoming_events | first 2 }}
+      {{ $variant := cond (eq (len $upcoming) 1) "wide" "grid" }}
+      <div class="mb-8">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-4 flex items-center gap-2">
+          {{ partial "icon.html" (dict "style" "regular" "name" "calendar" "width" "0.9rem" "height" "0.9rem") }}
+          <span>Upcoming Community Sessions</span>
+        </h3>
+        <div class="{{ if eq $variant "wide" }}w-full{{ else }}grid grid-cols-1 md:grid-cols-2 gap-6{{ end }}">
+          {{ range $upcoming }}
+            {{ partial "components/upcoming-event-card.html" (dict "event" . "variant" $variant) }}
+          {{ end }}
+        </div>
       </div>
     {{ end }}
 
-    <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
-      <div class="lg:col-span-1">
-        {{ partial "homepage/whats-new/recent-event.html" $most_recent_past_event }}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-8">
+      <div class="lg:col-span-7">
+        {{ partial "homepage/whats-new/dispatches.html" (dict "ctx" . "dispatches" $t.dispatches) }}
       </div>
-      <div class="lg:col-span-2">
-        {{ partial "homepage/whats-new/recent-insights.html" . }}
+      <div class="lg:col-span-5">
+        {{ partial "homepage/whats-new/mission-board.html" (dict
+          "ctx" .
+          "issues" $t.mission_issues
+          "projects" $t.mission_projects
+          "total_issues_count" $t.total_issues_count
+          "projects_count" $t.projects_count
+        ) }}
       </div>
     </div>
+
+    {{ partial "homepage/whats-new/research-shorts.html" (dict "shorts" $t.research_shorts) }}
   </div>
 </section>

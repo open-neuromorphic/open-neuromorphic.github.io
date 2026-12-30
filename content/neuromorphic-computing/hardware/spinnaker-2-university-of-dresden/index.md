@@ -1,13 +1,12 @@
 ---
-description: 'Learn about TU Dresden''s neuromorphic hardware: SpiNNaker2'
-org_slug: "technische-universitat-dresden"
+description: "SpiNNaker2 neuromorphic system specs: 152 ARM cores, 152k neurons, 152M synapses in 22nm FDSOI (~2-5 W), PyNN/NEST support, and SpiNNcloud access."
+org_slug: technische-universitat-dresden
 image: spinnaker.jpg
 organization:
   org_logo: tu-dresden.png
-  product_page_link: >-
-    https://tu-dresden.de/ing/elektrotechnik/die-fakultaet/aktuelles/news/spinnaker2-tu-dresden-university-of-manchester-und-globalfoundries-gelingt-durchbruch-bei-ki-cloud-systemen?set_language=en
+  product_page_link: https://tu-dresden.de/ing/elektrotechnik/die-fakultaet/aktuelles/news/spinnaker2-tu-dresden-university-of-manchester-und-globalfoundries-gelingt-durchbruch-bei-ki-cloud-systemen?set_language=en
 product:
-  announced_date: 2021-07-27T00:00:00.000Z
+  announced_date: '2021-07-27T00:00:00Z'
   applications: Real-time simulation of SNN; DNN; Symbolic; HPC
   chip_type: Digital
   neurons: 152k
@@ -15,23 +14,32 @@ product:
   weight_bits: null
   activation_bits: null
   on_chip_learning: true
-  power: ~2-5W
+  power: ~2–5 W
   release_year: 2021
-  release_date: 2021-07-27T00:00:00.000Z
-  software: 'PyNN, NEST'
+  release_date: '2021-07-27T00:00:00Z'
+  software: PyNN, NEST
   status:
     announced: true
     released: true
     retired: false
+  availability: commercial
+  availability_note: Commercial edge/desktop/rack kits & cloud IaaS via SpiNNcloud Systems, plus shared
+    research clusters
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: multi-chip-system
 product_name: SpiNNaker2
-summary: >-
-  The SpiNNaker2 chip houses 153 ARM cores with 19MB on-chip SRAM, 2GB DRAM, and
-  dedicated Machine Learning (e.g., MAC) and Neuromorphic (e.g., Exp/Log)
-  accelerators. Manufactured in 22nm FDSOI, it employs Adaptive Body Biasing
-  (ABB) in a Forward Body Bias (FBB) configuration, as well as DVFS for adaptive
-  near-threshold operation down to 0.5V, enabling a 10x increase in neural
-  simulation capacity per watt over SpiNNaker1.
+summary: The SpiNNaker2 chip houses 153 ARM cores with 19MB on-chip SRAM, 2GB DRAM, and dedicated Machine
+  Learning (e.g., MAC) and Neuromorphic (e.g., Exp/Log) accelerators. Manufactured in 22nm FDSOI, it employs
+  Adaptive Body Biasing (ABB) in a Forward Body Bias (FBB) configuration, as well as DVFS for adaptive
+  near-threshold operation down to 0.5V, enabling a 10x increase in neural simulation capacity per watt
+  over SpiNNaker1.
 title: SpiNNaker 2 - University of Dresden
+meta_title: "SpiNNaker2 (TU Dresden): 152-Core Neuromorphic System Specs"
+lastmod: '2026-12-29'
+software_tags:
+- nest
 ---
 
 SpiNNaker2 is the successor of the SpiNNaker (Spiking Neural Network Architecture) system developed at the University of Manchester. In contrast to SpiNNaker1, SpiNNaker2 extends beyond being a pure neuromorphic computing platform simulating spiking neural networks, and also supports traditional and event-based Deep Neural Networks (DNNs). 
@@ -82,7 +90,7 @@ The current SpiNNaker2 machine under construction in Dresden is projected to inc
 | Date | Title | Authors  | Venue/Source |
 |------|-------|----------|------------- |
 | December 2023 | [SpiNNaker2: A Large-Scale Neuromorphic System for Event-Based and Asynchronous Machine Learning](https://arxiv.org/abs/2401.04491) | Hector A. Gonzalez, Jiaxin Huang, Florian Kelber, Khaleelulla Khan Nazeer, Tim Langer, Chen Liu, Matthias Lohrmann, Amirhossein Rostami, Mark Schöne, Bernhard Vogginger, Timo C. Wunderlich, Yexin Yan, Mahmoud Akl, Christian Mayr |  arXiv |
-| November 2023 | [py-spinnaker2: A light-weight Python interface for running experiments on the SpiNNaker2 neuromorphic chip](https://arxiv.org/abs/2401.04491) | Bernhard Vogginger, Florian Kelber, Matthias Jobst, Yexin Yan, Pascal Gerhards, Martin Weih, Mahmoud Akl |  arXiv |
+| November 2023 | [py-spinnaker2: A light-weight Python interface for running experiments on the SpiNNaker2 neuromorphic chip](https://doi.org/10.5281/zenodo.10202110) | Bernhard Vogginger, Florian Kelber, Matthias Jobst, Yexin Yan, Pascal Gerhards, Martin Weih, Mahmoud Akl |  Zenodo |
 | August 2021 | [The SpiNNaker2 Processing Element Architecture for Hybrid Digital Neuromorphic Computing](https://arxiv.org/abs/2103.08392) | Sebastian Höppner, Yexin Yan, Andreas Dixius, Stefan Scholze, Johannes Partzsch, Marco Stolba, Florian Kelber, Bernhard Vogginger, Felix Neumärker, Georg Ellguth, Stephan Hartmann, Stefan Schiefer, Thomas Hocker, Dennis Walter, Genting Liu, Jim Garside, Steve Furber, Christian Mayr |  zenodo |
 | November 2019 | [SpiNNaker 2: A 10 Million Core Processor System for Brain Simulation and Machine Learning](https://arxiv.org/abs/1911.02385) | Christian Mayr, Sebastian Hoeppner, Steve Furber |  arXiv |
 

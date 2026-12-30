@@ -1,13 +1,13 @@
 ---
-description: 'Learn about Stanford''s neuromorphic hardware: NeuroGrid (BrainDrop)'
-org_slug: "stanford"
+description: "Stanford Neurogrid mixed-signal system specs: 1M neurons and 8B synapses across 16 Neurocore chips (~3 W), real-time biological modeling, and NEF software."
+org_slug: stanford
 image: neurogrid.jpg
 organization:
   group_name: Brains in Silicon
   org_logo: stanford.png
   product_page_link: null
 product:
-  announced_date: 2014-04-24T00:00:00.000Z
+  announced_date: '2014-04-24T00:00:00Z'
   applications: Real-time SNN emulation
   chip_type: Mixed-signal
   neurons: 1 million
@@ -16,20 +16,25 @@ product:
   activation_bits: null
   on_chip_learning: false
   power: ~3 W
-  release_date: 2014-04-24T00:00:00.000Z
+  release_date: '2014-04-24T00:00:00Z'
   release_year: 2014
   software: NEF
   status:
     announced: true
     released: true
     retired: true
+  availability: discontinued
+  availability_note: Retired academic prototype from Stanford Brains in Silicon
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: multi-chip-system
 product_name: NeuroGrid (BrainDrop)
-summary: >-
-  Neurogrid is a specialized neuromorphic hardware system that enables real-time
-  simulation of neural models with up to 1M neurons & 8B synapses using
-  low-power mixed-signal silicon neuron circuits arranged in 16 chips &
-  interconnected via multicast routing.
+summary: Neurogrid is a specialized neuromorphic hardware system that enables real-time simulation of
+  neural models with up to 1M neurons & 8B synapses using low-power mixed-signal silicon neuron circuits
+  arranged in 16 chips & interconnected via multicast routing.
 title: NeuroGrid (BrainDrop) - Stanford
+meta_title: "NeuroGrid (Stanford): 1M-Neuron Mixed-Signal System Specs"
 ---
 
 Neurogrid is a specialized hardware platform designed to simulate large-scale functional models of biological neural systems in real time. It was developed by a research team led by Kwabena Boahen at Stanford University seeking to provide neuroscientists an affordable tool to gain insights into neural information processing through modeling.

@@ -1,155 +1,275 @@
 [[main]]
-name = "Explore Resources"
+name = "Learn"
+identifier = "learn"
 weight = 1
-identifier = "explore-resources"
+[main.params]
+layout = "mega"
+subtitle = "Conceptual foundations, interdisciplinary research fields, recorded workshops, and study archives."
 
 [[main]]
-parent = "explore-resources"
-name = "Computing Hub"
+parent = "learn"
+name = "What Is Neuromorphic Computing?"
 pageRef = "/neuromorphic-computing"
 weight = 1
 [main.params]
+slot = "featured"
 icon = "fas fa-brain"
-description = "Your central guide to the world of neuromorphic computing."
+description = "Interactive 4-layer architecture guide covering event sensors, spiking models, tooling, and silicon."
 
 [[main]]
-parent = "explore-resources"
-name = "Hardware Guide"
-pageRef = "/neuromorphic-computing/hardware"
+parent = "learn"
+name = "Fields of Neuromorphic Science"
+pageRef = "/blog/research-landscape-neuromorphic-science"
 weight = 2
 [main.params]
-icon = "fas fa-microchip"
-description = "Explore specs and papers for cutting-edge neuromorphic hardware."
+slot = "primary"
+badge_key = "new"
+icon = "fas fa-compass"
+description = "Map across ML, neuroscience, medicine, event-based vision, materials, and robotics."
 
 [[main]]
-parent = "explore-resources"
-name = "Software Guide"
-pageRef = "/neuromorphic-computing/software"
+parent = "learn"
+name = "Workshops"
+pageRef = "/workshops"
 weight = 3
 [main.params]
-icon = "fas fa-code"
-description = "Discover SNN frameworks and event-based data tools."
+slot = "primary"
+badge_key = "workshops"
+icon = "fas fa-chalkboard-user"
+description = "Recorded practitioner deep dives into spiking frameworks, edge deployment, and research tools."
 
 [[main]]
-parent = "explore-resources"
-name = "Key Challenges Mission Board"
-pageRef = "/getting-involved/solving-neuromorphic-computings-key-challenges"
+parent = "learn"
+name = "Community Resources"
+pageRef = "/neuromorphic-computing/community-resources"
 weight = 4
 [main.params]
-icon = "fas fa-bullseye"
-description = "Tackle key problems in neuromorphic computing with community-driven projects."
+slot = "primary"
+icon = "fas fa-book-open"
+description = "Curated textbooks, lecture series, surveys, and foundational learning references."
 
 [[main]]
-parent = "explore-resources"
-name = "Research (ONR)"
-pageRef = "/neuromorphic-computing/research"
+parent = "learn"
+name = "Student Talks"
+pageRef = "/neuromorphic-computing/student-talks"
 weight = 5
 [main.params]
-icon = "fas fa-award"
-description = "Community thought lab developing open, reproducible neuromorphic research programs."
+slot = "secondary"
+icon = "fas fa-graduation-cap"
+note = "Archive"
+description = "Recorded talks by students and early-career researchers."
 
 [[main]]
-parent = "explore-resources"
+parent = "learn"
 name = "Hacking Hours"
 pageRef = "/neuromorphic-computing/hacking-hours"
 weight = 6
 [main.params]
+slot = "secondary"
 icon = "fas fa-terminal"
-description = "Live coding sessions exploring neuromorphic software."
+note = "Archive"
+description = "Archived live open-source coding sessions."
 
 [[main]]
-parent = "explore-resources"
-name = "Student Talks"
-pageRef = "/neuromorphic-computing/student-talks"
-weight = 7
+name = "Directory"
+identifier = "directory"
+weight = 2
 [main.params]
-icon = "fas fa-graduation-cap"
-description = "Presentations by students and early-career researchers."
+layout = "mega"
+subtitle = "Compare commercial and academic chips, browse software frameworks by stack layer, and tackle open issues."
 
 [[main]]
-parent = "explore-resources"
-name = "Workshops"
-pageRef = "/workshops"
-weight = 8
+parent = "directory"
+name = "Hardware Guide"
+pageRef = "/neuromorphic-computing/hardware"
+weight = 1
 [main.params]
-icon = "fas fa-chalkboard-user"
-description = "Expert-led workshops on key neuromorphic topics."
+slot = "primary"
+badge_key = "hardware"
+icon = "fas fa-microchip"
+description = "Compare specs, architectures, and papers across digital, mixed-signal, and open silicon."
 
 [[main]]
-parent = "explore-resources"
-name = "Contributors"
-pageRef = "/contributors"
-weight = 9
+parent = "directory"
+name = "Software Guide"
+pageRef = "/neuromorphic-computing/software"
+weight = 2
 [main.params]
-icon = "fas fa-user-group"
-description = "Meet the people building the Open Neuromorphic community."
+slot = "primary"
+badge_key = "software"
+icon = "fas fa-code"
+description = "Browse SNN frameworks, GPU simulators, compilers, benchmarks, and event-camera libraries."
 
 [[main]]
-parent = "explore-resources"
+parent = "directory"
 name = "Ecosystem Directory"
 pageRef = "/ecosystem/directory"
-weight = 10
+weight = 3
 [main.params]
+slot = "primary"
+badge_key = "organizations"
 icon = "fas fa-share-nodes"
 description = "Explore labs, institutes, startups, and consortia behind documented hardware and software."
 
 [[main]]
-name = "Blog"
-pageRef = "/blog"
+parent = "directory"
+name = "Key Challenges Mission Board"
+pageRef = "/getting-involved/solving-neuromorphic-computings-key-challenges"
+weight = 4
+[main.params]
+slot = "primary"
+badge_key = "issues"
+icon = "fas fa-bullseye"
+description = "Active open-source issues synced from partner neuromorphic repositories."
+
+[[main]]
+name = "Research"
+identifier = "research"
+weight = 3
+[main.params]
+layout = "mega"
+subtitle = "Open-license paper discovery, collaborations, open hardware infrastructure, and progressive peer review."
+
+[[main]]
+parent = "research"
+name = "Open Neuromorphic Research (ONR)"
+pageRef = "/neuromorphic-computing/research"
+weight = 1
+[main.params]
+slot = "featured"
+icon = "fas fa-compass"
+description = "Open-license research discovery, matchmaking, FPGA and research infrastructure, and future publication tracks."
+
+[[main]]
+parent = "research"
+name = "Outputs & Pilots"
+pageRef = "/neuromorphic-computing/research/papers"
 weight = 2
 [main.params]
-icon = "fas fa-pen-to-square"
-description = "Community news, tutorials, and deep dives."
+slot = "primary"
+icon = "fas fa-book-open"
+description = "Research briefings, pilot outputs, and upcoming reviewed track publications."
 
 [[main]]
-name = "About"
-identifier = "about"
+parent = "research"
+name = "Join as a Reviewer"
+pageRef = "/volunteer-opportunities/research-reviewer-onr"
 weight = 3
+[main.params]
+slot = "primary"
+icon = "fas fa-magnifying-glass"
+description = "Help triage proposals, moderate discussions, and review open checklists."
 
 [[main]]
-parent = "about"
-name = "About Open Neuromorphic"
-pageRef = "/about"
-weight = 1
+name = "Blog"
+pageRef = "/blog"
+weight = 4
+[main.params]
+icon = "fas fa-pen-to-square"
+description = "Community announcements, ecosystem deep dives, and technical tutorials."
 
 [[main]]
-parent = "about"
+name = "Community"
+identifier = "community"
+weight = 5
+[main.params]
+layout = "mega"
+subtitle = "Low-friction ways to contribute, collaboration network partners, initiatives, and open governance."
+
+[[main]]
+parent = "community"
 name = "Getting Involved"
 pageRef = "/getting-involved"
-weight = 2
+weight = 1
+[main.params]
+slot = "featured"
+badge_key = "discord"
+icon = "fas fa-rocket"
+description = "Start with 5-minute actions: boost open tooling, claim starter issues, or propose a talk."
 
 [[main]]
-parent = "about"
+parent = "community"
+name = "Share Your Work"
+pageRef = "/getting-involved/share-your-work"
+weight = 2
+[main.params]
+slot = "primary"
+icon = "fas fa-chalkboard-user"
+description = "Propose a workshop, present a talk, or write a walkthrough."
+
+[[main]]
+parent = "community"
+name = "Contributors"
+pageRef = "/contributors"
+weight = 3
+[main.params]
+slot = "primary"
+badge_key = "contributors"
+icon = "fas fa-user-group"
+description = "Meet the researchers, maintainers, and authors behind ONM."
+
+[[main]]
+parent = "community"
 name = "Volunteer Opportunities"
 pageRef = "/volunteer-opportunities"
-weight = 3
-
-[[main]]
-parent = "about"
-name = "Supporters"
-pageRef = "/supporters"
 weight = 4
+[main.params]
+slot = "primary"
+icon = "fas fa-comments"
+description = "Browse open community roles across engineering, editorial, events, and ONR."
 
 [[main]]
-parent = "about"
+parent = "community"
 name = "ONM Initiatives"
 pageRef = "/neuromorphic-computing/initiatives"
 weight = 5
+[main.params]
+slot = "primary"
+icon = "fas fa-layer-group"
+description = "Active, completed, and archival working groups shaping neuromorphic infrastructure."
 
 [[main]]
-parent = "about"
-name = "Community Resources"
-pageRef = "/neuromorphic-computing/community-resources"
+parent = "community"
+name = "Supporters"
+pageRef = "/supporters"
 weight = 6
+[main.params]
+slot = "secondary"
+icon = "fas fa-globe"
+description = "Collaboration network and sponsorship."
 
 [[main]]
-parent = "about"
+parent = "community"
 name = "Governance"
 pageRef = "/about/governance"
 weight = 7
+[main.params]
+slot = "secondary"
+icon = "fas fa-book-open"
+description = "Core Leadership Team & Voting Members."
+
+[[main]]
+parent = "community"
+name = "Organisational Charter"
+pageRef = "/about/governance/organisational-charter"
+weight = 8
+[main.params]
+slot = "secondary"
+icon = "fas fa-book-open"
+description = "Public bylaws and principles."
+
+[[main]]
+parent = "community"
+name = "About Open Neuromorphic"
+pageRef = "/about"
+weight = 9
+[main.params]
+slot = "secondary"
+icon = "fas fa-globe"
+description = "Mission, background, and contact."
 
 [[footer_explore]]
-name = "Neuromorphic Computing Hub"
+name = "Neuromorphic Computing"
 pageRef = "/neuromorphic-computing"
 weight = 1
 [[footer_explore]]

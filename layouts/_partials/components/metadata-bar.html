@@ -67,6 +67,7 @@ type (string) optional — "general" | "blog" | "event", default "general"
     </div>
 
     {{ if $hasButtons }}
+      {{ $slug := partial "helpers/page-slug.html" $ctx }}
       {{ $hasResources := or $ctx.Params.speaker_slides $ctx.Params.speaker_notebook $ctx.Params.speaker_code $ctx.Params.speaker_paper }}
       {{ $resourceDefs := slice
         (dict "val" $ctx.Params.speaker_slides "label" "Slides" "style" "regular" "icon" "images" "license" "")
@@ -93,7 +94,9 @@ type (string) optional — "general" | "blog" | "event", default "general"
                     {{ end }}
                   {{ end }}
                 {{ end }}
-                <a href="{{ $href }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
+                {{ $cleanHrefPath := index (split (index (split $href "#") 0) "?") 0 }}
+                {{ $isPdf := strings.HasSuffix (lower (strings.TrimSuffix "/" $cleanHrefPath)) ".pdf" }}
+                <a href="{{ $href }}" target="_blank" rel="{{ cond $isPdf "nofollow noopener" "noopener" }}" data-track-surface="event_resource" data-track-project="{{ $slug }}" class="btn btn-sm btn-outline-primary inline-flex items-center justify-center whitespace-nowrap">
                   {{ partial "icon.html" (dict "style" $def.style "name" $def.icon "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }}{{ $def.label }}
                   {{ with $def.license }}<span class="ml-1.5 text-xs font-normal">({{ . }})</span>{{ end }}
                 </a>
@@ -119,8 +122,8 @@ type (string) optional — "general" | "blog" | "event", default "general"
           </div>
         {{ else if $ctx.Params.video }}
           <div class="flex items-center gap-4 {{ if $hasResources }}border-l border-border dark:border-darkmode-border pl-4 my-1{{ end }}">
-            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" class="font-semibold text-sm text-primary-strong dark:text-darkmode-primary hover:underline flex items-center whitespace-nowrap">
-              {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-1.5" "width" "1.25em" "height" "1.25em") }} Watch on YouTube
+            <a href="https://www.youtube.com/watch?v={{ $ctx.Params.video }}" target="_blank" rel="noopener" data-track-surface="event_youtube_external" data-track-project="{{ $slug }}" class="inline-flex items-center whitespace-nowrap text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-primary-strong dark:hover:text-darkmode-primary hover:underline transition-colors">
+              {{ partial "icon.html" (dict "style" "brands" "name" "youtube" "class" "mr-1.5" "width" "1.1em" "height" "1.1em") }} Watch on YouTube
             </a>
           </div>
         {{ end }}

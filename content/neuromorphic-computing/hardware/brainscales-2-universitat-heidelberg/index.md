@@ -1,16 +1,16 @@
 ---
-description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-2'
-org_slug: "heidelberg-university"
+description: "Heidelberg BrainScaleS-2 mixed-signal ASIC specs: 512 accelerated neurons, 131k plastic synapses, ~1 W, PyNN/hxtorch/jaxsnn SDKs, and free EBRAINS access."
+org_slug: heidelberg-university
 image: brainscales-2.jpg
 organization:
   org_logo: heidelberg.jpg
-  product_page_link: 'https://wiki.ebrains.eu/bin/view/Collabs/neuromorphic/BrainScaleS/'
+  product_page_link: https://wiki.ebrains.eu/bin/view/Collabs/neuromorphic/BrainScaleS/
   social_media_links:
-    linkedin: 'https://www.linkedin.com/company/ebrains-eu/'
-    twitter: 'https://twitter.com/ebrains_eu'
+    linkedin: https://www.linkedin.com/company/ebrains-eu/
+    twitter: https://twitter.com/ebrains_eu
 product:
-  announced_date: 2020-03-26T00:00:00.000Z
-  applications: 'Edge processing, robotics'
+  announced_date: '2020-03-26T00:00:00Z'
+  applications: Edge processing, robotics
   chip_type: Mixed-signal
   neurons: 512
   synapses: 131072
@@ -19,25 +19,30 @@ product:
   on_chip_learning: true
   power: ~1 W
   release_year: 2022
-  release_date: 2022-02-24T00:00:00.000Z
-  software: 'hxtorch, jaxsnn, PyNN.brainscales2, BrainScaleS-2 OS'
+  release_date: '2022-02-24T00:00:00Z'
+  software: hxtorch, jaxsnn, PyNN.brainscales2, BrainScaleS-2 OS
   status:
     announced: true
     released: true
     retired: false
+  availability: research-access
+  availability_note: Free remote cloud access via EBRAINS account (interactive lab and batch jobs)
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: BrainScaleS-2
-summary: >-
-  The BrainScaleS-2 is an accelerated spiking neuromorphic system-on-chip
-  integrating 512 adaptive integrate-and-fire neurons, 131k plastic synapses,
-  embedded processors, and event routing. It enables fast emulation of complex
-  neural dynamics and exploration of synaptic plasticity rules. The architecture
-  supports training of deep spiking and non-spiking neural networks using hybrid
-  techniques like surrogate gradients.
+summary: The BrainScaleS-2 is an accelerated spiking neuromorphic system-on-chip integrating 512 adaptive
+  integrate-and-fire neurons, 131k plastic synapses, embedded processors, and event routing. It enables
+  fast emulation of complex neural dynamics and exploration of synaptic plasticity rules. The architecture
+  supports training of deep spiking and non-spiking neural networks using hybrid techniques like surrogate
+  gradients.
 title: BrainScaleS-2 — Heidelberg University
+meta_title: "BrainScaleS-2 (Heidelberg): Accelerated Mixed-Signal Specs"
 software_tags:
-  - hxtorch
-  - jaxsnn
-  - pynn-brainscales2
+- hxtorch
+- jaxsnn
+- pynn-brainscales2
 ---
 
 The BrainScaleS-2 accelerated neuromorphic system is an integrated circuit architecture for emulating biologically-inspired spiking neural networks. It was developed by researchers at the Heidelberg University and collaborators. Key features of the BrainScaleS-2 system include:

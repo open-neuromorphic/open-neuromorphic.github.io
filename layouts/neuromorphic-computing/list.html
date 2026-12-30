@@ -1,78 +1,583 @@
 {{ define "main" }}
 {{ partial "page-header.html" . }}
 
+{{ $hwIdx := partialCached "logic/get-sorted-hardware.html" . }}
+{{ $swIdx := partialCached "logic/get-software-index.html" . }}
+{{ $summaries := partialCached "logic/get-contributor-summaries.html" . }}
+{{ $activeInitiativesCount := 0 }}
+{{ range (where site.RegularPages "Type" "initiatives") }}
+  {{ $st := partialCached "logic/get-initiative-status.html" . .RelPermalink }}
+  {{ if $st.is_active }}{{ $activeInitiativesCount = add $activeInitiativesCount 1 }}{{ end }}
+{{ end }}
+{{ $pastByType := (partialCached "logic/get-event-collections.html" .).past_by_type }}
+{{ $blogPosts := partialCached "logic/get-blog-posts.html" . }}
+{{ $discordStats := hugo.Data.discord_stats | default dict }}
+{{ $discordCount := index $discordStats "member_count_formatted" | default "3,300+" }}
+
+{{ $hwPage := site.GetPage "/neuromorphic-computing/hardware" }}
+{{ $swPage := site.GetPage "/neuromorphic-computing/software" }}
+{{ $landscapePage := site.GetPage "/blog/research-landscape-neuromorphic-science" }}
+{{ $initiativesPage := site.GetPage "/neuromorphic-computing/initiatives" }}
+{{ $contributorsPage := site.GetPage "/contributors" }}
+{{ $workshopsPage := site.GetPage "/workshops" }}
+{{ $hackingPage := site.GetPage "/neuromorphic-computing/hacking-hours" }}
+{{ $studentTalksPage := site.GetPage "/neuromorphic-computing/student-talks" }}
+{{ $blogPage := site.GetPage "/blog" }}
+
 <section class="section pt-6 mt-0 pb-16">
   <div class="container">
-    <div>
-      {{ partial "components/content-contribute-cta.html" (dict
-      "icon" "solid brain"
-      "title" "Join the <span class=\"gradient-text\">Conversation</span>"
-      "description" "The Open Neuromorphic community thrives on collaboration. Join our Discord, attend an event, or contribute to a project to help push the boundaries of brain-inspired computing."
-      "link" "/getting-involved/"
-      "link_text" "Find Your Place in Our Community"
-      ) }}
-    </div>
-
-    <div class="content text-center mb-12">
-      {{ .Content }}
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-      {{ range .Params.sections }}
-        {{ $lookup := cond (or (hasPrefix .url "/") (hasPrefix .url "./") (hasPrefix .url "http://") (hasPrefix .url "https://")) .url (printf "./%s" .url) }}
-        {{ $resolved := partial "helpers/resolve-link.html" (dict "url" $lookup "ctx" $.Page) }}
-        <div class="guide-card card-surface-interactive p-4 md:p-6 h-full flex flex-col">
-          <div class="flex items-center mb-3">
-            {{ with .icon }}
-              {{ $iconData := partial "helpers/parse-fa-class.html" . }}
-              {{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-3xl text-primary dark:text-darkmode-primary mr-4") }}
+    {{/* Executive Definition & Fast-Routing Doorway */}}
+    <div class="mb-10 space-y-6">
+      {{ with .Params.executive_summary }}
+        <div class="content-panel p-6 md:p-7 border-l-4 border-l-primary dark:border-l-darkmode-primary">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">
+            At a Glance
+          </p>
+          <p data-glossary-scope class="text-base md:text-lg leading-relaxed text-dark dark:text-darkmode-dark mb-5">
+            {{ . }}
+          </p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 border-t border-border dark:border-darkmode-border text-sm">
+            {{ if $hwPage }}
+              <a href="{{ $hwPage.RelPermalink }}" class="inline-flex items-center gap-2 font-semibold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-4 h-4 text-primary-strong dark:text-darkmode-primary") }}
+                <span>{{ len $hwIdx.flat }} Hardware Systems</span>
+              </a>
             {{ end }}
-            <h2 class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark leading-tight">{{ .title }}</h2>
+            {{ if $swPage }}
+              <a href="{{ $swPage.RelPermalink }}" class="inline-flex items-center gap-2 font-semibold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-4 h-4 text-primary-strong dark:text-darkmode-primary") }}
+                <span>{{ len $swIdx.all }} Open-Source Tools</span>
+              </a>
+            {{ end }}
+            {{ if $contributorsPage }}
+              <a href="{{ $contributorsPage.RelPermalink }}" class="inline-flex items-center gap-2 font-semibold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "globe" "class" "w-4 h-4 text-primary-strong dark:text-darkmode-primary") }}
+                <span>{{ len $summaries.directory }} Contributors</span>
+              </a>
+            {{ end }}
+            {{ with site.GetPage "/getting-involved" }}
+              <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-2 font-semibold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline">
+                {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "w-4 h-4 text-primary-strong dark:text-darkmode-primary") }}
+                <span>{{ $discordCount }} Community Members</span>
+              </a>
+            {{ end }}
+            {{ if and $.Lastmod (not $.Lastmod.IsZero) }}
+              <span class="text-xs text-gray-500 dark:text-gray-400 md:ml-auto">
+                Updated {{ $.Lastmod.Format "January 2, 2006" }}
+              </span>
+            {{ end }}
           </div>
-          <p class="text-text dark:text-darkmode-text mb-4 text-sm flex-grow">{{ .description }}</p>
-          {{ with .key_areas }}
-            <div class="mb-4">
-              <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Key areas:</h3>
-              <ul class="list-disc list-inside text-xs text-gray-600 dark:text-gray-400 space-y-0.5 pl-1">
-                {{ range . }}<li>{{ . }}</li>{{ end }}
+        </div>
+      {{ end }}
+
+      {{/* Fast-Routing Spoke Doorways */}}
+      <nav aria-label="Explore core guides" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {{ if $hwPage }}
+          <a href="{{ $hwPage.RelPermalink }}" class="card-surface-interactive p-4 flex flex-col justify-between !no-underline group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-4 h-4") }}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                  {{ len $hwIdx.flat }} systems
+                </span>
+              </div>
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+                Hardware Guide
+              </p>
+              <p class="text-xs text-text dark:text-darkmode-text mb-3">
+                Analog, mixed-signal, and digital chips with specs, power, and papers.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary">
+              <span>Compare chips</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </span>
+          </a>
+        {{ end }}
+
+        {{ if $swPage }}
+          <a href="{{ $swPage.RelPermalink }}" class="card-surface-interactive p-4 flex flex-col justify-between !no-underline group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-4 h-4") }}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                  {{ len $swIdx.all }} tools
+                </span>
+              </div>
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+                Software Guide
+              </p>
+              <p class="text-xs text-text dark:text-darkmode-text mb-3">
+                SNN frameworks, simulators, compilers, event data tools, and benchmarks.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary">
+              <span>Browse software</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </span>
+          </a>
+        {{ end }}
+
+        {{ if $landscapePage }}
+          <a href="{{ $landscapePage.RelPermalink }}" class="card-surface-interactive p-4 flex flex-col justify-between !no-underline group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "compass" "class" "w-4 h-4") }}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                  Field map
+                </span>
+              </div>
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+                Research Landscape
+              </p>
+              <p class="text-xs text-text dark:text-darkmode-text mb-3">
+                Seven foundational disciplines, substrates, and cross-community bridges.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary">
+              <span>Read landscape map</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </span>
+          </a>
+        {{ end }}
+
+        {{ if $initiativesPage }}
+          <a href="{{ $initiativesPage.RelPermalink }}" class="card-surface-interactive p-4 flex flex-col justify-between !no-underline group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "rocket" "class" "w-4 h-4") }}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                  {{ $activeInitiativesCount }} active
+                </span>
+              </div>
+              <p class="text-base font-bold text-dark dark:text-darkmode-dark group-hover:text-primary-strong dark:group-hover:text-darkmode-primary mb-1">
+                ONM Initiatives
+              </p>
+              <p class="text-xs text-text dark:text-darkmode-text mb-3">
+                Working groups, open benchmarks, peer review, and educational programs.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary">
+              <span>Explore initiatives</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </span>
+          </a>
+        {{ end }}
+      </nav>
+
+      {{/* On-Page Quick Jump Strip */}}
+      <nav aria-label="Jump to section on this page" class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-1">Jump to:</span>
+        <a href="#what-is-neuromorphic-computing" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Overview</a>
+        <a href="#architecture-comparison" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">vs. CPUs, GPUs &amp; NPUs</a>
+        <a href="#full-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Full Stack</a>
+        <a href="#applications-and-challenges" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Applications &amp; Challenges</a>
+        <a href="#hardware-snapshot" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Hardware Table</a>
+        <a href="#software-stack" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Software</a>
+        <a href="#learning-paths" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Learning Paths</a>
+        <a href="#glossary" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">Glossary</a>
+        <a href="#faq" class="px-2.5 py-1 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors">FAQ</a>
+      </nav>
+    </div>
+
+    {{/* Primary Editorial Reference Guide + Site-Standard Sticky ScrollSpy TOC */}}
+    {{ $showToc := and (ne .Params.showTableOfContents false) (partial "helpers/has-toc.html" .) }}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-16">
+      <article data-glossary-scope class="{{ if $showToc }}lg:col-span-8{{ else }}lg:col-span-10 lg:col-start-2{{ end }} min-w-0 content">
+        {{ .Content }}
+      </article>
+
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+        {{ if $showToc }}
+          {{ .Store.Set "has_toc" true }}
+          <div class="hidden lg:block content-panel p-5">
+            <div class="pb-3">
+              <h2 class="text-lg font-bold text-dark dark:text-darkmode-dark pl-3 mb-0">Table of Contents</h2>
+            </div>
+            <div id="tableOfContentContainer" class="max-h-[calc(100vh-22rem)] overflow-y-auto pr-1">
+              {{ .TableOfContents }}
+              <nav aria-label="Additional page sections" class="sidebar-nav mt-2 pt-2 border-t border-border dark:border-darkmode-border">
+                <ul>
+                  {{ if .Params.featured_hardware }}<li><a href="#hardware-snapshot">Representative Hardware</a></li>{{ end }}
+                  {{ if gt (len $swIdx.categories) 0 }}<li><a href="#software-stack">Software &amp; Interoperability</a></li>{{ end }}
+                  {{ if .Params.learning_paths }}<li><a href="#learning-paths">Start Here by Role</a></li>{{ end }}
+                  {{ if .Params.glossary }}<li><a href="#glossary">Core Glossary</a></li>{{ end }}
+                  {{ if .Params.faqs }}<li><a href="#faq">Common Questions</a></li>{{ end }}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        {{ end }}
+
+        {{ partial "components/page-maintainers.html" . }}
+      </aside>
+    </div>
+
+    {{/* Live Dynamic Hardware Snapshot Table */}}
+    {{ with .Params.featured_hardware }}
+      <section aria-labelledby="hardware-snapshot" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+              Live Hardware Index
+            </p>
+            <h2 id="hardware-snapshot" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2">
+              Representative Neuromorphic Hardware
+            </h2>
+            <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+              A cross-section of research and commercial silicon spanning analog, mixed-signal, asynchronous digital, and many-core architectures. Specifications pull directly from the curated Open Neuromorphic Hardware Guide.
+            </p>
+          </div>
+          {{ if $hwPage }}
+            <a href="{{ $hwPage.RelPermalink }}" class="btn btn-primary btn-sm shrink-0 self-start md:self-auto !no-underline">
+              <span>Explore All {{ len $hwIdx.flat }} Systems</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3 ml-1") }}
+            </a>
+          {{ end }}
+        </div>
+
+        <div class="hub-table-wrapper" tabindex="0" role="region" aria-labelledby="hardware-snapshot">
+          <table class="hub-comparison-table">
+            <caption class="sr-only">
+              Comparison of representative neuromorphic hardware platforms across organization, architecture type, neural scale, power envelope, and software toolchain.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">System</th>
+                <th scope="col">Organization</th>
+                <th scope="col">Architecture</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Scale</th>
+                <th scope="col">Power</th>
+                <th scope="col">Software Toolchain</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{ range $slug := . }}
+                {{ with site.GetPage (printf "/neuromorphic-computing/hardware/%s" $slug) }}
+                  {{ $org := partial "helpers/resolve-organization.html" (dict "slug" (.Params.org_slug | default "") "page_org" .Params.organization) }}
+                  {{ $prod := .Params.product | default dict }}
+                  {{ $hwItem := dict }}
+                  {{ range $hwIdx.items }}{{ if eq .slug $slug }}{{ $hwItem = . }}{{ end }}{{ end }}
+                  <tr>
+                    <th scope="row">
+                      <a href="{{ .RelPermalink }}" class="font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">
+                        {{ .Params.product_name | default .Title }}
+                      </a>
+                    </th>
+                    <td>{{ $org.name | default "Community" }}</td>
+                    <td>{{ index $prod "chip_type" | default "Neuromorphic" }}</td>
+                    <td class="whitespace-nowrap">
+                      {{ if $hwItem.availability_label }}
+                        {{ partial "components/badge-pill.html" (dict "label" $hwItem.availability_label "tone" $hwItem.availability_tone) }}
+                      {{ else }}—{{ end }}
+                    </td>
+                    <td>
+                      {{- $n := index $prod "neurons" -}}
+                      {{- if and $n (ne (string $n) "N/A") -}}
+                        {{- $nStr := string $n -}}
+                        {{- if gt (len (findRE `(?i)(neuron|core|configurable)` $nStr)) 0 -}}
+                          {{ $nStr }}
+                        {{- else -}}
+                          {{ $nStr }} neurons
+                        {{- end -}}
+                      {{- else -}}
+                        {{ index $prod "applications" | default "Edge SNN" }}
+                      {{- end -}}
+                    </td>
+                    <td>{{ index $prod "power" | default "Low power" }}</td>
+                    <td>{{ index $prod "software" | default "Research / Custom" }}</td>
+                  </tr>
+                {{ end }}
+              {{ end }}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {{ end }}
+
+    {{/* Live 6-Category Software & Interoperability Grid */}}
+    {{ if gt (len $swIdx.categories) 0 }}
+      <section aria-labelledby="software-stack" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+              Open-Source Software Stack
+            </p>
+            <h2 id="software-stack" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2">
+              Neuromorphic Software &amp; Interoperability
+            </h2>
+            <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+              Browse {{ len $swIdx.all }} open-source libraries organized across six layers, spanning PyTorch/JAX SNN training, biological simulators, event-camera utilities, open IRs and compilers (PyNN, NeuroML, NIR, SNN-MLIR), FPGA implementations, and shared benchmarks.
+            </p>
+          </div>
+          {{ if $swPage }}
+            <a href="{{ $swPage.RelPermalink }}" class="btn btn-primary btn-sm shrink-0 self-start md:self-auto !no-underline">
+              <span>Explore All {{ len $swIdx.all }} Tools</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3 ml-1") }}
+            </a>
+          {{ end }}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {{ range $cat := $swIdx.categories }}
+            {{ $catTools := index $swIdx.by_category $cat.slug | default slice }}
+            <div class="content-panel p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    {{ $iconStyle := "solid" }}
+                    {{ $iconName := "code" }}
+                    {{ with $cat.icon }}
+                      {{ $parsed := partial "helpers/parse-fa-class.html" . }}
+                      {{ $iconStyle = $parsed.style }}
+                      {{ $iconName = $parsed.name }}
+                    {{ end }}
+                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                      {{ partial "icon.html" (dict "style" $iconStyle "name" $iconName "class" "w-4 h-4") }}
+                    </span>
+                    <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark leading-snug mb-0">
+                      <a href="{{ $cat.landing_page.RelPermalink }}" class="!no-underline hover:!underline text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary">
+                        {{ $cat.link_title | default $cat.title }}
+                      </a>
+                    </h3>
+                  </div>
+                  <span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                    {{ $cat.count }}
+                  </span>
+                </div>
+
+                <p class="text-sm text-text dark:text-darkmode-text mb-4">
+                  {{ $cat.description }}
+                </p>
+
+                {{ if gt (len $catTools) 0 }}
+                  <div class="flex flex-wrap gap-1.5 mb-4">
+                    {{ range first 4 $catTools }}
+                      <a href="{{ .page.RelPermalink }}" class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-body dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text border border-border dark:border-darkmode-border hover:border-primary dark:hover:border-darkmode-primary hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline transition-colors">
+                        {{ .page.Title }}
+                      </a>
+                    {{ end }}
+                  </div>
+                {{ end }}
+              </div>
+
+              <a href="{{ $cat.landing_page.RelPermalink }}" class="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong dark:text-darkmode-primary hover:underline pt-2 border-t border-border dark:border-darkmode-border">
+                <span>View {{ $cat.link_title | default $cat.title }}</span>
+                {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+              </a>
+            </div>
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+
+    {{/* Role-Based Learning Paths */}}
+    {{ with .Params.learning_paths }}
+      <section aria-labelledby="learning-paths" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Where to Go Next
+          </p>
+          <h2 id="learning-paths" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2">
+            Start Here by Role
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+            Whether you are studying brain-inspired computing for the first time, benchmarking SNN code, evaluating silicon, or coordinating academic collaboration, start with the pathway tailored to your work.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {{ range . }}
+            {{ $iconParts := split .icon " " }}
+            {{ $iStyle := index $iconParts 0 | default "solid" }}
+            {{ $iName := index $iconParts 1 | default "compass" }}
+            <div class="content-panel p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary mb-3">
+                  {{ partial "icon.html" (dict "style" $iStyle "name" $iName "class" "w-5 h-5") }}
+                </div>
+                <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-2">{{ .role }}</h3>
+                <p class="text-sm text-text dark:text-darkmode-text mb-4">{{ .summary }}</p>
+              </div>
+              <ul class="space-y-2 pt-3 border-t border-border dark:border-darkmode-border list-none p-0 m-0">
+                {{ range .links }}
+                  {{ $resolved := partial "helpers/resolve-link.html" (dict "url" .url "ctx" $.Page) }}
+                  <li>
+                    <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3 shrink-0") }}
+                      <span>{{ .label }}</span>
+                    </a>
+                  </li>
+                {{ end }}
               </ul>
             </div>
           {{ end }}
-          <a href="{{ $resolved.url }}"{{ if $resolved.is_external }} target="_blank" rel="noopener"{{ end }} class="btn btn-primary btn-sm mt-auto w-full md:w-auto md:self-start py-2 px-4 text-base">
-            {{ .cta_text }} {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "ml-1 text-xs") }}
-          </a>
         </div>
-      {{ end }}
-    </div>
+      </section>
+    {{ end }}
 
-    <div class="my-16">
+    {{/* Core Glossary (Scannable Zero-Click Definition Grid with Per-Term Anchors) */}}
+    {{ with .Params.glossary }}
+      {{ $.Store.Set "has_glossary_tooltips" true }}
+      <section aria-labelledby="glossary" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Canonical Terminology
+          </p>
+          <h2 id="glossary" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2.5">
+            {{ partial "icon.html" (dict "style" "solid" "name" "layer-group" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary shrink-0") }}
+            <span>Core Neuromorphic Glossary</span>
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+            Alphabetical quick-reference across silicon architecture, event-based sensing, spiking and hyperdimensional models, local plasticity, and emerging memory substrates.
+          </p>
+        </div>
+
+        <dl class="glossary-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 m-0">
+          {{ range . }}
+            {{ $termSlug := .id | default (.term | anchorize) }}
+            <div id="term-{{ $termSlug }}" class="glossary-card content-panel p-4 flex flex-col">
+              <dt class="flex items-start justify-between gap-2 mb-2">
+                <a href="#term-{{ $termSlug }}" class="text-sm md:text-base font-bold text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary !no-underline leading-snug">
+                  {{ .term }}
+                </a>
+                {{ with .category }}
+                  <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border dark:border-darkmode-border">
+                    {{ . }}
+                  </span>
+                {{ end }}
+              </dt>
+              <dd class="m-0 text-xs md:text-sm leading-relaxed text-text dark:text-darkmode-text">
+                {{ .definition }}
+              </dd>
+            </div>
+          {{ end }}
+        </dl>
+
+        {{ range . }}
+          {{ $termSlug := .id | default (.term | anchorize) }}
+          <div
+            id="glossary-tip-{{ $termSlug }}"
+            popover="hint"
+            role="tooltip"
+            class="glossary-tooltip"
+            data-glossary-tip="{{ $termSlug }}"
+            data-glossary-term="{{ .term }}"
+            {{- with .aliases }} data-glossary-aliases="{{ delimit . "|" }}"{{ end }}>
+            <div class="glossary-tooltip-header">
+              <span class="glossary-tooltip-title">{{ .term }}</span>
+              {{ with .category }}<span class="glossary-tooltip-cat">{{ . }}</span>{{ end }}
+            </div>
+            <p class="glossary-tooltip-body">{{ .definition }}</p>
+            <p class="glossary-tooltip-hint">Click term to jump to glossary</p>
+          </div>
+        {{ end }}
+      </section>
+    {{ end }}
+
+    {{/* Common Questions & Misconceptions */}}
+    {{ with .Params.faqs }}
+      <section aria-labelledby="faq" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Scope &amp; Misconceptions
+          </p>
+          <h2 id="faq" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-2 flex items-center gap-2.5">
+            {{ partial "icon.html" (dict "style" "solid" "name" "circle-question" "class" "w-5 h-5 text-primary-strong dark:text-darkmode-primary shrink-0") }}
+            <span>Common Questions</span>
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text max-w-3xl mb-0">
+            How neuromorphic computing relates to foundation-model GPUs, quantum computing, non-spiking paradigms, and in-memory or near-memory architectures, plus practical energy savings, getting started, and accessing hardware today.
+          </p>
+        </div>
+
+        {{ $faqCount := len . }}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {{ range $i, $faq := . }}
+            {{ $isOddLast := and (eq (mod $faqCount 2) 1) (eq (add $i 1) $faqCount) }}
+            <div data-glossary-scope class="content-panel p-5 md:p-6{{ if $isOddLast }} md:col-span-2 md:grid md:grid-cols-12 md:gap-6 md:items-start{{ end }}">
+              <h3 class="text-base md:text-lg font-bold text-dark dark:text-darkmode-dark leading-snug mb-2.5{{ if $isOddLast }} md:col-span-4 md:mb-0{{ end }}">
+                {{ $faq.question }}
+              </h3>
+              <p class="text-sm leading-relaxed text-text dark:text-darkmode-text mb-0{{ if $isOddLast }} md:col-span-8{{ end }}">
+                {{ $faq.answer }}
+              </p>
+            </div>
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+
+    {{/* Open Neuromorphic Research (ONR) Promo */}}
+    <div class="mb-16">
       {{ partial "onr/promo-card.html" . }}
     </div>
 
-    {{ $pastByType := (partialCached "logic/get-event-collections.html" .).past_by_type }}
-
-    {{ $workshops_sorted := index $pastByType "workshops" | default slice }}
-    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Workshops" "section_subtitle" "Catch up on our latest expert-led sessions and community discussions." "events_list" $workshops_sorted "view_all_link" "/workshops/" "view_all_text" "View All Workshops") }}
-
-    {{ $hacking_hours_sorted := index $pastByType "hacking-hours" | default slice }}
-    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Hacking Hours" "section_subtitle" "Review our latest live coding explorations into neuromorphic software and tools." "events_list" $hacking_hours_sorted "view_all_link" "/neuromorphic-computing/hacking-hours/" "view_all_text" "View All Hacking Hours") }}
-
-    {{ $student_talks_sorted := index $pastByType "student-talks" | default slice }}
-    {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Student Talks" "section_subtitle" "Insights from students and early-career researchers in neuromorphic computing." "events_list" $student_talks_sorted "view_all_link" "/neuromorphic-computing/student-talks/" "view_all_text" "View All Student Talks") }}
-
-    <div class="mb-0">
-      <h3 class="section-title text-3xl font-semibold mb-3">Blog</h3>
-      <p class="section-subtitle text-lg text-gray-600 dark:text-gray-400 mb-8 mx-auto">Stay informed with our latest articles, tutorials, and community updates.</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
-        {{ range first 3 (partialCached "logic/get-blog-posts.html" .) }}
-          {{ partial "components/blog-card.html" . }}
-        {{ end }}
+    {{/* Compact Community Freshness Strip: Latest Workshops & Blog */}}
+    <section aria-labelledby="latest-community-activity" class="mb-16 pt-8 border-t border-border dark:border-darkmode-border">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">
+            Stay Current
+          </p>
+          <h2 id="latest-community-activity" class="text-2xl md:text-3xl font-bold text-dark dark:text-darkmode-dark mb-1">
+            Latest Talks, Tutorials &amp; Articles
+          </h2>
+          <p class="text-sm md:text-base text-text dark:text-darkmode-text mb-0">
+            Recent sessions and technical writing from the Open Neuromorphic community.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {{ if $workshopsPage }}<a href="{{ $workshopsPage.RelPermalink }}" class="btn btn-sm btn-outline-primary !no-underline">Workshops</a>{{ end }}
+          {{ if $hackingPage }}<a href="{{ $hackingPage.RelPermalink }}" class="btn btn-sm btn-outline-primary !no-underline">Hacking Hours</a>{{ end }}
+          {{ if $studentTalksPage }}<a href="{{ $studentTalksPage.RelPermalink }}" class="btn btn-sm btn-outline-primary !no-underline">Student Talks</a>{{ end }}
+          {{ if $blogPage }}<a href="{{ $blogPage.RelPermalink }}" class="btn btn-sm btn-outline-primary !no-underline">Blog</a>{{ end }}
+        </div>
       </div>
-      {{ with site.GetPage "blog" }}
-      <div class="text-center mt-8">
-        <a href="{{ .RelPermalink }}" class="btn btn-primary">View All Posts</a>
-      </div>
+
+      {{ $workshops_sorted := index $pastByType "workshops" | default slice }}
+      {{ if gt (len $workshops_sorted) 0 }}
+        <div class="mb-10">
+          {{ partial "components/recent-events-section.html" (dict "ctx" . "section_title" "Recent Workshops" "section_subtitle" "Expert-led technical seminars and open community discussions." "events_list" $workshops_sorted "view_all_link" "/workshops/" "view_all_text" "View All Workshops") }}
+        </div>
       {{ end }}
+
+      <div>
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <h3 class="text-xl font-bold text-dark dark:text-darkmode-dark mb-0">Latest from the Blog</h3>
+          {{ if $blogPage }}
+            <a href="{{ $blogPage.RelPermalink }}" class="text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline inline-flex items-center gap-1">
+              <span>View All Posts</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+            </a>
+          {{ end }}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {{ range first 3 $blogPosts }}
+            {{ partial "components/blog-card.html" . }}
+          {{ end }}
+        </div>
+      </div>
+    </section>
+
+    {{/* Community Contribution Footer CTA */}}
+    <div>
+      {{ partial "components/content-contribute-cta.html" (dict
+        "icon" "solid brain"
+        "title" "Join the <span class=\"gradient-text\">Conversation</span>"
+        "description" "Open Neuromorphic is built by researchers, engineers, and students worldwide. Join our Discord, attend a workshop, or contribute to our open guides and initiatives."
+        "link" "/getting-involved/"
+        "link_text" "Find Your Place in Our Community"
+      ) }}
     </div>
   </div>
 </section>

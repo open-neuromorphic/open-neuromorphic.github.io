@@ -1,3 +1,40 @@
 {{ define "main" }}
-  {{ partial "shared/doc-with-sidebar.html" (dict "ctx" . "sidebar" "onr/sidebar-guide.html") }}
+  {{ partial "page-header.html" . }}
+  <section class="section pt-6">
+    <div class="container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+        <article class="lg:col-span-8 min-w-0">
+          <details class="lg:hidden mb-6 content-panel p-4">
+            <summary class="font-bold text-dark dark:text-darkmode-dark cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>ONR Program Guide</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "width" "0.85rem" "height" "0.85rem") }}
+            </summary>
+            <nav class="sidebar-nav mt-3" aria-label="ONR Program Guide">
+              <ul>
+                {{ range $item := hugo.Data.nav_sidebars.onr }}
+                  {{ with site.GetPage $item.path }}
+                    {{ $isActive := eq (strings.TrimRight "/" $.RelPermalink) (strings.TrimRight "/" .RelPermalink) }}
+                    {{ $label := $item.title | default .Title }}
+                    <li class="{{ if $isActive }}active{{ end }}">
+                      <a href="{{ .RelPermalink }}">{{ $label }}</a>
+                    </li>
+                  {{ end }}
+                {{ end }}
+              </ul>
+            </nav>
+          </details>
+
+          <div class="content mb-10">
+            {{ .Content }}
+          </div>
+
+          {{ partial "onr/prev-next-nav.html" (dict "ctx" . "items" hugo.Data.nav_sidebars.onr) }}
+        </article>
+
+        <aside class="lg:col-span-4 hidden lg:block">
+          {{ partial "onr/sidebar-guide.html" . }}
+        </aside>
+      </div>
+    </div>
+  </section>
 {{ end }}

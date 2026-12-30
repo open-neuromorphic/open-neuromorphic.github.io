@@ -1,108 +1,87 @@
-{{- /* INPUT CONTRACT
-. (Page) optional — renders scrolling foundational supporters strip on homepage
-*/ -}}
-{{- $supporters := hugo.Data.supporters.foundational -}}
+{{/* INPUT CONTRACT
+. (any) — renders responsive Collaboration Network supporter grid and open governance credibility strip
+*/}}
+{{ $t := partialCached "logic/get-homepage-telemetry.html" . }}
+{{ $supporters := $t.supporters | default slice }}
 
-{{- if $supporters -}}
-  {{- $tagIndex := partialCached "logic/get-tag-index.html" . -}}
-  {{- $supportersPage := site.GetPage "supporters" -}}
-  {{- $countDefs := $tagIndex.resource_defs -}}
-
-  {{- $items := slice -}}
-  {{- range $supporter := $supporters -}}
-    {{- $primary := partial "helpers/resolve-supporter-page.html" (dict
-      "slug" ($supporter.slug | default "")
-      "org_slug" ($supporter.org_slug | default "")
-      "website" ($supporter.website | default "")
-      "name" ($supporter.name | default "")
-      "logo" ($supporter.logo | default "")
-    ) -}}
-    {{- $target := $primary -}}
-    {{- if $supporter.hero_display -}}
-      {{- $target = partial "helpers/resolve-supporter-page.html" (dict
-        "slug" ($supporter.hero_display.slug | default ($supporter.slug | default ""))
-        "name" ($supporter.hero_display.name | default $primary.name)
-        "logo" ($supporter.logo | default $primary.logo)
-      ) -}}
-    {{- end -}}
-
-    {{- with $target.page -}}
-      {{- $page := . -}}
-      {{- $slug := partial "helpers/page-slug.html" $page -}}
-      {{- $contribution_strings := slice -}}
-      {{- with index $tagIndex.software_counts $slug -}}
-        {{- $counts := . -}}
-        {{- range $countDefs -}}
-          {{- $c := index $counts .key | default 0 -}}
-          {{- if gt $c 0 -}}
-            {{- $contribution_strings = $contribution_strings | append (printf "%s: %d" .short_label $c) -}}
-          {{- end -}}
-        {{- end -}}
-      {{- end -}}
-      {{- $logoSrc := $supporter.logo | default $target.logo | default $primary.logo -}}
-      {{- $img := dict "found" false -}}
-      {{- if $logoSrc -}}
-        {{- $img = partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $page "command" "Fit" "size" "150x50 webp Lanczos") -}}
-        {{- if and (not $img.found) $primary.page -}}
-          {{- $img = partial "helpers/resolve-image.html" (dict "src" $logoSrc "ctx" $primary.page "command" "Fit" "size" "150x50 webp Lanczos") -}}
-        {{- end -}}
-      {{- end -}}
-      {{- $items = $items | append (dict
-        "href" $page.RelPermalink
-        "name" $target.name
-        "description" $page.Description
-        "contributions" (delimit $contribution_strings "<br>")
-        "img_url" (cond $img.found $img.url "")
-        "w" (cond $img.found $img.width 0)
-        "h" (cond $img.found $img.height 0)
-        "invert" ($supporter.dark_logo_invert | default false)
-      ) -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{- if gt (len $items) 0 -}}
-    <div class="community-partners-section dark:bg-darkmode-theme-dark pt-16 pb-10 relative">
-      <div class="container mx-auto px-6">
-        <div class="partners-slider-wrapper mt-[120px]">
-          <div class="partners-slider whitespace-nowrap">
-            <div class="partners-track inline-flex items-center pt-8">
-              {{- range $pass := (seq 2) -}}
-                {{- $isClone := eq $pass 2 -}}
-                {{- range $it := $items -}}
-                  <a href="{{ $it.href }}"
-                     title="{{ $it.name }}"
-                     class="partner-logo-link px-6 py-2 flex-shrink-0 inline-flex items-center"
-                     data-project-name="{{ $it.name }}"
-                     data-project-description="{{ $it.description }}"
-                     data-contributions="{{ $it.contributions }}"
-                     {{- if $isClone }} aria-hidden="true" tabindex="-1"{{ end }}>
-                    {{- if $it.img_url -}}
-                      <img src="{{ $it.img_url }}"
-                           alt="{{ if not $isClone }}{{ $it.name }} logo{{ end }}"
-                           loading="lazy"
-                           decoding="async"
-                           {{- if gt $it.w 0 }} width="{{ $it.w }}" height="{{ $it.h }}"{{ end }}
-                           class="partner-logo h-10 w-auto max-w-[150px] object-contain {{ if $it.invert }}dark:invert dark:hue-rotate-180{{ end }}">
-                    {{- else -}}
-                      <span class="partner-logo inline-flex items-center h-10 font-secondary font-bold text-xl tracking-tight text-gray-900 dark:text-white leading-none whitespace-nowrap">
-                        {{ $it.name }}
-                      </span>
-                    {{- end -}}
-                  </a>
-                {{- end -}}
-              {{- end -}}
-            </div>
-          </div>
-        </div>
-
-        <div class="text-center mb-2 mx-2">
-          <p class="byline-paragraph bg-theme-light dark:bg-darkmode-theme-light font-secondary text-lg text-gray-600 dark:text-gray-400">
-            In collaboration with our {{ if $supportersPage }}<a href="{{ $supportersPage.RelPermalink }}" class="byline-link font-semibold mx-1">foundational supporters</a>{{ else }}foundational supporters{{ end }} from the open-source ecosystem.
-          </p>
-        </div>
+<section class="py-12 md:py-16 bg-theme-light dark:bg-darkmode-theme-dark/40 border-y border-border/70 dark:border-darkmode-border/70">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-2">Open Stewardship</span>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-text dark:text-darkmode-text mb-2">Supported by the Collaboration Network</h2>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl">
+          Open Neuromorphic connects open-source frameworks, academic labs, and ecosystem partners under neutral community governance.
+        </p>
       </div>
-
-      <div class="bubbles-container"></div>
+      {{ with site.GetPage "supporters" }}
+        <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
+          <span>Partner With ONM</span>
+          {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+        </a>
+      {{ end }}
     </div>
-  {{- end -}}
-{{- end -}}
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 mb-8">
+      {{ range $supporter := $supporters }}
+        {{ $target := partial "helpers/resolve-supporter-page.html" (dict
+          "slug" ($supporter.slug | default "")
+          "org_slug" ($supporter.org_slug | default "")
+          "website" ($supporter.website | default "")
+          "name" ($supporter.name | default "")
+          "logo" ($supporter.logo | default "")
+          "warn" true
+        ) }}
+        {{ $page := $target.page }}
+        <a href="{{ $target.url }}" {{ if $target.is_external }}target="_blank" rel="noopener" data-track-surface="homepage_supporter_marquee" data-track-project="{{ $supporter.slug | default $supporter.org_slug }}"{{ end }} class="group rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 flex flex-col items-center justify-between gap-3 text-center hover:border-primary/60 dark:hover:border-darkmode-primary/60 hover:shadow-sm transition-all no-underline min-h-[112px]">
+          {{ $hasImageLogo := false }}
+          <div class="h-11 w-full flex items-center justify-center">
+            {{ with $target.logo }}
+              {{ $img := partial "helpers/resolve-image.html" (dict "src" . "ctx" $page "command" "Resize" "size" "200x webp") }}
+              {{ if $img.found }}
+                {{ $hasImageLogo = true }}
+                <img src="{{ $img.url }}" alt="{{ $target.name }} logo" loading="lazy" decoding="async"{{ if gt $img.width 0 }} width="{{ $img.width }}" height="{{ $img.height }}"{{ end }} class="max-h-full max-w-full object-contain {{ if $supporter.dark_logo_invert }}dark:invert dark:hue-rotate-180{{ end }}">
+              {{ else }}
+                <span class="text-sm font-extrabold tracking-tight text-text dark:text-darkmode-text">{{ $target.name }}</span>
+              {{ end }}
+            {{ else }}
+              <span class="text-sm font-extrabold tracking-tight text-text dark:text-darkmode-text">{{ $target.name }}</span>
+            {{ end }}
+          </div>
+          <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary inline-flex items-center gap-1 leading-tight">
+            {{ if $hasImageLogo }}
+              <span>{{ $target.name }}</span>
+            {{ else }}
+              <span>Tool Profile</span>
+            {{ end }}
+            {{ if $target.is_external }}
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "text-gray-400" "width" "0.65rem" "height" "0.65rem") }}
+            {{ end }}
+          </span>
+        </a>
+      {{ end }}
+    </div>
+
+    <div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-sm">
+      <div class="flex items-start sm:items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-strong dark:bg-darkmode-primary/15 dark:text-darkmode-primary flex-shrink-0">
+          {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "width" "1rem" "height" "1rem") }}
+        </span>
+        <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+          Governed by our public Organisational Charter: <strong>{{ $t.core_leadership_count }} Core Leadership Team</strong> members, <strong>{{ $t.voting_members_count }} Voting Members</strong>, and <strong>{{ $t.contributors_count }} listed contributors</strong> across academia and industry.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-bold flex-shrink-0">
+        {{ with site.GetPage "about/governance/organisational-charter" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-1.5 rounded-lg border border-border dark:border-darkmode-border hover:border-primary/60 text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">Charter</a>
+        {{ end }}
+        {{ with site.GetPage "about/governance" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-1.5 rounded-lg border border-border dark:border-darkmode-border hover:border-primary/60 text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">Governance</a>
+        {{ end }}
+        {{ with site.GetPage "contributors" }}
+          <a href="{{ .RelPermalink }}" class="px-3 py-1.5 rounded-lg border border-border dark:border-darkmode-border hover:border-primary/60 text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary no-underline">Contributors ({{ $t.contributors_count }})</a>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,61 @@
+{{/* INPUT CONTRACT
+ctx          (Page) required — current event section list Page
+layer_counts (dict) required — map of layer id (layer-01..layer-04) -> session count in this section
+*/}}
+{{ $ctx := .ctx }}
+{{ $layerCounts := .layer_counts | default dict }}
+{{ $stackIdx := partialCached "logic/get-stack-layers.html" $ctx }}
+
+<div class="mb-8">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+    <div>
+      <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary mb-1">Filter by Topic</span>
+      <h2 class="text-xl md:text-2xl font-bold text-dark dark:text-darkmode-dark mb-0">Browse by Topic</h2>
+    </div>
+    {{ with site.GetPage "neuromorphic-computing" }}
+      <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
+        <span>Software &amp; Hardware Guides</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+      </a>
+    {{ end }}
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {{ range $layer := $stackIdx.layers }}
+      {{ $cnt := int (index $layerCounts $layer.id | default 0) }}
+      {{ $target := site.GetPage $layer.path }}
+      <div class="event-layer-card rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light p-4 flex flex-col justify-between shadow-sm transition-all duration-200">
+        <button
+          type="button"
+          class="event-layer-card-btn text-left w-full bg-transparent border-0 p-0 cursor-pointer flex flex-col flex-grow rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-strong dark:focus-visible:ring-darkmode-primary"
+          data-event-layer-btn="{{ $layer.id }}"
+          aria-pressed="false"
+          {{ if eq $cnt 0 }}disabled{{ end }}>
+          <span class="flex items-center justify-between gap-2 w-full mb-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary-strong/10 dark:bg-darkmode-primary/15 text-primary-strong dark:text-darkmode-primary">
+              {{ partial "icon.html" (dict "style" "solid" "name" $layer.icon "class" "w-3.5 h-3.5") }}
+            </span>
+            {{ partial "components/badge-pill.html" (dict
+              "label" (printf "%d %s" $cnt (cond (eq $cnt 1) "session" "sessions"))
+              "tone" (cond (gt $cnt 0) $layer.tone "slate")
+              "class" "px-2 py-0.5 text-[11px]"
+            ) }}
+          </span>
+          <span class="block text-sm sm:text-base font-bold text-dark dark:text-darkmode-dark mb-1.5">{{ $layer.title }}</span>
+          <span class="block text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{{ $layer.summary }}</span>
+          <span class="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mt-auto">{{ $layer.examples }}</span>
+        </button>
+
+        <div class="mt-3 pt-2.5 border-t border-border/60 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
+          <span class="font-medium text-gray-500 dark:text-gray-400">{{ if gt $cnt 0 }}Click card to filter{{ else }}No sessions yet{{ end }}</span>
+          {{ if $target }}
+            <a href="{{ $target.RelPermalink }}" class="inline-flex items-center gap-1 font-semibold text-primary-strong dark:text-darkmode-primary hover:underline whitespace-nowrap">
+              <span>{{ $layer.cta }}</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-2.5 h-2.5") }}
+            </a>
+          {{ end }}
+        </div>
+      </div>
+    {{ end }}
+  </div>
+</div>

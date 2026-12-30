@@ -24,7 +24,7 @@
 
 {{ partial "essentials/header.html" . }}
 
-<main>
+<main id="main-content" tabindex="-1">
   {{ block "main" . }}{{ end }}
 </main>
 
@@ -52,8 +52,17 @@
 {{ if .Store.Get "has_toc" }}
 {{ partialCached "helpers/page-script.html" "js/toc-scrollspy.js" "js/toc-scrollspy.js" }}
 {{ end }}
+{{ if .Store.Get "has_glossary_tooltips" }}
+{{ partialCached "helpers/page-script.html" "js/glossary-tooltips.js" "js/glossary-tooltips.js" }}
+{{ end }}
 {{ if .Store.Get "has_chart" }}
 {{ partialCached "helpers/page-script.html" "js/charts.js" "js/charts.js" }}
+{{ end }}
+{{ if .Store.Get "has_event_filters" }}
+{{ partialCached "helpers/page-script.html" "js/event-filters.js" "js/event-filters.js" }}
+{{ end }}
+{{ if .Store.Get "has_hardware_filters" }}
+{{ partialCached "helpers/page-script.html" "js/hardware-filters.js" "js/hardware-filters.js" }}
 {{ end }}
 {{ block "scripts" . }}{{ end }}
 </body>

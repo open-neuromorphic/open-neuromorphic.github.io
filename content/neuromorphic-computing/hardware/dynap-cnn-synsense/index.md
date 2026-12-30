@@ -1,35 +1,41 @@
 ---
-description: 'Learn about SynSense''s neuromorphic hardware: DynapCNN'
-org_slug: "synsense"
+description: "SynSense DynapCNN neuromorphic vision processor specs: 1M spiking neurons, 50G+ CNN ops (~5 mW), direct DVS camera input, and Sinabs/Samna SDK support."
+org_slug: synsense
 image: dynapcnn.png
 organization:
   org_logo: synsense.png
-  product_page_link: 'https://www.synsense.ai/products/dynap-cnn/'
+  product_page_link: https://www.synsense.ai/products/dynap-cnn/
 product:
-  announced_date: 2019-04-20T00:00:00.000Z
+  announced_date: '2019-04-20T00:00:00Z'
   applications: Smart vision processing
   chip_type: Digital
   neurons: 1M
   synapses: '>50G CNN, ~2M fully-connected'
   weight_bits: 8bit ints
-  activation_bits: '1 bit spikes, 16bit neurons'
+  activation_bits: 1 bit spikes, 16bit neurons
   on_chip_learning: false
   power: ~5 mW
-  release_date: 2019-04-20T00:00:00.000Z
+  release_date: '2019-04-20T00:00:00Z'
   release_year: 2019
-  software: 'Sinabs, Samna'
+  software: Sinabs, Samna
   status:
     announced: true
     released: true
     retired: false
+  availability: commercial
+  availability_note: Quote-based evaluation via SynSense; architecture commercialized in Speck
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: DynapCNN
 title: DynapCNN - SynSense
-summary: >-
-  The DynapCNN is an ultra-low power, event-driven neuromorphic processor chip
-  for spiking neural networks that achieves sub-milliwatt computation using
-  in-memory techniques. With 1M neurons, it can implement convolutional network
-  models like LeNet and ResNet, interfacing directly to sensors like DVS cameras
-  for low-latency, always-on vision applications.
+summary: The DynapCNN is an ultra-low power, event-driven neuromorphic processor chip for spiking neural
+  networks that achieves sub-milliwatt computation using in-memory techniques. With 1M neurons, it can
+  implement convolutional network models like LeNet and ResNet, interfacing directly to sensors like DVS
+  cameras for low-latency, always-on vision applications.
+software_tags:
+- sinabs
 ---
 
 The DynapCNN is an ultra-low power event-driven neuromorphic processor chip designed for implementing spiking convolutional neural networks (SCNNs). It was developed by SynSense AG, a neuromorphic engineering startup based in Zurich, Switzerland.

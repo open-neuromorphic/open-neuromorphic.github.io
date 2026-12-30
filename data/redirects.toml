@@ -1,3 +1,151 @@
 [[redirects]]
 path = "/neuromorphic-computing/hacking-hours/*"
 target = "/neuromorphic-computing/software/hacking-hours/:splat"
+
+[[redirects]]
+path = "/blog/fields-of-neuromorphic-study/"
+target = "/blog/research-landscape-neuromorphic-science/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/submitter-guide/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/reviewer-guide/"
+target = "/volunteer-opportunities/research-reviewer-onr/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/review-criteria/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/guide/badge-system/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/software/fpga-implementations/tennlab-fpga/"
+target = "/neuromorphic-computing/hardware/tennlab-fpga/"
+
+[[redirects]]
+path = "/neuromorphic-computing/software/snn-frameworks/spikingjelly/"
+target = "/neuromorphic-computing/software/snn-frameworks/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/collaborate/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/dissemination/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/criteria/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/infrastructure/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/recognition/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/reviewing/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/submitter-guide/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/reviewer-guide/"
+target = "/volunteer-opportunities/research-reviewer-onr/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/review-criteria/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/neuromorphic-computing/research/badge-system/"
+target = "/neuromorphic-computing/research/"
+
+[[redirects]]
+path = "/about/governance/fellowship-charter/"
+target = "/about/governance/organisational-charter/"
+
+[[redirects]]
+path = "/neuromorphic-computing/software/snn-frameworks/auryn/"
+target = "/neuromorphic-computing/software/simulators/auryn/"
+
+[[redirects]]
+path = "/neuromorphic-computing/software/snn-frameworks/nestml/"
+target = "/neuromorphic-computing/software/data-tools/nestml/"
+
+[[redirects]]
+path = "/workshops/vector-symbolic-algebra-neural-computation-michael-furlong/"
+target = "/workshops/vector-symbolic-algebras-neural-computation-michael-furlong/"
+
+[[redirects]]
+path = "/neuromorphic-computing/hardware/tsp1-abr/"
+target = "/neuromorphic-computing/hardware/tsp1-time-series-processor-applied-brain-research/"
+
+[[redirects]]
+path = "/workshops/tsp1-neuromorphic-chip-chris-eliasmith/"
+target = "/workshops/tsp1-neural-network-accelerator-chip-chris-eliasmith/"
+
+[[redirects]]
+path = "/contributors/c-erastus-toe/"
+target = "/contributors/erastus-toe/"
+
+[[redirects]]
+path = "/getting-involved/community-coding-projects/"
+target = "/getting-involved/solving-neuromorphic-computings-key-challenges/"
+
+[[redirects]]
+path = "/blog/diverse-and-united-collaboration-network-growth/"
+target = "/blog/diverse-and-united-neuromorphic-collaboration-network/"
+
+[[redirects]]
+path = "/blog/onm-vision/"
+target = "/blog/strategic-vision-open-neuromorphic/"
+
+[[redirects]]
+path = "/journalclub/"
+target = "/neuromorphic-computing/student-talks/"
+
+[[redirects]]
+path = "/journalclub/legendre-snn-on-loihi-2/"
+target = "/neuromorphic-computing/student-talks/legendre-snn-on-loihi-2/"
+
+[[redirects]]
+path = "/neuromorphic-computing/analog-vs-digital-hardware/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/asynchronous-computation/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/in-memory-computing/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/neuromorphic-engineering-12-minutes/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/new-materials/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/spike-based-computation/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/training-methods/"
+target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/neuromorphic-computing/use-cases/"
+target = "/neuromorphic-computing/"

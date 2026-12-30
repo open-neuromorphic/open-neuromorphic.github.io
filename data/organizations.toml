@@ -43,6 +43,13 @@ name = "FMI Zenke Lab"
 kind = "research-lab"
 
 [[organizations]]
+slug = "fzi-research-center-for-information-technology"
+name = "FZI Research Center for Information Technology"
+kind = "research-lab"
+aliases = ["FZI"]
+website = "https://www.fzi.de/en/"
+
+[[organizations]]
 slug = "heidelberg-university"
 name = "Heidelberg University"
 kind = "university"
@@ -110,6 +117,21 @@ name = "Neural Adaptive Computing Laboratory (NAC Lab)"
 kind = "research-lab"
 
 [[organizations]]
+slug = "oak-ridge-national-laboratory"
+name = "Oak Ridge National Laboratory"
+kind = "research-lab"
+aliases = ["ORNL"]
+website = "https://www.ornl.gov/"
+
+[[organizations]]
+slug = "pulp-platform"
+name = "PULP Platform (ETH Zurich & University of Bologna)"
+kind = "research-lab"
+website = "https://pulp-platform.org/"
+twitter = "https://twitter.com/pulp_platform"
+wikipedia = "https://en.wikipedia.org/wiki/ETH_Zurich"
+
+[[organizations]]
 slug = "sandia-national-laboratories"
 name = "Sandia National Laboratories"
 kind = "research-lab"
@@ -162,8 +184,14 @@ kind = "university"
 website = "https://www.rug.nl/research/zernike/bio-inspired-circuits-and-systems/"
 
 [[organizations]]
-slug = "university-of-tennessee"
-name = "University of Tennessee"
-aliases = ["TENNLab"]
+slug = "university-of-sussex"
+name = "University of Sussex"
 kind = "university"
-website = "https://neuromorphic.eecs.utk.edu/"
+website = "https://www.sussex.ac.uk/"
+
+[[organizations]]
+slug = "university-of-tennessee-knoxville"
+name = "University of Tennessee, Knoxville"
+kind = "university"
+aliases = ["UTK", "TENNLab"]
+website = "https://www.utk.edu/"

@@ -1,0 +1,117 @@
+{{/* INPUT CONTRACT
+ctx                (Page)  optional - homepage Page context
+issues             (slice) required - curated starter and contributor issues
+projects           (slice) required - fallback project summaries when issue feed is unavailable
+total_issues_count (int)   required - total count of tracked open issues
+projects_count     (int)   required - count of Mission Board repositories
+*/}}
+{{ $issues := .issues | default slice }}
+{{ $projects := .projects | default slice }}
+{{ $totalIssues := .total_issues_count | default 0 }}
+{{ $projectsCount := .projects_count | default 0 }}
+
+<div class="rounded-xl border border-border dark:border-darkmode-border bg-white dark:bg-darkmode-theme-light shadow-sm overflow-hidden h-full flex flex-col">
+  <div class="px-5 py-4 border-b border-border/80 dark:border-darkmode-border/80 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="text-base font-bold text-text dark:text-darkmode-text">Live Mission Board</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400">
+        {{ if gt $totalIssues 0 }}
+          {{ $totalIssues }} open issues synced from partner repos
+        {{ else }}
+          {{ $projectsCount }} tracked open-source repositories
+        {{ end }}
+      </p>
+    </div>
+    {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
+      <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1 text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline flex-shrink-0">
+        <span>All Issues</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.7rem" "height" "0.7rem") }}
+      </a>
+    {{ end }}
+  </div>
+
+  {{ if gt (len $issues) 0 }}
+    <ul class="divide-y divide-border/70 dark:divide-darkmode-border/70">
+      {{ range $issues }}
+        {{ $trackProject := .project_slug | default .project_repo }}
+        <li class="p-4">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              {{ if .project_permalink }}
+                <a href="{{ .project_permalink }}" class="text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline truncate">{{ .project_name }}</a>
+              {{ else }}
+                <span class="text-xs font-bold text-primary-strong dark:text-darkmode-primary truncate">{{ .project_name }}</span>
+              {{ end }}
+              {{ if .is_collab_network }}
+                {{ partial "components/badge-pill.html" (dict "label" "Collab Network" "tone" "amber" "class" "px-1.5 py-0.5 text-[10px] leading-tight") }}
+              {{ end }}
+            </div>
+            <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate max-w-[150px]">{{ .project_repo }}</span>
+          </div>
+          <a href="{{ .url }}"
+             target="_blank"
+             rel="noopener"
+             data-track-surface="homepage_mission_board"
+             data-track-project="{{ $trackProject }}"
+             class="group block text-sm font-semibold text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary leading-snug line-clamp-2 mb-2">
+            <span>{{ .title }}</span>
+            {{ partial "icon.html" (dict
+              "style" "solid"
+              "name" "arrow-up-right-from-square"
+              "class" "inline-block ml-1 text-gray-400 group-hover:text-primary-strong dark:group-hover:text-darkmode-primary"
+              "width" "0.7rem"
+              "height" "0.7rem"
+            ) }}
+          </a>
+          {{ with .tags }}
+            <div class="flex flex-wrap gap-1.5">
+              {{ range . }}
+                {{ $lt := lower (string .) }}
+                {{ $tagClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
+                {{ if eq $lt "good first issue" }}
+                  {{ $tagClass = "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" }}
+                {{ else if eq $lt "help wanted" }}
+                  {{ $tagClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
+                {{ else if eq $lt "documentation" }}
+                  {{ $tagClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
+                {{ else if eq $lt "bug" }}
+                  {{ $tagClass = "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200" }}
+                {{ end }}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium {{ $tagClass }}">{{ . }}</span>
+              {{ end }}
+            </div>
+          {{ end }}
+        </li>
+      {{ end }}
+    </ul>
+  {{ else }}
+    <ul class="divide-y divide-border/70 dark:divide-darkmode-border/70">
+      {{ range $projects }}
+        <li class="p-4">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            {{ if .software_permalink }}
+              <a href="{{ .software_permalink }}" class="text-sm font-bold text-text dark:text-darkmode-text hover:text-primary-strong dark:hover:text-darkmode-primary">{{ .name }}</a>
+            {{ else }}
+              <span class="text-sm font-bold text-text dark:text-darkmode-text">{{ .name }}</span>
+            {{ end }}
+            {{ if .is_collab_network }}
+              {{ partial "components/badge-pill.html" (dict "label" "Collab Network" "tone" "amber" "class" "px-1.5 py-0.5 text-[10px] leading-tight") }}
+            {{ end }}
+          </div>
+          {{ with .description }}
+            <p class="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">{{ . }}</p>
+          {{ end }}
+        </li>
+      {{ end }}
+    </ul>
+  {{ end }}
+
+  <div class="mt-auto px-5 py-3.5 bg-theme-light/60 dark:bg-darkmode-theme-dark/40 border-t border-border/70 dark:border-darkmode-border/70">
+    {{ with site.GetPage "getting-involved/solving-neuromorphic-computings-key-challenges" }}
+      <a href="{{ .RelPermalink }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-strong dark:text-darkmode-primary hover:underline">
+        <span>Filter issues by repository or skill tag</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.7rem" "height" "0.7rem") }}
+      </a>
+    {{ end }}
+  </div>
+</div>

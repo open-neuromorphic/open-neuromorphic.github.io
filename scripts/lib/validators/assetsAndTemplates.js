@@ -85,7 +85,7 @@ async function auditIcons(root, layoutFiles, fileCache = null) {
     }
   };
 
-  for (const relToml of ['config/_default/menus.en.toml', 'data/homepage.toml']) {
+  for (const relToml of ['config/_default/menus.en.toml', 'data/homepage.toml', 'data/stack_layers.toml']) {
     const filePath = path.join(root, relToml);
     if (!(await pathExists(filePath))) continue;
     const parsed = toml.parse(await fs.readFile(filePath, 'utf8'));

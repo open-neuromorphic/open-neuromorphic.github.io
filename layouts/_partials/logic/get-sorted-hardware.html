@@ -1,6 +1,6 @@
 {{- /* INPUT CONTRACT
-. (any) — site-wide cached hardware index grouped by release year
-OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), next_by_permalink (RelPermalink -> next Page)
+. (any) — site-wide cached hardware index grouped by release year plus normalized filter facets
+OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), next_by_permalink (RelPermalink -> next Page), items (slice of normalized dicts), counts (dict), architectures (slice), availabilities (slice), organizations (slice)
 */ -}}
 {{- $all_hardware := where site.RegularPages "Type" "neuromorphic-hardware" -}}
 {{- $s := newScratch -}}
@@ -45,9 +45,303 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   {{- end -}}
 {{- end -}}
 
+{{- $items := slice -}}
+{{- $releasedCount := 0 -}}
+{{- $announcedCount := 0 -}}
+{{- $retiredCount := 0 -}}
+{{- $oclCount := 0 -}}
+{{- $fpgaCount := 0 -}}
+{{- $openHwCount := 0 -}}
+{{- $archLabels := dict "digital" "Digital" "mixed-signal" "Mixed-Signal" "analog" "Analog" "other" "Other" -}}
+{{- $availLabels := dict "commercial" "Commercial" "research-access" "Research Access" "open-rtl" "Open RTL / FPGA" "academic-prototype" "Prototype" "discontinued" "Discontinued" -}}
+{{- $availTones := dict "commercial" "emerald" "research-access" "indigo" "open-rtl" "purple" "academic-prototype" "slate" "discontinued" "red" -}}
+{{- $realLabels := dict "fabricated-asic" "Fabricated ASIC" "multi-chip-system" "Multi-Chip System" "fpga-rtl" "FPGA / RTL" "discrete-pcb" "Discrete PCB" "pre-silicon" "Pre-Silicon" -}}
+
+{{- range $page := $all_hardware -}}
+  {{- $prod := $page.Params.product | default dict -}}
+  {{- $org := partial "helpers/resolve-organization.html" (dict "slug" ($page.Params.org_slug | default "") "page_org" $page.Params.organization) -}}
+  {{- $orgSlug := $org.slug | default "" -}}
+  {{- $orgName := $org.name | default "" -}}
+  {{- $slug := partial "helpers/page-slug.html" $page -}}
+  {{- $productName := $page.Params.product_name | default $page.Title -}}
+  {{- $summary := $page.RawSummary | default $page.Description -}}
+  {{- $desc := $page.Description | default "" -}}
+
+  {{- $statusKey := "unknown" -}}
+  {{- $statusLabel := "Status Unlisted" -}}
+  {{- $statusTone := "slate" -}}
+  {{- $statusPriority := 3 -}}
+  {{- with $prod.status -}}
+    {{- if .retired -}}
+      {{- $statusKey = "retired" -}}
+      {{- $statusLabel = "Retired" -}}
+      {{- $statusTone = "red" -}}
+      {{- $statusPriority = 2 -}}
+      {{- $retiredCount = add $retiredCount 1 -}}
+    {{- else if .released -}}
+      {{- $statusKey = "released" -}}
+      {{- $statusLabel = "Released" -}}
+      {{- $statusTone = "emerald" -}}
+      {{- $statusPriority = 0 -}}
+      {{- $releasedCount = add $releasedCount 1 -}}
+    {{- else if .announced -}}
+      {{- $statusKey = "announced" -}}
+      {{- $statusLabel = "Announced" -}}
+      {{- $statusTone = "amber" -}}
+      {{- $statusPriority = 1 -}}
+      {{- $announcedCount = add $announcedCount 1 -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $availKey := lower (strings.TrimSpace (printf "%v" ($prod.availability | default ""))) -}}
+  {{- if eq $availKey "<nil>" -}}{{- $availKey = "" -}}{{- end -}}
+  {{- $availLabel := index $availLabels $availKey | default "" -}}
+  {{- $availTone := index $availTones $availKey | default "slate" -}}
+  {{- $availNote := strings.TrimSpace (printf "%v" ($prod.availability_note | default "")) -}}
+  {{- if eq $availNote "<nil>" -}}{{- $availNote = "" -}}{{- end -}}
+  {{- if $availKey -}}
+    {{- $curAvail := $s.Get "availCounts" | default dict -}}
+    {{- $s.SetInMap "availCounts" $availKey (add (int (index $curAvail $availKey | default 0)) 1) -}}
+  {{- end -}}
+
+  {{- $openHw := eq $prod.open_hardware true -}}
+  {{- if $openHw -}}{{- $openHwCount = add $openHwCount 1 -}}{{- end -}}
+  {{- $openness := lower (strings.TrimSpace (printf "%v" ($prod.openness | default ""))) -}}
+  {{- if eq $openness "<nil>" -}}{{- $openness = "" -}}{{- end -}}
+  {{- $license := strings.TrimSpace (printf "%v" ($prod.license | default "")) -}}
+  {{- if eq $license "<nil>" -}}{{- $license = "" -}}{{- end -}}
+  {{- $realKey := lower (strings.TrimSpace (printf "%v" ($prod.realization | default ""))) -}}
+  {{- if eq $realKey "<nil>" -}}{{- $realKey = "" -}}{{- end -}}
+  {{- $realLabel := index $realLabels $realKey | default "" -}}
+  {{- $repoUrl := strings.TrimSpace (printf "%v" ($prod.repo_url | default "")) -}}
+  {{- if eq $repoUrl "<nil>" -}}{{- $repoUrl = "" -}}{{- end -}}
+
+  {{- $chipTypeRaw := "" -}}
+  {{- with $prod.chip_type -}}
+    {{- $tmp := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $tmp "") (ne (lower $tmp) "n/a") (ne $tmp "<nil>") -}}
+      {{- $chipTypeRaw = $tmp -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $chipLower := lower $chipTypeRaw -}}
+  {{- $archKey := "other" -}}
+  {{- if strings.Contains $chipLower "mixed" -}}
+    {{- $archKey = "mixed-signal" -}}
+  {{- else if strings.Contains $chipLower "digital" -}}
+    {{- $archKey = "digital" -}}
+  {{- else if strings.Contains $chipLower "analog" -}}
+    {{- $archKey = "analog" -}}
+  {{- end -}}
+  {{- $archLabel := index $archLabels $archKey | default "Other" -}}
+  {{- $curArchMap := $s.Get "archCounts" | default dict -}}
+  {{- $s.SetInMap "archCounts" $archKey (add (int (index $curArchMap $archKey | default 0)) 1) -}}
+
+  {{- if $orgSlug -}}
+    {{- $curOrgMap := $s.Get "orgMap" | default dict -}}
+    {{- $existingOrg := index $curOrgMap $orgSlug -}}
+    {{- if $existingOrg -}}
+      {{- $s.SetInMap "orgMap" $orgSlug (dict "slug" $orgSlug "name" $existingOrg.name "count" (add (int $existingOrg.count) 1)) -}}
+    {{- else -}}
+      {{- $s.SetInMap "orgMap" $orgSlug (dict "slug" $orgSlug "name" ($orgName | default $orgSlug) "count" 1) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $releaseYear := 0 -}}
+  {{- $releaseYearLabel := "Undated" -}}
+  {{- with $prod.release_year -}}
+    {{- $releaseYear = int . -}}
+    {{- if gt $releaseYear 0 -}}{{- $releaseYearLabel = printf "%d" $releaseYear -}}{{- end -}}
+  {{- end -}}
+  {{- $releaseDate := "" -}}
+  {{- with $prod.release_date -}}{{- $releaseDate = printf "%v" . -}}{{- end -}}
+
+  {{- $ocl := false -}}
+  {{- $oclLabel := "" -}}
+  {{- with $prod.on_chip_learning -}}
+    {{- if eq (printf "%T" .) "bool" -}}
+      {{- if . -}}
+        {{- $ocl = true -}}
+        {{- $oclLabel = "Yes" -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $oclTmp := strings.TrimSpace (printf "%v" .) -}}
+      {{- $oclLow := lower $oclTmp -}}
+      {{- if and (ne $oclTmp "") (ne $oclLow "false") (ne $oclLow "no") (ne $oclLow "n/a") (ne $oclTmp "<nil>") -}}
+        {{- $ocl = true -}}
+        {{- $oclLabel = $oclTmp -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $ocl -}}{{- $oclCount = add $oclCount 1 -}}{{- end -}}
+
+  {{- $neurons := "" -}}
+  {{- with $prod.neurons -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $neurons = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $synapses := "" -}}
+  {{- with $prod.synapses -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $synapses = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $power := "" -}}
+  {{- with $prod.power -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $power = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $software := "" -}}
+  {{- with $prod.software -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $software = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $interfaces := "" -}}
+  {{- with $prod.interfaces -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $interfaces = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $applications := "" -}}
+  {{- with $prod.applications -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $applications = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $weightBits := "" -}}
+  {{- with $prod.weight_bits -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $weightBits = $v -}}{{- end -}}
+  {{- end -}}
+  {{- $activationBits := "" -}}
+  {{- with $prod.activation_bits -}}
+    {{- $v := strings.TrimSpace (printf "%v" .) -}}
+    {{- if and (ne $v "") (ne (lower $v) "n/a") (ne $v "<nil>") -}}{{- $activationBits = $v -}}{{- end -}}
+  {{- end -}}
+
+  {{- $fpgaBlob := printf "%s %s %s %s" $software $summary $desc $page.Title -}}
+  {{- $fpgaMentioned := or (eq $realKey "fpga-rtl") (gt (len (findRE `(?i)\b(fpga|verilog|vhdl|chisel|rtl)\b` $fpgaBlob)) 0) -}}
+  {{- if $fpgaMentioned -}}{{- $fpgaCount = add $fpgaCount 1 -}}{{- end -}}
+
+  {{- $features := slice -}}
+  {{- if $openHw -}}{{- $features = $features | append "open" -}}{{- end -}}
+  {{- if $ocl -}}{{- $features = $features | append "ocl" -}}{{- end -}}
+  {{- if $fpgaMentioned -}}{{- $features = $features | append "fpga" -}}{{- end -}}
+
+  {{- $searchParts := slice $page.Title $productName $orgName $chipTypeRaw $archLabel $statusLabel $availLabel $availNote $license $realLabel $software $applications $interfaces $summary $desc $releaseYearLabel -}}
+  {{- range (partial "helpers/to-slice.html" $page.Params.software_tags) -}}
+    {{- $searchParts = $searchParts | append (string .) -}}
+  {{- end -}}
+  {{- if $openHw -}}{{- $searchParts = $searchParts | append "open hardware" "open-hardware" "open source" -}}{{- end -}}
+  {{- if $ocl -}}{{- $searchParts = $searchParts | append "on-chip learning" "plasticity" -}}{{- end -}}
+  {{- if $fpgaMentioned -}}{{- $searchParts = $searchParts | append "fpga" "verilog" "rtl" -}}{{- end -}}
+
+  {{- $availPriority := 5 -}}
+  {{- if or $openHw (eq $availKey "open-rtl") -}}
+    {{- $availPriority = 0 -}}
+  {{- else if eq $availKey "commercial" -}}
+    {{- $availPriority = 1 -}}
+  {{- else if eq $availKey "research-access" -}}
+    {{- $availPriority = 2 -}}
+  {{- else if eq $statusKey "announced" -}}
+    {{- $availPriority = 3 -}}
+  {{- else if eq $availKey "academic-prototype" -}}
+    {{- $availPriority = 4 -}}
+  {{- else if eq $availKey "discontinued" -}}
+    {{- $availPriority = 5 -}}
+  {{- else -}}
+    {{- $availPriority = add $statusPriority 2 -}}
+  {{- end -}}
+
+  {{- $items = $items | append (dict
+    "page" $page
+    "slug" $slug
+    "title" $page.Title
+    "title_lower" (lower $page.Title)
+    "product_name" $productName
+    "summary" $summary
+    "org" $org
+    "org_slug" $orgSlug
+    "org_name" $orgName
+    "release_year" $releaseYear
+    "release_year_label" $releaseYearLabel
+    "release_date" $releaseDate
+    "status_key" $statusKey
+    "status_label" $statusLabel
+    "status_tone" $statusTone
+    "status_priority" $statusPriority
+    "access_priority" $availPriority
+    "availability" $availKey
+    "availability_label" $availLabel
+    "availability_tone" $availTone
+    "availability_note" $availNote
+    "open_hardware" $openHw
+    "openness" $openness
+    "license" $license
+    "realization" $realKey
+    "realization_label" $realLabel
+    "repo_url" $repoUrl
+    "chip_type_raw" $chipTypeRaw
+    "arch_key" $archKey
+    "arch_label" $archLabel
+    "on_chip_learning" $ocl
+    "on_chip_learning_label" $oclLabel
+    "fpga_mentioned" $fpgaMentioned
+    "features" $features
+    "neurons" $neurons
+    "synapses" $synapses
+    "power" $power
+    "software" $software
+    "interfaces" $interfaces
+    "applications" $applications
+    "weight_bits" $weightBits
+    "activation_bits" $activationBits
+    "search_text" (lower (delimit $searchParts " "))
+  ) -}}
+{{- end -}}
+
+{{- $sortedItems := sort (sort (sort $items "title_lower" "asc") "release_year" "desc") "access_priority" "asc" -}}
+
+{{- $archCounts := $s.Get "archCounts" | default dict -}}
+{{- $architectures := slice -}}
+{{- range $k := slice "digital" "mixed-signal" "analog" "other" -}}
+  {{- $cnt := int (index $archCounts $k | default 0) -}}
+  {{- if gt $cnt 0 -}}
+    {{- $architectures = $architectures | append (dict "key" $k "label" (index $archLabels $k) "count" $cnt) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $availCounts := $s.Get "availCounts" | default dict -}}
+{{- $availabilities := slice -}}
+{{- range $k := slice "open-rtl" "commercial" "research-access" "academic-prototype" "discontinued" -}}
+  {{- $cnt := int (index $availCounts $k | default 0) -}}
+  {{- if gt $cnt 0 -}}
+    {{- $availabilities = $availabilities | append (dict "key" $k "label" (index $availLabels $k) "count" $cnt) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $orgMap := $s.Get "orgMap" | default dict -}}
+{{- $organizations := slice -}}
+{{- range $_, $o := $orgMap -}}
+  {{- $organizations = $organizations | append (dict "slug" $o.slug "name" $o.name "name_lower" (lower $o.name) "count" $o.count) -}}
+{{- end -}}
+{{- $organizations = sort $organizations "name_lower" "asc" -}}
+
+{{- $counts := dict
+  "total" (len $sortedItems)
+  "released" $releasedCount
+  "announced" $announcedCount
+  "retired" $retiredCount
+  "open_hardware" $openHwCount
+  "on_chip_learning" $oclCount
+  "fpga" $fpgaCount
+  "organizations" (len $organizations)
+-}}
+
 {{- return (dict
   "years" $sorted_years
   "groups" ($s.Get "sortedGroups" | default dict)
   "flat" $flat
   "next_by_permalink" ($s.Get "nextByPermalink" | default dict)
+  "items" $sortedItems
+  "counts" $counts
+  "architectures" $architectures
+  "availabilities" $availabilities
+  "organizations" $organizations
 ) -}}

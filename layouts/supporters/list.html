@@ -3,7 +3,19 @@
   {{ $dir := partialCached "logic/get-ecosystem-directory.html" . }}
   {{ $platinum := hugo.Data.supporters.platinum }}
   {{ $gold := hugo.Data.supporters.gold }}
-  {{ $foundational := hugo.Data.supporters.foundational }}
+  {{ $foundationalRaw := hugo.Data.supporters.foundational | default slice }}
+  {{ $foundational := slice }}
+  {{ range $foundationalRaw }}
+    {{ $skipPartner := false }}
+    {{ with .org_slug }}
+      {{ with index $dir.by_slug . }}
+        {{ if .is_partner }}{{ $skipPartner = true }}{{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if not $skipPartner }}
+      {{ $foundational = $foundational | append . }}
+    {{ end }}
+  {{ end }}
   {{ $contactEmail := partial "helpers/site-link.html" "contact_email" }}
   {{ $discordInvite := partial "helpers/site-link.html" "discord_invite" }}
   {{ $collabPage := site.GetPage "/supporters/collaboration-network" }}

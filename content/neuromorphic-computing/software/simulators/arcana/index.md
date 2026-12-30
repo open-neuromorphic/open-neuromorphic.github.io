@@ -13,6 +13,8 @@ supports_hardware: true
 supports_NIR: false
 language: Python
 maintainer: Fernando M. Quintana
+secondary_categories:
+  - snn-frameworks
 draft: false
 ---
 

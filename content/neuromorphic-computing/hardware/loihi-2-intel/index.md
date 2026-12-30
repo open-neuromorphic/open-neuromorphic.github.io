@@ -1,12 +1,13 @@
 ---
-description: 'Learn about Intel''s neuromorphic hardware: Loihi 2'
-org_slug: "intel"
+description: 'Intel Loihi 2 neuromorphic chip specs: 1M neurons, 120M synapses, ~1 W on Intel 4, programmable
+  microcode, graded spikes, and INRC research access.'
+org_slug: intel
 image: loihi2.png
 organization:
   org_logo: intel.png
-  product_page_link: 'https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html'
+  product_page_link: https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html
 product:
-  announced_date: 2021-10-01T00:00:00.000Z
+  announced_date: '2021-10-01T00:00:00Z'
   applications: Research
   chip_type: Digital
   neurons: 1 million
@@ -16,23 +17,41 @@ product:
   on_chip_learning: true
   power: ~1 W
   release_year: 2021
-  release_date: 2021-10-01T00:00:00.000Z
-  software: Lava
+  release_date: '2021-10-01T00:00:00Z'
+  software: Lava (archived)
   status:
     announced: true
     released: true
     retired: false
+  availability: research-access
+  availability_note: Gated research access via Intel Neuromorphic Research Community (INRC) application
+  openness: proprietary
+  open_hardware: false
+  license: Proprietary
+  realization: fabricated-asic
 product_name: Loihi 2
-summary: >-
-  Loihi 2 is Intel's latest neuromorphic research chip, implementing spiking
-  neural networks with programmable dynamics, modular connectivity, and
-  optimizations for scale, speed, and efficiency. Early research demonstrates
-  promise for low-latency intelligent signal processing.
+summary: Loihi 2 is Intel's latest neuromorphic research chip, implementing spiking neural networks with
+  programmable dynamics, modular connectivity, and optimizations for scale, speed, and efficiency. Early
+  research demonstrates promise for low-latency intelligent signal processing.
 title: Loihi 2 - Intel
+lastmod: '2026-12-30'
+software_tags:
+- lava
 ---
 
-The Loihi 2 chip by Intel consists of 6 embedded microprocessor cores (Lakemont x86) and 128 fully asynchronous neuron cores (NCs) connected by a network-on-chip. The NCs are optimized for neuromorphic workloads by implementing a group of spiking neurons and including all synapses connected to such neurons. All the communication between NCs is in the form of spike messages. Microprocessor cores are optimized for spike-based communication and execute standard C code to assist with data I/O as well as network configuration, management and monitoring. Some of the new functionalities added in this second version of the Loihi chip are the possibility of implementing custom neuron models using microcode instructions (assembly), the option to generate and transmit graded spikes, and support for three-factor learning rules. A single Loihi 2 chip supports up to 1 million neurons and 120 million synapses.
-Together with Loihi 2, Intel presented their open-source framework Lava, that allows users to write neuro-inspired applications and map them to both traditional and neuromorphic hardware. Using high-level Python APIs, users can describe their neural networks, which are then compiled to run on the requested backend. Currently, Lava supports deployment on traditional CPU and Loihi 2. Specifically for Loihi 2, Lava also gives the possibility of writing custom neuron models in assembly to be run on the NCs, and custom C code to be run in the LMTs. 
+The Loihi 2 chip by Intel consists of 6 embedded microprocessor cores (Lakemont x86) and 128 fully asynchronous neuron cores (NCs) connected by a network-on-chip, fabricated on the Intel 4 process in a 31 mm2 die.[^orchard2021][^intel_research] The NCs are optimized for neuromorphic workloads by implementing a group of spiking neurons and including all synapses connected to such neurons. All the communication between NCs is in the form of spike messages. Microprocessor cores are optimized for spike-based communication and execute standard C code to assist with data I/O as well as network configuration, management, and monitoring. New capabilities introduced with Loihi 2 include custom neuron models implemented via microcode instructions, graded spikes (up to 32-bit integer payloads), generalized three-factor learning rules, and Sigma-Delta Neural Networks (SDNNs) for bridging deep learning with event-driven spiking computation.[^orchard2021][^shrestha2023] A single Loihi 2 chip supports up to 1 million neurons and 120 million synapses.[^intel_loihi2_brief]
+
+## Availability, Systems & Pricing
+
+Loihi 2 is a research processor, **not sold through retail channels**, and carries no public unit price.[^intel_research][^intel_inrc] Academic and industry partners access physical Loihi 2 hardware by applying to the [Intel Neuromorphic Research Community (INRC)](https://intel-ncl.atlassian.net/wiki/spaces/INRC/overview), which provides cloud access and partner system deployments across three main form factors:[^intel_research][^intel_inrc]
+
+| System | Scale | Form Factor & Role | Access Model |
+| :--- | :--- | :--- | :--- |
+| **Oheo Gulch** | 1 Loihi 2 chip (1M neurons) | Single-chip lab evaluation board pairing a socketed Loihi 2 processor with an Intel Arria 10 FPGA for host I/O and remote Ethernet evaluation | INRC cloud evaluation[^intel_research] |
+| **Kapoho Point** | 8 Loihi 2 chips (stackable) | Compact 4 x 4 inch board exposing GPIO plus synchronous/asynchronous sensor interfaces for edge and robotics prototyping | INRC partner hardware[^intel_research] |
+| **Hala Point** | 1,152 Loihi 2 chips (1.15B neurons, 128B synapses) | 6U large-scale research system spanning 140,544 neuromorphic cores and 2,300 embedded x86 cores (up to 15 TOPS/W on 8-bit operations) | Partner deployments (e.g., Sandia National Laboratories)[^intel_research] |
+
+Together with Loihi 2, Intel originally released the open-source [Lava](/neuromorphic-computing/software/snn-frameworks/lava/) framework for prototyping neuro-inspired applications on CPU and compiling custom microcode/C workflows to Loihi 2.[^intel_loihi2_brief] Intel archived the `lava-nc/lava` repositories on GitHub on May 13, 2026 as it shifts toward a next-generation physical AI SDK; the frozen repositories remain readable for existing INRC workflows and published benchmarks.[^lava_repo]
 
 
 ## Overview
@@ -77,5 +96,11 @@ We list a select few works demonstrating results on Loihi 2 hardware, below.
 | October 2021   | [Efficient Neuromorphic Signal Processing with Loihi 2](https://ieeexplore.ieee.org/abstract/document/9605018)                                                                        | Garrick Orchard, E. Paxon Frady, Daniel Ben Dayan Rubin, Sophia Sanborn, Sumit Bam Shrestha, Friedrich T. Sommer, Mike Davies                        | IEEE Workshop on Signal Processing Systems |
 | September 2021 | [Taking Neuromorphic Computing to the Next Level with Loihi 2](https://www.intel.com/content/www/us/en/newsroom/news/intel-unveils-neuromorphic-loihi-2-lava-software.html#gs.4j6lg6) | No author listed (summary of Loihi 2 system)                                                                                                         | Intel Technology Brief                     |
 
-## Availability
-Loihi 2 hardware is not widely available for purchase, however researchers can apply to become a member of the [INRC](https://intel-ncl.atlassian.net/wiki/spaces/INRC/overview) and for access to Loihi hardware.
+## Selected References
+
+[^orchard2021]: Orchard, G., Frady, E. P., Rubin, D. B. D., Sanborn, S., Shrestha, S. B., Sommer, F. T., & Davies, M. "Efficient Neuromorphic Signal Processing with Loihi 2." *2021 IEEE Workshop on Signal Processing Systems (SiPS)* (2021). [doi:10.1109/SiPS52927.2021.00053](https://doi.org/10.1109/SiPS52927.2021.00053) · [arXiv:2111.03746](https://arxiv.org/abs/2111.03746)
+[^shrestha2023]: Shrestha, S. B., Timcheck, J., Frady, P., Campos-Macias, L., & Davies, M. "Efficient Video and Audio Processing with Loihi 2." *arXiv preprint* (2023). [arXiv:2310.03251](https://arxiv.org/abs/2310.03251)
+[^intel_loihi2_brief]: Intel Corporation. "Taking Neuromorphic Computing to the Next Level with Loihi 2." *Intel Newsroom / Technology Brief* (September 2021). [intel.com](https://www.intel.com/content/www/us/en/newsroom/news/intel-unveils-neuromorphic-loihi-2-lava-software.html)
+[^intel_research]: Intel Labs. "Neuromorphic Computing Research at Intel (Loihi 2, Kapoho Point, and Hala Point)." [intel.com/research/neuromorphic-computing](https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html)
+[^intel_inrc]: Intel Neuromorphic Research Community (INRC). "INRC Overview & Membership Application Portal." [intel-ncl.atlassian.net](https://intel-ncl.atlassian.net/wiki/spaces/INRC/overview)
+[^lava_repo]: Intel Neuromorphic Computing Lab. "Lava Software Framework (`lava-nc/lava`, archived May 13, 2026)." [github.com/lava-nc/lava](https://github.com/lava-nc/lava)

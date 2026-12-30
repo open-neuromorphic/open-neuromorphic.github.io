@@ -116,7 +116,7 @@ const initNav = () => {
     });
 
     dd.addEventListener("pointerenter", (e) => {
-      if (!desktopQuery.matches || e.pointerType === "touch") return;
+      if (!desktopQuery.matches || !window.matchMedia("(hover: hover)").matches || e.pointerType === "touch") return;
       clearCloseTimer(dd);
       if (!dd.classList.contains("is-dropdown-open")) {
         openDropdown(dd, { pinned: false });
@@ -124,7 +124,7 @@ const initNav = () => {
     });
 
     dd.addEventListener("pointerleave", (e) => {
-      if (!desktopQuery.matches || e.pointerType === "touch") return;
+      if (!desktopQuery.matches || !window.matchMedia("(hover: hover)").matches || e.pointerType === "touch") return;
       const state = getState(dd);
       if (state.pinned) return;
       clearCloseTimer(dd);

@@ -5,15 +5,21 @@ singular_label = "Workshop"
 section = "workshops"
 counts_key = "workshops"
 has_leaf_events = true
+status = "active"
 icon_style = "solid"
 icon_name = "chalkboard-user"
 resource_order = 1
 sidebar_title = "Upcoming Workshops"
 sidebar_limit = 0
-empty_msg_1 = "No workshops are currently scheduled. Check back soon for new events!"
-empty_msg_2 = "Are you an expert in a neuromorphic topic? We invite you to share your knowledge with our community."
+empty_msg_1 = "No live workshops are currently scheduled."
+empty_msg_2 = "Explore our recorded curriculum by topic below, or propose a new technical session."
 cta_link = "/getting-involved/share-your-work/"
-cta_text = "Present Your Work"
+cta_text = "Propose a Workshop"
+featured_slugs = [
+  "hands-on-with-snntorch-jason-eshraghian",
+  "lava-open-source-framework-developing-neuro-applications-andreas-wild-mathis-richter",
+  "vector-symbolic-algebras-neural-computation-michael-furlong",
+]
 
 [[event_types]]
 id = "student-talks"
@@ -22,15 +28,21 @@ singular_label = "Student Talk"
 section = "neuromorphic-computing/student-talks"
 counts_key = "student_talks"
 has_leaf_events = true
+status = "archive"
+archive_note = "Recorded archive of student and early-career research presentations."
 icon_style = "solid"
 icon_name = "graduation-cap"
 resource_order = 3
 sidebar_title = "Upcoming Student Talks"
 sidebar_limit = 0
-empty_msg_1 = "There are no student talks scheduled at the moment."
-empty_msg_2 = "If you are a student or early-career researcher, this is a great platform to present your work, share your findings, and get valuable feedback."
+empty_msg_1 = "Student Talks are currently archived."
+empty_msg_2 = "Students and early-career researchers can still pitch new talks in #student-talks on Discord."
 cta_link = "/getting-involved/share-your-work/"
-cta_text = "Present Your Work"
+cta_text = "Pitch a Student Talk"
+featured_slugs = [
+  "spiking-neural-receptive-fields",
+  "learning-long-sequences-in-snns",
+]
 
 [[event_types]]
 id = "hacking-hours"
@@ -39,15 +51,21 @@ singular_label = "Hacking Hour"
 section = "neuromorphic-computing/hacking-hours"
 counts_key = "hacking_hours"
 has_leaf_events = true
+status = "archive"
+archive_note = "Archived live coding and open-source engineering sessions. Active repository issues live on the Key Challenges Mission Board."
 icon_style = "solid"
 icon_name = "terminal"
 resource_order = 2
 sidebar_title = "Next Hacking Hour"
 sidebar_limit = 1
-empty_msg_1 = "No Hacking Hours are currently scheduled. Check back soon for new events!"
-empty_msg_2 = "In the meantime, join our Discord to connect with the community and see what others are working on."
-cta_link = "/neuromorphic-computing/hacking-hours/"
-cta_text = "View Schedule"
+empty_msg_1 = "Hacking Hours are currently archived."
+empty_msg_2 = "Browse open-source issues to hack on today via the Key Challenges Mission Board."
+cta_link = "/getting-involved/solving-neuromorphic-computings-key-challenges/"
+cta_text = "Open Mission Board"
+featured_slugs = [
+  "architecting-neuromorphic-soc-reram-open-source-tools",
+  "kade-heckel-jax-pallas-optimization",
+]
 
 [[event_types]]
 id = "town-hall"

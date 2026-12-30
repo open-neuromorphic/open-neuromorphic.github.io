@@ -15,7 +15,6 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer: "dylan-muir"
-organization: synsense
 draft: false
 stars: 10
 ---

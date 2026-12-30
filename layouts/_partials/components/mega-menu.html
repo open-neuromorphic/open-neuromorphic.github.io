@@ -1,31 +1,186 @@
 {{/* INPUT CONTRACT
-. (MenuEntry) required — parent menu entry from site.Menus.main with .Children
+entry    (MenuEntry) required — parent menu entry from site.Menus.main with .Children
+page     (Page)      required — current Hugo Page for aria-current active state
+panel_id (string)    required — id attribute linking button aria-controls to this mega-menu panel
 */}}
-<div class="mega-menu">
+{{ $entry := .entry }}
+{{ $page := .page }}
+{{ $navData := partialCached "logic/get-nav-menu-data.html" $page }}
+{{ $badges := $navData.badges | default dict }}
+
+{{ $featured := slice }}
+{{ $primary := slice }}
+{{ $secondary := slice }}
+{{ range $entry.Children.ByWeight }}
+  {{ $slot := .Params.slot | default "primary" }}
+  {{ if eq $slot "featured" }}
+    {{ $featured = $featured | append . }}
+  {{ else if eq $slot "secondary" }}
+    {{ $secondary = $secondary | append . }}
+  {{ else }}
+    {{ $primary = $primary | append . }}
+  {{ end }}
+{{ end }}
+
+<div id="{{ .panel_id }}" class="mega-menu">
   <div class="mega-menu-inner">
     <div class="container mx-auto px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
-        {{ range .Children.ByWeight }}
-          {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
-          <a href="{{ .URL }}" class="mega-menu-item"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
-            <div class="flex items-start gap-3.5">
-              {{ with .Params.icon }}
-                <span class="w-10 h-10 rounded-lg bg-primary/10 dark:bg-darkmode-primary/15 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-                  {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-lg text-primary-strong dark:text-darkmode-primary") }}
-                </span>
+      <div class="flex items-baseline justify-between gap-4 pb-4 mb-5 border-b border-border/70 dark:border-darkmode-border/50">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-primary-strong dark:text-darkmode-primary">{{ $entry.Name }}</span>
+          {{ with $entry.Params.subtitle }}
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-0.5">{{ . }}</p>
+          {{ end }}
+        </div>
+      </div>
+
+      {{ if eq $entry.Identifier "directory" }}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 grid grid-cols-1 gap-2.5">
+            {{ range $primary }}
+              {{ $isCurrent := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+              {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+              {{ $badgeText := "" }}
+              {{ with .Params.badge_key }}{{ $badgeText = index $badges . | default "" }}{{ end }}
+              <a href="{{ .URL }}" class="mega-menu-item mega-menu-item-featured"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                <div class="flex items-start gap-3.5">
+                  {{ with .Params.icon }}
+                    <span class="w-10 h-10 rounded-lg bg-primary/10 dark:bg-darkmode-primary/15 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                      {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-lg text-primary-strong dark:text-darkmode-primary") }}
+                    </span>
+                  {{ end }}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-bold text-base text-dark dark:text-darkmode-dark leading-snug">{{ .Name }}</span>
+                      {{ with $badgeText }}
+                        {{ partial "components/badge-pill.html" (dict "label" . "tone" "indigo") }}
+                      {{ end }}
+                    </div>
+                    {{ with .Params.description }}
+                      <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 leading-snug">{{ . }}</p>
+                    {{ end }}
+                  </div>
+                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "h-3.5 w-3.5 text-gray-400 mt-1.5 shrink-0") }}
+                </div>
+              </a>
+            {{ end }}
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl border border-border/80 dark:border-darkmode-border/50 bg-theme-light/60 dark:bg-darkmode-theme-light/50 p-4 space-y-4">
+            {{ if gt (len $navData.software_categories) 0 }}
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2.5">Software Stack Categories</div>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+                  {{ range $navData.software_categories }}
+                    {{ $isCatCurrent := eq $page.RelPermalink .landing_page.RelPermalink }}
+                    <a href="{{ .landing_page.RelPermalink }}" class="mega-menu-subtile"{{ if $isCatCurrent }} aria-current="page"{{ end }}>
+                      <span class="truncate font-semibold text-xs text-dark dark:text-darkmode-text">{{ .link_title | default .title }}</span>
+                      <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 tabular-nums shrink-0">{{ .count }}</span>
+                    </a>
+                  {{ end }}
+                </div>
+              </div>
+            {{ end }}
+
+            {{ if gt (len $navData.featured_hardware) 0 }}
+              <div class="pt-3 border-t border-border/70 dark:border-darkmode-border/50">
+                <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Popular Hardware Platforms</div>
+                <div class="flex flex-wrap gap-1.5">
+                  {{ range $navData.featured_hardware }}
+                    <a href="{{ .url }}" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-darkmode-theme-dark border border-border/80 dark:border-darkmode-border/50 text-dark dark:text-darkmode-text hover:border-primary/60 dark:hover:border-darkmode-primary/60 hover:text-primary-strong dark:hover:text-darkmode-primary transition-colors no-underline">
+                      {{ .title }}
+                    </a>
+                  {{ end }}
+                </div>
+              </div>
+            {{ end }}
+          </div>
+        </div>
+      {{ else }}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {{ if gt (len $featured) 0 }}
+            <div class="lg:col-span-4 space-y-3">
+              {{ range $featured }}
+                {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+                {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+                {{ $badgeText := "" }}
+                {{ with .Params.badge_key }}{{ $badgeText = index $badges . | default "" }}{{ end }}
+                <a href="{{ .URL }}" class="mega-menu-item mega-menu-spotlight h-full flex flex-col justify-between"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                      {{ with .Params.icon }}
+                        <span class="w-10 h-10 rounded-lg bg-primary/15 dark:bg-darkmode-primary/20 flex items-center justify-center shrink-0" aria-hidden="true">
+                          {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-lg text-primary-strong dark:text-darkmode-primary") }}
+                        </span>
+                      {{ end }}
+                      {{ with $badgeText }}
+                        {{ partial "components/badge-pill.html" (dict "label" . "tone" "indigo") }}
+                      {{ end }}
+                    </div>
+                    <span class="block font-bold text-base text-dark dark:text-darkmode-dark leading-snug mb-1.5">{{ .Name }}</span>
+                    {{ with .Params.description }}
+                      <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{{ . }}</p>
+                    {{ end }}
+                  </div>
+                  <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-primary-strong dark:text-darkmode-primary">
+                    <span>Explore Hub</span>
+                    {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "width" "0.75rem" "height" "0.75rem") }}
+                  </div>
+                </a>
               {{ end }}
-              <div class="min-w-0">
-                <span class="block font-semibold text-base text-dark dark:text-darkmode-dark leading-snug">{{ .Name }}</span>
-                {{ with .Params.description }}
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 leading-snug">
-                    {{ . }}
-                  </p>
+            </div>
+          {{ end }}
+
+          <div class="{{ if gt (len $featured) 0 }}lg:col-span-8{{ else }}lg:col-span-12{{ end }}">
+            {{ if gt (len $primary) 0 }}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {{ range $primary }}
+                  {{ $isCurrent := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+                  {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+                  {{ $badgeText := "" }}
+                  {{ with .Params.badge_key }}{{ $badgeText = index $badges . | default "" }}{{ end }}
+                  {{ $tone := cond (eq (.Params.badge_key | default "") "new") "emerald" "purple" }}
+                  <a href="{{ .URL }}" class="mega-menu-item"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                    <div class="flex items-start gap-3">
+                      {{ with .Params.icon }}
+                        <span class="w-9 h-9 rounded-lg bg-primary/10 dark:bg-darkmode-primary/15 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                          {{ $iconData := partial "helpers/parse-fa-class.html" . }}{{ partial "icon.html" (dict "style" $iconData.style "name" $iconData.name "class" "text-base text-primary-strong dark:text-darkmode-primary") }}
+                        </span>
+                      {{ end }}
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-semibold text-sm text-dark dark:text-darkmode-dark leading-snug">{{ .Name }}</span>
+                          {{ with $badgeText }}
+                            {{ partial "components/badge-pill.html" (dict "label" . "tone" $tone) }}
+                          {{ end }}
+                        </div>
+                        {{ with .Params.description }}
+                          <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-snug">{{ . }}</p>
+                        {{ end }}
+                      </div>
+                    </div>
+                  </a>
                 {{ end }}
               </div>
-            </div>
-          </a>
-        {{ end }}
-      </div>
+            {{ end }}
+
+            {{ if gt (len $secondary) 0 }}
+              <div class="mt-4 pt-3.5 border-t border-border/70 dark:border-darkmode-border/50 flex flex-wrap items-center gap-2">
+                {{ range $secondary }}
+                  {{ $isCurrent := $page.IsMenuCurrent "main" . }}
+                  {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
+                  <a href="{{ .URL }}" class="mega-menu-subtile"{{ if $isCurrent }} aria-current="page"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                    <span class="text-xs font-semibold text-dark dark:text-darkmode-text">{{ .Name }}</span>
+                    {{ with .Params.note }}
+                      <span class="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ . }}</span>
+                    {{ end }}
+                  </a>
+                {{ end }}
+              </div>
+            {{ end }}
+          </div>
+        </div>
+      {{ end }}
     </div>
   </div>
 </div>

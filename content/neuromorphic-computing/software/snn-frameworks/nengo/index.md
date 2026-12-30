@@ -1,8 +1,8 @@
 ---
 title: Nengo
 description: >-
-  Python package for building, testing, deploying neural networks, supporting
-  many backends for SNN simulation.
+  Nengo open-source Python framework for building and simulating spiking neural
+  networks across CPU, GPU, FPGA, Loihi, PyTorch, and TensorFlow backends.
 logo: nengo.jpg
 website: 'https://nengo.ai'
 dependencies: null
@@ -14,6 +14,8 @@ supports_hardware: true
 supports_NIR: true
 language: Python
 maintainer: "trevor-bekolay"
+secondary_categories:
+  - simulators
 draft: false
 ---
 

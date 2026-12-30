@@ -1,83 +1,303 @@
 {{/* INPUT CONTRACT
-ctx            (Page) required — Mission Board Page context
-project        (dict) required — enriched project dict from logic/get-mission-board.html
-software_pages (dict) required — map of software slug -> Page from logic/get-tag-index.html
+ctx            (Page)   required - Mission Board Page context
+project        (dict)   required - enriched project dict from logic/get-mission-board.html
+software_pages (dict)   required - map of software slug -> Page from logic/get-tag-index.html
+variant        (string) optional - "active" | "caught-up", default "active"
 */}}
 {{ $project := .project }}
 {{ $softwarePages := .software_pages }}
 {{ $all_issues := $project.all_issues | default slice }}
 {{ $tagIndex := partialCached "logic/get-tag-index.html" .ctx }}
+{{ $slug := $project.slug | default "" }}
+{{ $trackSlug := $project.track_slug | default $slug | default ($project.name | urlize) }}
+{{ $stars := int ($project.stars | default 0) }}
+{{ $repo := $project.repo | default "" }}
+{{ $repoUrl := $project.repo_url | default "" }}
+{{ $docsUrl := $project.docs_url | default "" }}
+{{ $sponsorUrl := $project.sponsor_url | default "" }}
+{{ $openIssuesTotal := int ($project.open_issues_count | default 0) }}
 
-<div class="project-item">
-  <div class="project-header mb-4">
-    {{ $software_page := "" }}
-    {{ with $project.slug }}
-      {{ with index $softwarePages . }}
-        {{ $software_page = . }}
-      {{ end }}
-    {{ end }}
+{{ $software_page := "" }}
+{{ if ne $slug "" }}
+  {{ with index $softwarePages $slug }}
+    {{ $software_page = . }}
+  {{ end }}
+{{ end }}
 
-    <h3 class="text-2xl font-bold mb-2">
-      {{ if $software_page }}
-        <a href="{{ $software_page.RelPermalink }}">{{ $project.name }}</a>
-      {{ else }}
-        <span>{{ $project.name }}</span>
-      {{ end }}
-    </h3>
+<article class="content-panel mission-project-card p-5 sm:p-6 hover:border-primary/40 dark:hover:border-darkmode-primary/40 transition-colors">
+  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2 mb-1">
+        <h3 class="text-xl sm:text-2xl font-bold leading-snug mb-0 break-words">
+          {{ if $software_page }}
+            <a href="{{ $software_page.RelPermalink }}"
+               class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary transition-colors">{{ $project.name }}</a>
+          {{ else if $repoUrl }}
+            <a href="{{ $repoUrl | safeURL }}"
+               target="_blank"
+               rel="noopener"
+               data-track-surface="mission_board_repo"
+               data-track-project="{{ $trackSlug }}"
+               class="text-dark dark:text-darkmode-dark hover:text-primary-strong dark:hover:text-darkmode-primary transition-colors">{{ $project.name }}</a>
+          {{ else }}
+            <span class="text-dark dark:text-darkmode-dark">{{ $project.name }}</span>
+          {{ end }}
+        </h3>
 
-    {{ $slug := $project.slug }}
-    {{ if and $slug $software_page }}
-      {{ $counts := index $tagIndex.software_counts $slug | default dict }}
-      {{ $resource_parts := slice }}
-      {{ range $tagIndex.resource_defs }}
-        {{ $c := index $counts .key | default 0 }}
-        {{ if gt $c 0 }}
-          {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">%s: %d</a>` $software_page.RelPermalink .short_label $c) }}
+        {{ if $project.is_collab_network }}
+          {{ with site.GetPage "supporters" }}
+            <a href="{{ .RelPermalink }}" class="no-underline hover:opacity-90 transition-opacity inline-flex items-center" title="Open Neuromorphic Collaboration Network partner">
+              {{ partial "components/badge-pill.html" (dict "label" "Collaboration Network" "tone" "amber" "class" "px-2.5 py-0.5 text-[11px]") }}
+            </a>
+          {{ else }}
+            {{ partial "components/badge-pill.html" (dict "label" "Collaboration Network" "tone" "amber" "class" "px-2.5 py-0.5 text-[11px]") }}
+          {{ end }}
+        {{ else if or $project.badge_label $project.is_onm_core }}
+          {{ partial "components/badge-pill.html" (dict "label" ($project.badge_label | default "ONM Core") "tone" "indigo" "class" "px-2.5 py-0.5 text-[11px]") }}
         {{ end }}
-      {{ end }}
+      </div>
 
-      {{ if gt (len $resource_parts) 0 }}
-        <div class="flex items-start gap-x-3 text-sm text-gray-700 dark:text-gray-300 mb-3">
-          {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
-          <div class="leading-relaxed">
-            <span class="font-medium">Related educational resources:</span>
-            <span class="inline">
-              {{ delimit $resource_parts ", " | safeHTML }}.
+      {{ if or $repo $project.language $project.license $project.pushed_at }}
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600 dark:text-gray-400">
+          {{ with $repo }}
+            <span class="font-mono text-[11px] mission-repo-slug text-gray-700 dark:text-gray-300">{{ . }}</span>
+          {{ end }}
+          {{ with $project.language }}
+            <span aria-hidden="true" class="text-gray-400 dark:text-gray-500">·</span>
+            <span class="inline-flex items-center gap-1">
+              {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-3 h-3 opacity-75") }}
+              <span>{{ . }}</span>
             </span>
-          </div>
+          {{ end }}
+          {{ with $project.license }}
+            <span aria-hidden="true" class="text-gray-400 dark:text-gray-500">·</span>
+            <span>{{ . }}</span>
+          {{ end }}
+          {{ with $project.pushed_at }}
+            {{ with try (time.AsTime .) }}
+              {{ if not .Err }}
+                <span aria-hidden="true" class="text-gray-400 dark:text-gray-500">·</span>
+                <span>Updated {{ .Value.Format "Jan 2, 2006" }}</span>
+              {{ end }}
+            {{ end }}
+          {{ end }}
         </div>
       {{ end }}
-    {{ end }}
-
-    <div class="space-y-2 mb-3">
-      <div class="flex items-start gap-x-3">
-        {{ partial "icon.html" (dict "style" "regular" "name" "file-lines" "class" "h-4 w-4 mt-[3px] flex-shrink-0") }}
-        <p class="text-md text-gray-600 dark:text-gray-400 leading-relaxed">{{ $project.description }}</p>
-      </div>
     </div>
+
+    {{ with $repoUrl }}
+      <div class="flex-shrink-0">
+        <a href="{{ . | safeURL }}"
+           target="_blank"
+           rel="noopener"
+           data-track-surface="mission_board_star"
+           data-track-project="{{ $trackSlug }}"
+           title="Support {{ $project.name }} by starring on GitHub"
+           aria-label="Star {{ $project.name }} on GitHub{{ if gt $stars 0 }} ({{ lang.FormatNumber 0 $stars }} stars){{ end }}"
+           class="mission-star-btn w-full sm:w-auto justify-center">
+          {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "w-3.5 h-3.5 flex-shrink-0") }}
+          {{ partial "icon.html" (dict "style" "solid" "name" "star" "class" "w-3.5 h-3.5 text-amber-500 dark:text-amber-400 flex-shrink-0") }}
+          <span>{{ if gt $stars 0 }}Star · {{ lang.FormatNumber 0 $stars }}{{ else }}Star on GitHub{{ end }}</span>
+        </a>
+      </div>
+    {{ end }}
   </div>
 
+  {{ with $project.description }}
+    <p class="text-sm text-text dark:text-darkmode-text leading-relaxed mb-3 break-words">{{ . }}</p>
+  {{ end }}
+
+  {{ if and (ne $slug "") $software_page }}
+    {{ $counts := index $tagIndex.software_counts $slug | default dict }}
+    {{ $resource_parts := slice }}
+    {{ range $tagIndex.resource_defs }}
+      {{ $c := index $counts .key | default 0 }}
+      {{ if gt $c 0 }}
+        {{ $resource_parts = $resource_parts | append (printf `<a href="%s#related-content" class="styled-link">%s: %d</a>` $software_page.RelPermalink .short_label $c) }}
+      {{ end }}
+    {{ end }}
+    {{ if gt (len $resource_parts) 0 }}
+      <div class="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-300 mb-3.5">
+        {{ partial "icon.html" (dict "style" "solid" "name" "graduation-cap" "class" "h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-primary-strong dark:text-darkmode-primary") }}
+        <div class="leading-relaxed">
+          <span class="font-semibold text-dark dark:text-darkmode-dark">ONM Guide resources:</span>
+          <span>{{ delimit $resource_parts " · " | safeHTML }}</span>
+        </div>
+      </div>
+    {{ end }}
+  {{ end }}
+
   <div class="open-issues-list">
-    {{ if and $all_issues (gt (len $all_issues) 0) }}
-      <ul class="divide-y divide-border dark:divide-darkmode-border rounded-lg border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-light/30 overflow-hidden">
-        {{ range $all_issues }}
-          <li class="issue-item p-3 flex items-center gap-4">
-            <div class="flex-grow">
-              <a href="{{ .url }}" target="_blank" rel="noopener" class="styled-link font-medium">
-                {{- .title -}}
-                {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle" "width" "0.8em" "height" "0.8em") -}}
+    {{ if gt (len $all_issues) 0 }}
+      {{ $primaryIssues := first 3 $all_issues }}
+      {{ $extraIssues := after 3 $all_issues }}
+      {{ $issueGroups := slice (dict "items" $primaryIssues "overflow" false) }}
+      {{ if gt (len $extraIssues) 0 }}
+        {{ $issueGroups = $issueGroups | append (dict "items" $extraIssues "overflow" true) }}
+      {{ end }}
+
+      {{ range $grp := $issueGroups }}
+        {{ if $grp.overflow }}
+          <details class="mission-more-issues mt-2.5 rounded-lg border border-border/80 dark:border-white/10 bg-body/50 dark:bg-darkmode-theme-dark/35 overflow-hidden">
+            <summary class="px-3.5 py-2.5 text-xs font-semibold text-primary-strong dark:text-darkmode-primary cursor-pointer select-none flex items-center justify-between gap-2 list-none">
+              <span>Show {{ len $grp.items }} more open {{ cond (eq (len $grp.items) 1) "issue" "issues" }}</span>
+              {{ partial "icon.html" (dict "style" "solid" "name" "chevron-down" "class" "mission-disclosure-chevron w-3 h-3 transition-transform duration-200") }}
+            </summary>
+            <ul class="divide-y divide-border/70 dark:divide-white/10 border-t border-border/70 dark:border-white/10 list-none p-0 m-0">
+        {{ else }}
+          <ul class="divide-y divide-border/80 dark:divide-white/10 rounded-lg border border-border/80
+                     dark:border-white/10 bg-body/40 dark:bg-darkmode-theme-dark/30 overflow-hidden list-none p-0 m-0">
+        {{ end }}
+
+        {{ range $iss := $grp.items }}
+          {{ $issTags := $iss.tags | default slice }}
+          {{ $issSummary := strings.TrimSpace (string ($iss.summary | default "")) }}
+          {{ $issTitle := strings.TrimSpace (string ($iss.title | default "")) }}
+          {{ $issSearchParts := slice $issTitle $issSummary }}
+          {{ with $iss.number }}{{ if gt (int .) 0 }}{{ $issSearchParts = $issSearchParts | append (printf "#%d" (int .)) }}{{ end }}{{ end }}
+          {{ range $issTags }}{{ $issSearchParts = $issSearchParts | append (string .) }}{{ end }}
+          <li class="issue-item p-3.5" data-issue-search="{{ lower (delimit $issSearchParts " ") }}">
+            <div class="min-w-0">
+              <a href="{{ $iss.url }}"
+                 target="_blank"
+                 rel="noopener"
+                 data-track-surface="mission_board_page"
+                 data-track-project="{{ $trackSlug }}"
+                 class="styled-link text-sm sm:text-[15px] font-semibold leading-snug inline-block break-words">
+                {{- with $iss.number }}{{ if gt (int .) 0 }}<span class="font-mono text-xs text-gray-500 dark:text-gray-400 mr-1.5">#{{ . }}</span>{{ end }}{{ end -}}
+                {{- $issTitle -}}
+                {{- partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "inline-block ml-1.5 align-middle opacity-75" "width" "0.75em" "height" "0.75em") -}}
               </a>
-              {{ with .tags }}
-                <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  {{ range . }}
-                    <span data-issue-tag="{{ . }}" class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">{{ . }}</span>
+
+              {{ $isUnclaimed := eq ($iss.unassigned | default false) true }}
+              {{ $createdStr := string ($iss.created_at | default "") }}
+              {{ $commentCount := int ($iss.comments | default 0) }}
+              {{ if or (gt (len $issTags) 0) $isUnclaimed (ne $createdStr "") (gt $commentCount 0) }}
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  {{ range $issTags }}
+                    {{ $lt := lower (string .) }}
+                    {{ $tagClass := "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" }}
+                    {{ if eq $lt "good first issue" }}
+                      {{ $tagClass = "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" }}
+                    {{ else if eq $lt "help wanted" }}
+                      {{ $tagClass = "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" }}
+                    {{ else if eq $lt "documentation" }}
+                      {{ $tagClass = "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200" }}
+                    {{ else if eq $lt "bug" }}
+                      {{ $tagClass = "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200" }}
+                    {{ end }}
+                    <span data-issue-tag="{{ $lt }}" class="px-2 py-0.5 rounded-full text-[11px] font-medium {{ $tagClass }}">{{ . }}</span>
+                  {{ end }}
+                  {{ if $isUnclaimed }}
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium
+                                 bg-emerald-50 text-emerald-800 border border-emerald-200/80
+                                 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "circle-check" "class" "w-3 h-3") }}
+                      <span>Unclaimed</span>
+                    </span>
+                  {{ end }}
+                  {{ if ne $createdStr "" }}
+                    {{ with try (time.AsTime $createdStr) }}
+                      {{ if not .Err }}
+                        <span class="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                          {{ partial "icon.html" (dict "style" "regular" "name" "clock" "class" "w-3 h-3") }}
+                          <span>Opened {{ .Value.Format "Jan 2, 2006" }}</span>
+                        </span>
+                      {{ end }}
+                    {{ end }}
+                  {{ end }}
+                  {{ if gt $commentCount 0 }}
+                    <span class="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400" title="{{ $commentCount }} comments">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "comments" "class" "w-3 h-3") }}
+                      <span>{{ $commentCount }}</span>
+                    </span>
                   {{ end }}
                 </div>
+              {{ end }}
+
+              {{ if and (ne $issSummary "") (ne (lower $issSummary) (lower $issTitle)) }}
+                <p class="text-xs text-gray-600 dark:text-gray-400 mt-1.5 mb-0 line-clamp-2 leading-relaxed">{{ $issSummary }}</p>
               {{ end }}
             </div>
           </li>
         {{ end }}
-      </ul>
+
+        {{ if $grp.overflow }}
+            </ul>
+          </details>
+        {{ else }}
+          </ul>
+        {{ end }}
+      {{ end }}
+    {{ else }}
+      <div class="rounded-lg border border-dashed border-border dark:border-white/15 bg-body/60
+                  dark:bg-darkmode-theme-dark/40 px-4 py-3 text-xs sm:text-sm text-gray-600 dark:text-gray-300 flex items-start gap-2.5">
+        {{ partial "icon.html" (dict "style" "solid" "name" "circle-check" "class" "w-4 h-4 mt-0.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0") }}
+        <p class="mb-0 leading-relaxed">
+          No open <code class="text-xs">help wanted</code> or starter issues are listed right now. Explore the docs, browse the repository, or star it on GitHub to support the maintainers.
+        </p>
+      </div>
     {{ end }}
   </div>
-</div>
+
+  <div class="mt-4 pt-3.5 border-t border-border/70 dark:border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
+    {{ with $repoUrl }}
+      <a href="{{ . | safeURL }}"
+         target="_blank"
+         rel="noopener"
+         data-track-surface="mission_board_repo"
+         data-track-project="{{ $trackSlug }}"
+         class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-200 hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+        {{ partial "icon.html" (dict "style" "brands" "name" "github" "class" "w-3.5 h-3.5") }}
+        <span>Repository</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-2.5 h-2.5 opacity-60") }}
+      </a>
+    {{ end }}
+
+    {{ if and (ne $docsUrl "") (ne $docsUrl $repoUrl) }}
+      <a href="{{ $docsUrl | safeURL }}"
+         target="_blank"
+         rel="noopener"
+         data-track-surface="mission_board_docs"
+         data-track-project="{{ $trackSlug }}"
+         class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-200 hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+        {{ partial "icon.html" (dict "style" "solid" "name" "book-open" "class" "w-3.5 h-3.5") }}
+        <span>Docs</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-2.5 h-2.5 opacity-60") }}
+      </a>
+    {{ end }}
+
+    {{ if ne $repo "" }}
+      <a href="https://github.com/{{ $repo }}/issues"
+         target="_blank"
+         rel="noopener"
+         data-track-surface="mission_board_all_issues"
+         data-track-project="{{ $trackSlug }}"
+         class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-200 hover:text-primary-strong dark:hover:text-darkmode-primary no-underline transition-colors">
+        {{ partial "icon.html" (dict "style" "solid" "name" "code-branch" "class" "w-3.5 h-3.5") }}
+        <span>All Issues{{ if gt $openIssuesTotal 0 }} ({{ $openIssuesTotal }}){{ end }}</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-2.5 h-2.5 opacity-60") }}
+      </a>
+    {{ end }}
+
+    {{ with $sponsorUrl }}
+      <a href="{{ . | safeURL }}"
+         target="_blank"
+         rel="noopener"
+         data-track-surface="mission_board_sponsor"
+         data-track-project="{{ $trackSlug }}"
+         class="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-300 hover:underline no-underline transition-colors">
+        {{ partial "icon.html" (dict "style" "solid" "name" "heart" "class" "w-3.5 h-3.5") }}
+        <span>Sponsor</span>
+      </a>
+    {{ end }}
+
+    {{ if $software_page }}
+      <a href="{{ $software_page.RelPermalink }}"
+         class="inline-flex items-center gap-1 text-primary-strong dark:text-darkmode-primary hover:underline sm:ml-auto">
+        <span>ONM Guide</span>
+        {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+      </a>
+    {{ end }}
+  </div>
+</article>

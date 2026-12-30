@@ -16,7 +16,6 @@ supports_hardware: true
 supports_NIR: true
 pypi_id: jaxsnn
 language: Python
-organization: heidelberg-university
 draft: false
 maintainer: Electronic Visions Group
 ---

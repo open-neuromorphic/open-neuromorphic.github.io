@@ -17,6 +17,8 @@ maintainer:
   - Michalis Pagkalos
   - Spiros Chavlis
   - Christos Karaneen
+secondary_categories:
+  - simulators
 draft: false
 ---
 

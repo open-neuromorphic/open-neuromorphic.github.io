@@ -17,7 +17,6 @@ maintainer:
   - Iñigo Lara
   - Francesco Sheiban
   - Dmitri Lyalikov
-organization: neucom
 draft: false
 ---
 

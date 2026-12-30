@@ -3,27 +3,38 @@
 */}}
 {{ $page := . }}
 {{ $homeRel := site.Home.RelPermalink }}
+{{ $ncUrl := "" }}
+{{ with site.GetPage "neuromorphic-computing" }}{{ $ncUrl = .RelPermalink }}{{ end }}
 
 <header class="sticky top-0 z-30 bg-white dark:bg-darkmode-theme-light shadow-sm border-b border-border/70 dark:border-darkmode-border/40 py-3 lg:py-4">
-  <nav class="navbar container px-4 sm:px-8" aria-label="Primary">
-    <a class="navbar-brand block text-lg sm:text-xl xl:text-2xl font-bold gradient-text whitespace-nowrap shrink-0" href="{{ $homeRel }}">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="navbar container px-4 xl:px-6" aria-label="Primary">
+    <a class="navbar-brand block text-lg xl:text-xl font-bold gradient-text whitespace-nowrap shrink-0" href="{{ $homeRel }}"{{ if $page.IsHome }} aria-current="page"{{ end }}>
       {{ site.Params.logo_text | default site.Title }}
     </a>
 
-    <ul id="nav-menu" class="navbar-nav hidden lg:flex items-center lg:gap-1 xl:gap-6 shrink-0">
+    <ul id="nav-menu" class="navbar-nav hidden lg:flex items-center lg:gap-1 xl:gap-2 shrink-0">
       {{ range site.Menus.main.ByWeight }}
         {{ if .HasChildren }}
-          {{ $isMega := eq .Identifier "explore-resources" }}
-          {{ $hasActiveChild := $page.HasMenuCurrent "main" . }}
+          {{ $isMega := eq (.Params.layout | default "") "mega" }}
+          {{ $hasActiveChild := false }}
+          {{ range .Children }}
+            {{ if and $ncUrl (eq .URL $ncUrl) }}
+              {{ if eq $page.RelPermalink .URL }}{{ $hasActiveChild = true }}{{ end }}
+            {{ else if or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+              {{ $hasActiveChild = true }}
+            {{ end }}
+          {{ end }}
+          {{ $panelId := printf "mega-panel-%s" (.Identifier | default (.Name | urlize)) }}
           <li class="nav-item nav-dropdown group {{ if not $isMega }}relative{{ end }}">
-            <button type="button" aria-haspopup="true" aria-expanded="false" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center whitespace-nowrap bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary">
-              {{ .Name }}
-              <svg class="nav-dropdown-chevron h-4 w-4 ml-1 fill-current transition-transform duration-200" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+            <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="{{ $panelId }}" class="nav-link {{ if $hasActiveChild }}active{{ end }} inline-flex items-center whitespace-nowrap bg-transparent border-0 cursor-pointer text-gray-700 dark:text-darkmode-light hover:text-primary-strong dark:hover:text-darkmode-primary">
+              <span>{{ .Name }}</span>
+              <svg class="nav-dropdown-chevron h-3.5 w-3.5 xl:h-4 xl:w-4 ml-0.5 xl:ml-1 fill-current transition-transform duration-200" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
             </button>
             {{ if $isMega }}
-              {{ partialCached "components/mega-menu.html" . .Identifier }}
+              {{ partial "components/mega-menu.html" (dict "entry" . "page" $page "panel_id" $panelId) }}
             {{ else }}
-              <ul class="nav-dropdown-list">
+              <ul id="{{ $panelId }}" class="nav-dropdown-list">
                 {{ range .Children.ByWeight }}
                   {{ $isCurrent := $page.IsMenuCurrent "main" . }}
                   {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
@@ -44,7 +55,7 @@
           {{ $isActive := or $isCurrent ($page.HasMenuCurrent "main" .) }}
           {{ $isExternal := or (hasPrefix .URL "http://") (hasPrefix .URL "https://") }}
           <li class="nav-item">
-            <a class="nav-link {{ if $isActive }}active{{ end }} whitespace-nowrap text-gray-700 dark:text-darkmode-light px-3 py-2 hover:text-primary-strong dark:hover:text-darkmode-primary"
+            <a class="nav-link {{ if $isActive }}active{{ end }} whitespace-nowrap text-gray-700 dark:text-darkmode-light hover:text-primary-strong dark:hover:text-darkmode-primary"
                {{- if $isCurrent }} aria-current="page"{{ end }}
                {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
                href="{{ .URL }}">
