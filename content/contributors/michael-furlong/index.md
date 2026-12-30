@@ -12,6 +12,9 @@ social:
   - icon: "fa-solid fa-house"
     link: "https://furlong.gitlab.io"
     title: "website"
+role: "Research Officer"
+affiliation: "NRC Canada / University of Waterloo Collaboration Centre"
+org_slug: "university-of-waterloo"
 draft: false
 ---
 

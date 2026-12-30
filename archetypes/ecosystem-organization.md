@@ -1,3 +1,5 @@
+# Create at content/neuromorphic-computing/organizations/<slug>/index.md
+# Ensure <slug> is also registered in data/organizations.toml
 ---
 title: "{{ replace .Name "-" " " | title }}"
 group: ""
@@ -23,6 +25,8 @@ description: "Brief 1-2 sentence summary of the organization's neuromorphic hard
 #     - "Neuromorphic Taxonomy Alignment"
 #   highlight: "1-2 sentence summary of how this lab or consortium collaborates with ONM to develop the open neuromorphic commons."
 draft: true
+# Create at content/neuromorphic-computing/organizations/<slug>/index.md
+# Ensure <slug> is also registered in data/organizations.toml
 ---
 
 Provide a concise overview of the organization, research group, consortium, or company and its documented neuromorphic hardware, software, or open-commons contributions with Open Neuromorphic.

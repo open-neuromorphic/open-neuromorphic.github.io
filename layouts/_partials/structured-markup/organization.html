@@ -1,0 +1,102 @@
+{{- /* INPUT CONTRACT
+. (Page) required — ecosystem-organization profile Page
+OUTPUT: dict — Schema.org ProfilePage JSON-LD node wrapping canonical Organization entity
+*/ -}}
+{{- $page := . -}}
+{{- $slug := partial "helpers/page-slug.html" $page -}}
+{{- $resolved := partial "helpers/resolve-ecosystem-org.html" $slug -}}
+{{- $entry := $resolved.entry | default dict -}}
+{{- $result := dict -}}
+
+{{- if $entry -}}
+  {{- $orgSchemaType := "Organization" -}}
+  {{- if eq $entry.org_type "academic-lab" -}}
+    {{- $orgSchemaType = slice "ResearchOrganization" "CollegeOrUniversity" -}}
+  {{- else if or (eq $entry.org_type "research-institute") (eq $entry.org_type "consortium") -}}
+    {{- $orgSchemaType = "ResearchOrganization" -}}
+  {{- else if or (eq $entry.org_type "startup") (eq $entry.org_type "enterprise") -}}
+    {{- $orgSchemaType = "Corporation" -}}
+  {{- end -}}
+
+  {{- $orgId := $entry.canonical_id | default (partial "helpers/entity-id.html" (dict "kind" "organization" "slug" $slug)) -}}
+  {{- $orgNode := dict
+    "@type" $orgSchemaType
+    "@id" $orgId
+    "name" $entry.name
+    "url" ($entry.website | default $page.Permalink)
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page.Permalink)
+    "description" ($entry.summary | default $page.Description)
+  -}}
+
+  {{- $altNames := slice -}}
+  {{- with $entry.group -}}
+    {{- if and (ne . "") (ne . $entry.name) -}}
+      {{- $altNames = $altNames | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range ($entry.aliases | default slice) -}}
+    {{- $a := strings.TrimSpace (string .) -}}
+    {{- if and (ne $a "") (ne $a $entry.name) (not (in $altNames $a)) -}}
+      {{- $altNames = $altNames | append $a -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $altNames) 0 -}}
+    {{- $orgNode = merge $orgNode (dict "alternateName" $altNames) -}}
+  {{- end -}}
+
+  {{- with $entry.same_as -}}
+    {{- if gt (len .) 0 -}}
+      {{- $orgNode = merge $orgNode (dict "sameAs" .) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- with $entry.focus -}}
+    {{- if gt (len .) 0 -}}
+      {{- $orgNode = merge $orgNode (dict "knowsAbout" .) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if or $entry.city $entry.country -}}
+    {{- $addr := dict "@type" "PostalAddress" -}}
+    {{- with $entry.city -}}{{- $addr = merge $addr (dict "addressLocality" .) -}}{{- end -}}
+    {{- with $entry.country -}}{{- $addr = merge $addr (dict "addressCountry" .) -}}{{- end -}}
+    {{- $orgNode = merge $orgNode (dict "address" $addr) -}}
+  {{- end -}}
+
+  {{- with $entry.logo_resource -}}
+    {{- $orgNode = merge $orgNode (dict "logo" (dict "@type" "ImageObject" "url" .Permalink)) -}}
+  {{- end -}}
+
+  {{- if gt (len ($entry.contributors | default slice)) 0 -}}
+    {{- $members := slice -}}
+    {{- range $entry.contributors -}}
+      {{- $members = $members | append (dict "@type" "Person" "@id" .id "name" .name "url" .page.Permalink) -}}
+    {{- end -}}
+    {{- $orgNode = merge $orgNode (dict "member" $members) -}}
+  {{- end -}}
+
+  {{- $subjectOf := slice -}}
+  {{- range ($entry.hardware | default slice) -}}
+    {{- $subjectOf = $subjectOf | append (dict "@type" "Thing" "@id" .id "name" .title "url" .page.Permalink) -}}
+  {{- end -}}
+  {{- range ($entry.software | default slice) -}}
+    {{- $subjectOf = $subjectOf | append (dict "@type" "SoftwareSourceCode" "@id" .id "name" .title "url" .page.Permalink) -}}
+  {{- end -}}
+  {{- if gt (len $subjectOf) 0 -}}
+    {{- $orgNode = merge $orgNode (dict "subjectOf" $subjectOf) -}}
+  {{- end -}}
+
+  {{- if and $entry.is_partner (not $entry.is_partner_preview) -}}
+    {{- $orgNode = merge $orgNode (dict "memberOf" (dict "@type" "Organization" "@id" (printf "%s#organization" site.BaseURL) "name" site.Title "url" site.BaseURL)) -}}
+  {{- end -}}
+
+  {{- $result = dict
+    "@type" "ProfilePage"
+    "@id" (printf "%s#profile" $page.Permalink)
+    "url" $page.Permalink
+    "name" $page.Title
+    "description" ($page.Description | default $entry.summary)
+    "mainEntity" $orgNode
+  -}}
+{{- end -}}
+{{- return $result -}}

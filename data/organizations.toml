@@ -1,15 +1,17 @@
 [[organizations]]
+slug = "agh-university-of-krakow"
+name = "AGH University of Krakow"
+kind = "university"
+aliases = ["AxI-ON Lab"]
+website = "https://home.agh.edu.pl/~siwik/"
+
+[[organizations]]
 slug = "applied-brain-research"
 name = "Applied Brain Research"
 kind = "company"
 website = "https://www.appliedbrainresearch.com/"
 linkedin = "https://www.linkedin.com/company/applied-brain-research/"
 twitter = "https://x.com/abr_inc"
-
-[[organizations]]
-slug = "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences"
-name = "Brain-inspired Cognitive Intelligence Lab, Institute of Automation, Chinese Academy of Sciences"
-kind = "research-lab"
 
 [[organizations]]
 slug = "brainchip"
@@ -24,6 +26,14 @@ wikipedia = "https://en.wikipedia.org/wiki/BrainChip"
 slug = "capsize-llc"
 name = "Capsize LLC"
 kind = "company"
+website = "https://spikeforge.net/"
+
+[[organizations]]
+slug = "casia"
+name = "Institute of Automation, Chinese Academy of Sciences"
+kind = "research-lab"
+aliases = ["CASIA", "Brain-inspired Cognitive Intelligence Lab, Institute of Automation, Chinese Academy of Sciences"]
+website = "https://github.com/BrainCog-X/Brain-Cog"
 
 [[organizations]]
 slug = "charlotte-frenkel"
@@ -33,14 +43,46 @@ linkedin = "https://www.linkedin.com/in/cfrenkel/"
 twitter = "https://twitter.com/C_Frenkel/"
 
 [[organizations]]
-slug = "electronic-visions-group"
-name = "Electronic Visions Group"
+slug = "cost-euronmc"
+name = "COST Action EuroNMC"
+kind = "community"
+aliases = ["EuroNMC", "CA25118"]
+website = "https://www.cost.eu/actions/CA25118/"
+
+[[organizations]]
+slug = "cttc"
+name = "CTTC"
 kind = "research-lab"
+aliases = ["Centre Tecnològic de Telecomunicacions de Catalunya", "SAI Research Unit"]
+website = "https://www.cttc.cat/"
+
+[[organizations]]
+slug = "cy-cergy-paris-universite"
+name = "CY Cergy Paris Université"
+kind = "university"
+aliases = ["ETIS Lab", "ModNEF"]
+website = "https://www.etis-lab.fr/"
+
+[[organizations]]
+slug = "dtu-nrt-lab"
+name = "Technical University of Denmark (DTU)"
+kind = "university"
+aliases = ["DTU", "NRT-Lab", "NeuroRobotics Technology Lab"]
+website = "https://orbit.dtu.dk/en/persons/silvia-tolu"
+
+[[organizations]]
+slug = "fastml-foundation"
+name = "FastML Foundation"
+kind = "nonprofit"
+aliases = ["FastML", "Fast Machine Learning for Science"]
+website = "https://fastmachinelearning.org/"
 
 [[organizations]]
 slug = "fmi-zenke-lab"
 name = "FMI Zenke Lab"
 kind = "research-lab"
+aliases = ["Friedrich Miescher Institute for Biomedical Research (FMI)", "Zenke Lab"]
+website = "https://fzenke.net/"
 
 [[organizations]]
 slug = "fzi-research-center-for-information-technology"
@@ -53,6 +95,7 @@ website = "https://www.fzi.de/en/"
 slug = "heidelberg-university"
 name = "Heidelberg University"
 kind = "university"
+aliases = ["Electronic Visions Group", "Universität Heidelberg"]
 website = "https://www.uni-heidelberg.de/en"
 wikipedia = "https://en.wikipedia.org/wiki/Heidelberg_University"
 
@@ -92,7 +135,7 @@ linkedin = "https://www.linkedin.com/company/institute-of-neuroinformatics-uni-e
 slug = "intel"
 name = "Intel"
 kind = "company"
-aliases = ["Intel NC team"]
+aliases = ["Intel NC team", "Intel Labs", "Intel Neuromorphic Computing Lab"]
 website = "https://www.intel.com/content/www/us/en/research/neuromorphic-computing.html"
 linkedin = "https://www.linkedin.com/company/intel-corporation/"
 twitter = "https://twitter.com/intel"
@@ -105,6 +148,13 @@ kind = "company"
 website = "https://www.kaspersky.com/"
 
 [[organizations]]
+slug = "nac-lab"
+name = "Neural Adaptive Computing Laboratory (NAC Lab)"
+kind = "research-lab"
+aliases = ["NAC Lab", "Rochester Institute of Technology"]
+website = "https://github.com/NACLab"
+
+[[organizations]]
 slug = "neucom"
 name = "Neucom"
 kind = "company"
@@ -112,9 +162,11 @@ website = "https://www.neucom.ai"
 linkedin = "https://www.linkedin.com/company/neucom-dk"
 
 [[organizations]]
-slug = "neural-adaptive-computing-laboratory-nac-lab"
-name = "Neural Adaptive Computing Laboratory (NAC Lab)"
-kind = "research-lab"
+slug = "neurosync"
+name = "NeuroSYNC"
+kind = "community"
+aliases = ["UK Multidisciplinary Centre for Neuromorphic Systems and Computing"]
+website = "https://www.neuromorphic-uk.com/"
 
 [[organizations]]
 slug = "oak-ridge-national-laboratory"
@@ -122,6 +174,13 @@ name = "Oak Ridge National Laboratory"
 kind = "research-lab"
 aliases = ["ORNL"]
 website = "https://www.ornl.gov/"
+
+[[organizations]]
+slug = "politecnico-di-torino"
+name = "Politecnico di Torino"
+kind = "university"
+aliases = ["SMILIES Group", "Spiker+"]
+website = "https://www.smilies.polito.it/"
 
 [[organizations]]
 slug = "pulp-platform"
@@ -139,10 +198,10 @@ website = "https://www.sandia.gov/"
 wikipedia = "https://en.wikipedia.org/wiki/Sandia_National_Laboratories"
 
 [[organizations]]
-slug = "stanford"
+slug = "stanford-university"
 name = "Stanford University"
 kind = "university"
-aliases = ["Stanford"]
+aliases = ["Stanford", "Brains in Silicon"]
 website = "https://web.stanford.edu/group/brainsinsilicon/"
 wikipedia = "https://en.wikipedia.org/wiki/Stanford_University"
 
@@ -155,19 +214,20 @@ linkedin = "https://www.linkedin.com/company/synsense-neuromorphic/"
 twitter = "https://twitter.com/SynSenseNeuro"
 
 [[organizations]]
-slug = "technische-universitat-dresden"
-name = "Technische Universität Dresden"
-kind = "university"
-website = "https://tu-dresden.de/"
-wikipedia = "https://en.wikipedia.org/wiki/TU_Dresden"
-
-[[organizations]]
 slug = "tsinghua-university"
 name = "Tsinghua University"
 kind = "university"
 website = "https://www.tsinghua.edu.cn/en/index.htm"
 linkedin = "https://www.linkedin.com/school/tsinghua-university/"
 wikipedia = "https://en.wikipedia.org/wiki/Tsinghua_University"
+
+[[organizations]]
+slug = "tu-dresden"
+name = "Technische Universität Dresden"
+kind = "university"
+aliases = ["TU Dresden"]
+website = "https://tu-dresden.de/"
+wikipedia = "https://en.wikipedia.org/wiki/TU_Dresden"
 
 [[organizations]]
 slug = "uc-santa-cruz"
@@ -178,10 +238,39 @@ website = "https://www.ucsc.edu/"
 logo = "images/ucsc.png"
 
 [[organizations]]
+slug = "ulster-university"
+name = "Ulster University"
+kind = "university"
+aliases = ["ISRC"]
+website = "https://www.ulster.ac.uk/"
+
+[[organizations]]
+slug = "university-of-arizona"
+name = "University of Arizona"
+kind = "university"
+aliases = ["UA-RCL", "Reconfigurable Computing Lab"]
+website = "https://ua-rcl.github.io/"
+
+[[organizations]]
 slug = "university-of-groningen"
 name = "University of Groningen"
 kind = "university"
+aliases = ["CogniGron"]
 website = "https://www.rug.nl/research/zernike/bio-inspired-circuits-and-systems/"
+
+[[organizations]]
+slug = "university-of-louisiana-at-lafayette"
+name = "University of Louisiana at Lafayette"
+kind = "university"
+aliases = ["tML-EC Lab"]
+website = "https://www.sercanaygun.com/tml-ec-lab"
+
+[[organizations]]
+slug = "university-of-strathclyde"
+name = "University of Strathclyde"
+kind = "university"
+aliases = ["NSSP Lab"]
+website = "https://www.strath.ac.uk/research/subjects/electronicelectricalengineering/centresignalimageprocessing/cesip-labs/"
 
 [[organizations]]
 slug = "university-of-sussex"
@@ -195,3 +284,17 @@ name = "University of Tennessee, Knoxville"
 kind = "university"
 aliases = ["UTK", "TENNLab"]
 website = "https://www.utk.edu/"
+
+[[organizations]]
+slug = "university-of-waterloo"
+name = "University of Waterloo"
+kind = "university"
+aliases = ["CTN", "Centre for Theoretical Neuroscience", "CNRGlab"]
+website = "https://uwaterloo.ca/centre-for-theoretical-neuroscience/"
+
+[[organizations]]
+slug = "western-sydney-university"
+name = "Western Sydney University"
+kind = "university"
+aliases = ["ICNS", "International Centre for Neuromorphic Systems"]
+website = "https://www.westernsydney.edu.au/icns"

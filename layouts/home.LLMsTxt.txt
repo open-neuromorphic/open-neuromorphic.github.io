@@ -4,6 +4,7 @@
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
 {{- $stackIdx := partialCached "logic/get-stack-layers.html" . -}}
 {{- $eventCols := partialCached "logic/get-event-collections.html" . -}}
+{{- $ecoDir := partialCached "logic/get-ecosystem-directory.html" . -}}
 # {{ site.Title }}
 
 > {{ site.Params.homepageTitle | default site.Params.metadata.description }}
@@ -30,6 +31,7 @@
   "neuromorphic-computing"
   "neuromorphic-computing/hardware"
   "neuromorphic-computing/software"
+  "neuromorphic-computing/organizations"
   "neuromorphic-computing/research"
   "neuromorphic-computing/initiatives"
   "getting-involved/solving-neuromorphic-computings-key-challenges"
@@ -88,6 +90,20 @@
 ### {{ $cat.title }} ({{ $cat.count }})
   {{- range (index $swIdx.by_category $cat.slug | default slice) }}
 - [{{ .page.Title }}]({{ .page.Permalink }}){{ with .page.Params.language }} [{{ . }}]{{ end }}: {{ .page.Description }}
+  {{- end }}
+{{- end }}
+
+## Neuromorphic Companies, Research Labs & Consortia
+{{- range $ecoDir.organizations }}
+  {{- if or (gt .total_linked 0) (and .is_partner (not .is_partner_preview)) }}
+    {{- $orgMeta := slice .org_type_label }}
+    {{- if .country }}{{- $orgMeta = $orgMeta | append .country }}{{- end }}
+    {{- $counts := slice }}
+    {{- if gt .hardware_count 0 }}{{- $counts = $counts | append (printf "%d hardware" .hardware_count) }}{{- end }}
+    {{- if gt .software_count 0 }}{{- $counts = $counts | append (printf "%d software" .software_count) }}{{- end }}
+    {{- $metaStr := delimit $orgMeta ", " }}
+    {{- if gt (len $counts) 0 }}{{- $metaStr = printf "%s — %s" $metaStr (delimit $counts ", ") }}{{- end }}
+- [{{ .name }}]({{ .page.Permalink }}) ({{ $metaStr }}): {{ .summary }}
   {{- end }}
 {{- end }}
 

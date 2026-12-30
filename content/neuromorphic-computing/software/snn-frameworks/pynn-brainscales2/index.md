@@ -1,6 +1,6 @@
 ---
 title: PyNN.brainscales2
-org_slug: "electronic-visions-group"
+org_slug: "heidelberg-university"
 description: >-
   Spiking neural networks with complex plasticity on BrainScaleS-2 neuromorphic
   hardware.

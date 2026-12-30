@@ -9,6 +9,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=KW4SKYYAAAAJ&hl=en"
     title: "scholar"
+role: "Assistant Professor"
+affiliation: "University of Tennessee, Knoxville (TENNLab)"
+org_slug: "university-of-tennessee-knoxville"
 draft: false
 ---
 Catherine (Katie) Schuman is an Assistant Professor in the Department of Electrical Engineering and Computer Science at the University of Tennessee (UT). She received her Ph.D. in Computer Science from UT in 2015, where she completed her dissertation on the use of evolutionary algorithms to train spiking neural networks for neuromorphic systems. Katie previously served as a research scientist at Oak Ridge National Laboratory, where her research focused on algorithms and applications of neuromorphic systems.

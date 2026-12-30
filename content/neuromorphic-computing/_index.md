@@ -55,6 +55,8 @@ learning_paths:
     icon: "solid globe"
     summary: "Engage with community peer review through Open Neuromorphic Research (ONR), expert-led workshops, and shared technical challenges."
     links:
+      - label: "Companies & Research Labs Directory"
+        url: "/neuromorphic-computing/organizations/"
       - label: "Open Neuromorphic Research (ONR)"
         url: "/neuromorphic-computing/research/"
       - label: "Key Challenges Mission Board"

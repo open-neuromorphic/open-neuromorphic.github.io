@@ -3,7 +3,7 @@
   {{ $slug := partial "helpers/page-slug.html" . }}
   {{ $resolved := partial "helpers/resolve-ecosystem-org.html" $slug }}
   {{ $entry := $resolved.entry }}
-  {{ $dirPage := site.GetPage "/ecosystem/directory" }}
+  {{ $dirPage := site.GetPage "/neuromorphic-computing/organizations" }}
   {{ $supportersPage := site.GetPage "/supporters" }}
   {{ $collabPage := site.GetPage "/supporters/collaboration-network" }}
 
@@ -32,6 +32,11 @@
                 <span class="inline-flex items-center whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
                   {{ $entry.org_type_label }}
                 </span>
+                {{ if $entry.has_open_hardware }}
+                  <span class="inline-flex items-center whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full border border-sky-500/40 bg-sky-50 text-sky-800 dark:border-sky-400/40 dark:bg-sky-950/50 dark:text-sky-200">
+                    Open Hardware
+                  </span>
+                {{ end }}
                 {{ if $entry.is_partner }}
                   <span class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full bg-primary text-white dark:bg-darkmode-primary dark:text-gray-950">
                     {{ partial "icon.html" (dict "style" "solid" "name" "award" "class" "w-3 h-3") }}
@@ -75,16 +80,62 @@
                 </div>
               {{ end }}
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
                 {{ with $entry.website }}
-                  <a href="{{ . }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm has-inline-icon inline-flex items-center gap-1.5 !no-underline">
+                  <a
+                    href="{{ . }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-track-surface="org_profile_website"
+                    data-track-project="{{ $entry.slug }}"
+                    class="btn btn-primary btn-sm has-inline-icon inline-flex items-center gap-1.5 !no-underline"
+                  >
                     <span>Visit Organization Website</span>
                     {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-3 h-3") }}
                   </a>
                 {{ end }}
+                {{ with $entry.wikipedia }}
+                  <a
+                    href="{{ . }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-track-surface="org_profile_wikipedia"
+                    data-track-project="{{ $entry.slug }}"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors"
+                  >
+                    {{ partial "icon.html" (dict "style" "brands" "name" "wikipedia-w" "class" "w-3.5 h-3.5") }}
+                    <span>Wikipedia</span>
+                  </a>
+                {{ end }}
+                {{ with $entry.linkedin }}
+                  <a
+                    href="{{ . }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-track-surface="org_profile_linkedin"
+                    data-track-project="{{ $entry.slug }}"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors"
+                  >
+                    {{ partial "icon.html" (dict "style" "brands" "name" "linkedin" "class" "w-3.5 h-3.5") }}
+                    <span>LinkedIn</span>
+                  </a>
+                {{ end }}
+                {{ with $entry.twitter }}
+                  <a
+                    href="{{ . }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-track-surface="org_profile_social"
+                    data-track-project="{{ $entry.slug }}"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border dark:border-darkmode-border bg-theme-light dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text hover:border-primary dark:hover:border-darkmode-primary !no-underline transition-colors"
+                  >
+                    {{ partial "icon.html" (dict "style" "brands" "name" "x-twitter" "class" "w-3.5 h-3.5") }}
+                    <span>X / Twitter</span>
+                  </a>
+                {{ end }}
                 {{ if $dirPage }}
                   <a href="{{ $dirPage.RelPermalink }}" class="btn btn-outline-primary btn-sm !no-underline">
-                    ← All Ecosystem Organizations
+                    ← All Organizations &amp; Labs
                   </a>
                 {{ end }}
               </div>
@@ -158,11 +209,16 @@
                 <a href="{{ .permalink }}" class="content-panel p-5 block hover:shadow-lg hover:border-primary/50 dark:hover:border-darkmode-primary/50 !no-underline transition-all">
                   <div class="flex items-start justify-between gap-2 mb-2">
                     <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-0">{{ .title }}</h3>
-                    {{ with $hw.Params.product.release_year }}
-                      <span class="text-xs font-semibold px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-body text-gray-600 dark:text-gray-400 shrink-0">{{ . }}</span>
-                    {{ end }}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      {{ if .open_hardware }}
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-50 text-sky-800 dark:border-sky-400/40 dark:bg-sky-950/50 dark:text-sky-200">Open HW</span>
+                      {{ end }}
+                      {{ with .release_year }}
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-body text-gray-600 dark:text-gray-400">{{ . }}</span>
+                      {{ end }}
+                    </div>
                   </div>
-                  {{ with $hw.Params.product.chip_type }}
+                  {{ with .chip_type }}
                     <p class="text-xs font-medium text-primary dark:text-darkmode-primary mb-2">{{ . }}</p>
                   {{ end }}
                   <p class="text-sm text-text dark:text-darkmode-text mb-0 line-clamp-3">
@@ -187,11 +243,19 @@
                 <a href="{{ .permalink }}" class="content-panel p-5 block hover:shadow-lg hover:border-primary/50 dark:hover:border-darkmode-primary/50 !no-underline transition-all">
                   <div class="flex items-start justify-between gap-2 mb-2">
                     <h3 class="text-lg font-bold text-dark dark:text-darkmode-dark mb-0">{{ .title }}</h3>
-                    {{ with $sw.Params.license }}
-                      <span class="text-xs font-semibold px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-body text-gray-600 dark:text-gray-400 shrink-0">{{ . }}</span>
-                    {{ end }}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      {{ if gt .stars 0 }}
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-body text-gray-700 dark:text-gray-300">
+                          {{ partial "icon.html" (dict "style" "solid" "name" "star" "class" "w-3 h-3 text-amber-500") }}
+                          <span>{{ .stars }}</span>
+                        </span>
+                      {{ end }}
+                      {{ with .license }}
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-body text-gray-600 dark:text-gray-400">{{ . }}</span>
+                      {{ end }}
+                    </div>
                   </div>
-                  {{ with $sw.Params.language }}
+                  {{ with .language }}
                     <p class="text-xs font-medium text-primary dark:text-darkmode-primary mb-2">{{ . }}</p>
                   {{ end }}
                   <p class="text-sm text-text dark:text-darkmode-text mb-0 line-clamp-3">
@@ -202,11 +266,90 @@
             </div>
           </div>
         {{ end }}
+
+        {{/* Affiliated ONM Contributors & Researchers */}}
+        {{ if gt $entry.contributors_count 0 }}
+          <div class="mb-10">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+              {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "w-5 h-5 text-primary dark:text-darkmode-primary") }}
+              <span>Affiliated ONM Contributors &amp; Researchers ({{ $entry.contributors_count }})</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {{ range $entry.contributors }}
+                <a href="{{ .permalink }}" class="content-panel p-4 flex items-center gap-3.5 hover:shadow-lg hover:border-primary/50 dark:hover:border-darkmode-primary/50 !no-underline transition-all">
+                  <div class="shrink-0">
+                    {{ partial "components/avatar.html" (dict
+                      "contrib" (dict "page" .page)
+                      "name" .name
+                      "fill" "64x64 Smart Lanczos"
+                      "class" "w-12 h-12 border-2 border-white dark:border-darkmode-theme-dark"
+                      "icon_class" "text-xl text-gray-400 dark:text-gray-500"
+                      "initials_class" "text-sm font-bold"
+                      "title" ""
+                    ) }}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-base font-bold text-dark dark:text-darkmode-dark mb-0.5 truncate">{{ .name }}</h3>
+                    {{ with .role }}
+                      <p class="text-xs text-gray-600 dark:text-gray-400 mb-0 line-clamp-2">{{ . }}</p>
+                    {{ end }}
+                  </div>
+                </a>
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
+
+        {{/* Workshops, Talks & Technical Articles */}}
+        {{ $combinedCount := add $entry.events_count $entry.blog_count }}
+        {{ if gt $combinedCount 0 }}
+          <div class="mb-10">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+              {{ partial "icon.html" (dict "style" "solid" "name" "chalkboard-user" "class" "w-5 h-5 text-primary dark:text-darkmode-primary") }}
+              <span>Workshops, Talks &amp; Technical Articles ({{ $combinedCount }})</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {{ range $entry.events }}
+                <a href="{{ .permalink }}" class="content-panel p-4 block hover:shadow-lg hover:border-primary/50 dark:hover:border-darkmode-primary/50 !no-underline transition-all">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary dark:bg-darkmode-primary/15 dark:text-darkmode-primary">{{ .label }}</span>
+                    {{ with .date }}
+                      <span class="text-xs text-gray-500 dark:text-gray-400">{{ . }}</span>
+                    {{ end }}
+                  </div>
+                  <h3 class="text-base font-bold text-dark dark:text-darkmode-dark mb-1 leading-snug">{{ .title }}</h3>
+                  {{ with .page.Description }}
+                    <p class="text-xs text-text dark:text-darkmode-text mb-0 line-clamp-2">{{ . }}</p>
+                  {{ end }}
+                </a>
+              {{ end }}
+              {{ range $entry.blog_posts }}
+                <a href="{{ .permalink }}" class="content-panel p-4 block hover:shadow-lg hover:border-primary/50 dark:hover:border-darkmode-primary/50 !no-underline transition-all">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "pen-to-square" "class" "w-2.5 h-2.5") }}
+                      <span>{{ .label }}</span>
+                    </span>
+                    {{ with .date }}
+                      <span class="text-xs text-gray-500 dark:text-gray-400">{{ . }}</span>
+                    {{ end }}
+                  </div>
+                  <h3 class="text-base font-bold text-dark dark:text-darkmode-dark mb-1 leading-snug">{{ .title }}</h3>
+                  {{ with .page.Description }}
+                    <p class="text-xs text-text dark:text-darkmode-text mb-0 line-clamp-2">{{ . }}</p>
+                  {{ end }}
+                </a>
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
       {{ else }}
         <div class="content-panel p-8">
           <div class="prose dark:prose-invert max-w-none">{{ .Content }}</div>
         </div>
       {{ end }}
+
+      {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "organizations") }}
     </div>
   </section>
 {{ end }}

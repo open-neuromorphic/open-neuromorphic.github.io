@@ -5,6 +5,7 @@
     const grid = document.getElementById("ecosystem-grid");
     if (!grid) return;
 
+    const filterForm = document.getElementById("ecosystem-filter-form");
     const cards = Array.from(grid.querySelectorAll(".ecosystem-card"));
     const searchInput = document.getElementById("ecosystem-search");
     const regionSelect = document.getElementById("ecosystem-region");
@@ -40,6 +41,7 @@
     let selectedRegion = "all";
     let selectedScope = "all";
     let query = "";
+    let countTimer = null;
 
     const setButtonStyles = () => {
       typeButtons.forEach((btn) => {
@@ -66,7 +68,24 @@
       window.history.replaceState(null, "", nextUrl);
     };
 
-    const applyFilters = (syncUrl = true) => {
+    const updateCount = (visibleCount, debounce = false) => {
+      if (!countEl) return;
+      const text = `Showing ${visibleCount} of ${cards.length} organizations`;
+      if (countTimer) {
+        window.clearTimeout(countTimer);
+        countTimer = null;
+      }
+      if (debounce) {
+        countTimer = window.setTimeout(() => {
+          countEl.textContent = text;
+          countTimer = null;
+        }, 250);
+      } else {
+        countEl.textContent = text;
+      }
+    };
+
+    const applyFilters = (syncUrl = true, debounceCount = false) => {
       const normalizedQuery = query.trim().toLowerCase();
       let visibleCount = 0;
 
@@ -75,10 +94,12 @@
         const matchRegion = selectedRegion === "all" || card.dataset.region === selectedRegion;
         const hasHw = card.dataset.hasHardware === "true";
         const hasSw = card.dataset.hasSoftware === "true";
+        const hasOpenHw = card.dataset.hasOpenHardware === "true";
         const isPartner = card.dataset.isPartner === "true";
         let matchScope = true;
         if (selectedScope === "hardware") matchScope = hasHw;
         else if (selectedScope === "software") matchScope = hasSw;
+        else if (selectedScope === "open-hardware") matchScope = hasOpenHw;
         else if (selectedScope === "both") matchScope = hasHw && hasSw;
         else if (selectedScope === "partners") matchScope = isPartner;
 
@@ -95,9 +116,7 @@
         selectedScope !== "all" ||
         normalizedQuery.length > 0;
 
-      if (countEl) {
-        countEl.textContent = `Showing ${visibleCount} of ${cards.length} organizations`;
-      }
+      updateCount(visibleCount, debounceCount);
       if (resetBtn) {
         resetBtn.classList.toggle("hidden", !isFiltered);
       }
@@ -118,10 +137,16 @@
       if (regionSelect) regionSelect.value = "all";
       if (scopeSelect) scopeSelect.value = "all";
       setButtonStyles();
-      applyFilters(true);
+      applyFilters(true, false);
     };
 
-    // Hydrate initial filter state from URL query params
+    if (filterForm) {
+      filterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        applyFilters(true, false);
+      });
+    }
+
     const initialParams = new URLSearchParams(window.location.search);
     const paramType = initialParams.get("type");
     if (paramType && typeButtons.some((b) => b.dataset.ecosystemType === paramType)) {
@@ -147,35 +172,35 @@
       btn.addEventListener("click", () => {
         selectedType = btn.dataset.ecosystemType || "all";
         setButtonStyles();
-        applyFilters(true);
+        applyFilters(true, false);
       });
     });
 
     if (regionSelect) {
       regionSelect.addEventListener("change", () => {
         selectedRegion = regionSelect.value || "all";
-        applyFilters(true);
+        applyFilters(true, false);
       });
     }
 
     if (scopeSelect) {
       scopeSelect.addEventListener("change", () => {
         selectedScope = scopeSelect.value || "all";
-        applyFilters(true);
+        applyFilters(true, false);
       });
     }
 
     if (searchInput) {
       searchInput.addEventListener("input", () => {
         query = searchInput.value || "";
-        applyFilters(true);
+        applyFilters(true, true);
       });
       searchInput.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && searchInput.value) {
           e.stopPropagation();
           query = "";
           searchInput.value = "";
-          applyFilters(true);
+          applyFilters(true, false);
         }
       });
     }
@@ -184,7 +209,7 @@
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetFilters);
 
     setButtonStyles();
-    applyFilters(false);
+    applyFilters(false, false);
   };
 
   if (document.readyState === "loading") {

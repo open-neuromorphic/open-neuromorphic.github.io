@@ -1,6 +1,6 @@
 ---
 description: "Stanford Neurogrid mixed-signal system specs: 1M neurons and 8B synapses across 16 Neurocore chips (~3 W), real-time biological modeling, and NEF software."
-org_slug: stanford
+org_slug: stanford-university
 image: neurogrid.jpg
 organization:
   group_name: Brains in Silicon

@@ -9,6 +9,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=Ol_9mKgAAAAJ&hl=en"
     title: "scholar"
+role: "Assistant Professor"
+affiliation: "Institute of Neuroinformatics (UZH / ETH Zurich)"
+org_slug: "institute-of-neuroinformatics"
 draft: false
 ---
 Melika Payvand is an Assistant Professor at the Institute of Neuroinformatics, University of Zurich and ETH Zurich. She received her PhD in Electrical and Computer Engineering at the University of California Santa Barbara.

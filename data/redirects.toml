@@ -149,3 +149,31 @@ target = "/neuromorphic-computing/"
 [[redirects]]
 path = "/neuromorphic-computing/use-cases/"
 target = "/neuromorphic-computing/"
+
+[[redirects]]
+path = "/ecosystem/"
+target = "/neuromorphic-computing/organizations/"
+
+[[redirects]]
+path = "/ecosystem/directory/"
+target = "/neuromorphic-computing/organizations/"
+
+[[redirects]]
+path = "/ecosystem/directory/*"
+target = "/neuromorphic-computing/organizations/:splat"
+
+[[redirects]]
+path = "/ecosystem/organizations/"
+target = "/neuromorphic-computing/organizations/"
+
+[[redirects]]
+path = "/ecosystem/organizations/*"
+target = "/neuromorphic-computing/organizations/:splat"
+
+[[redirects]]
+path = "/organizations/"
+target = "/neuromorphic-computing/organizations/"
+
+[[redirects]]
+path = "/organizations/*"
+target = "/neuromorphic-computing/organizations/:splat"

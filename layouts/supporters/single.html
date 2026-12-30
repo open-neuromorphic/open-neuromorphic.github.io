@@ -3,7 +3,7 @@
   {{ $contactEmail := partial "helpers/site-link.html" "contact_email" }}
   {{ $discordInvite := partial "helpers/site-link.html" "discord_invite" }}
   {{ $supportersPage := site.GetPage "/supporters" }}
-  {{ $directoryPage := site.GetPage "/ecosystem/directory" }}
+  {{ $directoryPage := site.GetPage "/neuromorphic-computing/organizations" }}
 
   <section class="section pt-8 pb-16">
     <div class="container max-w-5xl">
@@ -60,7 +60,7 @@
         {{ end }}
         {{ if $directoryPage }}
           <a href="{{ $directoryPage.RelPermalink }}" class="text-primary dark:text-darkmode-primary font-semibold hover:underline">
-            Browse the Ecosystem Directory →
+            Browse Organizations &amp; Labs →
           </a>
         {{ end }}
       </div>

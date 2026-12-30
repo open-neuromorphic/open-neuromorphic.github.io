@@ -12,6 +12,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=C16f0r3hL-kC&hl=en"
     title: "scholar"
+role: "Assistant Professor"
+affiliation: "UC Santa Cruz"
+org_slug: "uc-santa-cruz"
 draft: false
 ---
 Jason Eshraghian is an Assistant Professor at the Department of Electrical and Computer Engineering, University of California, Santa Cruz, leading the [UCSC Neuromorphic Computing Group](http://ncg.ucsc.edu/).

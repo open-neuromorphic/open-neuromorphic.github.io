@@ -12,6 +12,9 @@ social:
   - icon: "fa-brands fa-github"
     link: "https://github.com/neworderofjamie"
     title: "github"
+role: "Senior Research Software Engineer"
+affiliation: "University of Sussex"
+org_slug: "university-of-sussex"
 draft: false
 ---
 

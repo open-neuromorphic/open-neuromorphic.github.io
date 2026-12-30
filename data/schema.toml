@@ -8,6 +8,7 @@ stack_layers = ["layer-01", "layer-02", "layer-03", "layer-04"]
 hardware_availability = ["commercial", "research-access", "open-rtl", "academic-prototype", "discontinued"]
 hardware_openness = ["open-hardware", "source-available", "proprietary"]
 hardware_realization = ["fabricated-asic", "multi-chip-system", "fpga-rtl", "discrete-pcb", "pre-silicon"]
+ecosystem_org_types = ["academic-lab", "research-institute", "startup", "enterprise", "consortium"]
 
 [contributor_fields]
 person_keys = ["author", "maintainer", "maintainers"]
@@ -49,6 +50,10 @@ type = "community-resources"
 [[section_cascades]]
 section = "neuromorphic-computing/research/papers"
 type = "research-papers"
+
+[[section_cascades]]
+section = "neuromorphic-computing/organizations"
+type = "ecosystem-organization"
 
 [[content_types]]
 id = "blog"
@@ -148,7 +153,7 @@ id = "ecosystem-organization"
 match = "type"
 singular = "Organization"
 plural = "Organizations"
-section_label = "Ecosystem Directory"
+section_label = "Organizations"
 deliverable = false
 
 [[deprecated_keys]]
