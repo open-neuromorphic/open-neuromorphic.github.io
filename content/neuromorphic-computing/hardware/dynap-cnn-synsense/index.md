@@ -1,5 +1,5 @@
 ---
-description: 'Learn about SynSense''s neuromorphic hardware: DynapCNN'
+description: "SynSense DynapCNN neuromorphic vision processor specs: 1M spiking neurons, 50G+ CNN ops (~5 mW), direct DVS camera input, and Sinabs/Samna SDK support."
 org_slug: synsense
 image: dynapcnn.png
 organization:

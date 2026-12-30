@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Innatera''s neuromorphic hardware: Spiking Neural Processor T1'
+description: "Innatera Spiking Neural Processor T1 specs: mixed-signal SNN/CNN accelerator + RISC-V core, ~1 mW edge power, Talamo SDK, and developer evaluation kits."
 org_slug: innatera
 image: snp.png
 organization:
@@ -35,6 +35,7 @@ summary: The Spiking Neural Processor T1 is Innatera's ultra-low-power neuromorp
   a convolutional neural network accelerator and a RISCV core. T1 targets applications in battery-powered,
   power-limited and latency-critical devices.
 title: Spiking Neural Processor T1 by Innatera
+meta_title: "Innatera SNP T1: Mixed-Signal Neuromorphic MCU Specs & SDK"
 ---
 
 ## Overview

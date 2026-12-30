@@ -1,5 +1,5 @@
 ---
-description: 'Learn about SynSense''s neuromorphic hardware: Xylo'
+description: "SynSense Xylo ultra-low-power neuromorphic chip specs: 1,000 LIF neurons in 28nm CMOS, microwatt audio/IMU inference, Rockpool SDK & dev kit access."
 org_slug: synsense
 image: xylo.png
 organization:

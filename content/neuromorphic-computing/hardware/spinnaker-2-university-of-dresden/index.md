@@ -1,5 +1,5 @@
 ---
-description: 'Learn about TU Dresden''s neuromorphic hardware: SpiNNaker2'
+description: "SpiNNaker2 neuromorphic system specs: 152 ARM cores, 152k neurons, 152M synapses in 22nm FDSOI (~2-5 W), PyNN/NEST support, and SpiNNcloud access."
 org_slug: technische-universitat-dresden
 image: spinnaker.jpg
 organization:
@@ -36,6 +36,7 @@ summary: The SpiNNaker2 chip houses 153 ARM cores with 19MB on-chip SRAM, 2GB DR
   near-threshold operation down to 0.5V, enabling a 10x increase in neural simulation capacity per watt
   over SpiNNaker1.
 title: SpiNNaker 2 - University of Dresden
+meta_title: "SpiNNaker2 (TU Dresden): 152-Core Neuromorphic System Specs"
 lastmod: '2026-12-29'
 software_tags:
 - nest

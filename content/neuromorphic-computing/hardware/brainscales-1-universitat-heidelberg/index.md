@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-1'
+description: "Heidelberg BrainScaleS-1 wafer-scale system specs: 196k AdEx neurons, 43M plastic synapses across 20 wafers (~600 W), PyNN support, and EBRAINS access."
 org_slug: heidelberg-university
 image: brainscales-1_2016.jpg
 organization:
@@ -37,6 +37,7 @@ summary: The BrainScaleS-1 is an accelerated spiking neuromorphic system integra
   integrate-and-fire neurons, 43M plastic synapses, and event routing on a silicon wafer substrate. It
   enables fast emulation of complex neural dynamics and exploration of STDP-type synaptic plasticity.
 title: BrainScaleS-1 — Heidelberg University
+meta_title: "BrainScaleS-1 (Heidelberg): Wafer-Scale Neuromorphic System"
 ---
 
 The BrainScaleS-1 accelerated neuromorphic system is an wafer-scale integrated circuit architecture for emulating biologically-inspired spiking neural networks.

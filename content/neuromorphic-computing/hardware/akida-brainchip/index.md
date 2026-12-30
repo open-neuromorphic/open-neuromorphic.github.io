@@ -1,6 +1,5 @@
 ---
-description: 'BrainChip Akida neuromorphic processor specs: event-based edge AI (~30 mW), on-chip learning,
-  CNN/RNN/TENN support, MetaTF SDK, and AKD1000 availability.'
+description: 'BrainChip Akida (AKD1000, AKD1500 & Akida 2.0 IP) specs: ~30-300 mW event-based edge AI, on-chip learning, TENNs/CNN/ViT support, MetaTF SDK & dev kits.'
 org_slug: brainchip
 image: akida.png
 organization:
@@ -43,9 +42,13 @@ The Akida processor is designed to accelerate neural networks including convolut
 
 Akida employs an event-based processing approach where computations are only performed when new sensory input is received, dramatically reducing the number of operations. This also enables event-based communication between processor nodes without CPU intervention. The architecture further supports on-chip learning, allowing models to adapt without having to connect to the cloud.
 
-The second generation Akida platform adds capabilities such as support for 8-bit weights/activations, improved vision transformer acceleration, multi-pass sequential processing, and configurable local scratchpads to optimize memory access. It is designed to run larger neural networks across multiple chips while minimizing latency.
+## Hardware Generations & Availability
 
-The AKD1000 version was released in January 2022 and can be purchased online [directly from BrainChip](https://shop.brainchipinc.com/). As yet, the subsequent versions AKD1500 and AKD2000 are not available for purchase, however, the MetaTF SDK has already been updated to reflect the additional capabilities of the AKD2000 chip. This can lead to confusion when training models that will be mapped to the AKD1000 chip due to certain incompatibilities in the API and deprecated functions.
+- **AKD1000 (1st-Gen Silicon):** Released in 2022 and deployed in early Edge AI boxes and Mini-PCIe evaluation hardware. Uses the Akida 1.0 engine and supports last-layer on-chip continual learning with binary weights.
+- **AKD1500 (Commercial Edge AI Co-Processor):** Fabricated in GlobalFoundries 22 nm FD-SOI (`22FDX`) with 8 nodes (32 NPUs) and 1 MB on-chip SRAM, delivering up to 800 effective GOPS at ~200 mW (SPI) to ~300 mW (PCIe). Built on the Akida 1.0 layer engine and commercially available via the [BrainChip Shop](https://shop.brainchipinc.com/) and distributors across M.2, PCIe, Raspberry Pi 5 dev kits, SPI boards, and bare silicon.
+- **Akida 2.0 (IP & Next-Gen Architecture):** Expands the architecture with native 8-bit weights and activations, Vision Transformer (ViT) acceleration, multi-pass sequential processing, configurable local scratchpads, and Temporal Event-based Neural Networks (TENNs) inside BrainChip's MetaTF toolchain.
+
+Note that because MetaTF exposes Akida 2.0 layer capabilities alongside Akida 1.0 targets, developers deploying to AKD1000 or AKD1500 hardware must ensure models restrict layers to Akida 1.0 compatible types.
 
 ### Neurons and synapses
 
@@ -68,7 +71,7 @@ The training pipeline starts with a regular Keras model using TensorFlow. The Ke
 
 The resulting quantised model will have a lower accuracy than the original Keras model (sometimes even substantially lower -- potentially several dozen percent). The first step towards restoring the original accuracy of the model is [weight calibration](https://doc.brainchipinc.com/api_reference/quantizeml_apis.html#quantizeml.models.calibrate). As the quantised model maps regular 32- or 64-bit floating-point synaptic weights to a much narrower range of values, the calibration step adjusts the range of densest numerical representation in the quantised model to best match the distribution of values in the training data. A detailed explanation of this process can be found [here](https://doc.brainchipinc.com/examples/cnn2snn/plot_1_advanced_cnn2snn.html?highlight=fit#weight-quantizer-details). After that, the quantised model can be fine-tuned by retraining it using a similar training pipeline as that for the Keras model. Important points to consider during these steps include:
 
-- AKD1000 and AKD1500 devices support only Akida 1.0 layer types, of which there is only a [limited number](https://doc.brainchipinc.com/user_guide/akida.html#akida-1-0-layers). Akida 2.0 layers are much richer, however, at the time of writing the AKD2000 hardware has not yet been released.
+- AKD1000 and AKD1500 silicon chips target Akida 1.0 layer types, of which there is a [defined subset](https://doc.brainchipinc.com/user_guide/akida.html#akida-1-0-layers), while Akida 2.0 IP adds richer 8-bit, ViT, and TENNs layers in MetaTF.
 
 - The mapping of Keras to Akida layers is not one-to-one. For instance, the Akida convolutional layer corresponds to a Conv2D layer optionally followed by BatchNorm, Pooling and ReLU layers, even though those are not specified in the MetaTF documentation as separate layer types. Therefore, the Keras model can include blocks such as Conv2D -> BatchNorm -> MaxPool -> ReLU -> Dropout.
 

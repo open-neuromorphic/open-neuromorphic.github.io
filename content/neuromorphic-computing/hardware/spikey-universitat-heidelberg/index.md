@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Heidelberg University''s neuromorphic hardware: Spikey'
+description: "Heidelberg Spikey neuromorphic ASIC specs: 384 accelerated analog neurons, 98k STDP synapses (~1 W), PyNN.spikey interface, retired research prototype."
 org_slug: heidelberg-university
 image: spikey_cut.jpg
 organization:
@@ -35,6 +35,7 @@ summary: The Spikey chip is an accelerated spiking neuromorphic system integrati
   neurons, 98k plastic synapses, and event routing. It enables fast emulation of complex neural dynamics
   and exploration of STDP-type synaptic plasticity.
 title: Spikey — Heidelberg University
+meta_title: "Spikey (Heidelberg): Accelerated Mixed-Signal Chip Specs"
 ---
 
 The Spikey accelerated neuromorphic system is an integrated circuit architecture for emulating biologically-inspired spiking neural networks.
