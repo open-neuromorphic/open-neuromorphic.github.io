@@ -12,8 +12,8 @@ Because an open-source software package, a university lab, and a multi-instituti
 
 | Track | Who It Is For | What ONM Offers | What We Ask in Return |
 | :--- | :--- | :--- | :--- |
-| **Open-Source Projects** | Maintainers of OSI-licensed SNN frameworks, data tools, simulators, and open hardware | Homepage marquee & Supporters listing, citable Software/Hardware Guide page, workshops, optional Discord support channel, maintainer continuity support | OSI-approved open-source license + reciprocal ONM badge or link in your primary `README.md` or docs |
-| **Academic Research Labs** | University labs, PIs, and research institutes partnering with ONR | Featured spotlight & priority listing in the [Organizations & Labs directory](/neuromorphic-computing/organizations/), dedicated org profile page, ONR 2.0 & taxonomy collaboration, workshops/student talks, PhD/Postdoc role sharing, non-financial grant alignment | Reciprocal link/badge on your lab website or lab GitHub organization + active contribution to at least one open-commons effort |
+| **Open-Source Projects** | Maintainers of OSI-licensed SNN frameworks, data tools, simulators, and open hardware | Homepage marquee & Supporters listing, citable Software/Hardware Guide page, workshops, optional Discord support channel, maintainer continuity support | OSI-approved open-source license + reciprocal ONM link on your documentation site or homepage (and optionally `README.md` badge) |
+| **Academic Research Labs** | University labs, PIs, and research institutes partnering with ONR | Featured spotlight & priority listing in the [Organizations & Labs directory](/neuromorphic-computing/organizations/), dedicated org profile page, ONR 2.0 & taxonomy collaboration, workshops/student talks, PhD/Postdoc role sharing, non-financial grant alignment | Reciprocal link on your lab website, university press releases, or documentation site (and optionally lab GitHub README) + active contribution to at least one open-commons effort |
 | **Research Consortia** | National, regional, or international neuromorphic networks and consortia | Fee-free Associated Partnership, featured consortium spotlight in the [Organizations & Labs directory](/neuromorphic-computing/organizations/), roadmap & taxonomy alignment, joint webinars and conference/call cross-promotion | Reciprocal attribution on consortium web pages, press releases, or newsletters + shared openness and metrics guardrails |
 
 ---
@@ -30,7 +30,7 @@ Born out of our community panel on ["Open-Source Neuromorphic Research Infrastru
 
 ### What We Ask in Return
 - **Open-Source Licensing:** Your core code or hardware design is released under an OSI-approved open-source license (or equivalent open hardware license).
-- **Reciprocal Badge or Link:** Add the ONM Collaboration Network badge or text link to your primary repository `README.md`, documentation site, or project homepage. To save your team time, our contributors can submit a direct Pull Request to add it for you.
+- **Reciprocal Badge or Link:** Add the ONM Collaboration Network link to your **documentation site or project homepage** (preferred), and optionally a badge in your primary repository `README.md`. To save your team time, our contributors can submit a direct Pull Request to add it for you.
 
 ---
 
@@ -46,7 +46,7 @@ As we relaunch **Open Neuromorphic Research (ONR 2.0)** and expand our shared re
 - **Grant & Institutional Alignment:** Non-financial collaboration support on open-science grant proposals, plus a formal **Letter of Invitation** endorsed by ONM leadership if your university requires documentation to approve institutional cross-linking.
 
 ### What We Ask in Return
-- **Reciprocal Lab Link:** Place an ONM Collaboration Network link or badge on your lab's website. We know university IT approvals can be slow, so linking from your **lab's GitHub organization profile or primary open-source repository README** fully satisfies this step while institutional web updates are pending.
+- **Reciprocal Lab Link:** Place an ONM Collaboration Network link on your **lab website**, **university press releases**, or **documentation site**. We know university IT approvals can be slow, so linking from your **lab's GitHub organization profile or primary open-source repository README** satisfies this step while institutional web updates are pending.
 - **Concrete Commons Participation:** Collaborate with ONM on at least one open-commons activity, such as contributing to the neuromorphic taxonomy, evaluating open toolchains or virtual/FPGA environments, hosting a workshop or student talk, or publishing open tutorials and datasets.
 
 ---
@@ -79,7 +79,7 @@ We establish lightweight, fee-free reciprocal connections with national, regiona
 
 ## Reciprocal Badges & Link Snippets {#badges}
 
-To strengthen shared search visibility for the entire open neuromorphic community, we ask partners to point primary reciprocal links to our central [Neuromorphic Computing hub](https://open-neuromorphic.org/neuromorphic-computing/), optionally paired with a secondary link to your project or organization profile. Where possible, please place a standard HTML or Markdown link on your **documentation homepage, project website, or university lab page** in addition to your GitHub `README.md`.
+To strengthen shared search visibility for the entire open neuromorphic community, we ask partners to point primary reciprocal links to our central [Neuromorphic Computing hub](https://open-neuromorphic.org/neuromorphic-computing/), optionally paired with a secondary link to your project or organization profile. Please prioritize a standard HTML or Markdown link on your **lab website, university press releases, or documentation site**, optionally paired with your GitHub `README.md`.
 
 ### For Open-Source Projects (Documentation Site & `README.md`)
 
