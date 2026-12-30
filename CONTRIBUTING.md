@@ -45,7 +45,7 @@ To work on the website locally, you'll need to set up a development environment.
 
 ### Prerequisites
 
-*   **Hugo (Extended version):** `0.147.7` or later.
+*   **Hugo:** `0.173.1` or later.
 *   **Node.js:** `22.16.0` or later (which includes `npm`).
 *   **Go:** `1.24.3` or later.
 
@@ -116,12 +116,12 @@ This table provides the exact commands for creating common content types.
 | :--- | :--- | :--- |
 | **Blog Post** | `hugo new blog/your-post-slug/index.md` | `content/blog/your-post-slug/` |
 | **Workshop** | `hugo new workshops/your-event-slug/index.md` | `content/workshops/your-event-slug/` |
-| **Student Talk** | `hugo new neuromorphic-computing/student-talks/your-talk-slug/index.md` | `content/neuromorphic-computing/student-talks/your-talk-slug/` |
-| **Hacking Hour** | `hugo new neuromorphic-computing/software/hacking-hours/your-session-slug/index.md` | `content/neuromorphic-computing/software/hacking-hours/your-session-slug/` |
-| **Hardware Page** | `hugo new neuromorphic-computing/hardware/manufacturer-chip/index.md` | `content/neuromorphic-computing/hardware/manufacturer-chip/` |
-| **Software Page** | `hugo new neuromorphic-computing/software/snn-frameworks/software-name/index.md` | `content/neuromorphic-computing/software/snn-frameworks/software-name/` |
+| **Student Talk** | `hugo new -k student-talks neuromorphic-computing/student-talks/your-talk-slug/index.md` | `content/neuromorphic-computing/student-talks/your-talk-slug/` |
+| **Hacking Hour** | `hugo new -k hacking-hours neuromorphic-computing/hacking-hours/your-session-slug/index.md` | `content/neuromorphic-computing/hacking-hours/your-session-slug/` |
+| **Hardware Page** | `hugo new -k neuromorphic-hardware neuromorphic-computing/hardware/manufacturer-chip/index.md` | `content/neuromorphic-computing/hardware/manufacturer-chip/` |
+| **Software Page** | `hugo new -k neuromorphic-software neuromorphic-computing/software/snn-frameworks/software-name/index.md` | `content/neuromorphic-computing/software/snn-frameworks/software-name/` |
 | **Contributor** | `hugo new contributors/full-name-slug/index.md` | `content/contributors/full-name-slug/` |
-| **Initiative** | `hugo new neuromorphic-computing/initiatives/your-initiative-slug/index.md`| `content/neuromorphic-computing/initiatives/your-initiative-slug/` |
+| **Initiative** | `hugo new -k initiatives neuromorphic-computing/initiatives/your-initiative-slug/index.md`| `content/neuromorphic-computing/initiatives/your-initiative-slug/` |
 
 ### General Guidelines
 
@@ -149,7 +149,7 @@ Events like workshops, student talks, and hacking hours share a similar structur
     *   Workshop (template: [archetypes/workshops.md](https://github.com/open-neuromorphic/open-neuromorphic.github.io/blob/main/archetypes/workshops.md))
     *   Student Talk (template: [archetypes/student-talks.md](https://github.com/open-neuromorphic/open-neuromorphic.github.io/blob/main/archetypes/student-talks.md))
     *   Hacking Hour (template: [archetypes/hacking-hours.md](https://github.com/open-neuromorphic/open-neuromorphic.github.io/blob/main/archetypes/hacking-hours.md))
-2.  **Front Matter:** Fill in all event-specific fields: `title`, `author`, `date` (event date), `start_time`, `end_time`, `time_zone`, `upcoming`, `video` (add YouTube ID after the event), `image`, `speaker_photo`, and `speaker_bio`.
+2.  **Front Matter:** Fill in all event-specific fields: `title`, `author`, `description`, `date` (event date), `start_datetime` and `end_datetime` (ISO 8601 with UTC offset), `time_zone`, `stack_layers` (one or more IDs from `data/stack_layers.toml`), `video` (add YouTube ID after the event), and `image`.
 
 ### Adding Hardware or Software Pages
 
@@ -169,7 +169,7 @@ To link content to an author, a contributor profile is required.
     ```
     The slug should be the person's name, lowercase and hyphenated (e.g., `jens-e-pedersen`).
 2.  **Front Matter:**
-    *   The **`title`** field **must be the person's full name**. This exact string is used to link them from the `author` field in other content.
+    *   The **`title`** field **must be the person's full name**. Other content links to the profile with the folder slug (e.g., `author: ["jens-e-pedersen"]`), not with this name.
     *   Add a profile `image` (square) and `social` links.
 
 ## Image Guidelines
@@ -184,7 +184,7 @@ To link content to an author, a contributor profile is required.
 ## Style and Coding Guidelines
 
 *   **Templates:** Hugo templates are located in `layouts/`.
-*   **Styling:** We use Tailwind CSS. Custom styles are in `assets/scss/`.
+*   **Styling:** We use Tailwind CSS. Custom styles are plain CSS in `assets/css/` (no Sass).
 *   **JavaScript:** Custom scripts are in `assets/js/main.js`.
 
 ### Commit Messages

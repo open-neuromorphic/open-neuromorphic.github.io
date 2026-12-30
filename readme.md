@@ -6,7 +6,7 @@ This repository contains the source code for the official [Open Neuromorphic](ht
 
 ## ✨ Key Features
 
-*   **Static Site Generation:** Built with the [Hugo](https://gohugo.io/) (Extended) for speed and security.
+*   **Static Site Generation:** Built with the [Hugo](https://gohugo.io/) for speed and security.
 *   **Modern Styling:** Styled with [Tailwind CSS](https://tailwindcss.com/) for a utility-first workflow.
 *   **Community Focused:** Features contributor profiles, workshops, student talks, and community-led initiatives.
 *   **Resource Hubs:** Curated guides for [Neuromorphic Hardware](https://open-neuromorphic.org/neuromorphic-computing/hardware/) and [Software](https://open-neuromorphic.org/neuromorphic-computing/software/).
@@ -20,7 +20,7 @@ To run the website locally for development, ensure you have the required prerequ
 
 ### Prerequisites
 
-*   [Hugo (Extended version)](https://gohugo.io/installation/): v0.147.7 or later
+*   [Hugo](https://gohugo.io/installation/): v0.173.1 or later
 *   [Node.js](https://nodejs.org/): v22.16.0 or later (which includes npm)
 *   [Go](https://go.dev/doc/install): v1.24.3 or later
 
