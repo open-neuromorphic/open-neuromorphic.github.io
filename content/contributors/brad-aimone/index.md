@@ -9,6 +9,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=fIhoSlAAAAAJ&hl=en"
     title: "scholar"
+role: "Distinguished Member of Technical Staff"
+affiliation: "Sandia National Laboratories"
+org_slug: "sandia-national-laboratories"
 draft: false
 ---
 Brad Aimone is a Distinguished Member of Technical Staff in the Center for Computing Research at Sandia National Laboratories, where he is a lead researcher in leveraging computational neuroscience to advance artificial intelligence and in using neuromorphic computing platforms for future scientific computing applications. Brad currently leads a multi-institution DOE Office of Science Microelectronics Co-Design project titled COINFLIPS (which stands for CO-designed Influenced Neural Foundations Inspired by Physical Stochasticity) which is focused on developing a novel probabilistic neuromorphic computing platform. He also currently leads several other research efforts on designing neural algorithms for scientific computing applications and neuromorphic machine learning implementations.

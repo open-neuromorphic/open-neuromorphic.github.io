@@ -109,11 +109,14 @@
 
       {{ with .org_slug }}
         {{ $swOrg := partial "helpers/resolve-organization.html" (dict "slug" .) }}
-        {{ if $swOrg.name }}
+        {{ $ecoOrg := partial "helpers/resolve-ecosystem-org.html" . }}
+        {{ if or $swOrg.name $ecoOrg.found }}
         <div class="flex justify-between items-start">
           <dt class="font-semibold shrink-0 pr-2">Organization:</dt>
           <dd class="text-right">
-            {{ if $swOrg.website }}
+            {{ if $ecoOrg.found }}
+              <a href="{{ $ecoOrg.permalink }}" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ $swOrg.name | default $ecoOrg.entry.name }}</a>
+            {{ else if $swOrg.website }}
               <a href="{{ $swOrg.website | safeURL }}" target="_blank" rel="noopener" class="hover:underline text-primary-strong dark:text-darkmode-primary">{{ $swOrg.name }}</a>
             {{ else }}
               {{ $swOrg.name }}

@@ -1,0 +1,50 @@
+{{- /* INPUT CONTRACT
+. (Page) required — /neuromorphic-computing/organizations/ section Page
+OUTPUT: slice of Schema.org CollectionPage and ItemList JSON-LD nodes
+*/ -}}
+{{- $page := . -}}
+{{- $dir := partialCached "logic/get-ecosystem-directory.html" $page -}}
+{{- $pub := partialCached "structured-markup/publisher.html" $page -}}
+{{- $listId := printf "%s#itemlist" $page.Permalink -}}
+
+{{- $items := slice -}}
+{{- $pos := 0 -}}
+{{- range $dir.organizations -}}
+  {{- $isIndexable := or (gt .total_linked 0) (and .is_partner (not .is_partner_preview)) -}}
+  {{- if $isIndexable -}}
+    {{- $pos = add $pos 1 -}}
+    {{- $items = $items | append (dict
+      "@type" "ListItem"
+      "position" $pos
+      "item" (dict
+        "@type" "Organization"
+        "@id" (.canonical_id | default (partial "helpers/entity-id.html" (dict "kind" "organization" "slug" .slug)))
+        "name" .name
+        "url" .page.Permalink
+      )
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $nodes := slice (dict
+  "@type" "CollectionPage"
+  "@id" (printf "%s#collection" $page.Permalink)
+  "name" $page.Title
+  "description" $page.Description
+  "url" $page.Permalink
+  "isPartOf" (dict "@id" (printf "%s#website" site.BaseURL))
+  "publisher" $pub.publisher
+  "mainEntity" (dict "@id" $listId)
+) -}}
+
+{{- if gt (len $items) 0 -}}
+  {{- $nodes = $nodes | append (dict
+    "@type" "ItemList"
+    "@id" $listId
+    "name" $page.Title
+    "numberOfItems" (len $items)
+    "itemListElement" $items
+  ) -}}
+{{- end -}}
+
+{{- return $nodes -}}

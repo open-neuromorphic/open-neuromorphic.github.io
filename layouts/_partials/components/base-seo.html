@@ -22,6 +22,22 @@
   {{- else -}}
     {{ $title = printf "%s - %s" .Title site.Title }}
   {{- end -}}
+{{ else if and .IsPage (eq .Type "ecosystem-organization") }}
+  {{- $orgKindLabels := dict
+    "startup" "Neuromorphic Startup"
+    "enterprise" "Neuromorphic R&D"
+    "research-institute" "Neuromorphic Research"
+    "consortium" "Neuromorphic Consortium"
+  -}}
+  {{- $orgKindLabel := index $orgKindLabels (.Params.org_type | default "") | default "Neuromorphic Research Lab" -}}
+  {{- $group := strings.TrimSpace (string (.Params.group | default "")) -}}
+  {{- if and $group (le (add (len .Title) (len $group)) 44) -}}
+    {{ $title = printf "%s (%s) - %s" .Title $group site.Title }}
+  {{- else if le (len .Title) 30 -}}
+    {{ $title = printf "%s: %s - %s" .Title $orgKindLabel site.Title }}
+  {{- else -}}
+    {{ $title = printf "%s - %s" .Title site.Title }}
+  {{- end -}}
 {{ else if not .IsHome }}
   {{ $title = printf "%s - %s" .Title site.Title }}
 {{ else }}
@@ -47,7 +63,15 @@
 
 {{ $siteHost := (urls.Parse site.BaseURL).Host }}
 {{ $isNonProdHost := and hugo.IsProduction (ne $siteHost "open-neuromorphic.org") }}
-{{ if or .Params.noindex (eq .Kind "404") $isNonProdHost }}
+{{ $isPreviewOnlyOrg := false }}
+{{ if and .IsPage (eq .Type "ecosystem-organization") }}
+  {{ $ecoSlug := partial "helpers/page-slug.html" . }}
+  {{ $ecoRes := partial "helpers/resolve-ecosystem-org.html" $ecoSlug }}
+  {{ if and $ecoRes.found $ecoRes.entry.is_partner $ecoRes.entry.is_partner_preview (eq $ecoRes.entry.total_linked 0) }}
+    {{ $isPreviewOnlyOrg = true }}
+  {{ end }}
+{{ end }}
+{{ if or .Params.noindex (eq .Kind "404") $isNonProdHost $isPreviewOnlyOrg }}
   <meta name="robots" content="noindex,nofollow" />
 {{ end }}
 

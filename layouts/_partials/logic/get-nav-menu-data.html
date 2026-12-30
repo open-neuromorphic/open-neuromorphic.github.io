@@ -8,6 +8,7 @@ OUTPUT: dict — badges (map), software_categories (slice), featured_hardware (s
 {{- $mbIdx := partialCached "logic/get-mission-board.html" . -}}
 {{- $eventsIdx := partialCached "logic/get-events.html" . -}}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
+{{- $ecoDir := partialCached "logic/get-ecosystem-directory.html" . -}}
 
 {{- $discordCount := (hugo.Data.discord_stats | default dict).member_count_formatted | default "3,400+" -}}
 {{- $workshopsCount := len (index $eventsIdx.by_type "workshops" | default slice) -}}
@@ -24,6 +25,7 @@ OUTPUT: dict — badges (map), software_categories (slice), featured_hardware (s
   "new" "New Guide"
   "hardware" (printf "%d Platforms" (len $hwIdx.flat))
   "software" (printf "%d Tools" (len $swIdx.all))
+  "organizations" (printf "%d Orgs" $ecoDir.stats.total_orgs)
   "issues" $issuesBadge
   "workshops" (printf "%d Sessions" $workshopsCount)
   "contributors" (printf "%d Contributors" (len $summaries.directory))
@@ -49,6 +51,7 @@ OUTPUT: dict — badges (map), software_categories (slice), featured_hardware (s
   "counts" (dict
     "software" (len $swIdx.all)
     "hardware" (len $hwIdx.flat)
+    "organizations" $ecoDir.stats.total_orgs
     "issues" $totalIssues
     "contributors" (len $summaries.directory)
     "workshops" $workshopsCount

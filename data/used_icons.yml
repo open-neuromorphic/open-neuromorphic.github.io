@@ -26,6 +26,8 @@ fontawesome_svgs:
   - { style: solid, name: server }
   - { style: solid, name: database }
   - { style: solid, name: star }
+  - { style: solid, name: share-nodes }
+  - { style: solid, name: envelope }
   - { style: solid, name: book-open }
   - { style: solid, name: compass }
   - { style: solid, name: layer-group }

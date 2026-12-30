@@ -14,7 +14,19 @@
   {{ end }}
   <div class="flex-1">
     {{ $label := cond (ne $org.group_name "") (printf "%s at %s" $org.group_name $org.name) $org.name }}
-    {{ if $org.website }}
+    {{ $ecoOrg := partial "helpers/resolve-ecosystem-org.html" ($org.slug | default "") }}
+    {{ if $ecoOrg.found }}
+      <p class="text-xl font-bold mb-1"><a href="{{ $ecoOrg.permalink }}" class="styled-link">{{ $label }}</a></p>
+      <p class="text-xs text-gray-600 dark:text-gray-400 mb-3 flex flex-wrap items-center gap-3">
+        <a href="{{ $ecoOrg.permalink }}" class="font-medium text-primary-strong dark:text-darkmode-primary hover:underline">View Organization Profile →</a>
+        {{ with $org.website }}
+          <a href="{{ . }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $page.Params.org_slug | default $page.File.ContentBaseName }}" class="inline-flex items-center gap-1 hover:underline">
+            <span>Organization Website</span>
+            {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-3 h-3") }}
+          </a>
+        {{ end }}
+      </p>
+    {{ else if $org.website }}
       <p class="text-xl font-bold mb-2"><a href="{{ $org.website }}" target="_blank" rel="noopener" data-track-surface="hardware_org_site" data-track-project="{{ $page.Params.org_slug | default $page.File.ContentBaseName }}" class="styled-link">{{ $label }}</a></p>
     {{ else if $label }}
       <p class="text-xl font-bold mb-2">{{ $label }}</p>

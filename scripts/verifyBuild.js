@@ -8,7 +8,7 @@ let toml = null;
 try { toml = require('@iarna/toml'); } catch {}
 
 const GOOGLE_VERIFY_RE = /^google[0-9a-f]+\.html$/i;
-const ENTITY_ID_RE = /(?:\/organizations\/#[a-z0-9-]+|#(person|software|hardware|initiative|blogposting|scholarlyarticle|event|video|article|organization))$/i;
+const ENTITY_ID_RE = /(?:(?<!\/neuromorphic-computing)\/organizations\/#[a-z0-9-]+|#(person|software|hardware|initiative|blogposting|scholarlyarticle|event|video|article|organization))$/i;
 const CRITICAL_CSS_CLASSES = [
   'lb-open',
   'contrib-filter-btn',

@@ -1,5 +1,6 @@
 ---
 title: Kaspersky Neuromorphic Platform
+org_slug: "kaspersky"
 description: >-
   A platform for creating and training Spiking Neural Networks (SNNs),
   supporting various data types and neuromorphic processors.

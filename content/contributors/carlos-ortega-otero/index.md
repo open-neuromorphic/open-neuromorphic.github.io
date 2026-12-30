@@ -9,6 +9,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.co.in/citations?user=J_I1-ZoAAAAJ&hl=ja"
     title: "scholar"
+role: "Senior Research Staff Member"
+affiliation: "IBM Research"
+org_slug: "ibm"
 draft: false
 ---
 Dr. Carlos Ortega-Otero is an Sr. Research Staff Member at IBM driven by a passion in Circuit Design, Neuromorphic Chip Architectures, Low-Power Circuits and Physical Design optimizations. He earned his Ph.D. from Cornell University under the guidance of Prof. Rajit Manohar.

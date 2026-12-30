@@ -52,12 +52,24 @@ entry (dict) required — contributor summary entry from logic/get-contributor-s
             {{ end }}
           </div>
 
-          {{ $roleAffParts := slice }}
-          {{ with $ctx.Params.role }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
-          {{ with $ctx.Params.affiliation }}{{ $roleAffParts = $roleAffParts | append . }}{{ end }}
-          {{ if or (gt (len $roleAffParts) 0) $ctx.Params.location }}
+          {{ $contribEcoOrg := dict }}
+          {{ with $ctx.Params.org_slug }}
+            {{ $contribEcoOrg = partial "helpers/resolve-ecosystem-org.html" . }}
+          {{ end }}
+          {{ $hasRoleAff := or $ctx.Params.role $ctx.Params.affiliation $contribEcoOrg.found }}
+          {{ if or $hasRoleAff $ctx.Params.location }}
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 mt-1.5 text-sm md:text-base font-medium text-gray-600 dark:text-gray-300">
-              {{ with $roleAffParts }}<span>{{ delimit . " · " }}</span>{{ end }}
+              {{ if $hasRoleAff }}
+                <span>
+                  {{- with $ctx.Params.role -}}{{ . }}{{- end -}}
+                  {{- if and $ctx.Params.role (or $ctx.Params.affiliation $contribEcoOrg.found) -}}<span aria-hidden="true"> · </span>{{- end -}}
+                  {{- if $contribEcoOrg.found -}}
+                    <a href="{{ $contribEcoOrg.permalink }}" class="text-primary-strong dark:text-darkmode-primary hover:underline">{{ $ctx.Params.affiliation | default $contribEcoOrg.entry.name }}</a>
+                  {{- else -}}
+                    {{- with $ctx.Params.affiliation -}}{{ . }}{{- end -}}
+                  {{- end -}}
+                </span>
+              {{ end }}
               {{ with $ctx.Params.location }}
                 <span class="inline-flex items-center gap-1 text-xs md:text-sm text-gray-500 dark:text-gray-400">
                   {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" "w-3.5 h-3.5") }}

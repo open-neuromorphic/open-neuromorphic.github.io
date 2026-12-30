@@ -1,0 +1,442 @@
+{{ define "main" }}
+  {{ partial "page-header.html" . }}
+  {{ $dir := partialCached "logic/get-ecosystem-directory.html" . }}
+  {{ $newHardwareUrl := partial "helpers/site-link.html" "github_new_hardware" }}
+  {{ $newSoftwareUrl := partial "helpers/site-link.html" "github_new_software" }}
+  {{ $hwPage := site.GetPage "/neuromorphic-computing/hardware" }}
+  {{ $swPage := site.GetPage "/neuromorphic-computing/software" }}
+  {{ $supportersPage := site.GetPage "/supporters" }}
+  {{ $collabPage := site.GetPage "/supporters/collaboration-network" }}
+  {{ $hasPartners := gt $dir.stats.total_partners 0 }}
+  {{ $hasOpenHwOrgs := gt $dir.stats.open_hardware_orgs_count 0 }}
+
+  <section class="section pt-8 pb-16">
+    <div class="container">
+      {{/* Intro + Stats Summary */}}
+      <div class="max-w-4xl mx-auto text-center mb-8">
+        <div class="prose dark:prose-invert max-w-none text-lg text-text dark:text-darkmode-text">
+          {{ .Content }}
+        </div>
+      </div>
+
+      {{ $showPartnersKpi := ge $dir.stats.total_partners 3 }}
+      {{ $showOpenHwKpi := and (not $showPartnersKpi) $hasOpenHwOrgs }}
+      <div class="grid grid-cols-2 {{ if or $showPartnersKpi $showOpenHwKpi }}md:grid-cols-3 lg:grid-cols-5{{ else }}lg:grid-cols-4{{ end }} gap-4 mb-8">
+        <div class="content-panel p-4 text-center">
+          <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_orgs }}</div>
+          <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Companies &amp; Labs</div>
+        </div>
+        {{ if $showPartnersKpi }}
+          <div class="content-panel p-4 text-center border border-primary/60 dark:border-darkmode-primary/65">
+            <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_partners }}</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <a href="?scope=partners#ecosystem-grid" class="hover:underline">ONR Research Partners</a>
+            </div>
+          </div>
+        {{ else if $showOpenHwKpi }}
+          <div class="content-panel p-4 text-center border border-sky-500/45 dark:border-sky-400/50">
+            <div class="text-3xl font-extrabold text-sky-700 dark:text-sky-300">{{ $dir.stats.open_hardware_orgs_count }}</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <a href="?scope=open-hardware#ecosystem-grid" class="hover:underline">Open-Hardware Orgs</a>
+            </div>
+          </div>
+        {{ end }}
+        <div class="content-panel p-4 text-center">
+          <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_hardware_linked }}</div>
+          <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            {{ if $hwPage }}<a href="{{ $hwPage.RelPermalink }}" class="hover:underline">Linked Hardware Entries</a>{{ else }}Linked Hardware Entries{{ end }}
+          </div>
+        </div>
+        <div class="content-panel p-4 text-center">
+          <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_software_linked }}</div>
+          <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            {{ if $swPage }}<a href="{{ $swPage.RelPermalink }}" class="hover:underline">Linked Software Entries</a>{{ else }}Linked Software Entries{{ end }}
+          </div>
+        </div>
+        <div class="content-panel p-4 text-center">
+          <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.region_count }}</div>
+          <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Global Regions</div>
+        </div>
+      </div>
+
+      {{/* Inclusion Criteria Disclosure (no heading inside summary) */}}
+      <details class="content-panel p-5 mb-8 group">
+        <summary class="font-semibold text-base text-dark dark:text-darkmode-dark list-none flex items-center justify-between cursor-pointer">
+          <span class="inline-flex items-center gap-2">
+            {{ partial "icon.html" (dict "style" "solid" "name" "bullseye" "class" "w-4 h-4 text-primary dark:text-darkmode-primary") }}
+            <span>How Organizations Are Listed &amp; How to Add Your Lab or Company</span>
+          </span>
+          <span aria-hidden="true" class="text-xl leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-border dark:border-darkmode-border grid md:grid-cols-2 gap-6 text-sm text-text dark:text-darkmode-text">
+          <div>
+            <h2 class="text-base font-bold mb-2">1. Explicit Hardware &amp; Software Attribution</h2>
+            <p class="mb-2">
+              Organizations credited as the developing or maintaining organization on a published <strong>Hardware Guide</strong> or <strong>Software Guide</strong> entry (<code>org_slug</code>) receive an automatically cross-linked profile page here.
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-400 mb-0">
+              Software maintained by individuals is not inferred to belong to an employer or university unless institutional ownership is explicitly declared. Submit a <a href="{{ $newHardwareUrl }}" target="_blank" rel="noopener">Hardware</a> or <a href="{{ $newSoftwareUrl }}" target="_blank" rel="noopener">Software</a> entry to link your organization.
+            </p>
+          </div>
+          <div>
+            <h2 class="text-base font-bold mb-2">2. ONR Research Collaboration Network</h2>
+            <p class="mb-2">
+              Academic labs and consortia partnering with <strong>Open Neuromorphic Research (ONR)</strong> to build the open neuromorphic commons (open standards, taxonomy alignment, shared benchmarks, workshops, and open infrastructure) receive priority placement and highlighted cards at the top of this directory.
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-400 mb-0">
+              In return, partners maintain a reciprocal link or badge to Open Neuromorphic — ideally on their lab website, university press releases, or documentation site, and optionally in a GitHub README.
+              {{ if $collabPage }}
+                See what we offer and ask on the <a href="{{ $collabPage.RelPermalink }}">Collaboration Network guide</a>.
+              {{ else if $supportersPage }}
+                Learn how to join on our <a href="{{ $supportersPage.RelPermalink }}">Supporters &amp; Collaboration Network</a> page.
+              {{ end }}
+            </p>
+          </div>
+        </div>
+      </details>
+
+      {{/* Accessible Search & Filter Bar */}}
+      <search aria-label="Filter organizations and research labs" class="content-panel p-5 mb-8">
+        <form id="ecosystem-filter-form" method="get" action="{{ .RelPermalink }}">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-5">
+              <label for="ecosystem-search" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">
+                Search Companies, Labs, Chips, Tools, or Researchers
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "magnifying-glass" "class" "w-4 h-4") }}
+                </span>
+                <input
+                  id="ecosystem-search"
+                  name="q"
+                  type="search"
+                  class="form-input w-full !pl-9 !py-3 text-sm border border-border dark:border-darkmode-border dark:text-darkmode-text"
+                  placeholder="e.g. Innatera, SynSense, Heidelberg, FPGA, Event-Based, Loihi..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                />
+              </div>
+            </div>
+
+            <div class="md:col-span-3">
+              <label for="ecosystem-region" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">
+                Region
+              </label>
+              <select
+                id="ecosystem-region"
+                name="region"
+                class="form-select w-full rounded border border-border bg-theme-light text-dark text-sm py-3 pl-3.5 pr-10 focus:border-primary focus:ring-transparent dark:border-darkmode-border dark:bg-darkmode-theme-light dark:text-darkmode-text dark:focus:border-darkmode-primary"
+              >
+                <option value="all">All Regions</option>
+                {{ range $dir.regions }}
+                  <option value="{{ . }}">{{ . }}</option>
+                {{ end }}
+              </select>
+            </div>
+
+            <div class="md:col-span-4">
+              <label for="ecosystem-scope" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">
+                Contributions &amp; Entries
+              </label>
+              <select
+                id="ecosystem-scope"
+                name="scope"
+                class="form-select w-full rounded border border-border bg-theme-light text-dark text-sm py-3 pl-3.5 pr-10 focus:border-primary focus:ring-transparent dark:border-darkmode-border dark:bg-darkmode-theme-light dark:text-darkmode-text dark:focus:border-darkmode-primary"
+              >
+                <option value="all">All Organizations</option>
+                {{ if $hasPartners }}
+                  <option value="partners">ONR Research Partners ({{ $dir.stats.total_partners }})</option>
+                {{ end }}
+                {{ if $hasOpenHwOrgs }}
+                  <option value="open-hardware">Has Open Hardware ({{ $dir.stats.open_hardware_orgs_count }})</option>
+                {{ end }}
+                <option value="both">Both Hardware &amp; Software</option>
+                <option value="hardware">Has Hardware Entries</option>
+                <option value="software">Has Software Entries</option>
+              </select>
+            </div>
+          </div>
+
+          {{/* Organization Type Filter Pills */}}
+          <div class="mt-4 pt-4 border-t border-border dark:border-darkmode-border flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by organization type">
+              <button
+                type="button"
+                data-ecosystem-type="all"
+                aria-pressed="true"
+                class="ecosystem-type-btn cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-primary bg-primary text-white dark:border-darkmode-primary dark:bg-darkmode-primary dark:text-gray-950 transition-colors"
+              >
+                <span>All Types</span>
+                <span class="opacity-80">({{ $dir.stats.total_orgs }})</span>
+              </button>
+              {{ range $dir.org_types }}
+                <button
+                  type="button"
+                  data-ecosystem-type="{{ .id }}"
+                  aria-pressed="false"
+                  class="ecosystem-type-btn cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-body text-gray-700 hover:border-primary/60 hover:text-primary dark:border-darkmode-border dark:bg-darkmode-theme-dark dark:text-gray-200 dark:hover:border-darkmode-primary/60 dark:hover:text-darkmode-primary transition-colors"
+                >
+                  <span>{{ .label }}</span>
+                  <span class="opacity-70">({{ .count }})</span>
+                </button>
+              {{ end }}
+            </div>
+
+            <div class="flex items-center gap-3 text-xs text-gray-600 dark:text-gray-400">
+              <span id="ecosystem-count" role="status" aria-live="polite" aria-atomic="true">
+                Showing {{ $dir.stats.total_orgs }} of {{ $dir.stats.total_orgs }} organizations
+              </span>
+              <button
+                type="button"
+                id="ecosystem-reset"
+                class="hidden text-primary dark:text-darkmode-primary font-semibold hover:underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            </div>
+          </div>
+        </form>
+      </search>
+
+      {{ if gt $dir.stats.preview_partner_count 0 }}
+        <div class="mb-6 rounded-lg border border-amber-400/50 bg-amber-50/75 dark:border-amber-400/35 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+          <strong>Preview Notice:</strong> Partner cards with a dashed border and <strong>Preview</strong> badge are draft mockups prepared to share with prospective labs and consortia before formal confirmation and reciprocal linking. Confirmed ONR partners appear first with a solid highlight border.
+        </div>
+      {{ end }}
+
+      {{/* Organization Cards Grid */}}
+      <div id="ecosystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {{ range $dir.organizations }}
+          <article
+            class="ecosystem-card content-panel p-6 flex flex-col justify-between transition-shadow hover:shadow-xl {{ if and .is_partner .is_partner_preview }}ecosystem-partner-preview{{ else if .is_partner }}ecosystem-partner-active{{ end }}"
+            data-org-type="{{ .org_type }}"
+            data-region="{{ .region }}"
+            data-has-hardware="{{ gt .hardware_count 0 }}"
+            data-has-software="{{ gt .software_count 0 }}"
+            data-has-open-hardware="{{ .has_open_hardware }}"
+            data-is-partner="{{ .is_partner }}"
+            data-search="{{ .search_blob }}"
+          >
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                {{ if .is_partner }}
+                  <span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary text-white dark:bg-darkmode-primary dark:text-gray-950">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "award" "class" "w-3 h-3") }}
+                    <span>ONR Partner</span>
+                  </span>
+                {{ end }}
+                <span class="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-medium px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                  {{ .org_type_label }}
+                </span>
+                {{ if .has_open_hardware }}
+                  <span class="inline-flex items-center whitespace-nowrap shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full border border-sky-500/40 bg-sky-50 text-sky-800 dark:border-sky-400/40 dark:bg-sky-950/50 dark:text-sky-200">
+                    Open HW
+                  </span>
+                {{ end }}
+                {{ if .is_partner_preview }}
+                  <span class="inline-flex items-center whitespace-nowrap shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full border border-amber-500/50 bg-amber-100 text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/60 dark:text-amber-200">
+                    Preview
+                  </span>
+                {{ end }}
+              </div>
+
+              {{ $orgPermalink := .permalink }}
+              {{ $orgName := .name }}
+              {{ $orgSlug := .slug }}
+              <div class="flex items-center gap-3 mb-2">
+                {{ with .logo_resource }}
+                  {{ $thumb := .Fit "80x40 Lanczos" }}
+                  <a href="{{ $orgPermalink }}" class="shrink-0 bg-white rounded p-1.5 border border-border/50 flex items-center justify-center w-14 h-10" aria-hidden="true" tabindex="-1">
+                    <img src="{{ $thumb.RelPermalink }}" alt="" class="max-h-full max-w-full object-contain" />
+                  </a>
+                {{ end }}
+                <div class="min-w-0">
+                  <h2 class="text-xl font-bold text-dark dark:text-darkmode-dark leading-snug mb-0.5">
+                    <a href="{{ .permalink }}" class="!no-underline hover:!underline text-dark dark:text-darkmode-dark hover:text-primary dark:hover:text-darkmode-primary">
+                      {{ .name }}
+                    </a>
+                  </h2>
+                  {{ with .group }}
+                    <p class="text-sm font-medium text-primary dark:text-darkmode-primary leading-snug mb-0 line-clamp-1">
+                      {{ . }}
+                    </p>
+                  {{ end }}
+                </div>
+              </div>
+
+              {{ if or .city .country }}
+                <p class="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mb-3">
+                  {{ partial "icon.html" (dict "style" "solid" "name" "location-dot" "class" "w-3 h-3 shrink-0 opacity-75") }}
+                  <span>
+                    {{- if and .city .country (ne .city .country) -}}
+                      {{ .city }}, {{ .country }}
+                    {{- else -}}
+                      {{ .country | default .city }}
+                    {{- end -}}
+                  </span>
+                </p>
+              {{ end }}
+
+              <p class="text-sm text-text dark:text-darkmode-text leading-relaxed mb-3 line-clamp-2">
+                {{ .summary }}
+              </p>
+
+              {{ with .focus }}
+                {{ $focusTotal := len . }}
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">
+                  {{- delimit (first 2 .) " · " -}}
+                  {{- if gt $focusTotal 2 }}
+                    · <a href="{{ $orgPermalink }}" class="text-primary dark:text-darkmode-primary font-medium hover:underline">+{{ sub $focusTotal 2 }} more<span class="sr-only"> focus areas for {{ $orgName }}</span></a>
+                  {{- end -}}
+                </p>
+              {{ end }}
+
+              {{ $talkArticleTotal := add .events_count .blog_count }}
+              {{ if or (gt .contributors_count 0) (gt $talkArticleTotal 0) }}
+                <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                  {{ if gt .contributors_count 0 }}
+                    <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border/70 dark:border-darkmode-border">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "user-group" "class" "w-2.5 h-2.5 opacity-80") }}
+                      <span>{{ .contributors_count }} {{ cond (eq .contributors_count 1) "Researcher" "Researchers" }}</span>
+                    </span>
+                  {{ end }}
+                  {{ if gt $talkArticleTotal 0 }}
+                    <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-theme-light dark:bg-darkmode-theme-dark text-gray-600 dark:text-gray-300 border border-border/70 dark:border-darkmode-border">
+                      {{ partial "icon.html" (dict "style" "solid" "name" "chalkboard-user" "class" "w-2.5 h-2.5 opacity-80") }}
+                      <span>{{ $talkArticleTotal }} {{ cond (eq $talkArticleTotal 1) "Talk / Article" "Talks & Articles" }}</span>
+                    </span>
+                  {{ end }}
+                </div>
+              {{ end }}
+            </div>
+
+            <footer class="pt-3.5 border-t border-border dark:border-darkmode-border space-y-3">
+              {{ if and .is_partner (gt (len .commons_contributions) 0) }}
+                {{ $ccTotal := len .commons_contributions }}
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "share-nodes" "class" "w-3 h-3") }}
+                    <span>Developing the Commons</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    {{ range first 2 .commons_contributions }}
+                      <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-primary/10 text-primary dark:bg-darkmode-primary/15 dark:text-darkmode-primary">
+                        {{ . }}
+                      </span>
+                    {{ end }}
+                    {{ if gt $ccTotal 2 }}
+                      <a href="{{ $orgPermalink }}" class="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary !no-underline px-1.5 py-0.5">
+                        +{{ sub $ccTotal 2 }} more
+                      </a>
+                    {{ end }}
+                  </div>
+                </div>
+              {{ end }}
+
+              {{ if gt .hardware_count 0 }}
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-3 h-3") }}
+                    <span>Hardware ({{ .hardware_count }})</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    {{ range first 3 .hardware }}
+                      <a
+                        href="{{ .permalink }}"
+                        class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text border border-border dark:border-darkmode-border hover:border-primary dark:hover:border-darkmode-primary hover:text-primary dark:hover:text-darkmode-primary !no-underline transition-colors"
+                      >
+                        {{ .title }}
+                      </a>
+                    {{ end }}
+                    {{ if gt .hardware_count 3 }}
+                      <a href="{{ $orgPermalink }}" class="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary !no-underline px-1.5 py-0.5">
+                        +{{ sub .hardware_count 3 }} more
+                      </a>
+                    {{ end }}
+                  </div>
+                </div>
+              {{ end }}
+
+              {{ if gt .software_count 0 }}
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
+                    {{ partial "icon.html" (dict "style" "solid" "name" "code" "class" "w-3 h-3") }}
+                    <span>Software ({{ .software_count }})</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    {{ range first 3 .software }}
+                      <a
+                        href="{{ .permalink }}"
+                        class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-theme-light dark:bg-darkmode-theme-dark text-dark dark:text-darkmode-text border border-border dark:border-darkmode-border hover:border-primary dark:hover:border-darkmode-primary hover:text-primary dark:hover:text-darkmode-primary !no-underline transition-colors"
+                      >
+                        {{ .title }}
+                      </a>
+                    {{ end }}
+                    {{ if gt .software_count 3 }}
+                      <a href="{{ $orgPermalink }}" class="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary !no-underline px-1.5 py-0.5">
+                        +{{ sub .software_count 3 }} more
+                      </a>
+                    {{ end }}
+                  </div>
+                </div>
+              {{ end }}
+
+              <div class="pt-1 flex items-center justify-between gap-2">
+                <a
+                  href="{{ .permalink }}"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-darkmode-primary hover:underline"
+                >
+                  <span>Profile<span class="sr-only"> for {{ .name }}</span></span>
+                  {{ partial "icon.html" (dict "style" "solid" "name" "arrow-right" "class" "w-3 h-3") }}
+                </a>
+                {{ with .website }}
+                  <a
+                    href="{{ . }}"
+                    target="_blank"
+                    rel="noopener"
+                    data-track-surface="org_directory_card_site"
+                    data-track-project="{{ $orgSlug }}"
+                    class="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-darkmode-primary hover:underline"
+                  >
+                    <span>Website<span class="sr-only"> ({{ $orgName }})</span></span>
+                    {{ partial "icon.html" (dict "style" "solid" "name" "arrow-up-right-from-square" "class" "w-3 h-3") }}
+                  </a>
+                {{ end }}
+              </div>
+            </footer>
+          </article>
+        {{ end }}
+      </div>
+
+      {{/* Empty Filter State */}}
+      <div id="ecosystem-empty" class="hidden content-panel p-10 text-center mt-6">
+        <p class="text-lg font-semibold mb-2">No organizations match your current filters.</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Try clearing your search query or switching region/type filters.</p>
+        <button type="button" id="ecosystem-empty-reset" class="btn btn-primary btn-sm cursor-pointer">
+          Clear All Filters
+        </button>
+      </div>
+
+      {{/* Community Contribution CTA */}}
+      <div class="max-w-4xl mx-auto mt-14">
+        {{ partial "components/content-contribute-cta.html" (dict
+          "icon" "solid share-nodes"
+          "title" "Want Your Organization or Lab <span class=\"gradient-text\">Featured Here</span>?"
+          "description" "Link your organization by publishing a citable Hardware or Software Guide entry, or partner with the ONR Research Collaboration Network to co-develop the open neuromorphic commons."
+          "link" (cond (ne $collabPage nil) $collabPage.RelPermalink (cond (ne $supportersPage nil) $supportersPage.RelPermalink $newSoftwareUrl))
+          "link_text" "Explore Partnership & Contribution Paths"
+        ) }}
+      </div>
+
+      {{ partial "components/hub-context-banner.html" (dict "ctx" . "section" "organizations") }}
+    </div>
+  </section>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ partialCached "helpers/page-script.html" "js/ecosystem-directory.js" "js/ecosystem-directory.js" }}
+{{ end }}

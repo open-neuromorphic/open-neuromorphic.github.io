@@ -8,6 +8,7 @@
   "neuromorphic-software" "structured-markup/software.html"
   "neuromorphic-hardware" "structured-markup/hardware.html"
   "research-papers" "structured-markup/research-paper.html"
+  "ecosystem-organization" "structured-markup/organization.html"
 }}
 
 {{ if .IsHome }}
@@ -40,6 +41,10 @@
   {{ end }}
 {{ else if and .IsSection (eq .Section "neuromorphic-computing") (eq .Parent site.Home) }}
   {{ range (partial "structured-markup/neuromorphic-hub.html" .) }}
+    {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
+  {{ end }}
+{{ else if and .IsSection (eq .Type "ecosystem-organization") }}
+  {{ range (partial "structured-markup/organization-list.html" .) }}
     {{ if gt (len .) 0 }}{{ $jsonLDs = $jsonLDs | append . }}{{ end }}
   {{ end }}
 {{ else if and .IsSection (or (isset $eventsIndex.types_by_id .Type) (isset $eventsIndex.types_by_id .Section)) }}

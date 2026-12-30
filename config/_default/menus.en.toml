@@ -102,9 +102,20 @@ description = "Browse SNN frameworks, GPU simulators, compilers, benchmarks, and
 
 [[main]]
 parent = "directory"
+name = "Organizations & Labs"
+pageRef = "/neuromorphic-computing/organizations"
+weight = 3
+[main.params]
+slot = "primary"
+badge_key = "organizations"
+icon = "fas fa-share-nodes"
+description = "Explore neuromorphic chip companies, startups, university labs, institutes, and consortia."
+
+[[main]]
+parent = "directory"
 name = "Key Challenges Mission Board"
 pageRef = "/getting-involved/solving-neuromorphic-computings-key-challenges"
-weight = 3
+weight = 4
 [main.params]
 slot = "primary"
 badge_key = "issues"
@@ -281,6 +292,10 @@ weight = 5
 name = "ONM Initiatives"
 pageRef = "/neuromorphic-computing/initiatives"
 weight = 6
+[[footer_explore]]
+name = "Organizations & Labs"
+pageRef = "/neuromorphic-computing/organizations"
+weight = 7
 
 [[footer_community]]
 name = "Get Involved"

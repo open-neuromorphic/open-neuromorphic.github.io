@@ -1,4 +1,5 @@
 {{- $orgIdx := partialCached "logic/get-organization-index.html" . -}}
+{{- $ecoDir := partialCached "logic/get-ecosystem-directory.html" . -}}
 {{- $summaries := partialCached "logic/get-contributor-summaries.html" . -}}
 {{- $swIdx := partialCached "logic/get-software-index.html" . -}}
 {{- $hwIdx := partialCached "logic/get-sorted-hardware.html" . -}}
@@ -19,12 +20,31 @@
 
 {{- $organizations := slice -}}
 {{- range $orgIdx.all -}}
-  {{- $organizations = $organizations | append (dict
+  {{- $orgData := dict
     "id" (partial "helpers/entity-id.html" (dict "kind" "organization" "slug" .slug))
     "slug" .slug "name" .name "kind" (.kind | default "") "aliases" (.aliases | default slice)
     "website" (.website | default "") "linkedin" (.linkedin | default "")
     "twitter" (.twitter | default "") "wikipedia" (.wikipedia | default "")
-  ) -}}
+  -}}
+  {{- with index $ecoDir.by_slug .slug -}}
+    {{- $orgData = merge $orgData (dict
+      "url" .page.Permalink
+      "org_type" .org_type
+      "group" .group
+      "city" .city
+      "country" .country
+      "region" .region
+      "focus" .focus
+      "has_open_hardware" .has_open_hardware
+      "hardware_ids" .hardware_ids
+      "software_ids" .software_ids
+      "contributor_ids" .contributor_ids
+      "event_ids" .event_ids
+      "blog_ids" .blog_ids
+      "collaboration_partner" (and .is_partner (not .is_partner_preview))
+    ) -}}
+  {{- end -}}
+  {{- $organizations = $organizations | append $orgData -}}
 {{- end -}}
 
 {{- $contributors := slice -}}

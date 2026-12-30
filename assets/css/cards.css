@@ -322,4 +322,12 @@
   .journey-ribbon-cta {
     @apply mt-6;
   }
+
+  .ecosystem-partner-active {
+    @apply border-2 border-primary/80 dark:border-darkmode-primary/80;
+  }
+
+  .ecosystem-partner-preview {
+    @apply border-2 border-dashed border-amber-500/65 dark:border-amber-400/55;
+  }
 }

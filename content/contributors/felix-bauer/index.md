@@ -12,6 +12,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.com/citations?user=5eBGTEMAAAAJ&hl=de"
     title: "scholar"
+role: "Neuromorphic Engineer"
+affiliation: "SynSense"
+org_slug: "synsense"
 draft: false
 ---
 Felix Bauer is a neuromorphic engineer working on cutting-edge algorithms and chips at [SynSense](https://www.synsense.ai/). He co-authored the [Neuromorphic Intermediate Representation (NIR)](/workshops/neuromorphic-intermediate-representation/) and has published work on GPU-accelerated spiking neural networks via the [Sinabs](/neuromorphic-computing/software/snn-frameworks/sinabs/) simulator, neuromorphic control and brain-machine interfaces.

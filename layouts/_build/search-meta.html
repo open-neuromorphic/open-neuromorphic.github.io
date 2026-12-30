@@ -12,6 +12,17 @@
   {{- with .Params.affiliation -}}{{- $metaParts = $metaParts | append . -}}{{- end -}}
   {{- $prefix := delimit $metaParts " · " -}}
   {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $prefix $desc) $prefix -}}
+{{- else if eq .Type "ecosystem-organization" -}}
+  {{- $orgParts := slice -}}
+  {{- with .Params.group -}}{{- $orgParts = $orgParts | append . -}}{{- end -}}
+  {{- $loc := slice -}}
+  {{- with .Params.city -}}{{- $loc = $loc | append . -}}{{- end -}}
+  {{- with .Params.country -}}{{- $loc = $loc | append . -}}{{- end -}}
+  {{- if gt (len $loc) 0 -}}{{- $orgParts = $orgParts | append (delimit $loc ", ") -}}{{- end -}}
+  {{- if gt (len $orgParts) 0 -}}
+    {{- $prefix := delimit $orgParts " · " -}}
+    {{- $desc = cond (ne ($desc | default "") "") (printf "%s — %s" $prefix $desc) $prefix -}}
+  {{- end -}}
 {{- end -}}
 
 {{- $meta := dict "title" .Title "label" $label -}}

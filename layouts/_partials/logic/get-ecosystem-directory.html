@@ -1,0 +1,477 @@
+{{- /* INPUT CONTRACT
+. (any) — site-wide cached index of ecosystem-organization pages cross-linked to Hardware, Software, Contributors, Events, Blog, and canonical data/organizations.toml metadata
+OUTPUT: dict — by_slug, organizations, partners, org_types, regions, stats
+*/ -}}
+{{- $orgIdx := partialCached "logic/get-organization-index.html" . -}}
+{{- $swIdx := partialCached "logic/get-software-index.html" . -}}
+{{- $eventsIdx := partialCached "logic/get-events.html" . -}}
+{{- $blogPosts := partialCached "logic/get-blog-posts.html" . -}}
+
+{{- $typeDefs := slice
+  (dict "id" "academic-lab" "label" "University Lab")
+  (dict "id" "research-institute" "label" "Research Institute")
+  (dict "id" "startup" "label" "Startup")
+  (dict "id" "enterprise" "label" "Enterprise R&D")
+  (dict "id" "consortium" "label" "Open Consortium")
+-}}
+{{- $partnerRoleLabels := dict
+  "consortium" "Partner Consortium"
+  "academic-lab" "Partner Academic Lab"
+  "research-institute" "Partner Research Institute"
+  "open-initiative" "Partner Initiative"
+-}}
+{{- $typeLabelMap := dict -}}
+{{- range $typeDefs -}}
+  {{- $typeLabelMap = merge $typeLabelMap (dict .id .label) -}}
+{{- end -}}
+
+{{- $orgAliasToDir := dict
+  "stanford" "stanford-university"
+  "technische-universitat-dresden" "tu-dresden"
+  "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences" "casia"
+  "neural-adaptive-computing-laboratory-nac-lab" "nac-lab"
+  "electronic-visions-group" "heidelberg-university"
+  "university-of-tennessee" "university-of-tennessee-knoxville"
+-}}
+{{- $dirToAliases := dict
+  "stanford-university" (slice "stanford")
+  "tu-dresden" (slice "technische-universitat-dresden")
+  "casia" (slice "brain-inspired-cognitive-intelligence-lab-institute-of-automation-chinese-academy-of-sciences")
+  "nac-lab" (slice "neural-adaptive-computing-laboratory-nac-lab")
+  "heidelberg-university" (slice "electronic-visions-group")
+  "university-of-tennessee-knoxville" (slice "university-of-tennessee")
+-}}
+
+{{- $s := newScratch -}}
+
+{{- range $page := site.RegularPages -}}
+  {{- if eq $page.Type "neuromorphic-hardware" -}}
+    {{- $rawSlug := strings.TrimSpace (string ($page.Params.org_slug | default "")) -}}
+    {{- if and (not $rawSlug) $page.Params.organization (reflect.IsMap $page.Params.organization) -}}
+      {{- with $page.Params.organization.org_slug -}}{{- $rawSlug = strings.TrimSpace (string .) -}}{{- end -}}
+    {{- end -}}
+    {{- if $rawSlug -}}
+      {{- $dirSlug := index $orgAliasToDir $rawSlug | default $rawSlug -}}
+      {{- $cur := index ($s.Get "hwByOrg" | default dict) $dirSlug | default slice -}}
+      {{- $s.SetInMap "hwByOrg" $dirSlug ($cur | append $page) -}}
+    {{- end -}}
+  {{- else if eq $page.Type "neuromorphic-software" -}}
+    {{- $rawSlug := strings.TrimSpace (string ($page.Params.org_slug | default "")) -}}
+    {{- if $rawSlug -}}
+      {{- $dirSlug := index $orgAliasToDir $rawSlug | default $rawSlug -}}
+      {{- $cur := index ($s.Get "swByOrg" | default dict) $dirSlug | default slice -}}
+      {{- $s.SetInMap "swByOrg" $dirSlug ($cur | append $page) -}}
+    {{- end -}}
+  {{- else if eq $page.Type "contributors" -}}
+    {{- $rawSlug := strings.TrimSpace (string ($page.Params.org_slug | default "")) -}}
+    {{- if $rawSlug -}}
+      {{- $dirSlug := index $orgAliasToDir $rawSlug | default $rawSlug -}}
+      {{- $cur := index ($s.Get "contribByOrg" | default dict) $dirSlug | default slice -}}
+      {{- $s.SetInMap "contribByOrg" $dirSlug ($cur | append $page) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hwByOrg := $s.Get "hwByOrg" | default dict -}}
+{{- $swByOrg := $s.Get "swByOrg" | default dict -}}
+{{- $contribByOrg := $s.Get "contribByOrg" | default dict -}}
+
+{{- range $ev := (sort $eventsIdx.all "Date" "desc") -}}
+  {{- if not $ev.Params.noindex -}}
+    {{- $evId := partial "helpers/entity-id.html" (dict "kind" "event" "page" $ev) -}}
+    {{- $evTypeMeta := index $eventsIdx.by_permalink $ev.RelPermalink | default dict -}}
+    {{- $evDate := cond (and $ev.Date (not $ev.Date.IsZero)) ($ev.Date.Format "2006-01-02") "" -}}
+    {{- $evRec := dict
+      "page" $ev
+      "id" $evId
+      "title" $ev.Title
+      "permalink" $ev.RelPermalink
+      "date" $evDate
+      "label" ($evTypeMeta.singular_label | default "Event")
+    -}}
+    {{- range (partial "helpers/to-slice.html" $ev.Params.hardware_tags) -}}
+      {{- $t := string . -}}
+      {{- $cur := index ($s.Get "evByHw" | default dict) $t | default slice -}}
+      {{- $s.SetInMap "evByHw" $t ($cur | append $evRec) -}}
+    {{- end -}}
+    {{- range (partial "helpers/to-slice.html" $ev.Params.software_tags) -}}
+      {{- $t := string . -}}
+      {{- $cur := index ($s.Get "evBySw" | default dict) $t | default slice -}}
+      {{- $s.SetInMap "evBySw" $t ($cur | append $evRec) -}}
+    {{- end -}}
+    {{- $evPeople := slice -}}
+    {{- range (partial "helpers/to-slice.html" $ev.Params.author) -}}
+      {{- $c := partial "helpers/resolve-contributor.html" . -}}
+      {{- if $c.slug -}}{{- $evPeople = $evPeople | append $c.slug -}}{{- end -}}
+    {{- end -}}
+    {{- range (partial "helpers/get-event-hosts.html" $ev) -}}
+      {{- $c := partial "helpers/resolve-contributor.html" . -}}
+      {{- if $c.slug -}}{{- $evPeople = $evPeople | append $c.slug -}}{{- end -}}
+    {{- end -}}
+    {{- range (uniq $evPeople) -}}
+      {{- $cur := index ($s.Get "evByPerson" | default dict) . | default slice -}}
+      {{- $s.SetInMap "evByPerson" . ($cur | append $evRec) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $post := $blogPosts -}}
+  {{- if not $post.Params.noindex -}}
+    {{- $postId := partial "helpers/entity-id.html" (dict "kind" "blog" "page" $post) -}}
+    {{- $postDate := cond (and $post.Date (not $post.Date.IsZero)) ($post.Date.Format "2006-01-02") "" -}}
+    {{- $postRec := dict
+      "page" $post
+      "id" $postId
+      "title" $post.Title
+      "permalink" $post.RelPermalink
+      "date" $postDate
+      "label" "Blog Post"
+    -}}
+    {{- range (partial "helpers/to-slice.html" $post.Params.hardware_tags) -}}
+      {{- $t := string . -}}
+      {{- $cur := index ($s.Get "blogByHw" | default dict) $t | default slice -}}
+      {{- $s.SetInMap "blogByHw" $t ($cur | append $postRec) -}}
+    {{- end -}}
+    {{- range (partial "helpers/to-slice.html" $post.Params.software_tags) -}}
+      {{- $t := string . -}}
+      {{- $cur := index ($s.Get "blogBySw" | default dict) $t | default slice -}}
+      {{- $s.SetInMap "blogBySw" $t ($cur | append $postRec) -}}
+    {{- end -}}
+    {{- range (partial "helpers/to-slice.html" $post.Params.author) -}}
+      {{- $c := partial "helpers/resolve-contributor.html" . -}}
+      {{- if $c.slug -}}
+        {{- $cur := index ($s.Get "blogByPerson" | default dict) $c.slug | default slice -}}
+        {{- $s.SetInMap "blogByPerson" $c.slug ($cur | append $postRec) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $evByHw := $s.Get "evByHw" | default dict -}}
+{{- $evBySw := $s.Get "evBySw" | default dict -}}
+{{- $evByPerson := $s.Get "evByPerson" | default dict -}}
+{{- $blogByHw := $s.Get "blogByHw" | default dict -}}
+{{- $blogBySw := $s.Get "blogBySw" | default dict -}}
+{{- $blogByPerson := $s.Get "blogByPerson" | default dict -}}
+
+{{- $resolvedOrgs := slice -}}
+{{- $resolvedPartners := slice -}}
+{{- $bySlug := dict -}}
+{{- $seenRegions := dict -}}
+{{- $seenHw := dict -}}
+{{- $seenSw := dict -}}
+{{- $typeCounts := dict -}}
+{{- $partnerConsortiaCount := 0 -}}
+{{- $partnerLabsCount := 0 -}}
+{{- $openHwOrgsCount := 0 -}}
+
+{{- range $orgPage := where site.RegularPages "Type" "ecosystem-organization" -}}
+  {{- $slug := partial "helpers/page-slug.html" $orgPage -}}
+  {{- $canon := index $orgIdx.by_slug $slug | default dict -}}
+  {{- $canonId := partial "helpers/entity-id.html" (dict "kind" "organization" "slug" $slug) -}}
+  {{- $orgKind := $canon.kind | default "" -}}
+  {{- $aliases := $canon.aliases | default slice -}}
+  {{- $linkedin := $canon.linkedin | default "" -}}
+  {{- $twitter := $canon.twitter | default "" -}}
+  {{- $wikipedia := $canon.wikipedia | default "" -}}
+  {{- $sameAs := slice -}}
+  {{- range (slice $linkedin $twitter $wikipedia) -}}
+    {{- if . -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+  {{- end -}}
+
+  {{- $hwRaw := index $hwByOrg $slug | default slice -}}
+  {{- $swRaw := index $swByOrg $slug | default slice -}}
+  {{- $contribRaw := index $contribByOrg $slug | default slice -}}
+
+  {{- $hwList := slice -}}
+  {{- $hwIds := slice -}}
+  {{- $hasOpenHw := false -}}
+  {{- range (sort $hwRaw "Title" "asc") -}}
+    {{- $hwSlug := partial "helpers/page-slug.html" . -}}
+    {{- $hwId := partial "helpers/entity-id.html" (dict "kind" "hardware" "page" .) -}}
+    {{- $prod := .Params.product | default dict -}}
+    {{- $isOpenHw := eq $prod.open_hardware true -}}
+    {{- if $isOpenHw -}}{{- $hasOpenHw = true -}}{{- end -}}
+    {{- $hwList = $hwList | append (dict
+      "page" .
+      "id" $hwId
+      "slug" $hwSlug
+      "title" (.Params.product_name | default .Title)
+      "permalink" .RelPermalink
+      "open_hardware" $isOpenHw
+      "chip_type" ($prod.chip_type | default "")
+      "realization" ($prod.realization | default "")
+      "release_year" ($prod.release_year | default "")
+    ) -}}
+    {{- $hwIds = $hwIds | append $hwId -}}
+    {{- $seenHw = merge $seenHw (dict $hwSlug true) -}}
+  {{- end -}}
+
+  {{- $swList := slice -}}
+  {{- $swIds := slice -}}
+  {{- range (sort $swRaw "Title" "asc") -}}
+    {{- $swSlug := partial "helpers/page-slug.html" . -}}
+    {{- $swId := partial "helpers/entity-id.html" (dict "kind" "software" "page" .) -}}
+    {{- $swEntry := index $swIdx.by_permalink .RelPermalink | default dict -}}
+    {{- $swList = $swList | append (dict
+      "page" .
+      "id" $swId
+      "slug" $swSlug
+      "title" .Title
+      "permalink" .RelPermalink
+      "stars" (int ($swEntry.stars | default 0))
+      "license" (.Params.license | default "")
+      "language" (.Params.language | default "")
+      "repo_url" ($swEntry.repo_url | default (.Params.source_code | default ""))
+    ) -}}
+    {{- $swIds = $swIds | append $swId -}}
+    {{- $seenSw = merge $seenSw (dict $swSlug true) -}}
+  {{- end -}}
+
+  {{- $contribList := slice -}}
+  {{- $contribIds := slice -}}
+  {{- range (sort $contribRaw "Title" "asc") -}}
+    {{- $cSlug := partial "helpers/page-slug.html" . -}}
+    {{- $cId := partial "helpers/entity-id.html" (dict "kind" "person" "page" .) -}}
+    {{- $contribList = $contribList | append (dict
+      "page" .
+      "id" $cId
+      "slug" $cSlug
+      "name" .Title
+      "role" (.Params.role | default "")
+      "permalink" .RelPermalink
+    ) -}}
+    {{- $contribIds = $contribIds | append $cId -}}
+  {{- end -}}
+
+  {{- $evSeen := dict -}}
+  {{- $evList := slice -}}
+  {{- $evIds := slice -}}
+  {{- range $hwList -}}
+    {{- range (index $evByHw .slug | default slice) -}}
+      {{- if not (index $evSeen .id) -}}
+        {{- $evSeen = merge $evSeen (dict .id true) -}}
+        {{- $evList = $evList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $swList -}}
+    {{- range (index $evBySw .slug | default slice) -}}
+      {{- if not (index $evSeen .id) -}}
+        {{- $evSeen = merge $evSeen (dict .id true) -}}
+        {{- $evList = $evList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $contribList -}}
+    {{- range (index $evByPerson .slug | default slice) -}}
+      {{- if not (index $evSeen .id) -}}
+        {{- $evSeen = merge $evSeen (dict .id true) -}}
+        {{- $evList = $evList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $evList = sort $evList "date" "desc" -}}
+  {{- range $evList -}}{{- $evIds = $evIds | append .id -}}{{- end -}}
+
+  {{- $blogSeen := dict -}}
+  {{- $blogList := slice -}}
+  {{- $blogIds := slice -}}
+  {{- range $hwList -}}
+    {{- range (index $blogByHw .slug | default slice) -}}
+      {{- if not (index $blogSeen .id) -}}
+        {{- $blogSeen = merge $blogSeen (dict .id true) -}}
+        {{- $blogList = $blogList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $swList -}}
+    {{- range (index $blogBySw .slug | default slice) -}}
+      {{- if not (index $blogSeen .id) -}}
+        {{- $blogSeen = merge $blogSeen (dict .id true) -}}
+        {{- $blogList = $blogList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $contribList -}}
+    {{- range (index $blogByPerson .slug | default slice) -}}
+      {{- if not (index $blogSeen .id) -}}
+        {{- $blogSeen = merge $blogSeen (dict .id true) -}}
+        {{- $blogList = $blogList | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $blogList = sort $blogList "date" "desc" -}}
+  {{- range $blogList -}}{{- $blogIds = $blogIds | append .id -}}{{- end -}}
+
+  {{- $totalLinked := add (len $hwList) (len $swList) -}}
+  {{- $orgType := $orgPage.Params.org_type | default "academic-lab" -}}
+  {{- $typeLabel := index $typeLabelMap $orgType | default $orgType -}}
+  {{- $region := $orgPage.Params.region | default "Global" -}}
+  {{- $city := $orgPage.Params.city | default "" -}}
+  {{- $country := $orgPage.Params.country | default "" -}}
+  {{- $group := $orgPage.Params.group | default "" -}}
+  {{- $website := $orgPage.Params.website | default ($canon.website | default "") -}}
+  {{- $focus := $orgPage.Params.focus | default slice -}}
+  {{- $summary := $orgPage.Description | default $orgPage.Summary -}}
+
+  {{- $logoRes := "" -}}
+  {{- if $orgPage.Params.logo -}}
+    {{- with $orgPage.Resources.GetMatch $orgPage.Params.logo -}}{{- $logoRes = . -}}{{- end -}}
+  {{- end -}}
+
+  {{- $isPartner := false -}}
+  {{- $partnerStatus := "active" -}}
+  {{- $isPartnerPreview := false -}}
+  {{- $previewNote := "" -}}
+  {{- $partnerRole := "" -}}
+  {{- $partnerRoleLabel := "ONR Research Partner" -}}
+  {{- $partnerSince := "" -}}
+  {{- $reciprocalUrl := "" -}}
+  {{- $commonsContributions := slice -}}
+  {{- $partnerHighlight := "" -}}
+  {{- with $orgPage.Params.collaboration_network -}}
+    {{- if .enabled -}}
+      {{- $isPartner = true -}}
+      {{- $partnerStatus = .status | default "active" -}}
+      {{- $isPartnerPreview = eq $partnerStatus "preview" -}}
+      {{- $previewNote = .preview_note | default "" -}}
+      {{- $partnerRole = .role | default $orgType -}}
+      {{- $partnerRoleLabel = index $partnerRoleLabels $partnerRole | default "ONR Research Partner" -}}
+      {{- $partnerSince = .since | default "" -}}
+      {{- $reciprocalUrl = .reciprocal_url | default "" -}}
+      {{- $commonsContributions = .commons_contributions | default slice -}}
+      {{- $partnerHighlight = .highlight | default $summary -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $priorityRank := 0 -}}
+  {{- if $isPartner -}}
+    {{- if $isPartnerPreview -}}{{- $priorityRank = 1 -}}{{- else -}}{{- $priorityRank = 2 -}}{{- end -}}
+  {{- end -}}
+
+  {{- $searchParts := slice $orgPage.Title $group $city $country $region $typeLabel $summary -}}
+  {{- range $aliases -}}{{- $searchParts = $searchParts | append . -}}{{- end -}}
+  {{- if $hasOpenHw -}}{{- $searchParts = $searchParts | append "open hardware open-hardware rtl" -}}{{- end -}}
+  {{- if $isPartner -}}
+    {{- $searchParts = $searchParts | append "onr research collaboration network partner commons" $partnerRoleLabel $partnerHighlight -}}
+    {{- range $commonsContributions -}}{{- $searchParts = $searchParts | append . -}}{{- end -}}
+  {{- end -}}
+  {{- range $focus -}}{{- $searchParts = $searchParts | append . -}}{{- end -}}
+  {{- range $hwList -}}{{- $searchParts = $searchParts | append .title -}}{{- end -}}
+  {{- range $swList -}}{{- $searchParts = $searchParts | append .title -}}{{- end -}}
+  {{- range $contribList -}}{{- $searchParts = $searchParts | append .name -}}{{- end -}}
+
+  {{- $entry := dict
+    "page" $orgPage
+    "canonical_id" $canonId
+    "slug" $slug
+    "name" $orgPage.Title
+    "kind" $orgKind
+    "aliases" $aliases
+    "permalink" $orgPage.RelPermalink
+    "group" $group
+    "org_type" $orgType
+    "org_type_label" $typeLabel
+    "city" $city
+    "country" $country
+    "region" $region
+    "website" $website
+    "linkedin" $linkedin
+    "twitter" $twitter
+    "wikipedia" $wikipedia
+    "same_as" $sameAs
+    "logo_resource" $logoRes
+    "focus" $focus
+    "summary" $summary
+    "hardware" $hwList
+    "hardware_ids" $hwIds
+    "software" $swList
+    "software_ids" $swIds
+    "contributors" $contribList
+    "contributor_ids" $contribIds
+    "events" $evList
+    "event_ids" $evIds
+    "blog_posts" $blogList
+    "blog_ids" $blogIds
+    "hardware_count" (len $hwList)
+    "software_count" (len $swList)
+    "contributors_count" (len $contribList)
+    "events_count" (len $evList)
+    "blog_count" (len $blogList)
+    "has_open_hardware" $hasOpenHw
+    "total_linked" $totalLinked
+    "is_partner" $isPartner
+    "partner_status" $partnerStatus
+    "is_partner_preview" $isPartnerPreview
+    "preview_note" $previewNote
+    "partner_role" $partnerRole
+    "partner_role_label" $partnerRoleLabel
+    "partner_since" $partnerSince
+    "reciprocal_url" $reciprocalUrl
+    "commons_contributions" $commonsContributions
+    "partner_highlight" $partnerHighlight
+    "priority_rank" $priorityRank
+    "search_blob" (lower (delimit $searchParts " "))
+  -}}
+
+  {{- $bySlug = merge $bySlug (dict $slug $entry) -}}
+  {{- range (index $dirToAliases $slug | default slice) -}}
+    {{- $bySlug = merge $bySlug (dict . $entry) -}}
+  {{- end -}}
+
+  {{- if or (gt $totalLinked 0) $isPartner -}}
+    {{- $seenRegions = merge $seenRegions (dict $region true) -}}
+    {{- $curTypeCount := index $typeCounts $orgType | default 0 -}}
+    {{- $typeCounts = merge $typeCounts (dict $orgType (add $curTypeCount 1)) -}}
+    {{- if $hasOpenHw -}}{{- $openHwOrgsCount = add $openHwOrgsCount 1 -}}{{- end -}}
+    {{- $resolvedOrgs = $resolvedOrgs | append $entry -}}
+    {{- if $isPartner -}}
+      {{- $resolvedPartners = $resolvedPartners | append $entry -}}
+      {{- if eq $partnerRole "consortium" -}}
+        {{- $partnerConsortiaCount = add $partnerConsortiaCount 1 -}}
+      {{- else -}}
+        {{- $partnerLabsCount = add $partnerLabsCount 1 -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sortedByName := sort $resolvedOrgs "name" "asc" -}}
+{{- $sortedByLinked := sort $sortedByName "total_linked" "desc" -}}
+{{- $sortedOrgs := sort $sortedByLinked "priority_rank" "desc" -}}
+{{- $sortedPartners := sort (sort (sort $resolvedPartners "name" "asc") "total_linked" "desc") "priority_rank" "desc" -}}
+{{- $previewPartnerCount := len (where $resolvedPartners "is_partner_preview" true) -}}
+
+{{- $regions := slice -}}
+{{- range $r, $_ := $seenRegions -}}
+  {{- $regions = $regions | append $r -}}
+{{- end -}}
+{{- $regions = sort $regions -}}
+
+{{- $orgTypesWithCounts := slice -}}
+{{- range $typeDefs -}}
+  {{- $c := index $typeCounts .id | default 0 -}}
+  {{- if gt $c 0 -}}
+    {{- $orgTypesWithCounts = $orgTypesWithCounts | append (dict "id" .id "label" .label "count" $c) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "by_slug" $bySlug
+  "organizations" $sortedOrgs
+  "partners" $sortedPartners
+  "org_types" $orgTypesWithCounts
+  "regions" $regions
+  "stats" (dict
+    "total_orgs" (len $sortedOrgs)
+    "total_partners" (len $sortedPartners)
+    "preview_partner_count" $previewPartnerCount
+    "partner_consortia_count" $partnerConsortiaCount
+    "partner_labs_count" $partnerLabsCount
+    "total_hardware_linked" (len $seenHw)
+    "total_software_linked" (len $seenSw)
+    "open_hardware_orgs_count" $openHwOrgsCount
+    "region_count" (len $regions)
+    "by_type_counts" $typeCounts
+  )
+) -}}

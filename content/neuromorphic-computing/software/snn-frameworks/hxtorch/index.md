@@ -1,6 +1,6 @@
 ---
 title: hxtorch
-org_slug: "electronic-visions-group"
+org_slug: "heidelberg-university"
 description: >-
   Training spiking neural networks with BrainScaleS-2 hardware-in-the-loop
   support based on PyTorch.

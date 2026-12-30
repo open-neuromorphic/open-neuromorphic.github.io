@@ -11,6 +11,9 @@ social:
   - icon: "fa-solid fa-graduation-cap"
     link: "https://scholar.google.es/citations?hl=es&user=4EZ5RMoAAAAJ"
     title: "scholar"
+role: "Senior Researcher"
+affiliation: "CTTC"
+org_slug: "cttc"
 draft: false
 ---
 

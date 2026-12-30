@@ -117,6 +117,7 @@ async function auditContentFiles({
   const validHwAvailability = new Set((schema.enums && schema.enums.hardware_availability) || []);
   const validHwOpenness = new Set((schema.enums && schema.enums.hardware_openness) || []);
   const validHwRealization = new Set((schema.enums && schema.enums.hardware_realization) || []);
+  const validEcoOrgTypes = new Set((schema.enums && schema.enums.ecosystem_org_types) || []);
   const deprecatedKeys = (schema.deprecated_keys || []).map((d) => [d.key, d.replacement]);
   const eventTypes = await loadEventTypes(root);
   const indexCache = new Map();
@@ -199,6 +200,26 @@ async function auditContentFiles({
 
     const rawType = fm.type ? String(fm.type).trim() : null;
     const effectiveType = rawType || (await getCascadedType(mdPath, contentDir, indexCache));
+
+    if (effectiveType === 'ecosystem-organization' && fileName !== '_index.md') {
+      const slug = path.basename(path.dirname(mdPath));
+      if (fileName !== 'index.md') {
+        taxonomyErrors.push([rel, 'ecosystem-organization entries must be leaf bundles (<slug>/index.md)']);
+      } else if (!orgSlugs.has(slug)) {
+        taxonomyErrors.push([rel, `directory organization slug ${JSON.stringify(slug)} missing from data/organizations.toml`]);
+      }
+      if (!fm.org_type || !validEcoOrgTypes.has(String(fm.org_type).trim())) {
+        taxonomyErrors.push([rel, `invalid or missing org_type ${JSON.stringify(fm.org_type)}`]);
+      }
+      if (
+        fm.collaboration_network &&
+        fm.collaboration_network.enabled === true &&
+        String(fm.collaboration_network.status || '').trim() === 'preview' &&
+        !String(fm.collaboration_network.preview_note || '').trim()
+      ) {
+        taxonomyErrors.push([rel, 'collaboration_network preview entries require a non-empty preview_note']);
+      }
+    }
 
     if (effectiveType === 'initiatives' && fileName !== '_index.md') {
       if (fileName !== 'index.md') {

@@ -1,5 +1,6 @@
 ---
 title: Sinabs
+org_slug: "synsense"
 description: >-
   PyTorch-based DL library for SNNs, focusing on simplicity, fast training,
   extendability, and vision models.

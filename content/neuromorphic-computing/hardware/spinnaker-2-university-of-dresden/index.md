@@ -1,6 +1,6 @@
 ---
 description: "SpiNNaker2 neuromorphic system specs: 152 ARM cores, 152k neurons, 152M synapses in 22nm FDSOI (~2-5 W), PyNN/NEST support, and SpiNNcloud access."
-org_slug: technische-universitat-dresden
+org_slug: tu-dresden
 image: spinnaker.jpg
 organization:
   org_logo: tu-dresden.png

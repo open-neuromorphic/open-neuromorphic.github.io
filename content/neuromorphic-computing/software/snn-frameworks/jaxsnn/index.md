@@ -1,6 +1,6 @@
 ---
 title: jaxsnn
-org_slug: "electronic-visions-group"
+org_slug: "heidelberg-university"
 description: >-
   Event-based training of spiking neural networks with support for BrainScaleS-2
   hardware-in-the-loop based on JAX.
