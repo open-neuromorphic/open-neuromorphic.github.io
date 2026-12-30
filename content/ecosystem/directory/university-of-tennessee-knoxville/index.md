@@ -1,5 +1,5 @@
 ---
-title: "University of Tennessee"
+title: "University of Tennessee, Knoxville"
 group: "TENNLab Neuromorphic Computing Research Group"
 org_type: "academic-lab"
 city: "Knoxville, TN"

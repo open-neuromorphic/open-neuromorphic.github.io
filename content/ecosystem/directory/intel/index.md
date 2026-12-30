@@ -11,8 +11,8 @@ focus:
   - "Many-Core Digital Hardware"
   - "On-Chip Learning"
   - "Open Software Frameworks"
-description: "Developer of the Loihi and Loihi 2 research processors, the Intel Neuromorphic Research Community (INRC), and the open-source Lava framework."
+description: "Developer of the Loihi and Loihi 2 research processors, the Intel Neuromorphic Research Community (INRC), and the Lava framework (archived May 2026)."
 draft: false
 ---
 
-Intel's Neuromorphic Computing Lab develops the Loihi and Loihi 2 digital spiking research processors and the open-source Lava software framework, collaborating with academic and industry partners through the Intel Neuromorphic Research Community (INRC).
+Intel's Neuromorphic Computing Lab developed the Loihi and Loihi 2 digital spiking research processors and the open-source Lava software framework (archived as read-only in May 2026), collaborating with academic and industry partners through the Intel Neuromorphic Research Community (INRC).
