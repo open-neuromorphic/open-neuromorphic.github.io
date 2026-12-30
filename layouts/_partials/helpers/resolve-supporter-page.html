@@ -45,14 +45,23 @@ OUTPUT: dict — page (Page|nil), url (string), is_external (bool), name (string
 {{- if $page -}}
   {{- $url = $page.RelPermalink -}}
 {{- else -}}
-  {{- if and $warn $slug -}}
-    {{- warnf "supporter-card: could not resolve software slug %q for supporter %q" $slug $resolvedName -}}
+  {{- $ecoOrg := dict -}}
+  {{- if $orgSlug -}}
+    {{- $ecoOrg = partial "helpers/resolve-ecosystem-org.html" $orgSlug -}}
   {{- end -}}
-  {{- $targetWebsite := $website | default ($org.website | default "") -}}
-  {{- if $targetWebsite -}}
-    {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $targetWebsite) -}}
-    {{- $url = $resolved.url -}}
-    {{- $isExternal = $resolved.is_external -}}
+  {{- if $ecoOrg.found -}}
+    {{- $url = $ecoOrg.permalink -}}
+    {{- $isExternal = false -}}
+  {{- else -}}
+    {{- if and $warn $slug -}}
+      {{- warnf "supporter-card: could not resolve software slug %q for supporter %q" $slug $resolvedName -}}
+    {{- end -}}
+    {{- $targetWebsite := $website | default ($org.website | default "") -}}
+    {{- if $targetWebsite -}}
+      {{- $resolved := partial "helpers/resolve-link.html" (dict "url" $targetWebsite) -}}
+      {{- $url = $resolved.url -}}
+      {{- $isExternal = $resolved.is_external -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
