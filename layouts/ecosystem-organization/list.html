@@ -19,16 +19,25 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 {{ if $hasPartners }}md:grid-cols-3 lg:grid-cols-5{{ else }}lg:grid-cols-4{{ end }} gap-4 mb-8">
+      {{ $showPartnersKpi := ge $dir.stats.total_partners 3 }}
+      {{ $showOpenHwKpi := and (not $showPartnersKpi) $hasOpenHwOrgs }}
+      <div class="grid grid-cols-2 {{ if or $showPartnersKpi $showOpenHwKpi }}md:grid-cols-3 lg:grid-cols-5{{ else }}lg:grid-cols-4{{ end }} gap-4 mb-8">
         <div class="content-panel p-4 text-center">
           <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_orgs }}</div>
           <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Companies &amp; Labs</div>
         </div>
-        {{ if $hasPartners }}
+        {{ if $showPartnersKpi }}
           <div class="content-panel p-4 text-center border border-primary/60 dark:border-darkmode-primary/65">
             <div class="text-3xl font-extrabold text-primary dark:text-darkmode-primary">{{ $dir.stats.total_partners }}</div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
               <a href="?scope=partners#ecosystem-grid" class="hover:underline">ONR Research Partners</a>
+            </div>
+          </div>
+        {{ else if $showOpenHwKpi }}
+          <div class="content-panel p-4 text-center border border-sky-500/45 dark:border-sky-400/50">
+            <div class="text-3xl font-extrabold text-sky-700 dark:text-sky-300">{{ $dir.stats.open_hardware_orgs_count }}</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <a href="?scope=open-hardware#ecosystem-grid" class="hover:underline">Open-Hardware Orgs</a>
             </div>
           </div>
         {{ end }}
