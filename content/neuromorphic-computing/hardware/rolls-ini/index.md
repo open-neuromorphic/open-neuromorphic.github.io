@@ -1,5 +1,5 @@
 ---
-description: 'Learn about INI''s neuromorphic hardware: ROLLS'
+description: "ROLLS (INI) mixed-signal neuromorphic chip specs: 256 silicon neurons, 128k plastic synapses (~5 mW), on-chip learning rules, retired academic prototype."
 org_slug: institute-of-neuroinformatics
 image: rolls.jpg
 organization:

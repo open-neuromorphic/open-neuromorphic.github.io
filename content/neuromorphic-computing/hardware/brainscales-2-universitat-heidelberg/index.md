@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Heidelberg University''s neuromorphic hardware: BrainScaleS-2'
+description: "Heidelberg BrainScaleS-2 mixed-signal ASIC specs: 512 accelerated neurons, 131k plastic synapses, ~1 W, PyNN/hxtorch/jaxsnn SDKs, and free EBRAINS access."
 org_slug: heidelberg-university
 image: brainscales-2.jpg
 organization:
@@ -38,6 +38,7 @@ summary: The BrainScaleS-2 is an accelerated spiking neuromorphic system-on-chip
   supports training of deep spiking and non-spiking neural networks using hybrid techniques like surrogate
   gradients.
 title: BrainScaleS-2 — Heidelberg University
+meta_title: "BrainScaleS-2 (Heidelberg): Accelerated Mixed-Signal Specs"
 software_tags:
 - hxtorch
 - jaxsnn

@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Stanford''s neuromorphic hardware: NeuroGrid (BrainDrop)'
+description: "Stanford Neurogrid mixed-signal system specs: 1M neurons and 8B synapses across 16 Neurocore chips (~3 W), real-time biological modeling, and NEF software."
 org_slug: stanford
 image: neurogrid.jpg
 organization:
@@ -34,6 +34,7 @@ summary: Neurogrid is a specialized neuromorphic hardware system that enables re
   neural models with up to 1M neurons & 8B synapses using low-power mixed-signal silicon neuron circuits
   arranged in 16 chips & interconnected via multicast routing.
 title: NeuroGrid (BrainDrop) - Stanford
+meta_title: "NeuroGrid (Stanford): 1M-Neuron Mixed-Signal System Specs"
 ---
 
 Neurogrid is a specialized hardware platform designed to simulate large-scale functional models of biological neural systems in real time. It was developed by a research team led by Kwabena Boahen at Stanford University seeking to provide neuroscientists an affordable tool to gain insights into neural information processing through modeling.

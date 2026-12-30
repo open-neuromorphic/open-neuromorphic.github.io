@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ODIN'
+description: "ODIN open-source neuromorphic processor specs: 256 Izhikevich neurons, 64k SDSP synapses (SHL-2.0 Verilog RTL), 28nm FDSOI/FPGA, 30 uW to 1 mW power."
 org_slug: charlotte-frenkel
 image: odin.png
 organization:

@@ -5,7 +5,23 @@
 {{ if .Params.meta_title }}
   {{ $title = .Params.meta_title }}
 {{ else if and (eq .Type "neuromorphic-hardware") .Params.product }}
-  {{ $title = printf "A Look at %s - Neuromorphic Chip - %s" .Title site.Title }}
+  {{- $hwKind := "Neuromorphic Chip" -}}
+  {{- if eq .Params.product.realization "fpga-rtl" -}}
+    {{- $hwKind = "Neuromorphic FPGA & RTL" -}}
+  {{- else if eq .Params.product.realization "discrete-pcb" -}}
+    {{- $hwKind = "Open Neuromorphic Hardware" -}}
+  {{- else if eq .Params.product.realization "multi-chip-system" -}}
+    {{- $hwKind = "Neuromorphic System" -}}
+  {{- else if eq .Params.product.realization "pre-silicon" -}}
+    {{- $hwKind = "Neuromorphic Architecture" -}}
+  {{- end -}}
+  {{- if le (len .Title) 26 -}}
+    {{ $title = printf "%s: %s Specs - %s" .Title $hwKind site.Title }}
+  {{- else if le (len .Title) 40 -}}
+    {{ $title = printf "%s: %s - %s" .Title $hwKind site.Title }}
+  {{- else -}}
+    {{ $title = printf "%s - %s" .Title site.Title }}
+  {{- end -}}
 {{ else if not .IsHome }}
   {{ $title = printf "%s - %s" .Title site.Title }}
 {{ else }}

@@ -1,5 +1,5 @@
 ---
-description: 'Learn about SynSense''s neuromorphic hardware: Speck'
+description: "SynSense Speck event-driven vision SoC specs: 328k spiking neurons, integrated DVS camera, ~5 mW power, 3.36 us latency, Sinabs/Samna SDKs & dev kits."
 org_slug: synsense
 image: speck.jpg
 organization:

@@ -1,9 +1,10 @@
 ---
 title: Lava
+meta_title: "Lava (Archived): Intel Neuromorphic Framework - Open Neuromorphic"
 org_slug: "intel"
 description: >-
-  Lava open-source software framework by Intel for neuro-inspired applications,
-  prototyping on CPU, and mapping spiking neural networks to Loihi 2.
+  Intel's open-source Lava neuromorphic framework (archived May 2026) for prototyping
+  neuro-inspired applications and mapping SNNs to Loihi 2. See active alternatives.
 logo: lava.png
 website: 'https://lava-nc.org/'
 dependencies: null
@@ -22,10 +23,12 @@ draft: false
 
 
 
-## Overview
-**Lava** is an open-source software framework designed for neuromorphic computing, aiming to develop neuro-inspired applications and their mapping to neuromophic hardware. 
+> **Archival Notice (May 2026):** Intel officially archived the [`lava-nc`](https://github.com/lava-nc/lava) repositories on GitHub on May 13, 2026, placing them in a read-only state with no active maintenance as Intel shifts toward a next-generation physical AI SDK. Existing Lava codebases still run locally or in containers, while for new projects you may want to explore active tools in our [SNN Frameworks Guide](/neuromorphic-computing/software/snn-frameworks/) (such as [snnTorch](/neuromorphic-computing/software/snn-frameworks/snntorch/), [Rockpool](/neuromorphic-computing/software/snn-frameworks/rockpool/), [Sinabs](/neuromorphic-computing/software/snn-frameworks/sinabs/), or [NIR](/neuromorphic-computing/software/data-tools/neuromorphic-intermediate-representation/)).
 
-Developed and maintained by the Intel Neuromorphic Computing Team, Lava offers developers and researchers tools and abstractions to develop applications that fully utilize the benefits of neural computation. Additionally, it provides neuromorphic hardware to intelligently learn from and respond to real-world data with great gains in energy efficiency and speed.
+## Overview
+**Lava** is an archived open-source software framework originally designed by Intel for neuromorphic computing, aiming to develop neuro-inspired applications and map them to neuromorphic hardware.
+
+Developed by the Intel Neuromorphic Computing Team prior to its May 2026 archival, Lava offered developers and researchers tools and abstractions to build event-driven applications on CPU/GPU and target Intel's [Loihi 2](/neuromorphic-computing/hardware/loihi-2-intel/) research silicon.
 
 While its specific alignment with neuromorphic hardware can be a limitation for those who lack access to such resources, Lava boasts many interesting features and capabilities due to this alignment. The library offers a modular structure for integrating algorithms and supports a wide variety of neuron models, network topologies, and training tools. This makes the project highly flexible and versatile, enabling users to define individual neurons, neural networks, interfaces to third-party devices, and compatibility to other software frameworks.
 

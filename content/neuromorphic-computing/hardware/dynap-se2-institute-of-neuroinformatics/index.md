@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Institute of Neuroinformatics''s neuromorphic hardware: DYNAP-SE2'
+description: "DYNAP-SE2 mixed-signal neuromorphic processor specs: 1,024 AdExpIF neurons, 65k synapses across 4 cores in 180nm CMOS, STP, and Rockpool/Samna support."
 org_slug: institute-of-neuroinformatics
 image: dynap-se2.jpg
 organization:
@@ -35,6 +35,7 @@ summary: The DYNAP-SE2 is a configurable, mixed-signal neuromorphic chip featuri
   This enables real-time prototyping of biologically inspired spiking neural networks for ultra-low power
   edge processing.
 title: DYNAP-SE2 - Institute of Neuroinformatics
+meta_title: "DYNAP-SE2 (INI): Sub-mW Mixed-Signal Neuromorphic Chip Specs"
 software_tags:
 - rockpool
 ---

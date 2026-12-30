@@ -1,5 +1,5 @@
 ---
-description: 'Learn about Charlotte Frenkel''s neuromorphic hardware: ReckOn'
+description: "ReckOn open-RTL spiking RNN processor specs: 256 neurons, 135k synapses, e-prop on-chip learning at 20-150 uW (28nm FDSOI / FPGA, SHL-2.1 license)."
 org_slug: charlotte-frenkel
 image: reckon.png
 organization:

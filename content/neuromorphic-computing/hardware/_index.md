@@ -1,6 +1,7 @@
 ---
 title: Neuromorphic Hardware Guide
-description: Explore cutting-edge neuromorphic chips and architectures, featuring detailed specifications, manufacturers, research publications, and availability status.
+meta_title: "Neuromorphic Chips & Hardware Guide: Compare 32 Systems"
+description: "Compare 32 neuromorphic chips, FPGAs, and research systems by neuron scale, power budget, architecture, SDKs, open-hardware status, and availability."
 type: "neuromorphic-hardware"
 maintainers:
   - "justin-riddiough"
