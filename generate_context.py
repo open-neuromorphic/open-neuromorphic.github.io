@@ -1795,6 +1795,7 @@ def compute_selection(
     explicit_paths: list[str],
     changed_files: set[str] | None,
     sample_limit: int,
+    include_scripts: bool = True,
 ) -> tuple[list[tuple[str, str, str, bool]], dict[str, int], dict[str, dict], dict[str, int]]:
     candidates: list[tuple[str, str, str, bool]] = []
     for rel_path, (full_path, ext, _, _, is_plugin_code, is_blog_comp) in sorted(inventory["text_files"].items()):
@@ -1807,6 +1808,8 @@ def compute_selection(
             if explicit_paths and not preset:
                 continue
             if not matches_preset(rel_path, preset):
+                continue
+            if not include_scripts and rel_path.startswith("scripts/"):
                 continue
             is_bundler = (rel_path == "generate_context.py")
             if rel_path in EXCLUDE_BUNDLE_PATHS or GOOGLE_VERIFY_RE.match(rel_path):
@@ -1861,6 +1864,7 @@ def assemble_files(
     root_dir: str,
     include_icon_catalog: bool,
     build_entries: bool = True,
+    collapse_unbundled: bool = False,
 ) -> tuple[dict[str, dict], dict[str, dict[str, int]], list[str], dict]:
     sample_caches = not full_data and not since_active
     bundled: dict[str, dict] = {}
@@ -1894,7 +1898,8 @@ def assemble_files(
                         continue
                     content, mode, note, omitted = raw_content, "full", None, None
                     internal_links: list[str] = []
-                    if content_mode == "compact" and is_leaf_md and not explicit_hit:
+                    is_oversized_index = is_content_md and not is_leaf_md and len(raw_content) > 8000
+                    if content_mode == "compact" and (is_leaf_md or is_oversized_index) and not explicit_hit:
                         content, omitted = compact_markdown_content(raw_content)
                         if omitted:
                             mode = "compact"
@@ -1932,21 +1937,33 @@ def assemble_files(
 
     unbundled: list[str] = []
     collapsed_dir_set = set(SAMPLING_DIRS)
-    for rel_path in sorted(inventory["text_files"]):
-        if rel_path in selected_set:
-            continue
-        if any(os.path.basename(rel_path) != "_index.md" and rel_path.startswith(sd + "/") for sd in collapsed_dir_set):
-            continue
-        unbundled.append(rel_path)
-    for sd in sorted(elided):
-        tot = total_leaves.get(sd, elided[sd])
-        unbundled.append(f"{sd}/... ({elided[sd]} of {tot} leaf files elided)")
-    for sd in sorted(collapsed_dir_set):
-        if sd not in elided and total_leaves.get(sd, 0) == 0:
-            rem = sum(1 for p in inventory["content_md_files"] if os.path.basename(p) != "_index.md" and p.startswith(sd + "/"))
-            if rem > 0:
-                unbundled.append(f"{sd}/... ({rem} of {rem} leaf files elided)")
-    unbundled.sort()
+    if collapse_unbundled:
+        top_counts: Counter = Counter()
+        for rel_path in sorted(inventory["text_files"]):
+            if rel_path in selected_set:
+                continue
+            top_dir = rel_path.split("/", 1)[0] if "/" in rel_path else "(root)"
+            top_counts[top_dir] += 1
+        unbundled = [
+            f"{top}/... ({cnt} {pluralize(cnt, 'file')} omitted)" if top != "(root)" else f"(root files): {cnt} omitted"
+            for top, cnt in sorted(top_counts.items())
+        ]
+    else:
+        for rel_path in sorted(inventory["text_files"]):
+            if rel_path in selected_set:
+                continue
+            if any(os.path.basename(rel_path) != "_index.md" and rel_path.startswith(sd + "/") for sd in collapsed_dir_set):
+                continue
+            unbundled.append(rel_path)
+        for sd in sorted(elided):
+            tot = total_leaves.get(sd, elided[sd])
+            unbundled.append(f"{sd}/... ({elided[sd]} of {tot} leaf files elided)")
+        for sd in sorted(collapsed_dir_set):
+            if sd not in elided and total_leaves.get(sd, 0) == 0:
+                rem = sum(1 for p in inventory["content_md_files"] if os.path.basename(p) != "_index.md" and p.startswith(sd + "/"))
+                if rem > 0:
+                    unbundled.append(f"{sd}/... ({rem} of {rem} leaf files elided)")
+        unbundled.sort()
 
     npm_svgs = os.path.join(root_dir, "node_modules", "@fortawesome", "fontawesome-free", "svgs")
     svgs_root = npm_svgs if os.path.isdir(npm_svgs) else os.path.join(root_dir, "static", "plugins", "font-awesome", "svgs")
@@ -2455,6 +2472,7 @@ MODIFIER:
     epilog = """EXAMPLES:
   python3 generate_context.py                          # site preset (code patch mode)
   python3 generate_context.py --spec                   # site preset (Antigravity spec)
+  python3 generate_context.py --spec --no-scripts      # site spec without scripts/ (~280 KB smaller)
   python3 generate_context.py --preset data            # KG, ORCID & ticket PR prep
   python3 generate_context.py --preset meta --build-metrics
   python3 generate_context.py --since dirty            # uncommitted/untracked changes
@@ -2483,6 +2501,7 @@ Legacy aliases still accepted with deprecation notice: feature/core/redesign -> 
     g_target.add_argument("--sample-limit", type=int, default=None, help="Exemplars per SAMPLING_DIRS dir (0 = all; default: 2 in site).")
     g_target.add_argument("--full-content", action="store_true", help="Emit full Markdown bodies instead of compact/parsed mode.")
     g_target.add_argument("--full-data", action="store_true", help="Include auto-generated JSON caches in full.")
+    g_target.add_argument("--scripts", action=argparse.BooleanOptionalAction, default=None, help="Include scripts/ build/audit tooling (default: on for site/data/meta, off for ui).")
 
     g_diag = parser.add_argument_group("Diagnostics & Telemetry")
     g_diag.add_argument("--git-history", action=argparse.BooleanOptionalAction, default=True, help="Include --no-merges git history & branch metadata. (default: on)")
@@ -2560,10 +2579,16 @@ def main() -> None:
     if not include_graphs:
         partial_graph = None
     changed_files = get_changed_files_since(args.since, SCRIPT_DIR) if since_active else None
-    selected, elided, _, total_leaves = compute_selection(inventory, parsed_content, effective_preset, args.paths, changed_files, sample_limit)
+    include_scripts = (effective_preset != "ui") if args.scripts is None else bool(args.scripts)
+    collapse_unbundled = bool(args.paths) and not effective_preset and not args.full_data
+    selected, elided, _, total_leaves = compute_selection(
+        inventory, parsed_content, effective_preset, args.paths, changed_files, sample_limit,
+        include_scripts=include_scripts,
+    )
     bundled_files, by_top_dir, unbundled_paths, asset_map = assemble_files(
         inventory, parsed_content, selected, content_mode, args.full_data, since_active,
         elided, total_leaves, reg_icons, SCRIPT_DIR, args.icon_catalog,
+        collapse_unbundled=collapse_unbundled,
     )
     shared_overhead = len(
         json.dumps(
@@ -2584,7 +2609,7 @@ def main() -> None:
         "options": {
             "preset": effective_preset, "is_spec": is_spec, "paths": args.paths,
             "since": args.since, "sample_limit": sample_limit, "full_content": args.full_content,
-            "full_data": args.full_data, "diagnostics": args.diagnostics,
+            "full_data": args.full_data, "scripts": include_scripts, "diagnostics": args.diagnostics,
             "build_metrics": args.build_metrics, "icon_catalog": args.icon_catalog, "format": args.format,
         },
         "stats": {"bundled_files": len(bundled_files), "by_top_dir": by_top_dir, "elided_content": elided},
