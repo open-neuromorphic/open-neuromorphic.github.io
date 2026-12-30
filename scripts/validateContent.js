@@ -34,6 +34,7 @@ const LAYOUTS = path.join(ROOT, 'layouts');
 const PARTIALS = path.join(LAYOUTS, '_partials');
 const ASSETS_JS = path.join(ROOT, 'assets', 'js');
 const ASSETS_CSS = path.join(ROOT, 'assets', 'css');
+const SLUG_SHAPED_RE = /^[a-z0-9]+(?:-[a-z0-9]+)+$/;
 
 async function main() {
   const strict = process.argv.includes('--strict');
@@ -51,13 +52,16 @@ async function main() {
 
   const nameRefs = [];
   const unknownPeople = [];
-  const recordPersonRef = (srcRel, field, rawPerson) => {
+  const unknownSlugs = [];
+  const recordPersonRef = (srcRel, field, rawPerson, isDraft = false) => {
     if (typeof rawPerson !== 'string') return;
     const clean = rawPerson.trim();
     if (!clean || slugs.has(clean)) return;
     if (orgIndex.slugs.has(clean) || orgIndex.byName.has(clean.toLowerCase())) return;
     if (titleToSlug.has(clean.toLowerCase())) {
       nameRefs.push([srcRel, field, clean, titleToSlug.get(clean.toLowerCase())]);
+    } else if (!isDraft && SLUG_SHAPED_RE.test(clean)) {
+      unknownSlugs.push([srcRel, field, clean]);
     } else {
       unknownPeople.push([srcRel, field, clean]);
     }
@@ -117,6 +121,7 @@ async function main() {
     contentAudit.deprecatedParams.length > 0 ||
     taxonomyErrors.length > 0 ||
     nameRefs.length > 0 ||
+    unknownSlugs.length > 0 ||
     contentAudit.brokenTags.length > 0 ||
     brokenDataLinks.length > 0 ||
     missingSiteLinks.length > 0 ||
@@ -140,7 +145,7 @@ async function main() {
         events_missing_type: contentAudit.eventsMissingType.length,
         deprecated_params: contentAudit.deprecatedParams.length,
         taxonomy_errors: taxonomyErrors.length, name_refs: nameRefs.length,
-        unknown_people: unknownPeople.length, broken_tags: contentAudit.brokenTags.length,
+        unknown_slugs: unknownSlugs.length, unknown_people: unknownPeople.length, broken_tags: contentAudit.brokenTags.length,
         broken_data_links: brokenDataLinks.length, missing_site_links: missingSiteLinks.length,
         theme_errors: themeErrors.length, icon_errors: iconErrors.length,
         template_errors: templateErrors.length, asset_errors: assetErrors.length,
@@ -151,7 +156,7 @@ async function main() {
         legacy_events: contentAudit.legacyEvents, invalid_event_dates: contentAudit.invalidEventDates,
         upcoming_flag_events: contentAudit.upcomingFlagEvents, events_missing_type: contentAudit.eventsMissingType,
         deprecated_params: contentAudit.deprecatedParams, taxonomy_errors: taxonomyErrors,
-        name_refs: nameRefs, broken_tags: contentAudit.brokenTags,
+        name_refs: nameRefs, unknown_slugs: unknownSlugs, broken_tags: contentAudit.brokenTags,
         broken_data_links: brokenDataLinks, missing_site_links: missingSiteLinks,
         theme_errors: themeErrors, icon_errors: iconErrors,
         template_errors: templateErrors, asset_errors: assetErrors,
@@ -181,6 +186,8 @@ async function main() {
     for (const [rel, field, name, slug] of nameRefs.slice(0, 20)) {
       console.log(`  - ${rel} [${field}]: ${JSON.stringify(name)} -> ${slug}`);
     }
+    console.log(`Person slugs without a contributor profile: ${unknownSlugs.length}`);
+    for (const [rel, field, slug] of unknownSlugs) console.log(`  - ${rel} [${field}]: ${JSON.stringify(slug)}`);
     console.log(`Person refs not matching any contributor: ${unknownPeople.length}`);
     console.log(`Broken cross-reference tags: ${contentAudit.brokenTags.length}`);
     for (const [rel, field, tag] of contentAudit.brokenTags) console.log(`  - ${rel} [${field}]: ${JSON.stringify(tag)}`);

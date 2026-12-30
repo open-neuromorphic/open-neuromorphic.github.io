@@ -170,6 +170,7 @@ async function auditContentFiles({
       }
     }
     if (!fm || Object.keys(fm).length === 0) continue;
+    const recordRef = (src, field, person) => recordPersonRef(src, field, person, fm.draft === true);
 
     if ('date-end' in fm) deprecatedParams.push([rel, 'date-end (use date_end)']);
     if (fm.layout === 'community_projects') {
@@ -250,7 +251,7 @@ async function auditContentFiles({
     }
 
     if ('contributors' in fm && fm.contributors != null) {
-      validateContributorsList(rel, fm.contributors, taxonomyErrors, recordPersonRef);
+      validateContributorsList(rel, fm.contributors, taxonomyErrors, recordRef);
     }
 
     if ('date_end' in fm && fm.date_end != null && String(fm.date_end).trim() !== '') {
@@ -391,7 +392,7 @@ async function auditContentFiles({
     }
 
     for (const [field, person] of extractPersonRefsFromFrontMatter(fm, { includeContributors: false })) {
-      recordPersonRef(rel, field, person);
+      recordRef(rel, field, person);
     }
 
     if (fm.draft !== true) {
