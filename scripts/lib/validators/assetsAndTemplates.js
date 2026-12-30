@@ -154,7 +154,7 @@ async function auditIcons(root, layoutFiles, fileCache = null) {
 
 async function auditLayouts(root, partialsDir, layoutFiles, fileCache = null) {
   const errors = [];
-  const partialRe = /\{\{-?\s*(?:partial|partialCached)\s+"([^"]+)"/g;
+  const partialRe = /\b(?:partial|partialCached)\s+"([^"]+)"/g;
 
   for (const filePath of layoutFiles) {
     const rel = toPosixRel(root, filePath);
@@ -172,11 +172,11 @@ async function auditLayouts(root, partialsDir, layoutFiles, fileCache = null) {
     if (/\b(?:css\.Sass|resources\.ToCSS|toCSS)\b/.test(raw)) {
       errors.push([rel, 'Sass pipeline retired; use pure CSS in assets/css/ via css.PostCSS']);
     }
+    const stripped = raw.replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '');
     if (rel.startsWith('layouts/_partials/')) {
       if (!raw.includes('INPUT CONTRACT')) {
         errors.push([rel, 'partial is missing INPUT CONTRACT header']);
       }
-      const stripped = raw.replace(/\{\{-?\/\*[\s\S]*?\*\/-?\}\}/g, '');
       const returns = stripped.match(/\{\{-?\s*return\b/g) || [];
       if (returns.length > 1) {
         errors.push([rel, `partial has ${returns.length} return statements (Hugo allows at most 1)`]);
@@ -184,7 +184,7 @@ async function auditLayouts(root, partialsDir, layoutFiles, fileCache = null) {
     }
 
     let match;
-    while ((match = partialRe.exec(raw)) !== null) {
+    while ((match = partialRe.exec(stripped)) !== null) {
       const target = match[1];
       const exactPath = path.join(partialsDir, target);
       const htmlPath = path.join(partialsDir, `${target}.html`);
