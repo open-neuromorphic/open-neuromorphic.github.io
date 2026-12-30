@@ -11,4 +11,4 @@ cascade:
 draft: false
 ---
 
-Discover the chip startups, semiconductor R&D teams, university research labs, national institutes, and open-science consortia advancing neuromorphic computing, event-based sensing, and spiking neural network toolchains. Filter by organization type, region, or open-hardware and software output to explore each group's platforms, open-source tools, researchers, and recorded talks on Open Neuromorphic.
+Discover the chip startups, semiconductor R&D teams, university research labs, national institutes, and open-science consortia advancing [neuromorphic computing](/neuromorphic-computing/), event-based sensing, and spiking neural network toolchains. Filter by organization type, region, or open-hardware and software output to explore each group's platforms, open-source tools, researchers, and recorded talks on Open Neuromorphic.
