@@ -40,7 +40,7 @@ The workshop is structured as a live code walkthrough transitioning directly int
 
 The software portion heavily emphasized training efficiency. While vanilla PyTorch implementations of BPTT offer high flexibility, they are computationally slow. By switching to the Exodus backend—an optimized CUDA implementation—the training speed increased dramatically while producing identical gradients. The presentation also touched on crucial hardware-aware training considerations, such as clamping membrane potentials to zero or a negative threshold to minimize the required activity for a neuron to fire, directly improving on-chip inference latency.
 
-Finally, the session showcased the deployment pipeline via the `DynamCNN` block, which discretizes weights into 8-bit representations, quantizes thresholds, and groups layers for allocation across Speck’s nine asynchronous cores. The event concluded with a live demonstration of the camera reacting to movement, showcasing real-time processing with a dynamic power-draw plot that dipped to mere milliwatts when the field of view was static.
+Finally, the session showcased the deployment pipeline via the `DynapCNN` block, which discretizes weights into 8-bit representations, quantizes thresholds, and groups layers for allocation across Speck’s nine asynchronous cores. The event concluded with a live demonstration of the camera reacting to movement, showcasing real-time processing with a dynamic power-draw plot that dipped to mere milliwatts when the field of view was static.
 
 ## What This Means for Neuromorphic Computing
 
