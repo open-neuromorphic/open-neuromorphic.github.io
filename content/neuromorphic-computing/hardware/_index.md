@@ -8,3 +8,5 @@ maintainers:
 cascade:
   type: "neuromorphic-hardware"
 ---
+
+Compare neuromorphic chips, open-source FPGA/RTL designs, and large-scale research systems across architecture, neuron and synapse capacity, power envelope, software toolchains, and commercial or academic availability. New to brain-inspired computing? Start with our [Neuromorphic Computing Guide](/neuromorphic-computing/) and [core terminology glossary](/neuromorphic-computing/#glossary).

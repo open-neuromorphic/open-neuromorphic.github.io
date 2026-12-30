@@ -14,7 +14,7 @@ product:
   weight_bits: 1,2,4,8
   activation_bits: 1,2,4,8
   on_chip_learning: true
-  power: ~30 mW
+  power: ~30-300 mW (workload & SKU dependent)
   release_year: 2022
   release_date: '2022-10-01T00:00:00Z'
   software: MetaTF
@@ -33,6 +33,7 @@ summary: BrainChip's Akida is an ultra-low-power neuromorphic processor inspired
   architecture. It accelerates complex AI at the edge through event-based processing, on-chip learning
   abilities, and support for advanced neural networks like CNNs, RNNs & custom Temporal Event-based Nets.
 title: Akida - BrainChip
+lastmod: '2026-12-30'
 ---
 
 ## Overview
@@ -44,11 +45,13 @@ Akida employs an event-based processing approach where computations are only per
 
 ## Hardware Generations & Availability
 
-- **AKD1000 (1st-Gen Silicon):** Released in 2022 and deployed in early Edge AI boxes and Mini-PCIe evaluation hardware. Uses the Akida 1.0 engine and supports last-layer on-chip continual learning with binary weights.
-- **AKD1500 (Commercial Edge AI Co-Processor):** Fabricated in GlobalFoundries 22 nm FD-SOI (`22FDX`) with 8 nodes (32 NPUs) and 1 MB on-chip SRAM, delivering up to 800 effective GOPS at ~200 mW (SPI) to ~300 mW (PCIe). Built on the Akida 1.0 layer engine and commercially available via the [BrainChip Shop](https://shop.brainchipinc.com/) and distributors across M.2, PCIe, Raspberry Pi 5 dev kits, SPI boards, and bare silicon.
-- **Akida 2.0 (IP & Next-Gen Architecture):** Expands the architecture with native 8-bit weights and activations, Vision Transformer (ViT) acceleration, multi-pass sequential processing, configurable local scratchpads, and Temporal Event-based Neural Networks (TENNs) inside BrainChip's MetaTF toolchain.
+| Platform | Engine / Generation | Process & Fabric | Precision & Models | Typical Power | Commercial Form Factors & Availability |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **AKD1000** | Akida 1.0 silicon | TSMC 28 nm; 20 nodes (up to 80 NPUs), 8 MB SRAM | 1, 2, 4-bit weights/activations; event-based CNNs + last-layer binary on-chip learning | ~30 mW to under 1 W (workload dependent) | Legacy Mini-PCIe, PCIe, and Shuttle Edge AI Box[^brainchip_generations][^metatf_docs] |
+| **AKD1500** | Akida 1.0 co-processor silicon | GlobalFoundries 22 nm FD-SOI (`22FDX`); 8 nodes (32 NPUs), 1 MB SRAM, up to 800 effective GOPS | 1, 2, 4-bit Akida 1.0 layer engine via MetaTF | ~200 mW (SPI, 200 MHz) to ~300 mW (PCIe, 400 MHz) | Commercially sold via [BrainChip Shop](https://shop.brainchipinc.com/) and distributors: M.2, PCIe, Raspberry Pi 5 dev kit, SPI boards, and bare silicon[^brainchip_akd1500][^brainchip_shop] |
+| **Akida 2.0** | Next-gen licensable IP & architecture | Configurable multi-node IP with local scratchpads | 1, 2, 4, 8-bit weights/activations; CNNs, Vision Transformers (ViTs), and Temporal Event-based Neural Networks (TENNs)[^pei2024] | Sub-watt edge targets (configuration dependent) | Supported in MetaTF SDK and RTL/FPGA IP evaluation licenses[^brainchip_generations][^metatf_docs] |
 
-Note that because MetaTF exposes Akida 2.0 layer capabilities alongside Akida 1.0 targets, developers deploying to AKD1000 or AKD1500 hardware must ensure models restrict layers to Akida 1.0 compatible types.
+Note that because MetaTF exposes Akida 2.0 layer capabilities alongside Akida 1.0 targets, developers deploying to AKD1000 or AKD1500 hardware must restrict models to Akida 1.0 compatible layer types.[^metatf_docs]
 
 ### Neurons and synapses
 
@@ -56,7 +59,7 @@ Akida does not support LIF neurons. Instead, it operates similarly to an event c
 
 Synaptic weights can have a width of 1, 2, 4 or 8 bits. However, when creating quantised models, care should be taken that the input layer have the same number of bits as the input data (cf. notes about training below).
 
-The AKD1000 device supports on-chip continual learning for the last layer only. The layer must be FullyConnected, it must have binary weights, and receive binary inputs. As the FullyConnected layer type only exists for Akida 1.0, at this stage it is unclear whether the AKD2000 device would support on-chip learning.
+Akida 1.0 devices (`AKD1000` and `AKD1500`) support on-chip continual learning in the final `FullyConnected` layer using binary weights and binary inputs (building on Rank Order Coding concepts).[^thorpe1998][^metatf_docs] BrainChip's Akida 2.0 IP expands MetaTF with native 8-bit weights and activations, Vision Transformer support, and Temporal Event-based Neural Networks (TENNs) grounded in orthogonal-polynomial temporal kernels (PLEIADES).[^brainchip_generations][^pei2024]
 
 ### Training
 
@@ -96,4 +99,13 @@ Akida targets applications spanning industrial automation, automotive, healthcar
 | August 2023 | [Low Power & Low Latency Cloud Cover Detection in Small Satellites Using On-board Neuromorphic Processors](https://ieeexplore.ieee.org/abstract/document/10191569) | Chetan Kadway; Sounak Dey; Arijit Mukherjee; Arpan Pal; Gilles Bézard | IJCNN 2023 |
 | August 2023 | [Neuromorphic Medical Image Analysis at the Edge](http://www.diva-portal.org/smash/record.jsf?pid=diva2%3A1779206&dswid=-6143) | Ebba Bratman, Lucas Dow | Master's course project |
 | October 2022 | [Detection of facial emotions using neuromorphic computation](https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12226/122260E/Detection-of-facial-emotions-using-neuromorphic-computation/10.1117/12.2633707.short) | Teodoro Álvarez-Sánchez, Jesús A. Álvarez-Cedillo, Roberto Herrera-Charles | Applications of Digital Image Processing XLV |
-| 1998 | [Rank Order Coding](https://doi.org/10.1007/978-1-4615-4831-7_19) | S. Thorpe and J. Gautrais | *Computational Neuroscience*
+| 1998 | [Rank Order Coding](https://doi.org/10.1007/978-1-4615-4831-7_19) | S. Thorpe and J. Gautrais | *Computational Neuroscience* |
+
+## Selected References
+
+[^brainchip_generations]: BrainChip Inc. "Akida Generations & Neuromorphic IP Overview." [brainchip.com/akida-generations](https://brainchip.com/akida-generations/)
+[^brainchip_akd1500]: BrainChip Inc. "AKD1500 Edge AI Co-Processor Specifications & Product Overview." [brainchip.com](https://brainchip.com/) · [BrainChip Shop](https://shop.brainchipinc.com/)
+[^brainchip_shop]: BrainChip Inc. "Development Kits & Hardware Store (AKD1500 PCIe, M.2, Raspberry Pi 5 Kits, and AKD1000)." [shop.brainchipinc.com](https://shop.brainchipinc.com/)
+[^metatf_docs]: BrainChip Inc. "MetaTF Documentation: Akida User Guide, QuantizeML, and CNN2SNN." [doc.brainchipinc.com](https://doc.brainchipinc.com/user_guide/akida.html)
+[^pei2024]: Pei, Y. R., & Coenen, O. "PLEIADES: Building Temporal Kernels with Orthogonal Polynomials." *arXiv preprint* (2024). [arXiv:2405.12179](https://arxiv.org/abs/2405.12179)
+[^thorpe1998]: Thorpe, S., & Gautrais, J. "Rank Order Coding." *Computational Neuroscience: Trends in Research* (1998). [doi:10.1007/978-1-4615-4831-7_19](https://doi.org/10.1007/978-1-4615-4831-7_19)
