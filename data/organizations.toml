@@ -196,6 +196,13 @@ aliases = ["CogniGron"]
 website = "https://www.rug.nl/research/zernike/bio-inspired-circuits-and-systems/"
 
 [[organizations]]
+slug = "university-of-lille"
+name = "University of Lille"
+kind = "university"
+aliases = ["Université de Lille", "CRIStAL", "BioInsp"]
+website = "https://www.univ-lille.fr/"
+
+[[organizations]]
 slug = "university-of-sussex"
 name = "University of Sussex"
 kind = "university"
