@@ -76,6 +76,19 @@
     </div>
   {{ end }}
 
+  {{ if and $item.open_hardware (or $item.is_github $item.has_stars) }}
+    <div class="flex justify-center items-center mb-4">
+      {{ partial "software/stars-badge.html" (dict
+        "is_github" $item.is_github
+        "is_gitlab" $item.is_gitlab
+        "repo_path" $item.repo_path
+        "stars" $item.stars
+        "has_stars" $item.has_stars
+        "repo_url" $item.repo_url
+      ) }}
+    </div>
+  {{ end }}
+
   {{ if or (eq $item.availability "discontinued") (eq $item.availability "academic-prototype") }}
     <div class="rounded-lg border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/25 p-3 mb-4 text-xs leading-relaxed text-gray-700 dark:text-gray-200">
       <p class="mb-2">

@@ -2,6 +2,10 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs/promises');
+const os = require('os');
+const path = require('path');
+const { loadHardwareRepos } = require('../lib/utils');
 const {
   urlize,
   formatTopic,
@@ -121,5 +125,26 @@ describe('graphHelpers pure utilities', () => {
     assert.equal(resolveBuildNow(['--date', '2026-06-15'], {}).toISOString().slice(0, 10), '2026-06-15');
     assert.equal(resolveBuildNow([], { SITE_GRAPH_DATE: '2026-03-01' }).toISOString().slice(0, 10), '2026-03-01');
     assert.equal(resolveBuildNow([], { SOURCE_DATE_EPOCH: '1767225600' }).getUTCFullYear(), 2026);
+  });
+
+  it('loads GitHub repos only for published open hardware entries', async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'onm-hw-repos-'));
+    try {
+      const hwRoot = path.join(tmp, 'neuromorphic-computing', 'hardware');
+      const write = async (slug, fm) => {
+        const dir = path.join(hwRoot, slug);
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(path.join(dir, 'index.md'), `---\n${fm}\n---\n`);
+      };
+      await write('open-gh', 'product:\n  open_hardware: true\n  repo_url: https://github.com/org/open-hw.git');
+      await write('open-gl', 'product:\n  open_hardware: true\n  repo_url: https://gitlab.univ-lille.fr/bioinsp/ModNEF');
+      await write('closed-gh', 'product:\n  open_hardware: false\n  repo_url: https://github.com/org/closed-hw');
+      await write('draft-gh', 'draft: true\nproduct:\n  open_hardware: true\n  repo_url: https://github.com/org/draft-hw');
+
+      const repos = await loadHardwareRepos(tmp);
+      assert.deepEqual(Array.from(repos.entries()), [['open-gh', 'org/open-hw']]);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
   });
 });

@@ -301,6 +301,23 @@ async function loadSoftwareRepos(contentRoot) {
   return repos;
 }
 
+async function loadHardwareRepos(contentRoot) {
+  const repos = new Map();
+  const hwDir = join(contentRoot, 'neuromorphic-computing', 'hardware');
+  if (!(await pathExists(hwDir))) return repos;
+  for (const mdPath of await findMarkdownFiles(hwDir)) {
+    if (mdPath.endsWith('_index.md')) continue;
+    try {
+      const fm = parseFrontMatter(await readFile(mdPath, 'utf8'));
+      const prod = fm.product;
+      if (fm.draft || !prod || prod.open_hardware !== true || !prod.repo_url) continue;
+      const repoPath = extractGithubRepoPath(prod.repo_url);
+      if (repoPath) repos.set(dirname(mdPath).split(sep).pop(), repoPath);
+    } catch {}
+  }
+  return repos;
+}
+
 module.exports = {
   HOST_ROLE_RE,
   TZ_IANA_MAP,
@@ -319,4 +336,5 @@ module.exports = {
   extractGithubRepoPath,
   loadOrganizations,
   loadSoftwareRepos,
+  loadHardwareRepos,
 };

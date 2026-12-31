@@ -20,6 +20,18 @@ item (dict) required — normalized hardware entry dict from logic/get-sorted-ha
           {{ partial "icon.html" (dict "style" "solid" "name" "microchip" "class" "w-10 h-10 text-gray-400 dark:text-gray-500") }}
         {{ end }}
       </a>
+      {{ if and $item.open_hardware (or $item.is_github $item.has_stars) }}
+        <div class="mt-2.5 flex justify-center">
+          {{ partial "software/stars-badge.html" (dict
+            "is_github" $item.is_github
+            "is_gitlab" $item.is_gitlab
+            "repo_path" $item.repo_path
+            "stars" $item.stars
+            "has_stars" $item.has_stars
+            "repo_url" $item.repo_url
+          ) }}
+        </div>
+      {{ end }}
     </div>
 
     <div class="min-w-0 flex-1 w-full">
