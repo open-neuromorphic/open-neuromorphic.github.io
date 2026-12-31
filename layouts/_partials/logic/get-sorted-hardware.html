@@ -115,6 +115,10 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
   {{- $realLabel := index $realLabels $realKey | default "" -}}
   {{- $repoUrl := strings.TrimSpace (printf "%v" ($prod.repo_url | default "")) -}}
   {{- if eq $repoUrl "<nil>" -}}{{- $repoUrl = "" -}}{{- end -}}
+  {{- $repo := dict "repo_path" "" "repo_url" "" "is_github" false "is_gitlab" false "stars" 0 "has_stars" false -}}
+  {{- if and $openHw $repoUrl -}}
+    {{- $repo = partial "logic/get-repo-info.html" (dict "repo_url" $repoUrl) -}}
+  {{- end -}}
 
   {{- $chipTypeRaw := "" -}}
   {{- with $prod.chip_type -}}
@@ -277,6 +281,11 @@ OUTPUT: dict — years (slice), groups (dict of year -> Pages), flat (Pages), ne
     "realization" $realKey
     "realization_label" $realLabel
     "repo_url" $repoUrl
+    "repo_path" $repo.repo_path
+    "is_github" $repo.is_github
+    "is_gitlab" $repo.is_gitlab
+    "stars" $repo.stars
+    "has_stars" $repo.has_stars
     "chip_type_raw" $chipTypeRaw
     "arch_key" $archKey
     "arch_label" $archLabel

@@ -7,6 +7,7 @@ const {
   fetchGithubAPI,
   runWithConcurrency,
   loadSoftwareRepos,
+  loadHardwareRepos,
 } = require('./lib/utils');
 
 const CONTENT_ROOT = path.join(process.cwd(), 'content');
@@ -15,10 +16,18 @@ const CONCURRENCY = 6;
 
 async function fetchStars() {
   console.log('Fetching GitHub stars...');
-  const softwareRepos = await loadSoftwareRepos(CONTENT_ROOT);
+  const [softwareRepos, hardwareRepos] = await Promise.all([
+    loadSoftwareRepos(CONTENT_ROOT),
+    loadHardwareRepos(CONTENT_ROOT),
+  ]);
   const repoMap = new Map();
   for (const repoPath of softwareRepos.values()) {
     repoMap.set(repoPath.toLowerCase(), repoPath);
+  }
+  for (const repoPath of hardwareRepos.values()) {
+    if (!repoMap.has(repoPath.toLowerCase())) {
+      repoMap.set(repoPath.toLowerCase(), repoPath);
+    }
   }
 
   const starsData = new Map();

@@ -1,10 +1,24 @@
 {{- /* INPUT CONTRACT
-. (Page) required — neuromorphic-software Page
+. (Page | dict) required — Page (uses .Params.source_code & .Params.stars), or dict with repo_url (string) and optional stars (int/nil)
 OUTPUT: dict — repo_path (string), repo_url (string), is_github (bool), is_gitlab (bool), stars (int), has_stars (bool)
 */ -}}
-{{- $page := . -}}
 {{- $repo_path := "" -}}
-{{- $repo_url := string ($page.Params.source_code | default "") | strings.TrimSpace -}}
+{{- $repo_url := "" -}}
+{{- $fmStars := 0 -}}
+{{- $hasParamsStars := false -}}
+{{- if reflect.IsMap . -}}
+  {{- $repo_url = string (index . "repo_url" | default "") | strings.TrimSpace -}}
+  {{- if and (isset . "stars") (ne (index . "stars") nil) -}}
+    {{- $fmStars = index . "stars" -}}
+    {{- $hasParamsStars = true -}}
+  {{- end -}}
+{{- else -}}
+  {{- $repo_url = string (.Params.source_code | default "") | strings.TrimSpace -}}
+  {{- if and (isset .Params "stars") (ne .Params.stars nil) -}}
+    {{- $fmStars = .Params.stars -}}
+    {{- $hasParamsStars = true -}}
+  {{- end -}}
+{{- end -}}
 {{- $is_github := false -}}
 {{- $is_gitlab := false -}}
 
@@ -37,9 +51,8 @@ OUTPUT: dict — repo_path (string), repo_url (string), is_github (bool), is_git
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $hasParamsStars := and (isset $page.Params "stars") (ne $page.Params.stars nil) -}}
 {{- if and (not $foundLive) $hasParamsStars -}}
-  {{- $stars = int $page.Params.stars -}}
+  {{- $stars = int $fmStars -}}
 {{- end -}}
 {{- $has_stars := or $foundLive $hasParamsStars -}}
 
