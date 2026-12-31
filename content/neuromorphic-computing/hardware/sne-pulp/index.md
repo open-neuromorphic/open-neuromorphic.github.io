@@ -1,6 +1,7 @@
 ---
 title: SNE - PULP Platform (ETH Zurich & University of Bologna)
 product_name: SNE (Sparse Neural Engine)
+image: charlie-the-bear.jpg
 description: >-
   Explore SNE, an open-RTL 22 nm FD-SOI energy-proportional digital spiking
   neural network accelerator developed by the PULP Platform at ETH Zurich and

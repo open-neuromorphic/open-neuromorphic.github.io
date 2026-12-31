@@ -6,6 +6,7 @@ city: "Zurich / Bologna"
 country: "Switzerland / Italy"
 region: "Europe"
 website: "https://pulp-platform.org/"
+logo: "pulp-logo.png"
 focus:
   - "Open-Source Silicon & RTL"
   - "Event-Driven SNN Accelerators"
