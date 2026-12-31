@@ -1,6 +1,7 @@
 "use strict";
 
 const { describe, it } = require('node:test');
+const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -342,6 +343,33 @@ describe('verifyBuild artifact checks', () => {
       assert.ok(broken.some(
         ([src, link]) => src === 'data/homepage.toml' && link === '/tags/onr/'
       ));
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('validateContent person references', () => {
+  it('reports slug-shaped references without a profile and accepts external full names and drafts', async () => {
+    const dir = await makeTempTree({
+      'content/contributors/jane-doe/index.md': '---\ntitle: "Jane Doe"\n---\n',
+      'content/blog/new-post/index.md': '---\ntitle: "New Post"\ndraft: true\nauthor:\n  - "contributor-slug"\n---\n',
+      'data/governance.toml':
+        '[[voting_members]]\nslug = "jane-doe"\n\n[[voting_members]]\nslug = "jane-deo"\n\n[[voting_members]]\nname = "Anne-Marie External"\n',
+    });
+    try {
+      const run = spawnSync(
+        process.execPath,
+        [path.join(__dirname, '..', 'validateContent.js'), '--strict', '--json'],
+        { cwd: dir, encoding: 'utf8' }
+      );
+      const report = JSON.parse(run.stdout);
+      assert.equal(run.status, 1);
+      assert.equal(report.counts.unknown_people, 2);
+      assert.deepEqual(
+        (report.errors.unknown_slugs || []).map(([src, , ref]) => [src, ref]),
+        [['data/governance.toml', 'jane-deo']]
+      );
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
