@@ -110,6 +110,14 @@ jobs:
       - name: Fetch Discord Member Count
         run: npm run fetch-discord-stats
 
+      - name: Cache YouTube Research Shorts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/research_shorts.json
+          key: ${{ runner.os }}-research-shorts-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-research-shorts-
+
       - name: Fetch YouTube Research Shorts
         run: npm run fetch-shorts
 

@@ -2,7 +2,7 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseShortsFeedXml, deriveShortTag, cleanShortTitle } = require('../fetchResearchShorts');
+const { parseShortsFeedXml, deriveShortTag, cleanShortTitle, fetchFeedWithRetry } = require('../fetchResearchShorts');
 
 describe('fetchResearchShorts XML parser', () => {
   it('parses YouTube Shorts Atom feed entries and normalizes titles and tags', () => {
@@ -42,5 +42,42 @@ describe('fetchResearchShorts XML parser', () => {
     assert.equal(deriveShortTag('Weekly Ecosystem Update'), 'ONM Shorts');
     assert.equal(cleanShortTitle('Foo Bar | ONM #Shorts'), 'Foo Bar');
     assert.equal(cleanShortTitle('Top 5 Papers | Open Neuromorphic #Shorts'), 'Top 5 Papers');
+  });
+});
+
+describe('fetchResearchShorts retry helper', () => {
+  it('retries transient 503 responses and succeeds within maxAttempts', async () => {
+    let calls = 0;
+    const fakeFetch = async () => {
+      calls += 1;
+      if (calls < 3) {
+        return { ok: false, status: 503, statusText: 'Service Unavailable' };
+      }
+      return { ok: true, status: 200, statusText: 'OK', text: async () => '<feed />' };
+    };
+    const xml = await fetchFeedWithRetry('https://example.test/feed.xml', {
+      fetchImpl: fakeFetch,
+      maxAttempts: 3,
+      retryDelayMs: 0,
+    });
+    assert.equal(xml, '<feed />');
+    assert.equal(calls, 3);
+  });
+
+  it('does not retry non-retryable 404 responses', async () => {
+    let calls = 0;
+    const fakeFetch = async () => {
+      calls += 1;
+      return { ok: false, status: 404, statusText: 'Not Found' };
+    };
+    await assert.rejects(
+      () => fetchFeedWithRetry('https://example.test/feed.xml', {
+        fetchImpl: fakeFetch,
+        maxAttempts: 3,
+        retryDelayMs: 0,
+      }),
+      /HTTP 404 Not Found/
+    );
+    assert.equal(calls, 1);
   });
 });
