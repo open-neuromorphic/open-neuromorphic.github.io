@@ -12,6 +12,44 @@ const ROOT = process.cwd();
 const DEFAULT_CHANNEL_ID = 'UCMngddCerS2ZOGO5pmaaIUA';
 const OUTPUT_PATH = path.join(ROOT, 'data', 'research_shorts.json');
 const MAX_SHORTS = 6;
+const FETCH_MAX_ATTEMPTS = 3;
+const FETCH_RETRY_DELAY_MS = 1500;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableStatus(status) {
+  return status === 429 || status >= 500;
+}
+
+async function fetchFeedWithRetry(feedUrl, { fetchImpl = fetch, maxAttempts = FETCH_MAX_ATTEMPTS, retryDelayMs = FETCH_RETRY_DELAY_MS } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetchImpl(feedUrl, {
+        signal: AbortSignal.timeout(10000),
+        headers: {
+          'User-Agent': 'open-neuromorphic-site-build',
+          Accept: 'application/atom+xml, application/xml, text/xml',
+        },
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} ${res.statusText}`);
+        err.retryable = isRetryableStatus(res.status);
+        throw err;
+      }
+      return await res.text();
+    } catch (err) {
+      lastError = err;
+      const canRetry = err.retryable !== false && attempt < maxAttempts;
+      if (!canRetry) break;
+      console.warn(`YouTube Shorts RSS attempt ${attempt}/${maxAttempts} failed (${err.message}); retrying in ${retryDelayMs * attempt}ms...`);
+      await sleep(retryDelayMs * attempt);
+    }
+  }
+  throw lastError;
+}
 
 function decodeXmlEntities(value) {
   return String(value || '')
@@ -117,17 +155,7 @@ async function fetchResearchShorts() {
   const feedUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`;
 
   try {
-    const res = await fetch(feedUrl, {
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        'User-Agent': 'open-neuromorphic-site-build',
-        Accept: 'application/atom+xml, application/xml, text/xml',
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${res.statusText}`);
-    }
-    const xml = await res.text();
+    const xml = await fetchFeedWithRetry(feedUrl);
     const parsedItems = parseShortsFeedXml(xml, MAX_SHORTS);
     const items = await Promise.all(parsedItems.map(resolvePortraitThumbnail));
     const payload = {
@@ -155,4 +183,6 @@ module.exports = {
   parseShortsFeedXml,
   deriveShortTag,
   cleanShortTitle,
+  isRetryableStatus,
+  fetchFeedWithRetry,
 };
