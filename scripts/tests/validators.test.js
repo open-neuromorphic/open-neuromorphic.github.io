@@ -171,6 +171,26 @@ describe('assetsAndTemplates validators', () => {
       await fs.rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('checks partial targets in assignments, with blocks and nested calls, but not in comments', async () => {
+    const dir = await makeTempTree({
+      'layouts/home.html': [
+        '{{/* Usage: partial "commented.html" . */}}',
+        '{{ $x := partial "assigned.html" . }}',
+        '{{- $y := partialCached "cached.html" . -}}',
+        '{{ with partial "with.html" . }}{{ . }}{{ end }}',
+        '{{ range (partial "nested.html" .) }}{{ . }}{{ end }}',
+        '{{ partial "direct.html" . }}',
+      ].join('\n'),
+    });
+    try {
+      const errs = await auditLayouts(dir, path.join(dir, 'layouts/_partials'), [path.join(dir, 'layouts/home.html')]);
+      const missing = errs.map(([, m]) => m.match(/^missing partial target "(.+)"$/)).filter(Boolean).map((m) => m[1]);
+      assert.deepEqual(missing.sort(), ['assigned.html', 'cached.html', 'direct.html', 'nested.html', 'with.html']);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('verifyBuild artifact checks', () => {
