@@ -27,6 +27,10 @@ path = "/neuromorphic-computing/software/fpga-implementations/tennlab-fpga/"
 target = "/neuromorphic-computing/hardware/tennlab-fpga/"
 
 [[redirects]]
+path = "/neuromorphic-computing/software/fpga-implementations/"
+target = "/neuromorphic-computing/hardware/"
+
+[[redirects]]
 path = "/neuromorphic-computing/software/snn-frameworks/spikingjelly/"
 target = "/neuromorphic-computing/software/snn-frameworks/"
 
