@@ -265,15 +265,6 @@ Use this landscape map alongside our community guides and active programs to go 
 - **[Open Neuromorphic Initiatives](/neuromorphic-computing/initiatives/):** Explore active working groups, shared benchmarks, educational series, and community-led open research infrastructure.
 - **[Get Involved & Volunteer](/getting-involved/):** Find a [volunteer role](/volunteer-opportunities/), propose a workshop or talk, tackle open issues on the [Key Challenges Mission Board](/getting-involved/solving-neuromorphic-computings-key-challenges/), or connect on [Discord](site-link:discord_invite) and [GitHub](https://github.com/open-neuromorphic).
 
-## Explore Open Neuromorphic Resources
-
-Ready to move from the conceptual map into concrete systems, code, and active research groups?
-
-- **[Neuromorphic Computing Guide](/neuromorphic-computing/):** Start with our canonical overview comparing von Neumann, GPU, and neuromorphic architectures across the full stack, with a core glossary and FAQs.
-- **[Neuromorphic Hardware Guide](/neuromorphic-computing/hardware/):** Compare specifications, publications, and availability across documented commercial and academic neuromorphic chips.
-- **[Neuromorphic Software Guide](/neuromorphic-computing/software/):** Browse open-source SNN frameworks, simulators, compilers, event-based data tools, benchmarks, and FPGA implementations.
-- **[Open Neuromorphic Initiatives](/neuromorphic-computing/initiatives/):** Explore active working groups, shared benchmarks, educational series, and community-led open research infrastructure.
-
 ## Development Note
 
 This article was developed with support from AI tools for research organization, synthesis, and editorial refinement. Its framework draws on approximately three years of exploring neuromorphic research, developing the Open Neuromorphic community, and listening to researchers and practitioners across the field. The organizing approach is also informed by the author's background in data and information architecture.
